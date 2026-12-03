@@ -1,4 +1,4 @@
-"""What one card may use: the ONE shared check behind every extra (sections, limits, page styles, footer, analytics, domain).
+"""What one card may use: the ONE shared check behind every extra (sections, limits, page styles, footer, analytics).
 
 Who gets what:
 * a card of a COMPANY workspace with a live plan (Company or Enterprise): every extra is included, no purchase, no limit
@@ -22,12 +22,11 @@ from .services import _sub_live, get_subscription, grace_delta, is_live, plan_is
 SECTION_EXTRA = {
     "video": "video", "products": "products", "booking": "booking", "gallery": "gallery", "event": "event", "team": "team",
 }
-FEATURE_CODES = ("page_styles", "analytics", "no_footer", "domain")
+FEATURE_CODES = ("page_styles", "analytics", "no_footer")
 GATED_CODES = tuple(SECTION_EXTRA.values()) + FEATURE_CODES
 # Limit unit -> the section extra that carries it.
 UNIT_EXTRA = {
     "videos": "video", "products": "products", "bookings": "booking", "photos": "gallery", "events": "event", "people": "team",
-    "domains": "domain",
 }
 UNITS = ("buttons",) + tuple(UNIT_EXTRA)
 # A cap staff may put on COMPANY cards later: {unit: number}. Empty = unlimited (every extra is included in the company price).
@@ -106,7 +105,7 @@ def live_rows(card, now=None):
 
 
 def card_allows(card, code, now=None):
-    """May this card use the extra `code` (video, products, booking, gallery, event, team, page_styles, analytics, no_footer, domain)?"""
+    """May this card use the extra `code` (video, products, booking, gallery, event, team, page_styles, analytics, no_footer)?"""
     mode = card_mode(card, now)
     if mode == "company":
         return True

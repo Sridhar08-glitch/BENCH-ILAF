@@ -22,7 +22,6 @@ SEED = [
     ("page_styles", "Page styles", "أنماط الصفحة", "feature", 2500, None, "", "All page styles", "جميع أنماط الصفحة"),
     ("analytics", "Full analytics", "التحليلات الكاملة", "feature", 3000, None, "", "Full analytics", "التحليلات الكاملة"),
     ("no_footer", "Remove footer", "إزالة التذييل", "feature", 4000, None, "", "Hide the powered-by line", "إخفاء سطر \"مدعوم من\""),
-    ("domain", "Custom domain", "نطاق مخصص", "feature", 12000, 1, "domains", "Your own address for this card", "عنوانك الخاص لهذه البطاقة"),
 ]
 
 

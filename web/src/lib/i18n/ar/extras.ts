@@ -7,7 +7,6 @@ export const extras = {
   "extras.unit.photos": "صور",
   "extras.unit.events": "فعاليات",
   "extras.unit.people": "أشخاص",
-  "extras.unit.domains": "نطاقات",
   "extras.limitUpTo": "حتى {n} {unit}",
   "extras.limitPlus": "+{n} {unit} إضافية",
   "extras.errRequired": "تحتاج هذه البطاقة إلى الإضافة \"{name}\". أضفها من إدارة الإضافات.",
@@ -90,5 +89,4 @@ export const extras = {
   "extras.unitOne.photos": "صورة",
   "extras.unitOne.events": "فعالية",
   "extras.unitOne.people": "شخص",
-  "extras.unitOne.domains": "نطاق",
 };

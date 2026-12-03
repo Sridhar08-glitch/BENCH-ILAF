@@ -237,13 +237,6 @@ class FeatureExtraTests(ExtrasCase):
         self.assertEqual(data["limit"], 12)
         self.assertEqual(self.person.client.patch(f"{API}cards/{cid}", {"items": items[:12]}, format="json").status_code, 200)
 
-    def test_the_domain_extra_is_part_of_the_one_check(self):
-        card, cid = self.bought(["domain"])
-        self.assertTrue(ent.card_allows(card, "domain"))
-        self.assertEqual(ent.limit_for(card, "domains"), 1)
-        other, _ = self.bought([])
-        self.assertFalse(ent.card_allows(other, "domain"))
-
 
 class FreeTrialAndUnpaidTests(ExtrasCase):
     def test_a_free_trial_card_has_no_extras(self):

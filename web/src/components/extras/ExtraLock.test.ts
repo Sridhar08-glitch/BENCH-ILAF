@@ -18,7 +18,7 @@ const pack = ex("products_pack", "limit_pack", 4000, "More products", "مزيد 
 const cat: Catalogue = { base: ex("card", "base", 4900, "Card", "البطاقة"), extras: [ex("video", "section", 3000, "Video", "فيديو"), ex("products", "section", 6000, "Products", "المنتجات"), pack] };
 const ent = (used: number, withPack = true): Entitlements => ({
   card_id: "c", mode: "purchase", paid: true, live: true, unlimited: false,
-  extras: { video: false, products: true, booking: false, gallery: false, event: false, team: false, page_styles: false, analytics: false, no_footer: false, domain: false },
+  extras: { video: false, products: true, booking: false, gallery: false, event: false, team: false, page_styles: false, analytics: false, no_footer: false },
   limits: { products: { limit: 5, used, remaining: Math.max(0, 5 - used), pack: withPack ? pack : null } }, paid_until: null,
 });
 const text = (el: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(el).replace(/ /g, " ").replace(/[⁦-⁩‎‏]/g, "");

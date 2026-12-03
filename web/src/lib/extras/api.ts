@@ -106,9 +106,9 @@ export interface AddExtraResult { purchase: Purchase; added: PurchaseExtra; char
 export interface RemoveExtraResult { purchase: Purchase; removed: string[]; credit_minor: number; currency: string }
 
 export type EntitlementMode = "company" | "purchase" | "legacy" | "trial" | "none";
-export const EXTRA_FLAGS = ["video", "products", "booking", "gallery", "event", "team", "page_styles", "analytics", "no_footer", "domain"] as const;
+export const EXTRA_FLAGS = ["video", "products", "booking", "gallery", "event", "team", "page_styles", "analytics", "no_footer"] as const;
 export type ExtraFlag = (typeof EXTRA_FLAGS)[number];
-export type LimitUnit = "buttons" | "videos" | "products" | "bookings" | "photos" | "events" | "people" | "domains";
+export type LimitUnit = "buttons" | "videos" | "products" | "bookings" | "photos" | "events" | "people";
 export interface LimitRow { limit: number | null; used: number; remaining: number | null; pack: Extra | null }
 
 export interface Entitlements {

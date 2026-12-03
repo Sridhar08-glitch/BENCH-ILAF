@@ -18,7 +18,7 @@ class PublicCatalogueTests(ApiTestCase):
         by = {e["code"]: e for e in res.data["extras"]}
         self.assertEqual(set(by), {
             "video", "video_pack", "products", "products_pack", "booking", "gallery", "event", "team", "page_styles", "analytics",
-            "no_footer", "domain",
+            "no_footer",
         })
         self.assertEqual((by["products"]["price_minor"], by["products"]["limit_value"], by["products"]["limit_unit"]), (6000, 5, "products"))
         self.assertEqual((by["video_pack"]["kind"], by["video_pack"]["limit_value"]), ("limit_pack", 4))
@@ -35,7 +35,7 @@ class PublicCatalogueTests(ApiTestCase):
         Extra.objects.filter(code="video").update(price_minor=1234)
         call_command("seed_extras", verbosity=0)
         call_command("seed_plans", verbosity=0)
-        self.assertEqual(Extra.objects.count(), 13)
+        self.assertEqual(Extra.objects.count(), 12)
         self.assertEqual(Extra.objects.get(code="video").price_minor, 1234)
         call_command("seed_extras", "--reset", verbosity=0)
         self.assertEqual(Extra.objects.get(code="video").price_minor, 3000)
@@ -49,7 +49,7 @@ class StaffCatalogueTests(BackOfficeCase):
         for who in (self.admin, self.support, self.ro):
             res = who.client.get(self.url_extras)
             self.assertEqual(res.status_code, 200, who.role)
-            self.assertEqual(len(res.data["extras"]), 13)
+            self.assertEqual(len(res.data["extras"]), 12)
         body = {"code": "banner", "name_en": "Banner", "price_minor": 500, "kind": "feature"}
         self.assertEqual(self.support.client.post(self.url_extras, body, format="json").status_code, 403)
         self.assertEqual(self.ro.client.post(self.url_extras, body, format="json").status_code, 403)

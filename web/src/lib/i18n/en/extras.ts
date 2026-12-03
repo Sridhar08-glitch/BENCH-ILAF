@@ -7,7 +7,6 @@ export const extras = {
   "extras.unit.photos": "photos",
   "extras.unit.events": "events",
   "extras.unit.people": "people",
-  "extras.unit.domains": "domains",
   "extras.limitUpTo": "Up to {n} {unit}",
   "extras.limitPlus": "+{n} more {unit}",
   "extras.errRequired": "This card needs the extra \"{name}\". Add it from Manage extras.",
@@ -90,5 +89,4 @@ export const extras = {
   "extras.unitOne.photos": "photo",
   "extras.unitOne.events": "event",
   "extras.unitOne.people": "person",
-  "extras.unitOne.domains": "domain",
 };

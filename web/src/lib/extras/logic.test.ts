@@ -55,7 +55,7 @@ describe("the pay screen", () => {
 
 const ent = (over: Partial<Entitlements> = {}): Entitlements => ({
   card_id: "c1", mode: "purchase", paid: true, live: true, unlimited: false,
-  extras: { video: false, products: true, booking: false, gallery: false, event: false, team: false, page_styles: false, analytics: false, no_footer: false, domain: false },
+  extras: { video: false, products: true, booking: false, gallery: false, event: false, team: false, page_styles: false, analytics: false, no_footer: false },
   limits: { products: { limit: 5, used: 3, remaining: 2, pack: ex("products_pack", "limit_pack", 4000) }, photos: { limit: 12, used: 12, remaining: 0, pack: null } },
   paid_until: null, ...over,
 });

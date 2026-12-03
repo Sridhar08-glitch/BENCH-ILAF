@@ -7,7 +7,7 @@ import { useI18n } from "@/lib/i18n/client";
 
 const UNIT: Record<string, MessageKey> = {
   buttons: tk("extras.unit.buttons"), videos: tk("extras.unit.videos"), products: tk("extras.unit.products"), bookings: tk("extras.unit.bookings"),
-  photos: tk("extras.unit.photos"), events: tk("extras.unit.events"), people: tk("extras.unit.people"), domains: tk("extras.unit.domains"),
+  photos: tk("extras.unit.photos"), events: tk("extras.unit.events"), people: tk("extras.unit.people"),
 };
 
 /** The name of a unit ("products") in the screen's language; an unknown unit is shown as the API sent it. */
@@ -18,7 +18,7 @@ export function unitLabel(t: TFunction, unit: string): string {
 
 const ONE: Record<string, MessageKey> = {
   buttons: tk("extras.unitOne.buttons"), videos: tk("extras.unitOne.videos"), products: tk("extras.unitOne.products"), bookings: tk("extras.unitOne.bookings"),
-  photos: tk("extras.unitOne.photos"), events: tk("extras.unitOne.events"), people: tk("extras.unitOne.people"), domains: tk("extras.unitOne.domains"),
+  photos: tk("extras.unitOne.photos"), events: tk("extras.unitOne.events"), people: tk("extras.unitOne.people"),
 };
 
 /** The unit next to a number: singular for one ("1 video"), plural otherwise ("5 products"). */
