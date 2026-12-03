@@ -58,5 +58,9 @@ class Command(BaseCommand):
                 _, was_created = Plan.objects.get_or_create(code=data["code"], defaults=defaults)
             created += was_created
             updated += (not was_created) and options["reset"]
+        # The per-card plan and the extras catalogue (placeholder prices) come with the plans; edited prices are kept.
+        from billing import catalogue
+
+        catalogue.seed(reset=False)
         if options["verbosity"] > 0:
             self.stdout.write(f"Plans created: {created}, reset: {updated}")

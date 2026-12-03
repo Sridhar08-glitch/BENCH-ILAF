@@ -210,13 +210,18 @@ def customer_panel(t):
     return panel
 
 
+def _staff_detail(t):
+    """The ticket as the staff page needs it. Every answer that replaces the page's ticket (load, update, reply) must carry the same fields, or the page breaks."""
+    out = services.ticket_detail_json(t, staff=True)
+    out["customer"] = customer_panel(t)
+    out["agents"] = _agents_json()
+    return out
+
+
 class TicketDetailView(SupportView):
     def get(self, request, ticket_id):
         t = _ticket(ticket_id)
-        out = services.ticket_detail_json(t, staff=True)
-        out["customer"] = customer_panel(t)
-        out["agents"] = _agents_json()
-        return Response(out)
+        return Response(_staff_detail(t))
 
     def patch(self, request, ticket_id):
         t = _ticket(ticket_id)
@@ -257,7 +262,7 @@ class TicketDetailView(SupportView):
         for key, (old, new) in changes.items():
             audit(request, f"support.ticket.{key}", t, {"from": old, "to": new})
         t.refresh_from_db()
-        return Response(services.ticket_detail_json(t, staff=True))
+        return Response(_staff_detail(t))
 
 
 class ReplyView(SupportView):
@@ -294,7 +299,7 @@ class ReplyView(SupportView):
             if new_status in ("solved", "closed"):
                 run_after_response(services.notify_status, t.pk, new_status)
         t.refresh_from_db()
-        return Response(services.ticket_detail_json(t, staff=True), status=201)
+        return Response(_staff_detail(t), status=201)
 
 
 class AttachmentDownloadView(SupportView):

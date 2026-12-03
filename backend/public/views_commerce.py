@@ -11,7 +11,7 @@ from rest_framework import serializers
 from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.response import Response
 
-from cards import booking_mail, booking_slots, extras
+from cards import booking_mail, booking_slots, extras, product_details as details
 from cards.models import Booking, BookingSettings, Product
 from cards.slugs import resolve_card
 from workspaces.sharing import card_shares_with_company
@@ -46,13 +46,7 @@ def _body(request):
 
 # ---------------------------------------------------------------- products and orders
 def public_product_json(product, request):
-    return {
-        "id": str(product.id), "section_id": str(product.section_id) if product.section_id else None,
-        "title": product.title, "description": product.description, "price": order_services.money(product.price),
-        "currency": product.currency, "image_url": file_url(request, product.image), "badge": product.badge,
-        "meta": product.meta or {}, "order": product.order,
-        "sold_out": product.stock is not None and product.stock <= 0,
-    }
+    return details.public_product_json(product, request)
 
 
 def public_products(card, request):

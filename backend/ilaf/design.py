@@ -103,7 +103,7 @@ def uses_page_style(data):
     return (_whole(top) and top > 0) or (_whole(below) and below > PACK1_BELOW_COUNT)
 
 
-def require_page_styles(data, workspace):
+def require_page_styles(data, workspace, card=None):
     """A design write that uses a page style needs the switch on for this company (403 feature_unavailable) and a
     paid plan (403 plan_limit). Classic designs pass without any check, and stored designs are never re-checked."""
     if uses_page_style(data):
@@ -111,7 +111,12 @@ def require_page_styles(data, workspace):
         from staff.flags import require_flag
 
         require_flag("page_styles", workspace)
-        require_rich_pages(workspace)
+        if card is not None and workspace.kind == "personal":
+            from billing.entitlements import require_extra
+
+            require_extra(card, "page_styles")  # a personal card pays for page styles itself (an extra); the free trial has none
+        else:
+            require_rich_pages(workspace)
 
 
 # What the free plan (the 7-day trial) may pick: the first 50 faces, the first 50 below-card layouts and the first 50 opening
@@ -119,13 +124,18 @@ def require_page_styles(data, workspace):
 FREE_LIMITS = {"face": 50, "below": 50, "intro": 50}
 
 
-def require_free_limits(data, workspace):
+def require_free_limits(data, workspace, card=None):
     """A design write on a free personal workspace may only pick from the free set (403 plan_limit otherwise).
     Stored designs are never re-checked."""
     if not isinstance(data, dict):
         return
     from billing.services import is_free_plan
 
+    if card is not None and workspace.kind == "personal":
+        from billing.entitlements import card_is_paid
+
+        if card_is_paid(card):
+            return  # a card that is paid for (its own purchase or a plan) has every face
     if not is_free_plan(workspace):
         return
     over = [k for k, cap in FREE_LIMITS.items() if _whole(data.get(k)) and data[k] > cap]

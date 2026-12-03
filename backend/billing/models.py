@@ -85,6 +85,8 @@ class Payment(models.Model):
     # The Stripe invoice of a subscription payment, unique for the same reason (an invoice event may arrive twice).
     stripe_invoice_id = models.CharField(max_length=255, unique=True, null=True, blank=True)
     source = models.CharField(max_length=10, choices=SOURCES, default="stripe")
+    # Set when the payment is for one card (a card purchase, a renewal of it, or an extra added in the middle of a period).
+    card_purchase = models.ForeignKey("CardPurchase", null=True, blank=True, on_delete=models.SET_NULL, related_name="payments")
     period_start = models.DateTimeField()
     period_end = models.DateTimeField()
     paid_at = models.DateTimeField()
@@ -140,3 +142,99 @@ class EnterpriseRequest(models.Model):
 
     def __str__(self):
         return f"{self.workspace_id} {self.status}"
+
+
+# ---------------------------------------------------------------- per-card purchases and extras
+class Extra(models.Model):
+    """One sellable item of the catalogue (the base card, a section, a limit pack or a feature). Staff edit the price and the
+    limit in the staff Catalogue page; seed_extras only creates the temporary placeholder set. Extras are bought per card by
+    PERSONAL workspaces; company and Enterprise cards get everything included in their plan price."""
+
+    KINDS = [("base", "base"), ("section", "section"), ("limit_pack", "limit_pack"), ("feature", "feature")]
+    INTERVALS = [("year", "year"), ("one_time", "one_time")]
+    APPLIES_TO = [("personal", "personal")]  # company and Enterprise cards have every extra included, nothing is sold to them
+
+    code = models.SlugField(primary_key=True, max_length=40)
+    name_en = models.CharField(max_length=80)
+    name_ar = models.CharField(max_length=80, blank=True, default="")
+    description_en = models.CharField(max_length=200, blank=True, default="")
+    description_ar = models.CharField(max_length=200, blank=True, default="")
+    kind = models.CharField(max_length=12, choices=KINDS, default="section")
+    price_minor = models.PositiveIntegerField(help_text="Per card and per year, in minor units (dirhams for QAR).")
+    currency = models.CharField(max_length=3, default="QAR")
+    interval = models.CharField(max_length=10, choices=INTERVALS, default="year")
+    limit_value = models.PositiveIntegerField(null=True, blank=True, help_text="Empty = no number (all / not applicable).")
+    limit_unit = models.CharField(max_length=20, blank=True, default="", help_text="buttons, videos, products, bookings, photos, events, people, ...")
+    applies_to = models.CharField(max_length=10, choices=APPLIES_TO, default="personal")
+    active = models.BooleanField(default=True)
+    sort_order = models.PositiveIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["sort_order", "code"]
+
+    def __str__(self):
+        return self.code
+
+
+class CardPurchase(models.Model):
+    """One card bought on its own: the base price, the period it is paid for and its own renewal date. The price is a snapshot
+    taken when the card was bought or last renewed, so a later change in the catalogue only applies from the next renewal."""
+
+    STATUSES = [("pending", "pending"), ("active", "active"), ("expired", "expired"), ("cancelled", "cancelled")]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, related_name="card_purchases")
+    # The invoices stay when the card is deleted (card_name keeps what it was called).
+    card = models.OneToOneField("cards.Card", null=True, blank=True, on_delete=models.SET_NULL, related_name="purchase")
+    card_name = models.CharField(max_length=120, blank=True, default="")
+    status = models.CharField(max_length=10, choices=STATUSES, default="pending")
+    price_minor = models.PositiveIntegerField(help_text="Base card price snapshot, per period.")
+    currency = models.CharField(max_length=3, default="QAR")
+    interval = models.CharField(max_length=5, default="year")
+    started_at = models.DateTimeField(null=True, blank=True)
+    paid_until = models.DateTimeField(null=True, blank=True)
+    stripe_customer_id = models.CharField(max_length=64, blank=True, default="")
+    stripe_subscription_id = models.CharField(max_length=64, blank=True, default="", db_index=True)
+    stripe_item_id = models.CharField(max_length=64, blank=True, default="")  # the base card line of the subscription
+    auto_renew = models.BooleanField(default=False)
+    cancel_at_period_end = models.BooleanField(default=False)
+    payment_failed_at = models.DateTimeField(null=True, blank=True)
+    failed_invoice_id = models.CharField(max_length=64, blank=True, default="")
+    # Money owed back to the customer (an extra removed in the middle of a period); taken off the next renewal.
+    credit_minor = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.card_name or self.card_id} until {self.paid_until}"
+
+
+class CardExtra(models.Model):
+    """An extra on one card. `price_minor` is the unit price taken when it was added or at the last renewal. `started_at` is empty
+    while the purchase waits for payment. `ends_at` empty means "as long as the card purchase is paid for" (it renews with it); a
+    date means it stops then (a removed extra, or a free extra granted to a customer who paid before extras existed)."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    purchase = models.ForeignKey(CardPurchase, on_delete=models.CASCADE, related_name="extras")
+    extra = models.ForeignKey(Extra, on_delete=models.PROTECT, related_name="card_extras")
+    quantity = models.PositiveIntegerField(default=1)
+    price_minor = models.PositiveIntegerField()
+    currency = models.CharField(max_length=3, default="QAR")
+    started_at = models.DateTimeField(null=True, blank=True)
+    ends_at = models.DateTimeField(null=True, blank=True)
+    # Free grant (a customer who paid before extras existed): not charged at renewal and not counted in revenue.
+    complimentary = models.BooleanField(default=False)
+    # Credit worked out when the extra was removed in the middle of a period (applied to the next renewal).
+    credit_minor = models.PositiveIntegerField(default=0)
+    stripe_item_id = models.CharField(max_length=64, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return f"{self.extra_id} x{self.quantity}"

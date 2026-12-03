@@ -10,18 +10,22 @@ from .i18n import DEFAULT_LANGUAGE, request_language, translate_message
 class ApiError(exceptions.APIException):
     """An error with an explicit machine code, HTTP status and plain-English message."""
 
-    def __init__(self, code, message, status_code=400, fields=None):
+    def __init__(self, code, message, status_code=400, fields=None, data=None):
         super().__init__(message)
         self.code = code
         self.message = message
         self.status_code = status_code
         self.fields = fields
+        # Machine-readable extras for the web app (for example the extra to buy), sent as error.data.
+        self.data = data
 
 
-def error_body(code, message, fields=None):
+def error_body(code, message, fields=None, data=None):
     body = {"code": code, "message": message}
     if fields:
         body["fields"] = fields
+    if data:
+        body["data"] = data
     return {"error": body}
 
 
@@ -54,7 +58,7 @@ def validation_error(fields, message=None):
 
 def api_exception_handler(exc, context):
     if isinstance(exc, ApiError):
-        response = Response(error_body(exc.code, exc.message, exc.fields), status=exc.status_code)
+        response = Response(error_body(exc.code, exc.message, exc.fields, getattr(exc, "data", None)), status=exc.status_code)
         if getattr(exc, "retry_after", None):
             response["Retry-After"] = str(exc.retry_after)
     elif isinstance(exc, exceptions.ValidationError):

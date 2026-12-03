@@ -22,6 +22,7 @@ MAX_SECTIONS = 8
 MAX_PRODUCT_SECTIONS = 3
 MAX_TEAM_CARDS = 12
 MAX_GALLERY_IMAGES = 9
+MAX_METERED_GALLERY_IMAGES = 60  # the ceiling for a personal card that bought a bigger gallery
 MAX_TITLE = 80
 PRODUCT_LAYOUTS = ("grid", "carousel", "menu", "listings")
 DEFAULT_TIMEZONE = "Asia/Qatar"
@@ -312,14 +313,9 @@ def _products(section, request):
         rows = Product.objects.filter(card_id=section.card_id, on=True).filter(
             Q(section_id=section.id) | Q(section_id__isnull=True)
         ).order_by("order")
-        return [
-            {
-                "id": str(p.id), "title": p.title, "description": p.description, "price": str(p.price),
-                "currency": p.currency, "image_url": file_url(request, p.image), "badge": p.badge,
-                "meta": p.meta, "stock": p.stock,
-            }
-            for p in rows
-        ]
+        from .product_details import public_product_json
+
+        return [public_product_json(p, request) for p in rows]
     except (FieldError, AttributeError):
         return []
 

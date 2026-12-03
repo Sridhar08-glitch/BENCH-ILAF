@@ -23,7 +23,8 @@ from .services import (
 
 log = logging.getLogger(__name__)
 
-LEGACY_PLAN_CODES = ("business",)  # merged into Company; kept for customers who already have it
+LEGACY_PLAN_CODES = ("business", "personal")  # no longer sold: personal cards are bought one by one (billing/purchases.py); kept for current customers
+PER_CARD_PLAN_CODE = "card"  # the workspace plan that carries per-card purchases; never sold as a plan
 
 
 def plan_json(plan):
@@ -40,8 +41,10 @@ def plan_json(plan):
         "features": plan.features or [],
         # The free trial plan and the retired Business plan are never sold to new customers; Enterprise has no price
         # (by_quote): the company asks and staff set the seats and the price for that customer.
-        "purchasable": plan.price_minor > 0 and plan.code not in LEGACY_PLAN_CODES and plan.code != ENTERPRISE_PLAN_CODE,
+        "purchasable": plan.price_minor > 0 and plan.code not in LEGACY_PLAN_CODES and plan.code not in (ENTERPRISE_PLAN_CODE, PER_CARD_PLAN_CODE),
         "by_quote": plan.code == ENTERPRISE_PLAN_CODE,
+        "legacy": plan.code in LEGACY_PLAN_CODES,
+        "per_card": plan.code == PER_CARD_PLAN_CODE,
     }
 
 
@@ -56,6 +59,14 @@ class PlansView(APIView):
 class CheckoutSerializer(serializers.Serializer):
     plan_code = serializers.CharField()
     seats = serializers.IntegerField(required=False, min_value=1, max_value=10000)
+
+
+def has_plan_history(workspace, plan):
+    """A current (or past) customer of a plan that is no longer sold may renew it; nobody else can buy it."""
+    if getattr(settings, "LEGACY_PLANS_SELLABLE", False):
+        return True
+    sub = get_subscription(workspace)
+    return (sub is not None and sub.plan_id == plan.code) or Payment.objects.filter(workspace=workspace, plan=plan).exists()
 
 
 def refuse_if_renewing(workspace):
@@ -81,6 +92,8 @@ class CheckoutView(APIView):
             raise validation_error({"plan_code": [f"This plan is for {plan.kind} workspaces."]})
         if plan.code == ENTERPRISE_PLAN_CODE:
             raise validation_error({"plan_code": ["Enterprise is by quote. Ask us for a quote from the billing page."]})
+        if plan.code == PER_CARD_PLAN_CODE or (plan.code in LEGACY_PLAN_CODES and not has_plan_history(workspace, plan)):
+            raise validation_error({"plan_code": ["This plan is no longer sold. Add a card with the extras you need instead."]})
         seats = seats_for(plan, ser.validated_data.get("seats"))
         if plan.per_seat and seats < seats_used(workspace):
             raise validation_error(
@@ -105,7 +118,9 @@ class SubscriptionView(APIView):
 class InvoicesView(APIView):
     def get(self, request, workspace_id):
         workspace, _ = get_workspace_and_member(request.user, workspace_id, MANAGER_ROLES)
-        payments = Payment.objects.filter(workspace=workspace).order_by("-paid_at")
+        payments = Payment.objects.filter(workspace=workspace).select_related("card_purchase").order_by("-paid_at")
+        if request.query_params.get("card_id"):
+            payments = payments.filter(card_purchase__card_id=request.query_params["card_id"])
         return Response([
             {
                 "id": str(p.id),
@@ -114,6 +129,9 @@ class InvoicesView(APIView):
                 "currency": p.currency,
                 "plan_code": p.plan_id,
                 "paid_at": iso(p.paid_at),
+                "card_purchase_id": str(p.card_purchase_id) if p.card_purchase_id else None,
+                "card_id": str(p.card_purchase.card_id) if p.card_purchase_id and p.card_purchase.card_id else None,
+                "card_name": (p.card_purchase.card.name if p.card_purchase.card_id else p.card_purchase.card_name) if p.card_purchase_id else None,
             }
             for p in payments
         ])

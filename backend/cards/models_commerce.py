@@ -47,6 +47,14 @@ class Product(models.Model):
     order = models.PositiveIntegerField(default=0)
     # Null means unlimited; a number is reduced by every order and the item sells out at zero.
     stock = models.PositiveIntegerField(null=True, blank=True)
+    # The details popup: a long text, the choices (colour, size, text) with their own price change and stock, the allowed
+    # quantity per order and an optional stock-keeping code. The pictures are ProductImage rows (the first one is the cover).
+    long_description = models.TextField(blank=True, default="")
+    # [{"name", "type": "colour|size|text", "values": [{"label", "hex"?, "price_delta", "stock", "image_id"}]}], checked in cards.product_details.
+    options = models.JSONField(default=list, blank=True)
+    min_qty = models.PositiveSmallIntegerField(default=1)
+    max_qty = models.PositiveSmallIntegerField(null=True, blank=True)
+    sku = models.CharField(max_length=40, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -56,6 +64,19 @@ class Product(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class ProductImage(models.Model):
+    """One picture of a product (up to six). The one with the lowest order is the cover."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="images")
+    image = models.ImageField(upload_to="products/")
+    order = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["order", "created_at"]
 
 
 def default_weekly():

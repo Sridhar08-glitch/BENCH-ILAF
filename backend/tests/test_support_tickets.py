@@ -94,6 +94,19 @@ class CustomerFlowTests(SupportTestCase):
         self.assertEqual(self.alice.client.get(API + "staff/support/tickets").status_code, 404)
         self.assertEqual(APIClient().get(API + "staff/support/tickets").status_code, 401)
 
+    def test_staff_replies_and_updates_carry_the_same_fields_as_the_ticket_page(self):
+        """The staff page replaces its ticket with the answer to a reply or an update; without agents and customer it crashed after every reply."""
+        t = self.new_ticket()
+        loaded = self.agent.client.get(self.staff_url(t["id"], "")).data
+        replied = self.agent.client.post(self.staff_url(t["id"], "/reply"), {"body": "On it."}, format="json")
+        self.assertEqual(replied.status_code, 201)
+        updated = self.agent.client.patch(self.staff_url(t["id"], ""), {"priority": "high"}, format="json")
+        self.assertEqual(updated.status_code, 200)
+        for answer in (replied.data, updated.data):
+            self.assertIn("agents", answer)
+            self.assertIn("customer", answer)
+            self.assertEqual(set(loaded.keys()), set(answer.keys()))
+
     def test_reply_unread_seen_and_internal_notes(self):
         t = self.new_ticket()
         res = self.agent.client.post(self.staff_url(t["id"], "/reply"), {"body": "Please try the latest version."}, format="json")

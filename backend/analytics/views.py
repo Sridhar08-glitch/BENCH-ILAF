@@ -54,6 +54,29 @@ def scoped_cards(request, workspace_id):
     return workspace, member, cards
 
 
+def full_analytics(workspace, cards):
+    """The detailed analytics (sources, places, devices, hours, buttons, links) belong to the Full analytics extra on a personal
+    card. A company has them in its plan. With several cards in view, one card with the extra is enough."""
+    if workspace.kind != "personal":
+        return True
+    from billing.entitlements import card_allows
+
+    return any(card_allows(card, "analytics") for card in cards)
+
+
+def require_full_analytics(workspace, cards):
+    if full_analytics(workspace, cards):
+        return
+    from billing.entitlements import extra_json
+    from billing.models import Extra
+
+    extra = Extra.objects.filter(code="analytics").first()
+    raise ApiError(
+        "extra_required", "This card needs an extra to use this. Add it from Manage extras.", 402,
+        data={"extra": "analytics", **(extra_json(extra) if extra else {})},
+    )
+
+
 def period_json(window, group=None):
     data = {
         "from": window.start_date.isoformat(), "to": window.end_date.isoformat(), "days": window.days,
@@ -68,7 +91,8 @@ class AnalyticsView(APIView):
     """The overview. `days=` or `from=&to=`, `group=day|week|month`, `tz=`, `card_id=` (see the contract)."""
 
     def get(self, request, workspace_id):
-        _, member, cards = scoped_cards(request, workspace_id)
+        workspace, member, cards = scoped_cards(request, workspace_id)
+        full = full_analytics(workspace, cards)
         window = periods.parse_window(request.query_params)
         group = periods.parse_group(request.query_params, window)
         lead_cards = lead_cards_of(member, cards)
@@ -113,21 +137,22 @@ class AnalyticsView(APIView):
 
         return Response({
             "period": period_json(window, group),
+            "full": full,
             "totals": _totals(events, leads),
             "prev_totals": _totals(prev_events, prev_leads),
             "series": series,
-            "sources": [{"key": key, "count": source_counts[key]} for key in SOURCES],
+            "sources": [{"key": key, "count": source_counts[key]} for key in SOURCES] if full else [],
             "locations": [
                 {"country": r["country"], "count": r["n"]}
                 for r in views.values("country").annotate(n=event_count()).order_by("-n")[:20]
-            ],
-            "devices": [{"key": key, "count": count} for key, count in device_counts.items()],
-            "hours": hours,
+            ] if full else [],
+            "devices": [{"key": key, "count": count} for key, count in device_counts.items()] if full else [],
+            "hours": hours if full else [0] * 24,
             "top_buttons": [
                 {"kind": r["kind"], "count": r["n"]}
                 for r in events.filter(type="link_click").exclude(kind="").values("kind")
                 .annotate(n=event_count()).order_by("-n")[:10]
-            ],
+            ] if full else [],
             "cards": card_rows,
         })
 
@@ -166,7 +191,8 @@ class DepartmentsView(APIView):
 
 class LinksView(APIView):
     def get(self, request, workspace_id):
-        _, _, cards = scoped_cards(request, workspace_id)
+        workspace, _, cards = scoped_cards(request, workspace_id)
+        require_full_analytics(workspace, cards)
         window = periods.parse_window(request.query_params)
         rows, total = breakdowns.link_rows(cards, window)
         prev_total = sum(r["prev_clicks"] for r in rows)
@@ -175,7 +201,8 @@ class LinksView(APIView):
 
 class SourcesView(APIView):
     def get(self, request, workspace_id):
-        _, member, cards = scoped_cards(request, workspace_id)
+        workspace, member, cards = scoped_cards(request, workspace_id)
+        require_full_analytics(workspace, cards)
         window = periods.parse_window(request.query_params)
         group = periods.parse_group(request.query_params, window)
         lead_cards = lead_cards_of(member, cards)

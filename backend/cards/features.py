@@ -31,6 +31,18 @@ def require_rich_pages(workspace):
         raise ApiError("plan_limit", "Page styles and rich content are part of the paid plans. Upgrade to use them.", 403)
 
 
+def require_rich_card(card):
+    """A write to a card's rich content (sections, products, booking, video, gallery): the page-styles switch must be on, and the
+    card must be paid for. A personal card is paid by its own purchase (or a legacy plan); a company card by the company plan.
+    Which extra the write needs is checked separately (billing.entitlements.require_extra)."""
+    from billing.entitlements import card_is_paid
+    from staff.flags import require_flag
+
+    require_flag("page_styles", card.workspace)
+    if not card_is_paid(card):
+        raise ApiError("plan_limit", "Page styles and rich content are part of the paid plans. Upgrade to use them.", 403)
+
+
 def default_features():
     return {
         "exchange": {

@@ -12,7 +12,7 @@ from rest_framework.views import APIView
 
 from accounts.models import User
 from accounts.services import check_login_password, domain_allowed, tokens_for
-from billing.services import enterprise_allowed, is_live, require_enterprise
+from billing.services import enterprise_allowed, is_live, require_company_plan, require_enterprise
 from cards.models import Card
 from ilaf.branding import merge_branding, normalize_branding
 from designs.services import custom_face_checker
@@ -196,6 +196,7 @@ class WorkspaceDetailView(APIView):
                 raise validation_error({"country": ["The country is only available on company workspaces."]})
             ws.country = data["country"] or None
         if "brand" in data:
+            require_company_plan(ws)
             brand = dict(ws.brand or default_brand())
             incoming = data["brand"]
             self._apply_directory(ws, member, incoming)

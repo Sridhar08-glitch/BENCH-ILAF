@@ -95,6 +95,13 @@ def _sub_live(sub, now=None):
     return now <= sub.ends_at + grace_for(sub)
 
 
+def require_company_plan(workspace):
+    """The company payment gate: creating a company is free, but creating a card or saving the brand needs a live plan
+    (402 subscription_required). Billing, Enterprise requests, checkout and the team stay open. Personal workspaces are unchanged."""
+    if workspace.kind == "company" and not is_live(workspace):
+        raise ApiError("subscription_required", "Choose a plan to create cards and set up your brand.", 402)
+
+
 def seats_used(workspace):
     return workspace.members.count()
 

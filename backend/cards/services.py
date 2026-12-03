@@ -8,7 +8,8 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, Max, Q
 from rest_framework.exceptions import ValidationError
 
-from billing.services import get_subscription, is_live
+from billing import entitlements
+from billing.services import get_subscription, is_live, require_company_plan
 from designs.services import custom_face_checker, resolve_design
 from ilaf.branding import has_palette
 from ilaf.design import (
@@ -170,13 +171,15 @@ def check_can_create(workspace, member):
     and publishing is what needs a live plan (PublishView, publish_card)."""
     live = is_live(workspace)
     if workspace.kind == "company":
+        require_company_plan(workspace)
         # One card per seat: a member who already has a card cannot make another.
         if member.cards.exists():
             raise ApiError("plan_limit", "Each team member can have one card.", 403)
     else:
         sub = get_subscription(workspace)
-        limit = sub.plan.max_cards if live and sub is not None else 1
-        if workspace.cards.count() >= limit:
+        # A card bought on its own (billing/purchases.py) never counts against the limit of the free first card or of an old plan.
+        limit = sub.plan.max_cards if live and sub is not None and sub.plan_id != "card" else 1
+        if workspace.cards.filter(purchase__isnull=True).count() >= limit:
             raise ApiError(
                 "plan_limit",
                 f"Your plan allows {limit} card(s). Upgrade to add more.",
@@ -279,9 +282,11 @@ def apply_card_data(card, data, role="owner", member=None, enforce=False, creati
         incoming = data["design"]
         if is_design_locked(card.workspace) and role != "owner":
             incoming = {k: v for k, v in incoming.items() if k not in LOCKED_KEYS}
-        require_free_limits(incoming, card.workspace)
+        require_free_limits(incoming, card.workspace, card)
         require_pack2_face(incoming, card.workspace)
-        require_page_styles(incoming, card.workspace)
+        require_page_styles(incoming, card.workspace, card)
+        if incoming.get("foot") is False and card.workspace.kind == "personal":
+            entitlements.require_extra(card, "no_footer")
         try:
             card.design = validate_design(
                 incoming, base=card.design, company_colour_ok=has_palette(card.workspace),
@@ -297,6 +302,7 @@ def apply_card_data(card, data, role="owner", member=None, enforce=False, creati
     except IntegrityError:
         raise ApiError("slug_taken", "This address is already taken.", 409)
     if "items" in data:
+        entitlements.require_capacity(card, "buttons", adding=len(data["items"]), current=0)
         check_download_items(card, data["items"])
         replace_items(card, data["items"])
     return card

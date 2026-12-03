@@ -48,21 +48,21 @@ class PlanTests(ApiTestCase):
         res = APIClient().get(API + "plans")
         self.assertEqual(res.status_code, 200)
         codes = {p["code"]: p for p in res.data}
-        self.assertEqual(set(codes), {"free", "personal", "business", "company", "enterprise"})
+        self.assertEqual(set(codes), {"free", "personal", "business", "company", "enterprise", "card"})
         self.assertEqual(codes["personal"]["price_minor"], 4900)
         self.assertEqual(codes["business"]["max_cards"], 5)
         self.assertTrue(codes["company"]["per_seat"])
         self.assertEqual(codes["company"]["min_seats"], 5)
         self.assertEqual(
             set(codes["personal"]),
-            {"code", "name", "kind", "interval", "price_minor", "currency", "max_cards", "per_seat", "min_seats", "features", "purchasable", "by_quote"},
+            {"code", "name", "kind", "interval", "price_minor", "currency", "max_cards", "per_seat", "min_seats", "features", "purchasable", "by_quote", "legacy", "per_card"},
         )
         # Enterprise has no price: it is asked for, not bought.
         self.assertEqual(codes["enterprise"]["price_minor"], 0)
         self.assertFalse(codes["enterprise"]["purchasable"])
         self.assertTrue(codes["enterprise"]["by_quote"])
         self.assertEqual(codes["enterprise"]["kind"], "company")
-        self.assertTrue(codes["personal"]["purchasable"])
+        self.assertFalse(codes["personal"]["purchasable"])  # no longer sold to new buyers
         self.assertFalse(codes["personal"]["by_quote"])
 
     def test_seed_plans_does_not_overwrite_edited_prices(self):

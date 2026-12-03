@@ -12,7 +12,7 @@ from rest_framework.views import APIView
 from analytics.models import Event
 from designs.services import public_custom_face
 from workspaces.services import brand_public_json
-from billing.services import is_live
+from billing.entitlements import card_allows, card_is_live
 from ilaf.branding import normalize_branding
 from cards.features import exchange_settings, public_features
 from cards.sections import public_sections
@@ -44,7 +44,7 @@ def card_state(card):
         return "suspended"
     if card.workspace.suspended_at is not None:
         return "paused"
-    if not is_live(card.workspace):
+    if not card_is_live(card):
         return "paused"
     return "live"
 
@@ -110,6 +110,8 @@ class PublicCardView(PublicBase):
         if is_company:
             brand = brand_public_json(ws, request, company_name)
         footer = bool(design.get("foot")) and (bool(ws.brand.get("show_footer", True)) if is_company else True)
+        if not is_company and not footer and not card_allows(card, "no_footer"):
+            footer = True  # taking the footer off is an extra: a card without it always shows the footer
         photo = file_url(request, card.photo)
         description = " at ".join(p for p in (card.title, card.company) if p) or settings.PRODUCT_NAME
         items = [

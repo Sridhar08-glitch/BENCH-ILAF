@@ -44,7 +44,9 @@ def publish_card(request, card, actor, extra=None):
     if card.status == "published":
         refuse("This card is already published.", "validation_error", 400)
     ensure_trial(card.workspace)
-    if not is_live(card.workspace):
+    from billing.entitlements import card_is_live
+
+    if not card_is_live(card):
         refuse("An active plan is required to publish.", "subscription_required", 402)
     if not card.name:
         refuse("Add a name before publishing.", "validation_error", 400)

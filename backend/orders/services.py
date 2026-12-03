@@ -20,7 +20,7 @@ from leads import services as lead_services
 from .models import Order, new_number
 
 MAX_LINES = 30
-MAX_QTY = 99
+MAX_QTY = 999
 EMAIL_OK = serializers.EmailField()
 PAYMENT_METHODS = tuple(k for k, _ in Order.PAYMENT_METHODS)
 PAYMENT_LABELS = {"cod": "Cash on delivery", "whatsapp": "Pay via WhatsApp", "card_later": "Pay by card later"}
@@ -75,8 +75,18 @@ def clean_customer(data):
     }
 
 
+def _clean_choice(raw):
+    """The options a buyer chose for one line: {group name: value label}. Empty when the product has no options."""
+    if raw in (None, {}):
+        return {}
+    if not isinstance(raw, dict) or len(raw) > 3 or not all(isinstance(k, str) and isinstance(v, str) for k, v in raw.items()):
+        raise validation_error({"items": ["Each item needs a product and a quantity."]})
+    return {k.strip(): v.strip() for k, v in raw.items()}
+
+
 def clean_lines(data):
-    """[{product_id, qty}] -> [(product_id, qty)] with the obvious mistakes refused."""
+    """[{product_id, qty, options?}] -> [(product_id, qty, options)] with the obvious mistakes refused. The same product with the
+    same choices on two lines is one line; the same product with other choices stays a line of its own."""
     raw = data.get("items")
     if not isinstance(raw, list) or not raw:
         raise validation_error({"items": ["Add something to the cart first."]})
@@ -93,43 +103,90 @@ def clean_lines(data):
             product_id = str(uuid.UUID(str(entry.get("product_id") or "")))
         except ValueError:
             raise validation_error({"items": ["Each item needs a product and a quantity."]})
-        lines[product_id] = lines.get(product_id, 0) + qty
-    return list(lines.items())
+        choice = _clean_choice(entry.get("options"))
+        key = (product_id, tuple(sorted(choice.items())))
+        lines[key] = lines.get(key, 0) + qty
+    return [(pid, qty, dict(choice)) for (pid, choice), qty in lines.items()]
 
 
 def _products_for(card, lines):
-    ids = [pid for pid, _ in lines]
+    ids = [pid for pid, _, _ in lines]
     return {str(p.id): p for p in Product.objects.select_for_update().filter(card=card, pk__in=ids)}
+
+
+def resolve_choice(product, choice):
+    """The (group, value) pairs a buyer chose, checked against the product: one value of every group, nothing else."""
+    groups = product.options or []
+    if not groups:
+        if choice:
+            raise validation_error({"items": ["That choice is not available for this item."]})
+        return []
+    if set(choice) != {g["name"] for g in groups}:
+        raise validation_error({"items": ["Choose one value of every option."]})
+    picked = []
+    for group in groups:
+        value = next((v for v in group["values"] if v["label"] == choice[group["name"]]), None)
+        if value is None:
+            raise validation_error({"items": ["That choice is not available for this item."]})
+        picked.append((group, value))
+    return picked
 
 
 def place_order(card, data, request=None, lang="en"):
     """Check the cart against the card's products, take stock, and save the order with a fresh number.
-    Everything runs in one transaction with the products locked, so two buyers cannot take the last item twice."""
+    Everything runs in one transaction with the products locked, so two buyers cannot take the last item twice.
+
+    A line may carry the chosen options ({"Colour": "Red"}). Its unit price is the product price plus the price change of each
+    chosen value; stock goes down on each chosen value that has its own stock, else on the product. A one-line cart is the
+    "Buy now" order."""
     customer = clean_customer(data)
     lines = clean_lines(data)
     with transaction.atomic():
         products = _products_for(card, lines)
         items, currencies, subtotal = [], set(), Decimal("0")
-        for product_id, qty in lines:
+        stock_left = {pid: p.stock for pid, p in products.items()}
+        touched = set()
+        for product_id, qty, choice in lines:
             product = products.get(product_id)
             if product is None or not product.on:
                 raise validation_error({"items": ["One of the items is no longer available. Please refresh the page."]})
-            if product.stock is not None and product.stock < qty:
-                raise validation_error({"items": [f"Only {product.stock} of {product.title} left."]})
+            if qty < product.min_qty:
+                raise validation_error({"items": ["The quantity is below the least allowed for this item."]})
+            if product.max_qty and qty > product.max_qty:
+                raise validation_error({"items": ["The quantity is above the most allowed for this item."]})
+            picked = resolve_choice(product, choice)
+            own = [v for _, v in picked if v.get("stock") is not None]
+            if own:
+                for value in own:
+                    if value["stock"] < qty:
+                        raise validation_error({"items": [f"Only {value['stock']} of {product.title} left."]})
+            elif stock_left[product_id] is not None and stock_left[product_id] < qty:
+                raise validation_error({"items": [f"Only {stock_left[product_id]} of {product.title} left."]})
             currencies.add(product.currency)
-            unit = Decimal(product.price)
+            unit = Decimal(product.price) + sum((Decimal(v["price_delta"]) for _, v in picked), Decimal("0"))
             subtotal += unit * qty
-            items.append({
+            line = {
                 "product_id": str(product.id), "title": product.title, "unit_price": money(unit),
                 "currency": product.currency, "qty": qty,
-            })
+            }
+            if picked:
+                line["options"] = {g["name"]: v["label"] for g, v in picked}
+            if product.sku:
+                line["sku"] = product.sku
+            items.append(line)
+            if own:
+                for value in own:
+                    value["stock"] -= qty
+                touched.add(product_id)
+            elif stock_left[product_id] is not None:
+                stock_left[product_id] -= qty
+                touched.add(product_id)
         if len(currencies) > 1:
             raise validation_error({"items": ["Items in different currencies cannot be ordered together."]})
-        for product_id, qty in lines:
+        for product_id in touched:
             product = products[product_id]
-            if product.stock is not None:
-                product.stock -= qty
-                product.save(update_fields=["stock", "updated_at"])
+            product.stock = stock_left[product_id]
+            product.save(update_fields=["stock", "options", "updated_at"])
         order = None
         for _ in range(8):
             try:
@@ -150,7 +207,10 @@ def place_order(card, data, request=None, lang="en"):
 
 
 def summary_lines(order):
-    return [f"{line['qty']} x {line['title']}" for line in order.items]
+    return [
+        f"{line['qty']} x {line['title']}" + (f" ({', '.join(line['options'].values())})" if line.get("options") else "")
+        for line in order.items
+    ]
 
 
 def _lead_for(card, order, data):

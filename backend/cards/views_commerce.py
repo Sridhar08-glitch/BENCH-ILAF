@@ -5,6 +5,9 @@ Every write here is a rich-page feature, so it needs the page-styles switch and 
 import uuid
 from decimal import Decimal, InvalidOperation
 
+from django.core.files.storage import default_storage
+from django.db import transaction
+
 from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -15,8 +18,10 @@ from ilaf.utils import clean_line, clean_multiline, file_url, iso
 from staff.flags import require_flag
 from workspaces.access import MANAGER_ROLES, card_for_user
 
-from . import booking_slots, extras
-from .models import BookingSettings, Product
+from billing import entitlements
+
+from . import booking_slots, extras, product_details as details
+from .models import BookingSettings, Product, ProductImage
 from .models_commerce import MAX_PRODUCTS_PER_CARD, default_currency
 
 MAX_PRICE = Decimal("99999999.99")
@@ -55,7 +60,9 @@ def _card_for_write(request, card_id):
     card, member = card_for_user(request.user, card_id)
     if card.status == "suspended" and member.role not in MANAGER_ROLES:
         raise ApiError("forbidden", "This card is suspended.", 403)
-    require_rich_pages(card.workspace)
+    from .features import require_rich_card
+
+    require_rich_card(card)
     return card, member
 
 
@@ -72,7 +79,13 @@ def product_json(product, request):
         "description": product.description,
         "price": money(product.price),
         "currency": product.currency,
-        "image_url": file_url(request, product.image),
+        "image_url": details.cover_url(product, request),
+        "images": details.images_json(product, request),
+        "long_description": product.long_description,
+        "options": product.options or [],
+        "min_qty": product.min_qty,
+        "max_qty": product.max_qty,
+        "sku": product.sku,
         "badge": product.badge,
         "meta": product.meta or {},
         "on": product.on,
@@ -113,7 +126,7 @@ def _section_ok(card, section_id):
     return CardSection.objects.filter(pk=section_id, card=card, kind="products").exists()
 
 
-def clean_product(data, card, creating):
+def clean_product(data, card, creating, product=None):
     """Validate a product body. On create, missing fields take their defaults; on update only sent keys change."""
     if not isinstance(data, dict):
         raise validation_error({"non_field_errors": ["Send the product as an object."]})
@@ -202,6 +215,19 @@ def clean_product(data, card, creating):
                 out["section_id"] = section_id
     if "image" in data and data["image"] is None:
         out["image"] = None
+    if creating or "long_description" in data:
+        out["long_description"] = details.clean_long_description(data.get("long_description"), errors)
+    if creating or "sku" in data:
+        out["sku"] = details.clean_sku(data.get("sku"), errors)
+    if creating or "min_qty" in data or "max_qty" in data:
+        lo, hi = details.clean_quantities(data, errors, product.min_qty if product else 1, product.max_qty if product else None)
+        if "min_qty" in data or creating:
+            out["min_qty"] = lo
+        if "max_qty" in data or creating:
+            out["max_qty"] = hi
+    if "options" in data:
+        image_ids = {str(i.id) for i in product.images.all()} if product else set()
+        out["options"] = details.clean_options(data.get("options"), image_ids, errors, previous=product.options if product else None)
     if errors:
         raise validation_error(errors)
     return out
@@ -222,6 +248,8 @@ class ProductsView(APIView):
     def post(self, request, card_id):
         card, _ = _card_for_write(request, card_id)
         extras.check_allowed(card, "products")
+        entitlements.require_extra(card, "products")
+        entitlements.require_capacity(card, "products")
         if card.products.count() >= MAX_PRODUCTS_PER_CARD:
             raise validation_error({"products": [f"A card can hold up to {MAX_PRODUCTS_PER_CARD} items. Remove one first."]})
         values = clean_product(request.data, card, creating=True)
@@ -237,38 +265,135 @@ class ProductDetailView(APIView):
     def patch(self, request, card_id, product_id):
         card, _ = _card_for_write(request, card_id)
         product = _product(card, product_id)
-        values = clean_product(request.data, card, creating=False)
+        values = clean_product(request.data, card, creating=False, product=product)
         remove_image = "image" in values and values.pop("image") is None
         for name, value in values.items():
             setattr(product, name, value)
-        if remove_image and product.image:
-            old = product.image.name
-            product.image = None
-            product.image.storage.delete(old)
+        if remove_image:
+            cover = product.images.first()
+            if cover is not None:
+                _delete_image(cover)
+                details.renumber(product)
+            elif product.image:
+                old = product.image.name
+                product.image = None
+                product.image.storage.delete(old)
         product.save()
         return Response(product_json(product, request))
 
     def delete(self, request, card_id, product_id):
         card, _ = _card_for_write(request, card_id)
         product = _product(card, product_id)
+        names = [i.image.name for i in product.images.all() if i.image]
         if product.image:
-            product.image.storage.delete(product.image.name)
+            names.append(product.image.name)
         product.delete()
+        for name in set(names):
+            default_storage.delete(name)
         return Response(status=204)
 
 
+def _delete_image(image):
+    name = image.image.name if image.image else ""
+    image.delete()
+    if name:
+        default_storage.delete(name)
+
+
 class ProductImageView(APIView):
-    """A picture for one item: JPG, PNG or WebP, stored as a JPEG no wider or taller than 1200 px."""
+    """The cover picture of one item (kept for the first web app): JPG, PNG or WebP, stored as a JPEG no wider or taller than
+    1200 px. It replaces the current cover, or becomes the cover when the product has no picture yet."""
 
     def post(self, request, card_id, product_id):
         card, _ = _card_for_write(request, card_id)
         product = _product(card, product_id)
         content = process_jpeg(request.FILES.get("file"), PRODUCT_IMAGE_PX, f"{card.id.hex[:8]}-p")
-        old_name = product.image.name if product.image else ""
-        product.image.save(content.name, content, save=True)
-        if old_name:
-            product.image.storage.delete(old_name)
-        return Response({"image_url": file_url(request, product.image)})
+        cover = product.images.first()
+        if cover is not None:
+            old_name = cover.image.name
+            cover.image.save(content.name, content, save=True)
+            if old_name:
+                default_storage.delete(old_name)
+        else:
+            ProductImage.objects.create(product=product, image=content, order=0)
+            details.renumber(product)
+        return Response({"image_url": details.cover_url(product, request), "images": details.images_json(product, request)})
+
+
+class ProductImagesView(APIView):
+    """The pictures of one item: up to six, the first one is the cover. POST a file to add one (it goes last)."""
+
+    def get(self, request, card_id, product_id):
+        card, _ = card_for_user(request.user, card_id)
+        return Response(details.images_json(_product(card, product_id), request))
+
+    def post(self, request, card_id, product_id):
+        card, _ = _card_for_write(request, card_id)
+        product = _product(card, product_id)
+        entitlements.require_extra(card, "products")
+        content = process_jpeg(request.FILES.get("file"), PRODUCT_IMAGE_PX, f"{card.id.hex[:8]}-p")
+        with transaction.atomic():
+            count = product.images.count()
+            if count >= details.MAX_IMAGES:
+                raise validation_error({"file": ["A product can have up to 6 pictures. Remove one first."]})
+            image = ProductImage.objects.create(product=product, image=content, order=count)
+        return Response(details.image_json(image, request, cover=count == 0), status=201)
+
+
+def _apply_order(product, ids):
+    for position, image_id in enumerate(ids):
+        ProductImage.objects.filter(pk=image_id, product=product).update(order=position)
+
+
+class ProductImageDetailView(APIView):
+    def patch(self, request, card_id, product_id, image_id):
+        """{"cover": true} makes this picture the cover (it moves to the front)."""
+        card, _ = _card_for_write(request, card_id)
+        product = _product(card, product_id)
+        image = product.images.filter(pk=image_id).first()
+        if image is None:
+            raise ApiError("not_found", "Not found.", 404)
+        data = request.data if isinstance(request.data, dict) else {}
+        if data.get("cover") is True:
+            ids = [str(image.id)] + [str(i.id) for i in product.images.all() if i.id != image.id]
+            _apply_order(product, ids)
+        else:
+            raise validation_error({"cover": ["Send true to make this picture the cover."]})
+        return Response(details.images_json(product, request))
+
+    def delete(self, request, card_id, product_id, image_id):
+        card, _ = _card_for_write(request, card_id)
+        product = _product(card, product_id)
+        image = product.images.filter(pk=image_id).first()
+        if image is None:
+            raise ApiError("not_found", "Not found.", 404)
+        _delete_image(image)
+        details.renumber(product)
+        changed = False  # an option value that pointed at this picture no longer does
+        for group in product.options or []:
+            for value in group["values"]:
+                if value.get("image_id") == str(image_id):
+                    value["image_id"] = None
+                    changed = True
+        if changed:
+            product.save(update_fields=["options", "updated_at"])
+        return Response(details.images_json(product, request))
+
+
+class ProductImagesReorderView(APIView):
+    """`ids` lists every picture of the item once, first to last (the first is the cover)."""
+
+    def post(self, request, card_id, product_id):
+        card, _ = _card_for_write(request, card_id)
+        product = _product(card, product_id)
+        data = request.data if isinstance(request.data, dict) else {}
+        ids = data.get("ids")
+        mine = {str(i.id) for i in product.images.all()}
+        if not isinstance(ids, list) or len(ids) != len(set(map(str, ids))) or set(map(str, ids)) != mine:
+            raise validation_error({"ids": ["List every picture once, in the order you want."]})
+        with transaction.atomic():
+            _apply_order(product, [str(i) for i in ids])
+        return Response(details.images_json(product, request))
 
 
 # ---------------------------------------------------------------- booking settings
@@ -281,6 +406,7 @@ class BookingSettingsView(APIView):
     def put(self, request, card_id):
         card, _ = _card_for_write(request, card_id)
         extras.check_allowed(card, "booking")
+        entitlements.require_extra(card, "booking")
         try:
             values = booking_slots.clean_settings(request.data)
         except DRFValidationError as exc:

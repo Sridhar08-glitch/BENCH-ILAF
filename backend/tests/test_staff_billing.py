@@ -103,8 +103,8 @@ class SummaryTests(BillingCase):
 
     def test_the_plans_table_has_the_sales_facts(self):
         plans = {p["code"]: p for p in self.get("billing")["plans"]}
-        self.assertEqual(set(plans), {"free", "personal", "business", "company", "enterprise"})
-        self.assertTrue(plans["personal"]["purchasable"])
+        self.assertEqual(set(plans), {"free", "personal", "business", "company", "enterprise", "card"})
+        self.assertFalse(plans["personal"]["purchasable"])  # no longer sold to new buyers
         self.assertFalse(plans["free"]["purchasable"])
         self.assertFalse(plans["business"]["purchasable"])
         self.assertTrue(plans["enterprise"]["by_quote"])

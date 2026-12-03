@@ -75,6 +75,7 @@ def close_response(response):
     EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
     LEAD_MIN_FILL_SECONDS=0,
     LEAD_MAX_PER_CARD_PER_HOUR=0,
+    LEGACY_PLANS_SELLABLE=True,
 )
 class ApiTestCase(TestCase):
     password = "correct-horse-1"
@@ -104,12 +105,22 @@ class ApiTestCase(TestCase):
         )
 
     def buy(self, person, plan_code="personal", ws=None, seats=None):
+        """Buy a plan through the checkout (the tests keep the old Personal and Business plans on sale: LEGACY_PLANS_SELLABLE)."""
         body = {"plan_code": plan_code}
         if seats:
             body["seats"] = seats
         res = person.client.post(f"{API}workspaces/{ws or person.ws}/checkout", body, format="json")
         assert res.status_code == 200, res.content
         return res
+
+    def buy_card(self, person, extras=(), card_id=None, name="Alice Anderson", ws=None):
+        """Buy one card with its extras on a personal workspace (development shortcut: paid at once). Returns the response data."""
+        body = {"extras": [{"code": c} if isinstance(c, str) else c for c in extras], "name": name}
+        if card_id:
+            body["card_id"] = card_id
+        res = person.client.post(f"{API}workspaces/{ws or person.ws}/card-purchases", body, format="json")
+        assert res.status_code == 201, res.content
+        return res.data
 
     def company(self, owner, name="Acme Ltd", seats=5, plan="enterprise"):
         """Create a company workspace for `owner` and activate a plan: Enterprise by default (most company features need

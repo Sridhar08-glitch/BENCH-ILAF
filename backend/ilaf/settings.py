@@ -62,6 +62,8 @@ BRAND_FONT = "Poppins, Arial, Helvetica, sans-serif"
 
 # ---------------------------------------------------------------- core
 DEBUG = env_bool("DEBUG", False)
+# Off by default. Set SERVE_MEDIA=true when this API itself serves uploaded photos and logos (for example a laptop behind a tunnel with DEBUG off).
+SERVE_MEDIA = env_bool("SERVE_MEDIA", False)
 SECRET_KEY = env("SECRET_KEY")
 if not SECRET_KEY:
     if DEBUG:
@@ -310,6 +312,10 @@ STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET")
 # Plans are bought as yearly Stripe subscriptions that renew by themselves. Off = a one-off payment per period (fallback).
 STRIPE_RECURRING = env_bool("STRIPE_RECURRING", True)
 CARDS_GRACE_DAYS = int(env("CARDS_GRACE_DAYS", "7"))
+# Customers on the old Personal or Business plan keep every extra while that plan is live (new buyers buy cards and extras one by one).
+LEGACY_PLANS_INCLUDE_EXTRAS = env_bool("LEGACY_PLANS_INCLUDE_EXTRAS", True)
+# Off = the old Personal and Business plans can only be renewed by workspaces that already had them (the default for the per-card model).
+LEGACY_PLANS_SELLABLE = env_bool("LEGACY_PLANS_SELLABLE", False)
 CARDS_DEV_ACTIVATE = env_bool("CARDS_DEV_ACTIVATE", False)
 
 # ---------------------------------------------------------------- email

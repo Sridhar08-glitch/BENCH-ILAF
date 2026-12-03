@@ -38,8 +38,8 @@ urlpatterns = [
     path("api/v1/", include("orders.urls")),
 ]
 
-if settings.DEBUG:
-    # In development uploaded files are served by Django. In production the web server or the bucket serves them.
+if settings.DEBUG or settings.SERVE_MEDIA:
+    # In development (or with SERVE_MEDIA=true) uploaded files are served by Django. In production the web server or the bucket serves them.
     urlpatterns += [re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT})]
 
 handler404 = "ilaf.errors.json_404"

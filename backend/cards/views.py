@@ -10,7 +10,8 @@ from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 
-from billing.services import ensure_trial, is_live
+from billing import entitlements
+from billing.services import ensure_trial, is_live, require_company_plan
 from ilaf.errors import ApiError, validation_error
 from ilaf.files import process_pdf
 from ilaf.images import process_cover, process_icon_png, process_jpeg
@@ -22,7 +23,7 @@ from operations import audit, changes, rules
 from operations.actions import check_can_manage_card, restore_card, suspend_card
 
 from . import extras, linktools, sections
-from .features import require_rich_pages
+from .features import require_rich_card, require_rich_pages
 from .models import Card, CardGalleryImage, CardItem, CardSection
 from .serializers import CardWriteSerializer
 from .services import (
@@ -83,6 +84,7 @@ class CompanyCardView(APIView):
         existing = Card.objects.filter(workspace=workspace, is_company=True).first()
         if existing is not None:
             return _card_response(existing, request, 200)
+        require_company_plan(workspace)
         brand = workspace.brand or {}
         with transaction.atomic():
             card = new_card(workspace, request.user, None, is_company=True, is_default=False, sort_order=0, name=brand.get("company_name") or workspace.name)
@@ -213,7 +215,7 @@ class PublishView(APIView):
         if card.status == "suspended":
             raise ApiError("forbidden", "This card is suspended.", 403)
         ensure_trial(card.workspace)
-        if not is_live(card.workspace):
+        if not entitlements.card_is_live(card):
             raise ApiError("subscription_required", "An active plan is required to publish.", 402)
         if not card.name:
             raise validation_error({"name": ["Add a name before publishing."]})
@@ -312,8 +314,7 @@ def _rich_card(request, card_id):
     card, member = card_for_user(request.user, card_id)
     if card.status == "suspended" and member.role not in MANAGER_ROLES:
         raise ApiError("forbidden", "This card is suspended.", 403)
-    require_flag("page_styles", card.workspace)
-    require_rich_pages(card.workspace)
+    require_rich_card(card)
     return card, member
 
 
@@ -335,6 +336,7 @@ class CardVideoView(APIView):
     def post(self, request, card_id):
         card, _ = _rich_card(request, card_id)
         extras.check_allowed(card, "video")
+        entitlements.require_extra(card, "video")
         upload = check_video_upload(request.FILES.get("file"))
         old_name = card.video.name
         card.video.save(f"{card.id.hex[:8]}-{uuid.uuid4().hex}.mp4", upload, save=False)
@@ -356,6 +358,7 @@ class CardVideoPosterView(APIView):
 
     def post(self, request, card_id):
         card, _ = _rich_card(request, card_id)
+        entitlements.require_extra(card, "video")
         content = process_cover(request.FILES.get("file"), f"{card.id.hex[:8]}-poster")
         old_name = card.video_poster.name
         card.video_poster.save(content.name, content, save=False)
@@ -401,7 +404,11 @@ class CardSectionsView(APIView):
         kind = data.get("kind")
         sections.check_kind(kind)
         extras.check_allowed(card, kind)
+        if kind in entitlements.SECTION_EXTRA:
+            entitlements.require_extra(card, entitlements.SECTION_EXTRA[kind])
         clean = _clean_section(kind, data.get("data"), card)
+        if kind == "team":
+            entitlements.require_capacity(card, "people", adding=len(clean.get("cards") or []), current=0)
         on = _on_value(data)
         with transaction.atomic():
             sections.check_can_add(card, kind)
@@ -417,9 +424,13 @@ class CardSectionDetailView(APIView):
         data = request.data if isinstance(request.data, dict) else {}
         if "kind" in data and data["kind"] != section.kind:
             raise validation_error({"kind": ["A section keeps its kind. Remove it and add another one instead."]})
+        on = _on_value(data)
+        if (on or "data" in data) and section.kind in entitlements.SECTION_EXTRA:
+            entitlements.require_extra(card, entitlements.SECTION_EXTRA[section.kind])
         if "data" in data:
             section.data = _clean_section(section.kind, data["data"], card, base=section.data)
-        on = _on_value(data)
+            if section.kind == "team":
+                entitlements.require_capacity(card, "people", adding=len(section.data.get("cards") or []), current=0)
         if on is not None:
             section.on = on
         section.save()
@@ -469,12 +480,16 @@ class CardGalleryView(APIView):
     def post(self, request, card_id):
         card, _ = _rich_card(request, card_id)
         extras.check_allowed(card, "gallery")
+        entitlements.require_extra(card, "gallery")
+        entitlements.require_capacity(card, "photos")
         caption = _caption(request.data)
         content = process_cover(request.FILES.get("file"), f"{card.id.hex[:8]}-g")
+        metered = entitlements.limit_for(card, "photos")
+        cap = sections.MAX_GALLERY_IMAGES if metered is None else min(metered, sections.MAX_METERED_GALLERY_IMAGES)
         with transaction.atomic():
             count = card.gallery_images.count()
-            if count >= sections.MAX_GALLERY_IMAGES:
-                raise validation_error({"file": [f"A gallery holds up to {sections.MAX_GALLERY_IMAGES} pictures. Remove one first."]})
+            if count >= cap:
+                raise validation_error({"file": [f"A gallery holds up to {cap} pictures. Remove one first."]})
             image = CardGalleryImage.objects.create(card=card, image=content, caption=caption, order=count)
         return Response(sections.gallery_image_json(image, request), status=201)
 
@@ -490,8 +505,10 @@ class CardGalleryImageView(APIView):
             image.caption = _caption(data)
         if "order" in data:
             order = data["order"]
-            if not (isinstance(order, int) and not isinstance(order, bool) and 0 <= order < sections.MAX_GALLERY_IMAGES):
-                raise validation_error({"order": [f"Use a number from 0 to {sections.MAX_GALLERY_IMAGES - 1}."]})
+            metered = entitlements.limit_for(card, "photos")
+            max_gallery_images = sections.MAX_GALLERY_IMAGES if metered is None else min(metered, sections.MAX_METERED_GALLERY_IMAGES)
+            if not (isinstance(order, int) and not isinstance(order, bool) and 0 <= order < max_gallery_images):
+                raise validation_error({"order": [f"Use a number from 0 to {max_gallery_images - 1}."]})
             image.order = order
         image.save()
         return Response(sections.gallery_image_json(image, request))
