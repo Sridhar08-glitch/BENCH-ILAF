@@ -1,21 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Bebas_Neue, DM_Serif_Display, IBM_Plex_Sans_Arabic, JetBrains_Mono, Playfair_Display, Plus_Jakarta_Sans, Poppins, Syne } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { APP_FULL_NAME, APP_NAME, COMPANY_NAME, WEB_URL } from "@/lib/config";
 import { dirOf } from "@/lib/i18n/config";
 import { getI18n, getRequestLanguage } from "@/lib/i18n/server";
 
+// Fonts are bundled from @fontsource (no request to Google at build or run time).
 // The app's own typeface (the BENCH brand font). No metric-adjusted fallback face: it would claim Arabic letters before the Arabic font gets them.
-const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800", "900"], variable: "--font-poppins", display: "swap", adjustFontFallback: false });
+const poppins = localFont({ src: [{ path: "../../node_modules/@fontsource/poppins/files/poppins-latin-400-normal.woff2", weight: "400", style: "normal" }, { path: "../../node_modules/@fontsource/poppins/files/poppins-latin-500-normal.woff2", weight: "500", style: "normal" }, { path: "../../node_modules/@fontsource/poppins/files/poppins-latin-600-normal.woff2", weight: "600", style: "normal" }, { path: "../../node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff2", weight: "700", style: "normal" }, { path: "../../node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2", weight: "800", style: "normal" }, { path: "../../node_modules/@fontsource/poppins/files/poppins-latin-900-normal.woff2", weight: "900", style: "normal" }], variable: "--font-poppins", display: "swap", adjustFontFallback: false });
 // Fonts used by the card faces (they are the customers' own card styling, not the app chrome).
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["500", "600", "700", "800"], variable: "--font-jakarta", display: "swap" });
-const playfair = Playfair_Display({ subsets: ["latin"], weight: ["600", "700"], style: ["normal", "italic"], variable: "--font-playfair", display: "swap" });
-const dmserif = DM_Serif_Display({ subsets: ["latin"], weight: "400", variable: "--font-dmserif", display: "swap" });
-const bebas = Bebas_Neue({ subsets: ["latin"], weight: "400", variable: "--font-bebas", display: "swap" });
-const jbmono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-jbmono", display: "swap" });
-const syne = Syne({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-syne", display: "swap" });
+const jakarta = localFont({ src: [{ path: "../../node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-500-normal.woff2", weight: "500", style: "normal" }, { path: "../../node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-600-normal.woff2", weight: "600", style: "normal" }, { path: "../../node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-700-normal.woff2", weight: "700", style: "normal" }, { path: "../../node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-800-normal.woff2", weight: "800", style: "normal" }], variable: "--font-jakarta", display: "swap" });
+const playfair = localFont({ src: [{ path: "../../node_modules/@fontsource/playfair-display/files/playfair-display-latin-600-normal.woff2", weight: "600", style: "normal" }, { path: "../../node_modules/@fontsource/playfair-display/files/playfair-display-latin-700-normal.woff2", weight: "700", style: "normal" }, { path: "../../node_modules/@fontsource/playfair-display/files/playfair-display-latin-600-italic.woff2", weight: "600", style: "italic" }, { path: "../../node_modules/@fontsource/playfair-display/files/playfair-display-latin-700-italic.woff2", weight: "700", style: "italic" }], variable: "--font-playfair", display: "swap" });
+const dmserif = localFont({ src: [{ path: "../../node_modules/@fontsource/dm-serif-display/files/dm-serif-display-latin-400-normal.woff2", weight: "400", style: "normal" }], variable: "--font-dmserif", display: "swap" });
+const bebas = localFont({ src: [{ path: "../../node_modules/@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff2", weight: "400", style: "normal" }], variable: "--font-bebas", display: "swap" });
+const jbmono = localFont({ src: [{ path: "../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2", weight: "400", style: "normal" }, { path: "../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2", weight: "700", style: "normal" }], variable: "--font-jbmono", display: "swap" });
+const syne = localFont({ src: [{ path: "../../node_modules/@fontsource/syne/files/syne-latin-600-normal.woff2", weight: "600", style: "normal" }, { path: "../../node_modules/@fontsource/syne/files/syne-latin-700-normal.woff2", weight: "700", style: "normal" }, { path: "../../node_modules/@fontsource/syne/files/syne-latin-800-normal.woff2", weight: "800", style: "normal" }], variable: "--font-syne", display: "swap" });
 // Arabic glyphs for the app and for Arabic text on cards: the Latin fonts have none, so each text run falls through to this one.
-const plexArabic = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "500", "600", "700"], variable: "--font-plex-ar", display: "swap", adjustFontFallback: false, fallback: ["Segoe UI", "Tahoma", "Arial", "sans-serif"] });
+const plexArabic = localFont({ src: [{ path: "../../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2", weight: "400", style: "normal" }, { path: "../../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-500-normal.woff2", weight: "500", style: "normal" }, { path: "../../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2", weight: "600", style: "normal" }, { path: "../../node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff2", weight: "700", style: "normal" }], variable: "--font-plex-ar", display: "swap", adjustFontFallback: false, fallback: ["Segoe UI", "Tahoma", "Arial", "sans-serif"] });
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
