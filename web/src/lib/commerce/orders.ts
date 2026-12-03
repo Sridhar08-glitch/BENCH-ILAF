@@ -63,8 +63,13 @@ export function listQuery(f: ListFilters, page: number, pageSize: number, extra:
 }
 
 /** One line for an order's items: "2 x Coffee, 1 x Cake". */
+/** "Black, L": the chosen option values of an order line (empty when the product has no options). */
+export function lineOptions(line: { options?: Record<string, string> | null }): string {
+  return Object.values(line.options ?? {}).filter(Boolean).join(", ");
+}
+
 export function itemsSummary(order: Pick<Order, "items">, max = 3): string {
-  const parts = order.items.map((i) => `${i.qty} × ${i.title}`);
+  const parts = order.items.map((i) => { const o = lineOptions(i); return `${i.qty} × ${i.title}${o ? ` (${o})` : ""}`; });
   return parts.length > max ? `${parts.slice(0, max).join(", ")} +${parts.length - max}` : parts.join(", ");
 }
 

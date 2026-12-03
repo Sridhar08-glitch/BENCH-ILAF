@@ -3,6 +3,8 @@ import { LEGACY_ROUTES } from "./src/lib/share/legacy-routes";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // A second build or dev server beside the main one (for example a browser check) can use its own folder.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
   // Card photos and logos come from the API's media storage, which can be any host.
   images: { unoptimized: true },

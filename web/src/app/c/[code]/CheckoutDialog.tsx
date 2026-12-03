@@ -8,7 +8,8 @@ import c from "./Commerce.module.css";
 import { ConsentLine, Finished, Honeypot, Sheet, emailOk, phoneOk } from "./CommerceShell";
 import { Icon } from "@/components/Icon";
 import { publicCommerce, type OrderPlaced, type PaymentMethod } from "@/lib/api-commerce";
-import { orderItems, setQty, removeLine, totals, type Cart } from "@/lib/commerce/cart";
+import { keyOf, orderItems, setQty, removeLine, totals, type Cart } from "@/lib/commerce/cart";
+import { optionsSummary } from "@/lib/commerce/product-options";
 import { apiErrorText } from "@/lib/i18n/api-error";
 import { useI18n } from "@/lib/i18n/client";
 import type { EventSource } from "@/lib/types";
@@ -108,17 +109,18 @@ export function CheckoutDialog({ code, source, sellerName, cart, onCart, onPlace
         <>
           <ul className={c.lines}>
             {cart.lines.map((l) => (
-              <li key={l.id} className={c.line}>
+              <li key={keyOf(l)} className={c.line}>
                 <span className={c.thumb} aria-hidden="true">{l.image_url ? <img src={l.image_url} alt="" /> : <Icon name="gem" size="s" />}</span>
                 <span className={c.lineName}>
                   <b dir="auto">{l.title}</b>
+                  {l.options && <small dir="auto">{optionsSummary(l.options)}</small>}
                   <small>{money(l.minor, l.currency)}</small>
                 </span>
                 <span className={c.qty}>
-                  <button type="button" aria-label={t("commerce.lessOf", { title: l.title })} onClick={() => onCart(setQty(cart, l.id, l.qty - 1))}>−</button>
+                  <button type="button" aria-label={t("commerce.lessOf", { title: l.title })} onClick={() => onCart(setQty(cart, keyOf(l), l.qty - 1))}>−</button>
                   <span aria-live="polite">{number(l.qty)}</span>
-                  <button type="button" aria-label={t("commerce.moreOf", { title: l.title })} onClick={() => onCart(setQty(cart, l.id, l.qty + 1))}>+</button>
-                  <button type="button" aria-label={t("commerce.removeOf", { title: l.title })} onClick={() => onCart(removeLine(cart, l.id))}><Icon name="trash" size="s" /></button>
+                  <button type="button" aria-label={t("commerce.moreOf", { title: l.title })} onClick={() => onCart(setQty(cart, keyOf(l), l.qty + 1))}>+</button>
+                  <button type="button" aria-label={t("commerce.removeOf", { title: l.title })} onClick={() => onCart(removeLine(cart, keyOf(l)))}><Icon name="trash" size="s" /></button>
                 </span>
               </li>
             ))}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NO_FILTERS, filterCount, itemsSummary, listQuery, nextBookingStatuses, nextOrderStatuses, orderIsFinal, rangeProblem } from "./orders";
+import { NO_FILTERS, filterCount, itemsSummary, lineOptions, listQuery, nextBookingStatuses, nextOrderStatuses, orderIsFinal, rangeProblem } from "./orders";
 import { BOOKING_STATUS_NAME, METHOD_NAME, ORDER_STATUS_NAME, PAYMENT_NAME } from "./names";
 import { bellTotal } from "../leadBell";
 import { cleanPrice, cleanStock } from "@/components/editor/content/ProductsForm";
@@ -41,6 +41,13 @@ describe("list filters", () => {
     const items = [1, 2, 3, 4].map((n) => ({ product_id: String(n), title: `T${n}`, unit_price: "1.00", currency: "QAR", qty: n }));
     expect(itemsSummary({ items }, 2)).toBe("1 × T1, 2 × T2 +2");
     expect(itemsSummary({ items: items.slice(0, 1) })).toBe("1 × T1");
+  });
+
+  it("names the chosen options of an order line, and the same product with other choices is another line", () => {
+    const line = { product_id: "1", title: "Shirt", unit_price: "195.00", currency: "QAR", qty: 2, options: { Colour: "Black", Size: "L" } };
+    expect(lineOptions(line)).toBe("Black, L");
+    expect(lineOptions({ options: undefined })).toBe("");
+    expect(itemsSummary({ items: [line, { ...line, qty: 1, options: { Colour: "Red", Size: "S" } }] })).toBe("2 × Shirt (Black, L), 1 × Shirt (Red, S)");
   });
 });
 

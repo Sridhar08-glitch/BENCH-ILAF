@@ -8,8 +8,10 @@ import c from "./Commerce.module.css";
 import { BookingDialog } from "./BookingDialog";
 import { CartBar } from "./CartBar";
 import { CheckoutDialog } from "./CheckoutDialog";
-import { ADD_TO_CART_EVENT, type AddToCartDetail } from "@/components/card/sections/ProductBuy";
+import { ProductDialog, type ProductChoice } from "@/components/commerce/ProductDialog";
+import { ADD_TO_CART_EVENT, OPEN_PRODUCT_EVENT, productHash, type AddToCartDetail } from "@/components/card/sections/ProductBuy";
 import { EMPTY_CART, MAX_LINES, addProduct, loadCart, saveCart, totals, type Cart } from "@/lib/commerce/cart";
+import type { PublicProduct } from "@/lib/public-api";
 import { useI18n } from "@/lib/i18n/client";
 import type { EventSource } from "@/lib/types";
 
@@ -19,6 +21,9 @@ export function CommerceLayer({ code, source, name, preview }: { code: string; s
   const [ready, setReady] = useState(false);
   const [checkout, setCheckout] = useState(false);
   const [booking, setBooking] = useState(false);
+  // The product whose popup is open, and the one-product order of "Buy now" (kept apart from the basket).
+  const [viewing, setViewing] = useState<PublicProduct | null>(null);
+  const [buyNow, setBuyNow] = useState<Cart | null>(null);
   const [note, setNote] = useState("");
   const cartRef = useRef(cart);
   cartRef.current = cart;
@@ -54,6 +59,59 @@ export function CommerceLayer({ code, source, name, preview }: { code: string; s
     return () => window.removeEventListener(ADD_TO_CART_EVENT, onAdd);
   }, [code, say, t]);
 
+  // The popup is a step in the browser's history, so Back closes it and a link ending in #product=<id> opens it.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const detail = (e as CustomEvent<AddToCartDetail>).detail;
+      if (!detail || detail.code !== code) return;
+      setViewing(detail.product);
+      try {
+        if (window.location.hash !== productHash(detail.product.id)) window.history.pushState({ benchProduct: detail.product.id }, "", productHash(detail.product.id));
+      } catch {
+        /* an address that cannot change: the popup still works */
+      }
+    };
+    const onPop = () => {
+      if (!window.location.hash.startsWith("#product=")) setViewing(null);
+    };
+    window.addEventListener(OPEN_PRODUCT_EVENT, onOpen);
+    window.addEventListener("popstate", onPop);
+    window.addEventListener("hashchange", onPop);
+    return () => {
+      window.removeEventListener(OPEN_PRODUCT_EVENT, onOpen);
+      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("hashchange", onPop);
+    };
+  }, [code]);
+
+  const closeProduct = useCallback(() => {
+    setViewing(null);
+    try {
+      if ((window.history.state as { benchProduct?: string } | null)?.benchProduct) window.history.back();
+      else if (window.location.hash.startsWith("#product=")) window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  function addChoice(ch: ProductChoice) {
+    const p = ch.product;
+    const r = addProduct(cartRef.current, { id: p.id, title: p.title, price: (ch.unitMinor / 100).toFixed(2), currency: p.currency, image_url: p.image_url, options: ch.options, max_qty: ch.max }, ch.qty);
+    if (r.problem === "currency") return say(t("commerce.errCurrency"));
+    if (r.problem === "lines") return say(t("commerce.errLines", { n: MAX_LINES }));
+    setCart(r.cart);
+    say(t("commerce.added", { title: p.title }));
+    closeProduct();
+  }
+
+  function buyChoice(ch: ProductChoice) {
+    const p = ch.product;
+    const r = addProduct(EMPTY_CART, { id: p.id, title: p.title, price: (ch.unitMinor / 100).toFixed(2), currency: p.currency, image_url: p.image_url, options: ch.options, max_qty: ch.max }, ch.qty);
+    setBuyNow(r.cart);
+    closeProduct();
+    setCheckout(true);
+  }
+
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const el = (e.target as Element | null)?.closest?.("[data-book]");
@@ -70,16 +128,17 @@ export function CommerceLayer({ code, source, name, preview }: { code: string; s
   return (
     <>
       {note && <div className={c.note} role="status"><span>{note}</span></div>}
-      {sum.count > 0 && !checkout && <CartBar count={sum.count} minor={sum.minor} currency={sum.currency} onOpen={() => setCheckout(true)} />}
+      {viewing && <ProductDialog product={viewing} onClose={closeProduct} onAdd={addChoice} onBuyNow={buyChoice} />}
+      {sum.count > 0 && !checkout && !viewing && <CartBar count={sum.count} minor={sum.minor} currency={sum.currency} onOpen={() => setCheckout(true)} />}
       {checkout && (
         <CheckoutDialog
           code={code}
           source={source}
           sellerName={name}
-          cart={cart}
-          onCart={setCart}
-          onPlaced={() => setCart(EMPTY_CART)}
-          onClose={() => setCheckout(false)}
+          cart={buyNow ?? cart}
+          onCart={buyNow ? setBuyNow : setCart}
+          onPlaced={() => (buyNow ? setBuyNow(null) : setCart(EMPTY_CART))}
+          onClose={() => { setCheckout(false); setBuyNow(null); }}
           preview={preview}
         />
       )}

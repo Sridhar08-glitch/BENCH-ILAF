@@ -24,6 +24,10 @@ import { MapForm } from "./content/MapForm";
 import { ProductsForm } from "./content/ProductsForm";
 import { TeamForm } from "./content/TeamForm";
 import { VideoForm } from "./content/VideoForm";
+import { LimitCounter, LockedAdd, TrialNote } from "@/components/extras/ExtraLock";
+import { ManageExtras } from "@/components/extras/ManageExtras";
+import { useCatalogue, useEntitlements } from "@/lib/extras/hooks";
+import { SECTION_UNIT, isTrial, sectionLocked } from "@/lib/extras/logic";
 import type { EditorApi } from "./types";
 import c from "./content/content.module.css";
 
@@ -33,7 +37,8 @@ export function richPagesAllowed(sub: Subscription | undefined, plans: Plan[] | 
   if (!sub || !plans) return true;
   if (!sub.live) return false;
   const plan = plans.find((p) => p.code === sub.plan_code);
-  return plan ? plan.price_minor > 0 : true;
+  // Enterprise has no list price (price_minor 0 means "by quote") but is a paid plan, as the API's plan_is_paid says.
+  return plan ? plan.price_minor > 0 || plan.code === "enterprise" : true;
 }
 
 /** The free plan: a personal workspace with no plan yet, or inside its 7-day trial. */
@@ -76,6 +81,12 @@ export function ContentTab({ ed }: { ed: EditorApi }) {
   const ws = useWorkspaceDetail(card.workspace_id);
   const plans = usePlans();
   const locked = !richPagesAllowed(ws.data?.subscription, plans.data);
+  // Per-card extras (personal workspaces): what this card may use, the counters and the buy buttons. Unknown never locks anything.
+  const personal = ws.data?.kind === "personal";
+  const entQ = useEntitlements(card.id, personal);
+  const ent = personal ? entQ.data ?? null : null;
+  const catQ = useCatalogue(personal);
+  const [buy, setBuy] = useState<{ extra: string | null } | null>(null);
   const q = useQuery({ queryKey: contentKeys.sections(card.id), queryFn: () => contentApi.sections(card.id) });
   const sections = (q.data ?? []).slice().sort((a, b) => a.order - b.order);
   const [open, setOpen] = useState<string | null>(null);
@@ -197,7 +208,7 @@ export function ContentTab({ ed }: { ed: EditorApi }) {
   return (
     <div className="pane" data-guide="content-tab">
       <p className="hint">{t("content.intro")}</p>
-      {locked && (
+      {locked && !isTrial(ent) && (
         <div className="notice warn" role="status">
           <Icon name="crown" />
           <div className="grow">
@@ -207,6 +218,7 @@ export function ContentTab({ ed }: { ed: EditorApi }) {
           </div>
         </div>
       )}
+      {isTrial(ent) && <TrialNote onOpen={() => setBuy({ extra: null })} />}
       {error !== null && (isUpgradeError(error) ? <UpgradeNotice error={error as ApiError} /> : <ErrorBox error={error} />)}
       {q.isLoading && <div className="skeleton" style={{ height: 64 }} />}
       {q.error && <ErrorBox error={q.error} onRetry={() => void q.refetch()} />}
@@ -232,7 +244,14 @@ export function ContentTab({ ed }: { ed: EditorApi }) {
               </div>
               {isOpen && (
                 <div className={c.form}>
-                  <SectionForm ed={ed} section={s} disabled={locked} onChange={(data) => change(s.id, data)} onError={fail} />
+                  {sectionLocked(s.kind, ent) ? (
+                    <LockedAdd kind={s.kind} cat={catQ.data} ent={ent} onBuy={(extra) => setBuy({ extra })} />
+                  ) : (
+                    <>
+                      {SECTION_UNIT[s.kind] && <LimitCounter unit={SECTION_UNIT[s.kind]!} ent={ent} cat={catQ.data} onBuy={(extra) => setBuy({ extra })} />}
+                      <SectionForm ed={ed} section={s} disabled={locked} onChange={(data) => change(s.id, data)} onError={fail} />
+                    </>
+                  )}
                 </div>
               )}
             </div>
@@ -250,7 +269,9 @@ export function ContentTab({ ed }: { ed: EditorApi }) {
           <div className="sechead"><Icon name="plus" size="s" />{t("content.addSection")}</div>
           {!roomLeft && <p className="hint">{t("content.maxSections", { n: MAX_SECTIONS })}</p>}
           <div className={c.addgrid}>
-            {addable.map((k) => (
+            {addable.map((k) => sectionLocked(k, ent) ? (
+              <LockedAdd key={k} kind={k} cat={catQ.data} ent={ent} onBuy={(extra) => setBuy({ extra })} />
+            ) : (
               <button key={k} type="button" className={c.add} disabled={locked || !roomLeft} onClick={() => void add(k)}>
                 <span className={c.chip} aria-hidden="true"><Icon name={KIND_ICON[k]} size="s" /></span>
                 <span style={{ minWidth: 0 }}><b>{t(KIND_NAME[k])}</b><small>{t(KIND_HINT[k])}</small></span>
@@ -259,6 +280,7 @@ export function ContentTab({ ed }: { ed: EditorApi }) {
           </div>
         </div>
       )}
+      {buy && <ManageExtras wsId={card.workspace_id} card={{ id: card.id, name: card.name }} focus={buy.extra} onClose={() => setBuy(null)} />}
     </div>
   );
 }
@@ -266,7 +288,7 @@ export function ContentTab({ ed }: { ed: EditorApi }) {
 function SectionForm({ ed, section, disabled, onChange, onError }: { ed: EditorApi; section: CardSection; disabled: boolean; onChange: (data: EditorSectionData[SectionKind]) => void; onError: (e: unknown) => void }) {
   switch (section.kind) {
     case "video": return <VideoForm ed={ed} section={section} disabled={disabled} onChange={onChange} onError={onError} />;
-    case "products": return <ProductsForm ed={ed} section={section} disabled={disabled} onChange={onChange} />;
+    case "products": return <ProductsForm ed={ed} section={section} disabled={disabled} onChange={onChange} onError={onError} />;
     case "hours": return <HoursForm ed={ed} section={section} disabled={disabled} onChange={onChange} />;
     case "booking": return <BookingForm ed={ed} section={section} disabled={disabled} onChange={onChange} />;
     case "team": return <TeamForm ed={ed} section={section} disabled={disabled} onChange={onChange} />;

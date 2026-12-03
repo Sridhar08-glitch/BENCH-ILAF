@@ -14,14 +14,17 @@ export class ApiError extends Error {
   readonly fields: Record<string, string[]>;
   /** Seconds to wait before trying again (429 throttled), 0 otherwise. */
   readonly retryAfter: number;
+  /** Machine-readable help some errors carry (extra_required: the extra to buy; extra_limit: the unit, limit, use and pack). */
+  readonly data: Record<string, unknown>;
 
-  constructor(status: number, code: string, message: string, fields: Record<string, string[]> = {}, retryAfter = 0) {
+  constructor(status: number, code: string, message: string, fields: Record<string, string[]> = {}, retryAfter = 0, data: Record<string, unknown> = {}) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
     this.fields = fields;
     this.retryAfter = retryAfter;
+    this.data = data;
   }
 
   /** The first message for one field, if the API sent any. */
@@ -30,9 +33,9 @@ export class ApiError extends Error {
   }
 }
 
-/** True for the two errors that should show an upgrade prompt instead of a plain failure. */
+/** True for the errors that should show an upgrade prompt (with a button to Billing) instead of a plain failure. */
 export function isUpgradeError(e: unknown): e is ApiError {
-  return e instanceof ApiError && (e.code === "plan_limit" || e.code === "subscription_required");
+  return e instanceof ApiError && (e.code === "plan_limit" || e.code === "subscription_required" || e.code === "extra_required" || e.code === "extra_limit");
 }
 
 /** The API (or this app's own server) refused because the sign-in is too old for a sensitive change: ask for the password. */
@@ -53,12 +56,13 @@ export function isSuspendedCompany(e: unknown): e is ApiError {
 /** Turn a failed answer into an ApiError. Messages the app words itself (waiting, closed company, refused origin) are in the page's language. */
 export function errorFromResponse(
   res: { status: number; headers: { get(name: string): string | null } },
-  json: { error?: { code?: string; message?: string; fields?: Record<string, string[]> } } | null,
+  json: { error?: { code?: string; message?: string; fields?: Record<string, string[]>; data?: Record<string, unknown> } } | null,
   fallback: MessageKey = "err.generic",
 ): ApiError {
   const code = json?.error?.code ?? "error";
   let message = json?.error?.message ?? runtimeT(fallback);
   const fields = json?.error?.fields ?? {};
+  const data = json?.error?.data && typeof json.error.data === "object" ? json.error.data : {};
   let retryAfter = 0;
   if (code === "network_error") message = runtimeT("err.unreachable");
   else if (code === "unauthorized" && res.status === 401) message = runtimeT("err.sessionExpired");
@@ -70,7 +74,7 @@ export function errorFromResponse(
     message = runtimeT("err.throttled", { n: retryAfter });
     return new ApiError(429, "throttled", message, fields, retryAfter);
   }
-  return new ApiError(res.status, code, message, fields, retryAfter);
+  return new ApiError(res.status, code, message, fields, retryAfter, data);
 }
 
 /** Thrown at once, without asking the server, while a "please wait" is running and a change is attempted. */

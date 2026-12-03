@@ -9,7 +9,7 @@ import { ListFiltersBar } from "@/components/commerce/ListFilters";
 import { EmptyState } from "@/components/guide/EmptyState";
 import { Dialog } from "@/components/ops/shared";
 import { commerceApi, commerceKeys, type Order, type OrderStatus, type PaymentStatus } from "@/lib/api-commerce";
-import { NO_FILTERS, ORDER_STATUSES, PAYMENT_STATUSES, filterCount, itemsSummary, listQuery, nextOrderStatuses, orderIsFinal, rangeProblem, type ListFilters } from "@/lib/commerce/orders";
+import { lineOptions, NO_FILTERS, ORDER_STATUSES, PAYMENT_STATUSES, filterCount, itemsSummary, listQuery, nextOrderStatuses, orderIsFinal, rangeProblem, type ListFilters } from "@/lib/commerce/orders";
 import { useDebounced } from "@/lib/icons-client";
 import { useCards } from "@/lib/hooks";
 import { commerceCards } from "@/lib/card-order";
@@ -162,9 +162,9 @@ function OrderDialog({ order: o, busy, onClose, onStatus, onPayment }: { order: 
           {o.note && <div className="hint" dir="auto" style={{ marginBlockStart: 6 }}>{t("contacts.quoted", { text: o.note })}</div>}
         </div>
         <div>
-          {o.items.map((i) => (
-            <div key={i.product_id} className="row" style={{ justifyContent: "space-between", padding: "4px 0" }}>
-              <span dir="auto">{i.qty} × {i.title}</span>
+          {o.items.map((i, n) => (
+            <div key={`${i.product_id}-${n}`} className="row" style={{ justifyContent: "space-between", padding: "4px 0" }} data-order-line>
+              <span dir="auto">{i.qty} × {i.title}{lineOptions(i) && <small className="hint" data-line-options> · {lineOptions(i)}</small>}{i.sku && <small className="hint"> · {i.sku}</small>}</span>
               <span style={{ fontVariantNumeric: "tabular-nums" }}>{money(minor(i.unit_price) * i.qty, i.currency)}</span>
             </div>
           ))}

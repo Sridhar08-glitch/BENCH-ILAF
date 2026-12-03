@@ -361,7 +361,7 @@ function SubscriptionBanner() {
         <Icon name="crown" />
         <div className="grow">
           <b>{t("shell.bannerNoneTitle")}</b>
-          {t("shell.bannerNoneText")}
+          {current.kind === "company" ? t("shell.bannerNoneCompanyText") : t("shell.bannerNoneText")}
           <div style={{ marginBlockStart: 8 }}><Link className="btn sm" href="/app/billing">{t("shell.seePlans")}</Link></div>
         </div>
       </div>

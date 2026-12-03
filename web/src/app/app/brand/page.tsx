@@ -29,6 +29,7 @@ import { clearDraft } from "@/lib/preview-bridge";
 import { keys, keys as hooksKeys, useWorkspaceDetail } from "@/lib/hooks";
 import { presetOf, presetRules, ruleChanges, type RightsPreset } from "@/lib/ops/fields";
 import { ExtrasRule } from "@/components/ops/ExtrasRule";
+import { PlanBanner } from "@/components/extras/ExtraLock";
 import { tk, type MessageKey } from "@/lib/i18n";
 import { toCompanyBrand } from "@/lib/library/company/brand";
 import type { ArtworkMode, Card, Design, FieldRules, WorkspaceDetail } from "@/lib/types";
@@ -203,6 +204,7 @@ function BrandFlow({ ws }: { ws: WorkspaceDetail }) {
           </ol>
         </nav>
 
+        {company && !ws.subscription.live && <PlanBanner />}
         {isUpgradeError(err) ? <ErrorBox error={err} /> : err ? (
           <div className="notice bad" role="alert">
             <Icon name="alert" />

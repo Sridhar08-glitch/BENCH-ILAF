@@ -10,6 +10,7 @@ import { Dialog } from "@/components/ops/shared";
 import { sa, type BillingPlan, type BillingSummary } from "@/lib/staff-admin/api";
 import { cleanQuery, daysWord, qar, qarShort, renewalTone, renewalWord, stripeLink } from "@/lib/staff-admin/billing";
 import { fmtDay, fmtNumber, fmtWhen } from "@/lib/staff-admin/format";
+import { Catalogue } from "./Catalogue";
 import { Await, Kpi, NoRows, Page, Pager, Pill, RoleButton, Table, Tabs, td, useCan, useDebounced, useFail } from "./ui";
 
 function GrantDialog({ plans, onClose }: { plans: { code: string; name: string }[]; onClose: () => void }) {
@@ -251,7 +252,7 @@ function PlansTab({ plans, summary }: { plans: BillingPlan[]; summary: BillingSu
 
 const TABS = [
   { key: "renewals", label: "Upcoming renewals" }, { key: "failed", label: "Failed payments" }, { key: "free", label: "Free weeks" },
-  { key: "payments", label: "Payments" }, { key: "plans", label: "Plans" }, { key: "grants", label: "Granted by hand" },
+  { key: "payments", label: "Payments" }, { key: "plans", label: "Plans" }, { key: "catalogue", label: "Catalogue" }, { key: "grants", label: "Granted by hand" },
 ] as const;
 type Tab = (typeof TABS)[number]["key"];
 
@@ -271,6 +272,7 @@ export default function Billing() {
             {tab === "free" && <FreeWeeksTab />}
             {tab === "payments" && <PaymentsTab />}
             {tab === "plans" && <PlansTab plans={d.plans} summary={d.summary} />}
+            {tab === "catalogue" && <Catalogue />}
             {tab === "grants" && (d.grants.length === 0 ? <NoRows>None yet.</NoRows> : (
               <Table head={["Company", "Plan", "Seats", "Until", "Granted"]}>
                 {d.grants.map((g, i) => <tr key={i}><td style={td}><WhoCell id={g.company_id} name={g.company} kind={g.kind} /></td><td style={td}>{g.plan}</td><td style={td}>{g.seats}</td><td style={td}>{fmtDay(g.until)}</td><td style={td}>{fmtWhen(g.at)}</td></tr>)}

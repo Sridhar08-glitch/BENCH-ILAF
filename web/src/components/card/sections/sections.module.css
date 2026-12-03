@@ -39,7 +39,7 @@
 
 /* ---- products: grid (two columns), carousel (scroll-snap row), menu (price lines), listings (photo rows) */
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.pd { display: flex; flex-direction: column; border-radius: var(--sx-r); background: var(--sx-panel); overflow: hidden; box-shadow: 0 6px 16px -10px var(--pgsh), inset 0 0 0 1px var(--sx-hair); min-width: 0; }
+.pd { position: relative; display: flex; flex-direction: column; border-radius: var(--sx-r); background: var(--sx-panel); overflow: hidden; box-shadow: 0 6px 16px -10px var(--pgsh), inset 0 0 0 1px var(--sx-hair); min-width: 0; }
 .art { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: linear-gradient(160deg, var(--sx-tint), var(--sx-panel2)); }
 .art img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 48%, rgba(255, 255, 255, .14) 54%, transparent 60%); pointer-events: none; }
@@ -57,14 +57,14 @@
 .swipe { font-size: 11px; font-weight: 700; color: var(--pacc); }
 .menu { display: flex; flex-direction: column; padding: 4px 16px 10px; }
 .cat { margin: 14px 0 4px; font-size: 16px; font-weight: 800; padding-block-end: 6px; border-block-end: 1px solid var(--sx-hair); }
-.mi { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-block-end: 1px dashed var(--sx-hair); }
+.mi { position: relative; display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-block-end: 1px dashed var(--sx-hair); }
 .mi:last-child { border-block-end: 0; }
 .mi .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .mi .body b { font-size: 14px; }
 .mi .body small { font-size: 12px; color: var(--sx-mut); }
 .mi .pick { display: inline-block; width: max-content; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: var(--pacc); color: var(--pon); padding: 2px 7px; border-radius: 5px; margin-block-start: 2px; }
 .mi .side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: none; }
-.listing { display: flex; border-radius: var(--sx-r); overflow: hidden; background: var(--sx-panel); box-shadow: inset 0 0 0 1px var(--sx-hair); text-decoration: none; color: inherit; }
+.listing { position: relative; display: flex; border-radius: var(--sx-r); overflow: hidden; background: var(--sx-panel); box-shadow: inset 0 0 0 1px var(--sx-hair); text-decoration: none; color: inherit; }
 .listing .ph { position: relative; flex: 0 0 34%; min-height: 96px; background: linear-gradient(180deg, var(--sx-tint), var(--sx-panel2)); overflow: hidden; }
 .listing .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .listing .pb { flex: 1; min-width: 0; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
@@ -147,3 +147,8 @@
 .ev small { font-size: 11px; color: var(--sx-mut); }
 .actions { display: flex; gap: 10px; width: 100%; }
 .actions > * { flex: 1; }
+
+/* the whole product card opens its detail popup; the buy button sits above it */
+.open { position: absolute; inset: 0; z-index: 1; width: 100%; background: transparent; border: 0; padding: 0; margin: 0; cursor: pointer; border-radius: inherit; }
+.open:focus-visible { outline: 2px solid var(--pacc); outline-offset: -2px; }
+.pd .btn, .mi .btn, .listing .btn, .soldout { position: relative; z-index: 2; }

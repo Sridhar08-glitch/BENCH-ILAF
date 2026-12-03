@@ -4,6 +4,7 @@
 import http from "node:http";
 import crypto from "node:crypto";
 import { createRequire } from "node:module";
+import { createExtras } from "./mock-extras.mjs";
 
 const require = createRequire(import.meta.url);
 const QRCode = require("qrcode");
@@ -23,8 +24,8 @@ const db = {
 };
 const PLANS = [
   { code: "free", name: "Free", kind: "personal", interval: "month", price_minor: 0, currency: "QAR", max_cards: 1, per_seat: false, min_seats: 1, features: ["1 digital card for 7 days"], purchasable: false },
-  { code: "personal", name: "Personal", kind: "personal", interval: "year", price_minor: 4900, currency: "QAR", max_cards: 1, per_seat: false, min_seats: 1, features: ["NFC and QR sharing", "Contact collection", "Basic analytics"] },
-  { code: "business", name: "Business", purchasable: false, kind: "personal", interval: "year", price_minor: 9900, currency: "QAR", max_cards: 5, per_seat: false, min_seats: 1, features: ["All 100 designs", "Contact export", "Full analytics"] },
+  { code: "personal", name: "Personal", legacy: true, purchasable: false, kind: "personal", interval: "year", price_minor: 4900, currency: "QAR", max_cards: 1, per_seat: false, min_seats: 1, features: ["NFC and QR sharing", "Contact collection", "Basic analytics"] },
+  { code: "business", name: "Business", legacy: true, purchasable: false, kind: "personal", interval: "year", price_minor: 9900, currency: "QAR", max_cards: 5, per_seat: false, min_seats: 1, features: ["All 100 designs", "Contact export", "Full analytics"] },
   { code: "company", name: "Company", kind: "company", interval: "year", price_minor: 3900, currency: "QAR", max_cards: 1, per_seat: true, min_seats: 5, features: ["Company brand and design lock", "Team management", "Custom domain"] },
 ];
 const DEFAULT_VC = { company: true, photo: true, phones: true, emails: true, urls: true, social: true, addr: true, note: "Saved from my BENCH card" };
@@ -75,6 +76,7 @@ function seed() {
   db.invoices.push({ id: id(), ws: company.id, number: "SUB-20260410-00501", amount_minor: 19500, currency: "QAR", plan_code: "company", paid_at: days(-30) });
 }
 seed();
+const extras = createExtras({ db, id, now, days, BASE, E: (s, c, m, f) => new HttpError(s, c, m, f), send: (...a) => send(...a), storeMedia: (p) => storeMedia(p), parseMultipart: (b, t) => parseMultipart(b, t), DESIGN, DEFAULT_VC, code, WEB, subOf: (w) => subOf(w), roleOf: (w, u) => roleOf(w, u), cardPublic: (x) => cardPublic(x), PLANS });
 
 // ---- helpers
 const subOf = (ws) => {
@@ -246,6 +248,7 @@ async function route(req, res, url, raw) {
     return { c, ws, role };
   };
   let r;
+  if (await extras.route({ p, m, body, res, ct, raw, q, user, need, wsFor, cardFor })) return;
 
   // ---- auth
   if (p === "auth/register" && m === "POST") {
@@ -506,7 +509,7 @@ async function route(req, res, url, raw) {
     const canonical = c.slug || c.public_code;
     return send(res, 200, {
       state: "live", canonical,
-      card: { name: c.name, title: c.title, company: c.company, address: c.address, photo_url: c.photo_url, cover_url: c.cover_url ?? null, items: full.items.filter((i) => i.on && i.value).map(({ kind, value, label, icon }) => ({ kind, value, label, icon })), save_contact: c.save_contact, design: full.design, footer: ws.kind === "company" ? ws.brand.show_footer : c.design.foot, brand: ws.kind === "company" ? { company_name: ws.brand.company_name, logo_url: ws.brand.logo_url } : null, public_url: full.public_url, vcard_url: `${BASE}/api/v1/public/cards/${c.public_code}/vcard`, qr_url: `${BASE}/api/v1/public/cards/${c.public_code}/qr.svg` },
+      card: { sections: extras.sectionsFor(c), name: c.name, title: c.title, company: c.company, address: c.address, photo_url: c.photo_url, cover_url: c.cover_url ?? null, items: full.items.filter((i) => i.on && i.value).map(({ kind, value, label, icon }) => ({ kind, value, label, icon })), save_contact: c.save_contact, design: full.design, footer: ws.kind === "company" ? ws.brand.show_footer : c.design.foot, brand: ws.kind === "company" ? { company_name: ws.brand.company_name, logo_url: ws.brand.logo_url } : null, public_url: full.public_url, vcard_url: `${BASE}/api/v1/public/cards/${c.public_code}/vcard`, qr_url: `${BASE}/api/v1/public/cards/${c.public_code}/qr.svg` },
       og: { title: `${c.name}${c.title ? ", " + c.title : ""}`, description: c.company || "Digital business card", image_url: c.photo_url },
     });
   }
@@ -553,7 +556,7 @@ http
       if (url.pathname.startsWith("/media/")) return await route(req, res, url, raw);
       await route(req, res, url, raw);
     } catch (e) {
-      if (e instanceof HttpError) return send(res, e.status, { error: { code: e.code, message: e.message, ...(e.fields ? { fields: e.fields } : {}) } });
+      if (e instanceof HttpError) return send(res, e.status, { error: { code: e.code, message: e.message, ...(e.fields ? { fields: e.fields } : {}), ...(e.data ? { data: e.data } : {}) } });
       console.error(e);
       send(res, 500, { error: { code: "server_error", message: "Something went wrong." } });
     }

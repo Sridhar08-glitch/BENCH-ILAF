@@ -4,6 +4,7 @@ import { ApiError, errorFromResponse, waitingError } from "./api";
 import { API_PUBLIC_URL } from "./config";
 import { runtimeT } from "./i18n";
 import type { AvailabilityDay, BookingSettings } from "./commerce/booking";
+import type { OptionGroup, ProductImage } from "./commerce/product-options";
 import type { EventSource } from "./types";
 
 export type { BookingSettings } from "./commerce/booking";
@@ -23,11 +24,18 @@ export interface Product {
   on: boolean;
   order: number;
   stock: number | null;
+  /** The detail popup's fields. An older API answer has none of them. */
+  long_description?: string;
+  images?: ProductImage[];
+  options?: OptionGroup[];
+  min_qty?: number | null;
+  max_qty?: number | null;
+  sku?: string;
   created_at?: string;
   updated_at?: string;
 }
 
-export type ProductInput = Partial<Pick<Product, "title" | "description" | "price" | "currency" | "badge" | "meta" | "on" | "order" | "stock" | "section_id">> & { image?: null };
+export type ProductInput = Partial<Pick<Product, "title" | "description" | "long_description" | "price" | "currency" | "badge" | "meta" | "on" | "order" | "stock" | "section_id" | "options" | "min_qty" | "max_qty" | "sku">> & { image?: null };
 
 export type OrderStatus = "new" | "confirmed" | "ready" | "delivered" | "cancelled";
 export type PaymentStatus = "unpaid" | "paid" | "refunded";
@@ -40,6 +48,9 @@ export interface OrderLine {
   unit_price: string;
   currency: string;
   qty: number;
+  /** The choices made, {group name: value label}; only present when the product has options. */
+  options?: Record<string, string>;
+  sku?: string;
 }
 
 export interface Order {
@@ -126,6 +137,9 @@ async function call<T>(method: Method, path: string, body?: unknown, form?: Form
   return (await res.json()) as T;
 }
 
+/** The owner call to this app proxy (cookies, throttle wait, ApiError), for the extras client too. */
+export { call as proxyCall };
+
 export const commerceApi = {
   // products
   products: (card: string) => call<Product[]>("GET", `cards/${card}/products`),
@@ -137,6 +151,16 @@ export const commerceApi = {
     f.append("file", file);
     return call<{ image_url: string }>("POST", `cards/${card}/products/${id}/image`, undefined, f);
   },
+
+  addProductImage: (card: string, id: string, file: File) => {
+    const f = new FormData();
+    f.append("file", file);
+    return call<ProductImage>("POST", `cards/${card}/products/${id}/images`, undefined, f);
+  },
+  /** The pictures after the change: the answer of the API is the whole list, the first one is the cover. */
+  deleteProductImage: (card: string, id: string, imageId: string) => call<ProductImage[]>("DELETE", `cards/${card}/products/${id}/images/${imageId}`),
+  makeProductCover: (card: string, id: string, imageId: string) => call<ProductImage[]>("PATCH", `cards/${card}/products/${id}/images/${imageId}`, { cover: true }),
+  reorderProductImages: (card: string, id: string, ids: string[]) => call<ProductImage[]>("POST", `cards/${card}/products/${id}/images/reorder`, { ids }),
 
   // booking settings
   bookingSettings: (card: string) => call<BookingSettings>("GET", `cards/${card}/booking-settings`),
@@ -199,7 +223,7 @@ async function publicCall<T>(method: "GET" | "POST", path: string, body?: unknow
 }
 
 export interface OrderRequest {
-  items: { product_id: string; qty: number }[];
+  items: { product_id: string; qty: number; options?: Record<string, string> }[];
   name: string;
   phone: string;
   email?: string;

@@ -19,6 +19,12 @@ import { CARD_ACTIONS, allSelected, pruneSelection, selectAll, toggleId, type Ca
 import { shortAddress } from "@/lib/card-address";
 import { keys, useCards, usePlans, useWorkspaceDetail } from "@/lib/hooks";
 import { VerifiedBadge } from "@/components/card/VerifiedBadge";
+import { ManageExtras } from "@/components/extras/ManageExtras";
+import { PayScreen } from "@/components/extras/PayScreen";
+import { PlanBanner } from "@/components/extras/ExtraLock";
+import { usePurchases } from "@/lib/extras/hooks";
+import { isPaid } from "@/lib/extras/logic";
+import type { Purchase } from "@/lib/extras/api";
 import { cardAllowance, cardListName, moveId } from "@/lib/card-order";
 import { cardOrderApi } from "@/lib/security-api";
 import { useI18n } from "@/lib/i18n/client";
@@ -37,6 +43,9 @@ export default function CardsPage() {
   const [bulk, setBulk] = useState<CardBulkAction | null>(null);
   const [bulkResult, setBulkResult] = useState<BulkResult | null>(null);
   const [bulkErr, setBulkErr] = useState<unknown>(null);
+  // The pay screen (a new card, or a card that is not paid yet) and Manage extras of one card. Personal workspaces only.
+  const [pay, setPay] = useState<{ id: string; name: string } | "new" | null>(null);
+  const [manage, setManage] = useState<{ id: string; name: string } | null>(null);
 
   const create = useMutation({
     mutationFn: () => api.createCard(current.id, { name: user.full_name }),
@@ -144,18 +153,31 @@ export default function CardsPage() {
   const maxCards = personal ? plans.data?.find((p) => p.code === current.subscription.plan_code)?.max_cards : undefined;
   const allowance = cardAllowance(list.length, maxCards);
   const orderable = personal && list.length > 1;
+  // Old Personal and Business plans keep every extra and their own card allowance; every other personal workspace buys cards one by one.
+  const sub = current.subscription;
+  const legacy = personal && sub.live && (sub.plan_code === "personal" || sub.plan_code === "business");
+  const perCard = personal && !legacy;
+  const purchases = usePurchases(current.id, perCard);
+  const purchaseOf = (cardId: string): Purchase | undefined => purchases.data?.find((p) => p.card_id === cardId);
+  // Adding a card: the first card is the free trial card, every other card is paid for on its own screen.
+  const addCard = () => {
+    setErr(null);
+    if (perCard && list.length > 0) setPay("new");
+    else create.mutate();
+  };
 
   return (
     <div className="view">
       <PageHead title={isManager ? t("cards.title") : t("cards.titleMine")} sub={t("cards.sub")}>
         <TourButton />
         {canCreate && (
-          <button type="button" className="btn" data-guide="cards-new" disabled={create.isPending} onClick={() => { setErr(null); create.mutate(); }}>
-            <Icon name="plus" size="s" />{create.isPending ? t("cards.creating") : t("cards.newCard")}
+          <button type="button" className="btn" data-guide="cards-new" disabled={create.isPending} onClick={addCard}>
+            <Icon name="plus" size="s" />{create.isPending ? t("cards.creating") : perCard && list.length > 0 ? t("extras.addCard") : t("cards.newCard")}
           </button>
         )}
       </PageHead>
 
+      {isCompany && isManager && !sub.live && !isUpgradeError(err) && <PlanBanner />}
       {isManager && isCompany && !hasCompanyCard && !cards.isLoading && (
         <div className="notice" role="status">
           <div className="grow"><b>{t("cards.companyCardTitle")}</b> {t("cards.companyCardText")}</div>
@@ -210,6 +232,7 @@ export default function CardsPage() {
               card={c}
               order={orderable ? { first: at === 0, last: at === list.length - 1, up: () => reorder.mutate(moveId(ids, c.id, -1)), down: () => reorder.mutate(moveId(ids, c.id, 1)), makeDefault: () => makeDefault.mutate(c.id) } : null}
               manager={isManager}
+              extras={perCard && purchases.isSuccess ? { purchase: purchaseOf(c.id), pay: () => setPay({ id: c.id, name: c.name }), manage: () => setManage({ id: c.id, name: c.name }) } : null}
               selectable={isManager && isCompany}
               checked={selected.includes(c.id)}
               onCheck={() => setSelected((sel) => toggleId(sel, c.id))}
@@ -238,6 +261,8 @@ export default function CardsPage() {
         />
       )}
       {bulkResult && <ResultsDialog result={bulkResult} onClose={() => setBulkResult(null)} />}
+      {pay && <PayScreen wsId={current.id} card={pay === "new" ? null : pay} onClose={() => setPay(null)} />}
+      {manage && <ManageExtras wsId={current.id} card={manage} onClose={() => setManage(null)} />}
     </div>
   );
 }
@@ -248,10 +273,12 @@ const CARD_STATUS = {
   draft: { t: tk("cards.statusDraft"), c: "" },
 } as const;
 
-function CardTile({ card, order, manager, selectable, checked, onCheck, busy, onCopy, onPublish, onDuplicate, onDelete }: {
+function CardTile({ card, order, extras, manager, selectable, checked, onCheck, busy, onCopy, onPublish, onDuplicate, onDelete }: {
   card: Card;
   /** Set for a person with several cards: move up or down, and make this the default card. */
   order: { first: boolean; last: boolean; up: () => void; down: () => void; makeDefault: () => void } | null;
+  /** Per-card purchase of a personal workspace: its renewal and the buttons of the pay screen and Manage extras. Null where extras are not sold. */
+  extras: { purchase: Purchase | undefined; pay: () => void; manage: () => void } | null;
   manager: boolean;
   selectable: boolean;
   checked: boolean;
@@ -262,7 +289,8 @@ function CardTile({ card, order, manager, selectable, checked, onCheck, busy, on
   onDuplicate: () => void;
   onDelete: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, date } = useI18n();
+  const paidCard = !!extras && isPaid(extras.purchase);
   const status = CARD_STATUS[card.status === "published" ? "published" : card.status === "suspended" ? "suspended" : "draft"];
   const name = card.name || t("cards.thisCard");
   return (
@@ -277,6 +305,9 @@ function CardTile({ card, order, manager, selectable, checked, onCheck, busy, on
             <span className={`pill ${status.c}`}>{t(status.t)}</span>
             {card.is_company ? <span className="pill dark">{t("cards.companyCardPill")}</span> : card.owner && <span className="pill" dir="auto">{card.owner.full_name}</span>}
             {order && card.is_default && <span className="pill dark">{t("cardx.default")}</span>}
+            {extras && (paidCard && extras.purchase?.paid_until
+              ? <span className="pill ok" data-card-renewal>{t("extras.tileRenews", { date: date(extras.purchase.paid_until, { day: "numeric", month: "short", year: "numeric" }) })}</span>
+              : <span className="pill" data-card-unpaid>{t("extras.tileNotPaid")}</span>)}
           </div>
         </div>
       </div>
@@ -288,6 +319,9 @@ function CardTile({ card, order, manager, selectable, checked, onCheck, busy, on
       <div className="row" data-guide="cards-actions">
         <Link className="btn sm" href={`/app/cards/${card.id}`}>{t("cards.edit")}</Link>
         <Link className="btn ghost sm" href={`/app/share?card=${card.id}`}>QR</Link>
+        {extras && manager && (paidCard
+          ? <button type="button" className="btn ghost sm" data-manage-extras onClick={extras.manage}>{t("extras.manageExtras")}</button>
+          : <button type="button" className="btn ghost sm" data-pay-card onClick={extras.pay}>{t("extras.tilePay")}</button>)}
         {card.status === "published" && <button type="button" className="btn ghost sm" disabled={busy} onClick={() => onPublish(false)}>{t("cards.unpublish")}</button>}
         {card.status === "draft" && <button type="button" className="btn ghost sm" disabled={busy} onClick={() => onPublish(true)}>{t("cards.publish")}</button>}
         <button type="button" className="btn ghost sm" onClick={onCopy} aria-label={t("cards.copyLinkFor", { name })}><Icon name="copy" size="s" />{t("cards.copyLink")}</button>

@@ -3,6 +3,7 @@ import { errorFromResponse } from "@/lib/api";
 import { call, staffToken } from "@/lib/designs/api";
 import type { StaffAuditRow, StaffMe } from "@/lib/designs/api";
 import type { StaffRole } from "./roles";
+import type { CatalogueList, CatalogueRow, SavedExtra, UsageReport } from "./catalogue";
 
 type Q = Record<string, string | undefined>;
 const get = <T,>(path: string, query?: Q) => call<T>(path, { staff: true, query });
@@ -344,6 +345,10 @@ export const sa = {
   billingPayments: (q: Q) => get<Paged<PaymentRow>>("staff/billing/payments", q),
   downloadPayments: (q: Q) => downloadFile("staff/billing/payments/export", q, "payments.csv"),
   companyBilling: (id: string) => get<CompanyBilling>(`staff/companies/${id}/billing`),
+  extras: () => get<CatalogueList>("staff/extras"),
+  extrasReport: () => get<UsageReport>("staff/extras/report"),
+  createExtra: (b: Record<string, unknown>) => send<CatalogueRow>("POST", "staff/extras", b),
+  updateExtra: (code: string, b: Record<string, unknown>) => send<SavedExtra>("PATCH", `staff/extras/${encodeURIComponent(code)}`, b),
   grantPlan: (b: { company_id: string; plan_code?: string; seats?: number; reason: string }) => send<{ company: string; plan: string; seats: number; until: string }>("POST", "staff/billing/grant", b),
   enterpriseRequests: (q: Q) => get<EnterpriseRequestsData>("staff/enterprise-requests", q),
   quoteEnterprise: (id: string, b: { seats: number; price_per_seat_minor: number; note?: string }) => send<EnterpriseRequestRow>("POST", `staff/enterprise-requests/${id}/quote`, b),

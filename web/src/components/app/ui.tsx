@@ -33,14 +33,16 @@ export function SkeletonBlocks({ rows = 3 }: { rows?: number }) {
 export function UpgradeNotice({ error }: { error: ApiError }) {
   const { t } = useI18n();
   const need = error.code === "subscription_required";
+  const extra = error.code === "extra_required" || error.code === "extra_limit";
+  const title = extra ? (error.code === "extra_required" ? t("extras.needTitle") : t("extras.limitTitle")) : need ? t("dash.uiUpgradeNeed") : t("dash.uiUpgradeLimit");
   return (
-    <div className="notice warn" role="alert">
+    <div className="notice warn" role="alert" data-upgrade-code={error.code}>
       <Icon name="crown" />
       <div className="grow">
-        <b>{need ? t("dash.uiUpgradeNeed") : t("dash.uiUpgradeLimit")}</b>
+        <b>{title}</b>
         {apiErrorText(error, t)}
         <div style={{ marginBlockStart: 8 }}>
-          <Link className="btn sm" href="/app/billing">{t("dash.uiSeePlans")}</Link>
+          <Link className="btn sm" href="/app/billing">{extra ? t("extras.openBilling") : t("dash.uiSeePlans")}</Link>
         </div>
       </div>
     </div>

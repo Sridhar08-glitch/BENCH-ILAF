@@ -21,6 +21,13 @@ describe("plan lock", () => {
     expect(richPagesAllowed(undefined, plans)).toBe(true);
     expect(richPagesAllowed(sub(), undefined)).toBe(true);
   });
+
+  it("treats Enterprise as paid although its list price is 0 (it is quoted per client)", () => {
+    const plans = [plan("free", 0), plan("enterprise", 0)];
+    expect(richPagesAllowed(sub({ plan_code: "enterprise" }), plans)).toBe(true);
+    expect(richPagesAllowed(sub({ plan_code: "enterprise", live: false, status: "expired" }), plans)).toBe(false);
+    expect(richPagesAllowed(sub({ plan_code: "free" }), plans)).toBe(false);
+  });
 });
 
 describe("section rows", () => {

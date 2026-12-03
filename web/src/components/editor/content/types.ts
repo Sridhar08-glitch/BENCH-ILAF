@@ -9,4 +9,6 @@ export interface SectionFormProps<K extends SectionKind> {
   /** Replace the section's data; the tab saves it after a short pause. */
   onChange: (data: EditorSectionData[K]) => void;
   disabled: boolean;
+  /** Show an error above the tab (the upgrade and extra errors come with a button to Billing). Optional: a form may toast instead. */
+  onError?: (e: unknown) => void;
 }

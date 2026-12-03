@@ -9,6 +9,7 @@ import { ApiError } from "@/lib/api";
 import { apiErrorText } from "@/lib/i18n/api-error";
 import { useI18n } from "@/lib/i18n/client";
 import { ORDER_STATUS_NAME as STATUS_NAME, PAYMENT_NAME as PAY_NAME } from "@/lib/commerce/names";
+import { lineOptions } from "@/lib/commerce/orders";
 
 const STEPS: OrderStatus[] = ["new", "confirmed", "ready", "delivered"];
 export function OrderLookup({ number, initialPhone }: { number: string; initialPhone: string }) {
@@ -73,9 +74,9 @@ export function OrderLookup({ number, initialPhone }: { number: string; initialP
               </ol>
             )}
             <ul className={c.lines}>
-              {order.items.map((i) => (
-                <li key={i.product_id} className={c.line} style={{ gridTemplateColumns: "minmax(0,1fr) auto" }}>
-                  <span className={c.lineName}><b dir="auto">{i.title}</b><small>{i.qty} × {money(Math.round(Number(i.unit_price) * 100), i.currency)}</small></span>
+              {order.items.map((i, n) => (
+                <li key={`${i.product_id}-${n}`} className={c.line} style={{ gridTemplateColumns: "minmax(0,1fr) auto" }}>
+                  <span className={c.lineName}><b dir="auto">{i.title}</b>{lineOptions(i) && <small dir="auto" data-line-options>{lineOptions(i)}</small>}<small>{i.qty} × {money(Math.round(Number(i.unit_price) * 100), i.currency)}</small></span>
                 </li>
               ))}
             </ul>

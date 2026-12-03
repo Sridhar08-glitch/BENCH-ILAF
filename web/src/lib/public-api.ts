@@ -3,6 +3,7 @@
 import { ApiError } from "./api";
 import { API_PUBLIC_URL, API_SERVER_URL } from "./config";
 import { runtimeT } from "./i18n";
+import type { OptionGroup, ProductImage } from "./commerce/product-options";
 import type { DirectoryPage, EventSource, EventType, PublicCardResponse } from "./types";
 
 /**
@@ -66,6 +67,13 @@ export interface PublicProduct {
   stock?: number | null;
   /** The API answers this instead of the stock figure: true when nothing is left. */
   sold_out?: boolean;
+  /** The detail popup: the long text, the pictures, the option groups, the order limits and the seller's code. All optional. */
+  long_description?: string;
+  images?: ProductImage[];
+  options?: OptionGroup[];
+  min_qty?: number | null;
+  max_qty?: number | null;
+  sku?: string | null;
 }
 export interface ProductsSectionData { title: string; layout: ProductsLayout; items?: PublicProduct[] }
 

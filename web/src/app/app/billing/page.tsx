@@ -6,6 +6,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
 import { Empty, ErrorBox, PageHead, SkeletonBlocks, UpgradeNotice, useToast } from "@/components/app/ui";
 import { EnterpriseCard } from "@/components/app/EnterpriseCard";
+import { CardPurchases } from "@/components/extras/CardPurchases";
 import { useWs } from "@/components/app/WorkspaceContext";
 import { api, isUpgradeError } from "@/lib/api";
 import { keys, useInvoices, usePlans } from "@/lib/hooks";
@@ -78,14 +79,14 @@ function Billing() {
       )}
       {isUpgradeError(err) ? <UpgradeNotice error={err} /> : err ? <ErrorBox error={err} /> : null}
 
-      <div className="g2" style={{ gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)" }}>
+      <div className="g2 even">
         <div className="panel card">
           <div className="head">
             <h2><span className="chip ok"><Icon name="check" size="s" /></span>{t("billing.subscription")}</h2>
             <span className={`pill ${sub.live ? "ok" : ended ? "bad" : ""}`}>{sub.status === "none" ? t("billing.noPlan") : sub.live ? (ended ? t("billing.grace") : t("billing.active")) : t("billing.expired")}</span>
           </div>
           <div className="list">
-            <div className="li"><div className="t"><small>{t("billing.plan")}</small><b dir="auto">{active?.name ?? t("billing.none")}</b></div></div>
+            <div className="li"><div className="t"><small>{t("billing.plan")}</small><b dir="auto">{active?.name ?? (sub.plan_code && plans.isLoading ? "…" : t("billing.none"))}</b></div></div>
             {sub.ends_at && ended && <div className="li"><div className="t"><small>{t("billing.endedOn")}</small><b>{date(sub.ends_at)}</b></div></div>}
             {sub.ends_at && !ended && (
               <div className="li">
@@ -138,6 +139,8 @@ function Billing() {
         </div>
       </div>
 
+      {current.kind === "personal" && (role === "owner" || role === "admin") && <CardPurchases wsId={current.id} canBuy />}
+
       <div className="sechead">{sub.live && !ended ? t("billing.changeOrExtend") : t("billing.choosePlan")}</div>
       {plans.isLoading ? <SkeletonBlocks rows={2} /> : plans.error ? <ErrorBox error={plans.error} onRetry={() => void plans.refetch()} /> : (
         <div className="plans">
@@ -169,7 +172,7 @@ function Billing() {
             );
           })}
           {quotePlan && <EnterpriseCard plan={quotePlan} onError={setErr} />}
-          {available.length === 0 && !quotePlan && <div className="panel"><Empty title={t("billing.noPlans")}>{t("billing.noPlansText")}</Empty></div>}
+          {available.length === 0 && !quotePlan && current.kind !== "personal" && <div className="panel"><Empty title={t("billing.noPlans")}>{t("billing.noPlansText")}</Empty></div>}
         </div>
       )}
     </div>

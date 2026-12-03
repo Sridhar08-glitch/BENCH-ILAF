@@ -66,6 +66,7 @@ export const shell: Messages<typeof en> = {
   "shell.bannerTrialOverTitle": "انتهى أسبوعك المجاني",
   "shell.bannerTrialOverText": "بطاقتك غير متاحة الآن. اختر باقة لإعادتها.",
   "shell.bannerNoneText": "جهّز بطاقتك الآن. عند نشرها تحصل على 7 أيام مجانية دون بطاقة دفع، ثم اختر باقة لإبقائها متاحة.",
+  "shell.bannerNoneCompanyText": "إنشاء الشركة مجاني. اختر باقة لإنشاء البطاقات وإعداد علامتك التجارية.",
   "shell.companyCreated": "{app}: تم إنشاء الشركة. اختر اشتراكًا لنشر البطاقات.",
   "shell.newCompanyTitle": "شركة جديدة",
   "shell.newCompanyText": "تتيح لك مساحة عمل الشركة منح كل موظف بطاقته الخاصة بهوية شركتك.",

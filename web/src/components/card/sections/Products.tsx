@@ -1,7 +1,7 @@
 import type { ProductsSectionData, PublicProduct } from "@/lib/public-api";
 import { formatPrice, groupByCategory, listingFacts, productsOf } from "./helpers";
 import { Glyph, SectionHead } from "./Head";
-import { ProductBuy } from "./ProductBuy";
+import { ProductBuy, ProductOpen } from "./ProductBuy";
 import type { SectionContext } from "./types";
 import s from "./sections.module.css";
 
@@ -29,6 +29,7 @@ export function Products({ data, ctx }: { data: ProductsSectionData; ctx: Sectio
               {g.category && <div className={s.cat} dir="auto">{g.category}</div>}
               {g.items.map((p) => (
                 <div key={p.id} className={s.mi} data-product={p.id}>
+                  <ProductOpen code={ctx.code} product={p} label={t("commerce.pdOpen", { title: p.title })} />
                   <div className={s.body}>
                     <b dir="auto">{p.title}</b>
                     {p.description && <small dir="auto">{p.description}</small>}
@@ -55,6 +56,7 @@ export function Products({ data, ctx }: { data: ProductsSectionData; ctx: Sectio
           const f = listingFacts(p.meta);
           return (
             <div key={p.id} className={s.listing} data-product={p.id}>
+              <ProductOpen code={ctx.code} product={p} label={t("commerce.pdOpen", { title: p.title })} />
               <div className={s.ph}>
                 {p.badge && <span className={s.badge}>{p.badge}</span>}
                 {p.image_url && <img src={p.image_url} alt="" loading="lazy" />}
@@ -85,6 +87,7 @@ export function Products({ data, ctx }: { data: ProductsSectionData; ctx: Sectio
       <div className={carousel ? s.carousel : s.grid}>
         {items.map((p) => (
           <div key={p.id} className={s.pd} data-product={p.id}>
+            <ProductOpen code={ctx.code} product={p} label={t("commerce.pdOpen", { title: p.title })} />
             <div className={s.art}>
               {p.badge && <span className={s.badge}>{p.badge}</span>}
               {p.image_url && <img src={p.image_url} alt="" loading="lazy" />}

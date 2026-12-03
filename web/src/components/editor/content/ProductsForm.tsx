@@ -6,11 +6,15 @@ import { Icon } from "@/components/Icon";
 import { Switch } from "@/components/app/Switch";
 import { useToast } from "@/components/app/ui";
 import { commerceApi, commerceKeys, type Product } from "@/lib/api-commerce";
+import { isUpgradeError } from "@/lib/api";
 import { apiErrorText } from "@/lib/i18n/api-error";
 import { useI18n } from "@/lib/i18n/client";
 import { tk, type MessageKey } from "@/lib/i18n";
 import { IMAGE_ACCEPT, isAllowedImage } from "@/lib/images";
 import { PRODUCTS_LAYOUTS, type ProductsLayout } from "@/lib/public-api";
+import { useEntitlements } from "@/lib/extras/hooks";
+import { atLimit, counterOf } from "@/lib/extras/logic";
+import { ProductDetailsForm } from "./ProductDetailsForm";
 import { CountedField, SectionTitle } from "./SectionTitle";
 import type { SectionFormProps } from "./types";
 import c from "./content.module.css";
@@ -36,7 +40,7 @@ export function cleanStock(raw: string): number | null | undefined {
   return Number(text);
 }
 
-export function ProductsForm({ ed, section, onChange, disabled }: SectionFormProps<"products">) {
+export function ProductsForm({ ed, section, onChange, disabled, onError }: SectionFormProps<"products">) {
   const { t, number } = useI18n();
   const toast = useToast();
   const qc = useQueryClient();
@@ -47,6 +51,12 @@ export function ProductsForm({ ed, section, onChange, disabled }: SectionFormPro
   const mine = all.filter((p) => p.section_id === section.id || p.section_id === null).sort((a, b) => a.order - b.order);
   const [open, setOpen] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // A personal card holds as many products as its extras allow (counter and buy button are above, in the tab).
+  const ent = useEntitlements(cardId);
+  const counter = counterOf(ent.data, "products");
+  const full = atLimit(counter);
+  // The extras counter above ("3 of 5 products") is the limit that counts on a personal card; the old "of 60" hint would contradict it.
+  const hasCounter = counter !== null && counter.limit !== null;
   const setList = (list: Product[]) => qc.setQueryData(commerceKeys.products(cardId), list);
   const layout = section.data.layout;
 
@@ -57,7 +67,8 @@ export function ProductsForm({ ed, section, onChange, disabled }: SectionFormPro
       setList([...all, made]);
       setOpen(made.id);
     } catch (e) {
-      toast(apiErrorText(e, t, "commerce.saveFailed"));
+      if (isUpgradeError(e) && onError) onError(e);
+      else toast(apiErrorText(e, t, "commerce.saveFailed"));
     } finally {
       setBusy(false);
     }
@@ -83,10 +94,10 @@ export function ProductsForm({ ed, section, onChange, disabled }: SectionFormPro
         ))}
       </div>
       <div className="row">
-        <button type="button" className="btn ghost sm" disabled={disabled || busy || all.length >= MAX_PRODUCTS} onClick={() => void add()}>
+        <button type="button" className="btn ghost sm" disabled={disabled || busy || full || all.length >= MAX_PRODUCTS} onClick={() => void add()}>
           <Icon name="plus" size="s" />{t("commerce.addProduct")}
         </button>
-        <span className="hint">{all.length >= MAX_PRODUCTS ? t("commerce.productsFull", { n: number(MAX_PRODUCTS) }) : t("commerce.productsCount", { n: number(all.length), max: number(MAX_PRODUCTS) })}</span>
+        {!hasCounter && <span className="hint">{all.length >= MAX_PRODUCTS ? t("commerce.productsFull", { n: number(MAX_PRODUCTS) }) : t("commerce.productsCount", { n: number(all.length), max: number(MAX_PRODUCTS) })}</span>}
       </div>
     </>
   );
@@ -124,6 +135,14 @@ function ProductRow({ cardId, product, layout, open, disabled, onToggle, onSaved
         toast(apiErrorText(e, t, "commerce.saveFailed"));
       }
     }, 700);
+  }
+
+  /** Change a field on screen only: the server already has it, or it is not valid yet. */
+  function local(patch: Partial<Product>) {
+    const next = { ...latest.current, ...patch };
+    latest.current = next;
+    setDraft(next);
+    onSaved(next);
   }
 
   const meta = (key: string, value: string) => {
@@ -229,13 +248,17 @@ function ProductRow({ cardId, product, layout, open, disabled, onToggle, onSaved
               <CountedField label={t("content.size")} value={text("size")} max={20} disabled={disabled} onChange={(v) => meta("size", v)} />
             </div>
           )}
-          <div className="row">
-            <input ref={fileRef} type="file" accept={IMAGE_ACCEPT} hidden onChange={(e) => void onFile(e.target.files?.[0])} />
-            <button type="button" className="btn ghost sm" disabled={disabled || uploading} onClick={() => fileRef.current?.click()}>
-              <Icon name="upload" size="s" />{uploading ? t("editor.uploading") : t("commerce.productImage")}
-            </button>
-            {draft.image_url && <button type="button" className="btn ghost sm" disabled={disabled} onClick={() => void removeImage()}><Icon name="trash" size="s" />{t("commerce.removeImage")}</button>}
-          </div>
+          {draft.images === undefined ? (
+            <div className="row">
+              <input ref={fileRef} type="file" accept={IMAGE_ACCEPT} hidden onChange={(e) => void onFile(e.target.files?.[0])} />
+              <button type="button" className="btn ghost sm" disabled={disabled || uploading} onClick={() => fileRef.current?.click()}>
+                <Icon name="upload" size="s" />{uploading ? t("editor.uploading") : t("commerce.productImage")}
+              </button>
+              {draft.image_url && <button type="button" className="btn ghost sm" disabled={disabled} onClick={() => void removeImage()}><Icon name="trash" size="s" />{t("commerce.removeImage")}</button>}
+            </div>
+          ) : (
+            <ProductDetailsForm cardId={cardId} draft={draft} disabled={disabled} edit={edit} local={local} />
+          )}
           <div className="row">
             <button type="button" className="btn ghost sm" disabled={disabled} onClick={() => void remove()}><Icon name="trash" size="s" />{t("commerce.removeProduct")}</button>
           </div>

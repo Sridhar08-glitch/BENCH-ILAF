@@ -60,6 +60,7 @@ export const shell = {
   "shell.renewPlan": "Renew plan",
   "shell.bannerNoneTitle": "No plan yet",
   "shell.bannerNoneText": "Build your card now. When you publish it you get 7 free days, no card needed. Then choose a plan to keep it online.",
+  "shell.bannerNoneCompanyText": "Creating a company is free. Choose a plan to create cards and set up your brand.",
   "shell.bannerTrialTitle": "Your free week is running",
   "shell.bannerTrialText": "Your card is online until {date}. Choose a plan before then to keep it online and unlock every design.",
   "shell.bannerTrialOverTitle": "Your free week has ended",

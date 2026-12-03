@@ -86,7 +86,10 @@ describe("Products", () => {
     expect(html).toContain(">New<");
     expect(html).toContain("Sold out");
     expect(html).toContain('data-product="a"');
-    expect((html.match(/<button/g) ?? []).length).toBe(3);
+    // three buy buttons, and every product card has one more button that opens its detail popup
+    expect((html.match(/<button(?![^>]*data-open-product)/g) ?? []).length).toBe(3);
+    expect((html.match(/data-open-product=/g) ?? []).length).toBe(4);
+    expect(html).toContain("View details: ");
     expect(html).toContain("4 items");
   });
 

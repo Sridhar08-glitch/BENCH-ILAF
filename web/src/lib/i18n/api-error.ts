@@ -11,6 +11,8 @@ export interface ApiErrorLike {
   status?: number;
   fields?: Record<string, string[]>;
   retryAfter?: number;
+  /** Machine-readable help of the extra errors (see lib/extras). */
+  data?: Record<string, unknown>;
 }
 
 export function isApiErrorLike(e: unknown): e is ApiErrorLike {
@@ -39,10 +41,38 @@ function codeText(code: string, t: TFunction, params?: Record<string, string | n
  * sentences, where the server's own sentence comes first when it is in the screen's language), then `fallbackKey`,
  * then, on an English screen only, the server's sentence, then the generic text. Arabic never shows raw English.
  */
+/** The unit of a limit in words ("products"): the catalogue text of the unit, or the unit itself when it has none. */
+function unitText(unit: unknown, t: TFunction, n: number): string {
+  const raw = typeof unit === "string" ? unit : "";
+  const key = `extras.${n === 1 ? "unitOne" : "unit"}.${raw}` as MessageKey;
+  const text = raw ? t(key) : "";
+  return text && text !== key ? text : raw;
+}
+
+/** The sentence of the two extra errors, built from what the API sent in `data`; null when it sent nothing usable. */
+function extraSentence(error: ApiErrorLike, t: TFunction, locale: Locale | null): string | null {
+  const d = (error.data ?? {}) as Record<string, unknown>;
+  const name = (x: unknown) => {
+    const o = (x ?? {}) as { name_en?: string; name_ar?: string };
+    return (locale === "ar" && o.name_ar ? o.name_ar : o.name_en) ?? "";
+  };
+  if (error.code === "extra_required") {
+    const n = name(d);
+    return n ? t("extras.errRequired", { name: n }) : null;
+  }
+  if (error.code === "extra_limit" && typeof d.limit === "number" && typeof d.used === "number") {
+    const unit = unitText(d.unit, t, d.limit);
+    const pack = d.pack ? name(d.pack) : "";
+    return pack ? t("extras.errLimitPack", { used: d.used, limit: d.limit, unit, pack }) : t("extras.errLimitNoPack", { used: d.used, limit: d.limit, unit });
+  }
+  return null;
+}
+
 export function apiErrorText(error: unknown, t: TFunction, fallbackKey?: MessageKey, locale: Locale | null = runtimeLocale()): string {
   const fallback = () => (fallbackKey ? t(fallbackKey) : t("apiError.generic"));
   if (!isApiErrorLike(error)) return fallback();
   if (error.code === "throttled") return t("apiError.throttled", { n: error.retryAfter || 60 });
+  if (error.code === "extra_required" || error.code === "extra_limit") return extraSentence(error, t, locale) ?? codeText(error.code, t) ?? fallback();
   if (MESSAGE_FIRST.has(error.code)) {
     if (error.code === "validation_error") {
       const first = Object.values(error.fields ?? {})[0]?.[0];
