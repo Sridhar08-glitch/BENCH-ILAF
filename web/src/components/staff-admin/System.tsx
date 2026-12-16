@@ -8,7 +8,7 @@ import { sa } from "@/lib/staff-admin/api";
 import { fmtBytes, fmtMs, fmtNumber, fmtWhen } from "@/lib/staff-admin/format";
 import { errorRateTone, fmtPercent, storageShares } from "@/lib/staff-admin/health";
 import { BarChart, LineChart } from "./charts";
-import { Await, Kpi, NoRows, Page, Pager, Parked, Pill, RoleButton, Table, Tabs, td, toneOf, useFail } from "./ui";
+import { Await, Kpi, Page, Pager, Parked, Pill, RoleButton, Tabs, toneOf, useFail } from "./ui";
 
 const TABS = [{ key: "health", label: "Health" }, { key: "email", label: "E-mail" }, { key: "jobs", label: "Jobs" }, { key: "errors", label: "Errors" }] as const;
 type Tab = (typeof TABS)[number]["key"];
@@ -22,20 +22,20 @@ function HealthTab() {
         return (
           <>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10 }}>
-              <Kpi label="API" value={d.health.api_up ? "Up" : "Down"} />
-              <Kpi label="Database" value={d.health.db_ok ? `${d.health.db_ms} ms` : "Down"} tone={d.health.db_ok ? undefined : "bad"} />
-              <Kpi label="Speed (95 of 100 faster than)" value={fmtMs(d.health.p95_ms)} hint="last 10 minutes" />
-              <Kpi label="Typical speed (median)" value={fmtMs(d.health.p50_ms)} hint="last hour" />
-              <Kpi label="Requests, last 10 min" value={fmtNumber(d.health.requests_10m)} />
-              <Kpi label="Server errors, last hour" value={fmtNumber(d.health.errors_last_hour)} tone={d.health.errors_last_hour ? "bad" : undefined} />
-              <Kpi label="Error rate, last hour" value={fmtPercent(d.health.error_rate_1h)} tone={errorRateTone(d.health.error_rate_1h) === "bad" ? "bad" : undefined} hint={d.health.requests_1h ? `of ${fmtNumber(d.health.requests_1h)} requests` : "no requests yet"} />
-              <Kpi label="Answered without an error" value={fmtPercent(d.health.success_rate_7d)} hint={d.health.requests_7d ? `last 7 days, ${fmtNumber(d.health.requests_7d)} requests` : "last 7 days, no requests yet"} />
+              <Kpi color="var(--dot-orange)" label="API" value={d.health.api_up ? "Up" : "Down"} />
+              <Kpi color="var(--dot-blue)" label="Database" value={d.health.db_ok ? `${d.health.db_ms} ms` : "Down"} tone={d.health.db_ok ? undefined : "bad"} />
+              <Kpi color="var(--dot-green)" label="Speed (95 of 100 faster than)" value={fmtMs(d.health.p95_ms)} hint="last 10 minutes" />
+              <Kpi color="var(--dot-orange)" label="Typical speed (median)" value={fmtMs(d.health.p50_ms)} hint="last hour" />
+              <Kpi color="var(--dot-blue)" label="Requests, last 10 min" n={d.health.requests_10m} />
+              <Kpi color="var(--dot-green)" label="Server errors, last hour" n={d.health.errors_last_hour} tone={d.health.errors_last_hour ? "bad" : undefined} />
+              <Kpi color="var(--dot-orange)" label="Error rate, last hour" value={fmtPercent(d.health.error_rate_1h)} tone={errorRateTone(d.health.error_rate_1h) === "bad" ? "bad" : undefined} hint={d.health.requests_1h ? `of ${fmtNumber(d.health.requests_1h)} requests` : "no requests yet"} />
+              <Kpi color="var(--dot-blue)" label="Answered without an error" value={fmtPercent(d.health.success_rate_7d)} hint={d.health.requests_7d ? `last 7 days, ${fmtNumber(d.health.requests_7d)} requests` : "last 7 days, no requests yet"} />
             </div>
             <section className="panel" style={{ padding: 14, display: "grid", gap: 8 }} aria-label="Queues"><h2 style={{ fontSize: 16 }}>Work waiting in queues</h2>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 10 }}>
                 {d.queues.map((qu) => (
-                  <div key={qu.key} style={{ display: "grid", gap: 2, padding: 10, border: "1px solid var(--line)", borderRadius: 10 }}>
-                    <span className="hint">{qu.label}</span>
+                  <div key={qu.key} className={`sc-tile ${qu.state === "bad" ? "bad" : "ok"}`} style={{ display: "grid", gap: 2, padding: 12, border: "1px solid var(--line)", borderRadius: 14 }}>
+                    <span className="hint"><i className={`sc-status ${qu.state === "bad" ? "bad" : "ok"}`} style={{ display: "inline-block", marginInlineEnd: 8 }} />{qu.label}</span>
                     <b style={{ fontSize: 24, color: qu.state === "bad" ? "var(--danger)" : undefined }}>{fmtNumber(qu.waiting)}</b>
                     {qu.failing > 0 ? <Pill tone="warn">{qu.failing} failed</Pill> : <Pill tone={qu.state}>{qu.state === "bad" ? "Too many waiting" : "On time"}</Pill>}
                   </div>
@@ -53,16 +53,16 @@ function HealthTab() {
             </div>
             <section className="panel" style={{ padding: 14, display: "grid", gap: 8 }}><h2 style={{ fontSize: 16 }}>Storage</h2>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10 }}>
-                <Kpi label="Pictures (media folder)" value={fmtBytes(d.storage.media_bytes)} />
-                <Kpi label="Private files and exports" value={fmtBytes(d.storage.private_bytes)} />
-                <Kpi label="Database" value={fmtBytes(d.storage.database_bytes)} />
+                <Kpi color="var(--dot-green)" label="Pictures (media folder)" value={fmtBytes(d.storage.media_bytes)} />
+                <Kpi color="var(--dot-orange)" label="Private files and exports" value={fmtBytes(d.storage.private_bytes)} />
+                <Kpi color="var(--dot-blue)" label="Database" value={fmtBytes(d.storage.database_bytes)} />
               </div>
               <h3 style={{ fontSize: 14 }}>By kind of file</h3>
               <div style={{ display: "grid", gap: 8 }}>
                 {storageShares(d.storage.categories).map((c) => (
                   <div key={c.key} style={{ display: "grid", gridTemplateColumns: "minmax(120px, 190px) 1fr auto", gap: 8, alignItems: "center" }}>
                     <span>{c.label}</span>
-                    <span style={{ background: "var(--surface-2)", borderRadius: 999, height: 10, overflow: "hidden" }}><span style={{ display: "block", height: "100%", width: `${c.share}%`, background: "var(--accent, #FF6B35)", borderRadius: 999 }} /></span>
+                    <span className="sc-meter"><span className="tr"><span className="fl" style={{ display: "block", width: `${c.share}%`, background: "var(--accent, #FF6B35)" }} /></span></span>
                     <b>{fmtBytes(c.bytes)}</b>
                   </div>
                 ))}
@@ -76,6 +76,10 @@ function HealthTab() {
   );
 }
 
+function Clear({ children }: { children: React.ReactNode }) {
+  return <div className="panel sys-empty" role="status"><i className="ok" aria-hidden="true" /><span>{children}</span></div>;
+}
+
 function EmailTab() {
   const [page, setPage] = useState(1);
   const qc = useQueryClient();
@@ -86,26 +90,32 @@ function EmailTab() {
     <Await q={q}>
       {(d) => (
         <>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10 }}>
-            <Kpi label="Sent, last 24 h" value={fmtNumber(d.last_24h.sent)} /><Kpi label="Failed, last 24 h" value={fmtNumber(d.last_24h.failed)} tone={d.last_24h.failed ? "bad" : undefined} />
+          <div className="sys-tiles">
+            <Kpi color="var(--dot-green)" label="Sent, last 24 h" n={d.last_24h.sent} spark={d.days.map((x) => x.sent)} />
+            <Kpi color="var(--dot-orange)" label="Failed, last 24 h" n={d.last_24h.failed} tone={d.last_24h.failed ? "bad" : undefined} spark={d.days.map((x) => x.failed)} />
             {d.bounce.connected
-              ? <><Kpi label="Bounced, last 24 h" value={fmtNumber(d.bounce.bounced)} /><Kpi label="Bounce rate" value={fmtPercent(d.bounce.rate)} /></>
-              : <Kpi label="Bounced e-mails" value="Not connected" hint="The mail provider does not report bounces back yet, so no number is shown." />}
+              ? <><Kpi color="var(--dot-blue)" label="Bounced, last 24 h" n={d.bounce.bounced} /><Kpi color="var(--dot-green)" label="Bounce rate" value={fmtPercent(d.bounce.rate)} /></>
+              : <Kpi color="var(--dot-orange)" label="Bounced e-mails" value="Not connected" hint="The mail provider does not report bounces back yet, so no number is shown." />}
           </div>
-          <section className="panel" style={{ padding: 14, display: "grid", gap: 8 }}><h2 style={{ fontSize: 16 }}>Sent and failed per day</h2>
+          <section className="panel sys-sec" aria-label="Sent and failed per day"><h2>Sent and failed per day</h2>
             <LineChart label="E-mails sent and failed per day" labels={d.days.map((x) => x.day.slice(5))} series={[{ name: "Sent", values: d.days.map((x) => x.sent), color: "#10B981" }, { name: "Failed", values: d.days.map((x) => x.failed), color: "#E11D48" }]} /></section>
-          <div className="row" style={{ justifyContent: "space-between" }}>
-            <h2 style={{ fontSize: 16 }}>Failed e-mails</h2>
+          <div className="sys-bar">
+            <h2>Failed e-mails {d.count > 0 && <Pill tone="bad">{d.count}</Pill>}</h2>
             <RoleButton perm="resend" className="btn sm" disabled={d.resendable === 0}
               onClick={() => void sa.resendAllEmails().then((r) => { toast(`${r.sent} of ${r.tried} sent again`); return qc.invalidateQueries({ queryKey: ["staff-email"] }); }).catch((x) => toast(fail(x)))}>Resend all ({d.resendable})</RoleButton>
           </div>
-          {d.results.length === 0 ? <NoRows>No failed e-mails.</NoRows> : (
-            <Table head={["To", "Subject", "Why it failed", "When", ""]}>
-              {d.results.map((e) => (
-                <tr key={e.id}><td style={td}>{e.to}</td><td style={td}>{e.subject}</td><td style={td}>{e.error}</td><td style={td}>{fmtWhen(e.created_at)}</td>
-                  <td style={td}><RoleButton perm="resend" className="btn sm" disabled={!e.can_resend} onClick={() => void sa.resendEmail(e.id).then(() => { toast("Sent again"); return qc.invalidateQueries({ queryKey: ["staff-email"] }); }).catch((x) => toast(fail(x)))}>Resend</RoleButton></td></tr>
-              ))}
-            </Table>
+          {d.results.length === 0 ? <Clear>No failed e-mails.</Clear> : (
+            <div className="panel sys-scroll">
+              <table className="sys-table">
+                <thead><tr><th>To</th><th>Subject</th><th>Why it failed</th><th>When</th><th><span className="sr-only">Action</span></th></tr></thead>
+                <tbody>
+                  {d.results.map((e) => (
+                    <tr key={e.id}><td>{e.to}</td><td>{e.subject}</td><td className="why">{e.error}</td><td className="nw">{fmtWhen(e.created_at)}</td>
+                      <td className="nw"><RoleButton perm="resend" className="btn sm" disabled={!e.can_resend} onClick={() => void sa.resendEmail(e.id).then(() => { toast("Sent again"); return qc.invalidateQueries({ queryKey: ["staff-email"] }); }).catch((x) => toast(fail(x)))}>Resend</RoleButton></td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
           <Pager page={d.page} pages={d.pages} count={d.count} onPage={setPage} />
           <p className="hint">The text of a failed e-mail is kept for 14 days so it can be sent again. Sent e-mails keep no text.</p>
@@ -119,17 +129,39 @@ function JobsTab() {
   const q = useQuery({ queryKey: ["staff-jobs"], queryFn: sa.systemJobs, refetchInterval: 60_000 });
   return (
     <Await q={q}>
-      {(d) => (
-        <>
-          {!d.state_dir_found && <Parked>This server keeps no job markers (it is not the production server), so the states are unknown.</Parked>}
-          <Table head={["Job", "What it does", "Runs", "Last success", "Took", "State"]}>
-            {d.jobs.map((j) => (
-              <tr key={j.name}><td style={td}><b>{j.name}</b></td><td style={td}>{j.label}</td><td style={td}>{j.every}</td><td style={td}>{fmtWhen(j.last_ok_at)}</td><td style={td}>{j.duration_s == null ? "-" : `${j.duration_s} s`}</td>
-                <td style={td}><Pill tone={toneOf(j.state)}>{j.state}</Pill>{j.note && <div className="hint">{j.note}</div>}</td></tr>
-            ))}
-          </Table>
-        </>
-      )}
+      {(d) => {
+        const count = (s: string) => d.jobs.filter((j) => j.state === s).length;
+        return (
+          <>
+            {!d.state_dir_found && <Parked>This server keeps no job markers (it is not the production server), so the states are unknown.</Parked>}
+            <div className="sys-tiles">
+              <Kpi color="var(--dot-blue)" label="Scheduled jobs" n={d.jobs.length} />
+              <Kpi color="var(--dot-green)" label="Running fine" n={count("ok")} />
+              <Kpi color="var(--dot-orange)" label="Late" n={count("late")} />
+              <Kpi color="var(--dot-orange)" label="Failed" n={count("failed")} tone={count("failed") ? "bad" : undefined} />
+            </div>
+            {d.jobs.length === 0 ? <Clear>No scheduled jobs.</Clear> : (
+              <div className="sys-jobs">
+                {d.jobs.map((j) => (
+                  <article key={j.name} className={`panel sys-job ${j.state}`}>
+                    <div className="top">
+                      <span className="nm"><i className="dot" aria-hidden="true" /><b>{j.name}</b></span>
+                      <Pill tone={toneOf(j.state)}>{j.state}</Pill>
+                    </div>
+                    <p>{j.label}</p>
+                    <dl>
+                      <div><dt>Runs</dt><dd>{j.every}</dd></div>
+                      <div><dt>Last success</dt><dd>{fmtWhen(j.last_ok_at)}</dd></div>
+                      <div><dt>Took</dt><dd>{j.duration_s == null ? "-" : `${j.duration_s} s`}</dd></div>
+                    </dl>
+                    {j.note && <div className="note">{j.note}</div>}
+                  </article>
+                ))}
+              </div>
+            )}
+          </>
+        );
+      }}
     </Await>
   );
 }
@@ -139,22 +171,42 @@ function ErrorsTab() {
   const q = useQuery({ queryKey: ["staff-errors", page], queryFn: () => sa.systemErrors({ page: String(page) }), placeholderData: (p) => p });
   return (
     <Await q={q}>
-      {(d) => (
-        <>
-          <p className="hint">The last 500 server errors, with personal details removed. The code identifies where it happened, so repeats group together.</p>
-          {d.groups.length > 0 && (
-            <section className="panel" style={{ padding: 14, display: "grid", gap: 6 }}><h2 style={{ fontSize: 16 }}>Most repeated</h2>
-              {d.groups.map((g) => <div key={g.trace_hash} className="row" style={{ justifyContent: "space-between" }}><span>{g.message} <span className="hint">{g.path}</span></span><Pill tone="bad">{g.n}x</Pill></div>)}
-            </section>
-          )}
-          {d.results.length === 0 ? <NoRows>No errors recorded.</NoRows> : (
-            <Table head={["When", "Where", "Status", "Message", "Code"]}>
-              {d.results.map((row) => <tr key={row.id}><td style={td}>{fmtWhen(row.at)}</td><td style={td}>{row.path || row.source}</td><td style={td}>{row.status || "-"}</td><td style={td}>{row.message}</td><td style={td}><code>{row.trace_hash}</code></td></tr>)}
-            </Table>
-          )}
-          <Pager page={d.page} pages={d.pages} count={d.count} onPage={setPage} />
-        </>
-      )}
+      {(d) => {
+        const top = Math.max(1, ...d.groups.map((g) => g.n));
+        return (
+          <>
+            <p className="hint">The last 500 server errors, with personal details removed. The code identifies where it happened, so repeats group together.</p>
+            {d.groups.length > 0 && (
+              <section className="panel sys-sec" aria-label="Most repeated"><h2>Most repeated</h2>
+                <div className="sys-groups">
+                  {d.groups.map((g) => (
+                    <div key={g.trace_hash} className="sys-group">
+                      <span className="msg">{g.message}</span><Pill tone="bad">{g.n}x</Pill>
+                      <span className="path">{g.path}</span>
+                      <span className="tr" aria-hidden="true"><span style={{ width: `${Math.max(4, (g.n / top) * 100)}%` }} /></span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+            {d.results.length === 0 ? <Clear>No errors recorded.</Clear> : (
+              <section className="panel sys-errs" aria-label="Errors">
+                {d.results.map((row) => (
+                  <details key={row.id} className="sys-err">
+                    <summary>
+                      <span className={`st${String(row.status).startsWith("5") ? " s5" : String(row.status).startsWith("4") ? " s4" : ""}`}>{row.status || "-"}</span>
+                      <span className="tx"><b>{row.message}</b><span>{row.path || row.source}</span></span>
+                      <span className="wh">{fmtWhen(row.at)}</span>
+                    </summary>
+                    <pre>{[`when:    ${fmtWhen(row.at)}`, `where:   ${row.path || row.source}`, `source:  ${row.source}`, `status:  ${row.status || "-"}`, `code:    ${row.trace_hash}`, "", row.message].join("\n")}</pre>
+                  </details>
+                ))}
+              </section>
+            )}
+            <Pager page={d.page} pages={d.pages} count={d.count} onPage={setPage} />
+          </>
+        );
+      }}
     </Await>
   );
 }

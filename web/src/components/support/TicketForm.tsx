@@ -28,14 +28,14 @@ const ERR_KEYS: Record<FormErrorKey, MessageKey> = {
   fileType: tk("support.err.fileType"),
 };
 
-export interface Prefill { category?: Category; subject?: string; report?: boolean; from?: string }
+export interface Prefill { category?: Category; subject?: string; report?: boolean; from?: string; body?: string }
 export type Sent = { kind: "member"; ticket: TicketDetail } | { kind: "visitor"; label: string; email: string };
 
 export function TicketForm({ visitor, prefill, workspaceId, onSent }: { visitor: boolean; prefill?: Prefill; workspaceId?: string; onSent: (r: Sent) => void }) {
   const { t, locale } = useI18n();
   const [category, setCategory] = useState<string>(prefill?.category ?? "");
   const [subject, setSubject] = useState(prefill?.subject ?? "");
-  const [body, setBody] = useState("");
+  const [body, setBody] = useState(prefill?.body ?? "");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [files, setFiles] = useState<File[]>([]);

@@ -100,7 +100,7 @@ for (const dir of ["ltr", "rtl"] as const) {
       await setDirection(page, dir);
       await page.goto("/app/brand");
       await scan(page, "brand", dir);
-      await page.goto("/app/team");
+      await page.goto("/app/people");
       await scan(page, "team", dir);
     });
   });

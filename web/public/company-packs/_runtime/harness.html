@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Design test harness</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f4f5f7; --fg: #111827; --line: #d1d5db; --card: #fff; --accent: #c8102e; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0f1115; --fg: #f3f4f6; --line: #374151; --card: #181b22; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  main { display: flex; flex-wrap: wrap; gap: 20px; padding: 16px; align-items: flex-start; }
+  .panel { flex: 1 1 280px; max-inline-size: 420px; display: grid; gap: 12px; }
+  h1 { font-size: 18px; margin: 0; }
+  fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--card); }
+  legend { font-size: 12px; opacity: .7; padding-inline: 4px; }
+  input[type=text] { flex: 1 1 200px; min-inline-size: 0; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; }
+  button { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: inherit; cursor: pointer; font: inherit; }
+  button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .phone { inline-size: 390px; max-inline-size: 100%; block-size: 780px; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: var(--card); }
+  iframe { inline-size: 100%; block-size: 100%; border: 0; display: block; }
+  pre { margin: 0; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); max-block-size: 220px; overflow: auto; white-space: pre-wrap; word-break: break-word; font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <section class="panel" aria-label="Controls">
+    <h1>Design test harness</h1>
+    <p>Runs a design file in the same sandboxed frame as the app and sends it sample data. No sign-in needed.</p>
+    <fieldset>
+      <legend>Design file</legend>
+      <input id="src" type="text" value="" placeholder="../qnb/classic.html" aria-label="Design file path" dir="ltr">
+      <button id="load" type="button">Load</button>
+    </fieldset>
+    <fieldset id="count"><legend>Contacts</legend></fieldset>
+    <fieldset id="lang"><legend>Language</legend></fieldset>
+    <fieldset id="fields"><legend>Missing fields</legend></fieldset>
+    <pre id="log" aria-live="polite">Waiting for the design to say it is ready...</pre>
+  </section>
+  <div class="phone"><iframe id="frame" title="Design" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads allow-top-navigation-by-user-activation" referrerpolicy="no-referrer"></iframe></div>
+</main>
+<script>
+(function () {
+  "use strict";
+  var ALL = [
+    { kind: "call", label: "Call", value: "+974 5555 0100", href: "tel:+97455550100" },
+    { kind: "whatsapp", label: "WhatsApp", value: "+974 5555 0100", href: "https://wa.me/97455550100" },
+    { kind: "email", label: "Email", value: "layla@example.com", href: "mailto:layla@example.com" },
+    { kind: "website", label: "Website", value: "example.com", href: "https://example.com" },
+    { kind: "linkedin", label: "LinkedIn", value: "layla", href: "https://linkedin.com/in/layla" },
+    { kind: "maps", label: "Location", value: "West Bay, Doha", href: "https://www.google.com/maps/search/?api=1&query=West%20Bay%20Doha" },
+    { kind: "instagram", label: "Instagram", value: "layla", href: "https://instagram.com/layla" },
+    { kind: "x", label: "X", value: "layla", href: "https://x.com/layla" },
+    { kind: "telegram", label: "Telegram", value: "layla", href: "https://t.me/layla" },
+    { kind: "other", label: "A link with a very long name that must not break the layout", value: "files.example.com/brochure-2025.pdf", href: "https://files.example.com/brochure-2025.pdf" }
+  ];
+  var state = { n: 6, lang: "en", noPhoto: false, noCta: false, longName: false };
+  var frame = document.getElementById("frame"), log = document.getElementById("log"), src = document.getElementById("src");
+  var lines = [];
+  function say(t) { lines.unshift(new Date().toLocaleTimeString() + "  " + t); lines = lines.slice(0, 30); log.textContent = lines.join("\n"); }
+
+  function data() {
+    var ar = state.lang === "ar";
+    var colors = { primary: "#12355b", secondary: "#eef2f6", accent: "#c8102e", ink: "#0b1b2b" };
+    var photo = state.noPhoto ? "" : "data:image/svg+xml;utf8," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='200' height='200' fill='#9ca3af'/><circle cx='100' cy='80' r='38' fill='#e5e7eb'/><path d='M30 200c0-48 31-72 70-72s70 24 70 72z' fill='#e5e7eb'/></svg>");
+    var contacts = ALL.slice(0, state.n).map(function (c, i) { return { id: "c" + i, kind: c.kind, label: c.label, value: c.value, href: c.href }; });
+    var name = state.longName ? "Layla Mohammed Abdulrahman Al Thani Al Kuwari" : "Layla Al Thani";
+    return {
+      v: 1, locale: ar ? "ar" : "en", dir: ar ? "rtl" : "ltr", name: name, nameAr: "ليلى آل ثاني", title: ar ? "مديرة علاقات" : "Relationship Manager",
+      company: ar ? "شركة تجريبية" : "Sample Company", photoUrl: photo, logoUrl: "", colors: colors, brand: colors, contacts: contacts,
+      primaryCta: state.noCta ? null : { label: ar ? "زيارة الموقع" : "Visit website", href: "https://example.com" },
+      save: { label: ar ? "حفظ جهة الاتصال" : "Save contact", href: "https://example.com/contact.vcf" }
+    };
+  }
+  function send() { if (frame.contentWindow) { frame.contentWindow.postMessage({ type: "bench:data", data: data() }, "*"); say("sent data: " + state.n + " contacts, " + state.lang); } }
+
+  window.addEventListener("message", function (e) {
+    if (e.source !== frame.contentWindow) return;
+    var m = e.data || {};
+    if (m.type === "bench:ready") { say("bench:ready"); send(); }
+    else if (m.type === "bench:open") { var ok = /^(c\d+|cta)$/.test(String(m.id)); say("bench:open " + m.id + (ok ? "" : "  (NOT a known id: the app would ignore it)")); }
+    else if (m.type === "bench:save") say("bench:save");
+    else say("ignored message: " + String(m.type).slice(0, 40));
+  });
+
+  function group(id, items, get, set) {
+    var box = document.getElementById(id);
+    items.forEach(function (it) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = it.label;
+      b.addEventListener("click", function () { set(it.value); refresh(); send(); });
+      b.dataset.v = String(it.value);
+      box.appendChild(b);
+    });
+    return function () { Array.prototype.forEach.call(box.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === String(get()))); }); };
+  }
+  var paint = [
+    group("count", [{ label: "2", value: 2 }, { label: "6", value: 6 }, { label: "10", value: 10 }], function () { return state.n; }, function (v) { state.n = v; }),
+    group("lang", [{ label: "English", value: "en" }, { label: "Arabic (RTL)", value: "ar" }], function () { return state.lang; }, function (v) { state.lang = v; })
+  ];
+  (function toggles() {
+    var box = document.getElementById("fields");
+    [["noPhoto", "No photo"], ["noCta", "No main button"], ["longName", "Very long name"]].forEach(function (t) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = t[1];
+      b.addEventListener("click", function () { state[t[0]] = !state[t[0]]; b.setAttribute("aria-pressed", String(state[t[0]])); send(); });
+      b.setAttribute("aria-pressed", "false");
+      box.appendChild(b);
+    });
+  })();
+  function refresh() { paint.forEach(function (p) { p(); }); }
+
+  function load() {
+    var v = src.value.trim();
+    // Only a file path: no scheme and no host.
+    if (!v || !/^[\w./-]+$/.test(v) || v.indexOf("//") >= 0) { say("Enter a path like ../qnb/classic.html"); return; }
+    say("loading " + v);
+    frame.src = v;
+    history.replaceState(null, "", "?src=" + encodeURIComponent(v));
+  }
+  document.getElementById("load").addEventListener("click", load);
+  src.addEventListener("keydown", function (e) { if (e.key === "Enter") load(); });
+  var q = /[?&]src=([^&]+)/.exec(location.search);
+  if (q) { src.value = decodeURIComponent(q[1]); load(); }
+  refresh();
+})();
+</script>
+</body>
+</html>

@@ -70,5 +70,5 @@ export async function middleware(req: NextRequest) {
 // Everything except the built files and the static folders (they are the same on every host and never need a decision).
 // The dashboard and staff paths are listed on their own as well so it stays plain that they are always covered.
 export const config = {
-  matcher: ["/app", "/app/:path*", "/staff", "/staff/:path*", "/((?!_next/static|_next/image|card-library|card-fonts|og-fonts|brand|ocr|favicon.ico).*)"],
+  matcher: ["/app", "/app/:path*", "/staff", "/staff/:path*", "/((?!_next/static|_next/image|card-library|card-fonts|og-fonts|company-packs|brand|ocr|favicon.ico).*)"],
 };

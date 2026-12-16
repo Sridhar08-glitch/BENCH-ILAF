@@ -17,11 +17,11 @@
 .ctxrow { display: grid; grid-template-columns: 120px 1fr; gap: 8px; }
 .stars { display: inline-flex; gap: 4px; }
 .star { inline-size: 40px; block-size: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 800; }
-.star[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.star[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #101114; }
 .trap { position: absolute; inset-inline-start: -9999px; inline-size: 1px; block-size: 1px; overflow: hidden; }
 
 /* chat widget */
-.launcher { position: fixed; inset-block-end: 16px; inset-inline-end: 16px; z-index: 60; display: inline-flex; gap: 8px; align-items: center; padding: 12px 18px; border-radius: 999px; border: 0; background: var(--accent); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 6px 24px rgba(16, 17, 20, .22); }
+.launcher { position: fixed; inset-block-end: 16px; inset-inline-end: 16px; z-index: 60; display: inline-flex; gap: 8px; align-items: center; padding: 12px 18px; border-radius: 999px; border: 0; background: var(--accent); color: #101114; font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 6px 24px rgba(16, 17, 20, .22); }
 /* Where the phone bar sits at the bottom (900px and under) the launcher rides above it so the last bar button stays tappable; the open More panel hides it. */
 @media (max-width: 900px) {
   body:has(:global(.bar)) .launcher { inset-block-end: calc(88px + env(safe-area-inset-bottom, 0px)); inset-inline-end: calc(12px + env(safe-area-inset-right, 0px)); }
@@ -30,7 +30,7 @@
 .launcher:focus-visible, .panelbtn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .chat { position: fixed; inset-block-end: 16px; inset-inline-end: 16px; z-index: 61; inline-size: min(380px, calc(100vw - 32px)); max-block-size: min(620px, calc(100vh - 32px)); display: grid; grid-template-rows: auto 1fr auto; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 12px 40px rgba(16, 17, 20, .28); overflow: hidden; }
 .chat[hidden] { display: none; }
-.chathead { display: flex; gap: 10px; align-items: center; padding: 12px 14px; background: var(--ink); color: #fff; }
+.chathead { display: flex; gap: 10px; align-items: center; padding: 12px 14px; background: var(--ink); color: var(--on-ink); }
 .chathead b { display: block; }
 .chathead small { color: var(--inv-mute, #c9ccd3); }
 .dot { inline-size: 10px; block-size: 10px; border-radius: 50%; background: #9aa0aa; flex: none; }
@@ -44,5 +44,9 @@
 .bubble small { display: block; color: var(--mute); font-size: 11px; margin-block-start: 2px; }
 .sys { justify-self: center; font-size: 12px; color: var(--mute); text-align: center; }
 .typing { font-size: 12px; color: var(--mute); min-block-size: 16px; }
-@media (max-width: 520px) { .chat { inset-inline: 8px; inset-block-end: 8px; inline-size: auto; max-block-size: calc(100vh - 16px); } }
+/* On a phone the panel is a full-height sheet. */
+@media (max-width: 520px) { .chat { inset: 0; inline-size: auto; block-size: 100dvh; max-block-size: none; border-radius: 0; border: 0; } }
+.backbtn { min-block-size: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--on-ink) 35%, transparent); background: transparent; color: inherit; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.backbtn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.chat .panelbtn { min-inline-size: 44px; min-block-size: 44px; }
 @media (prefers-reduced-motion: no-preference) { .chat { animation: rise .18s ease-out; } @keyframes rise { from { transform: translateY(12px); opacity: 0; } } }

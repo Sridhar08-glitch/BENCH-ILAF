@@ -68,6 +68,8 @@ urlpatterns = [
     # growth
     path("staff/applications", g.ApplicationsView.as_view()),
     path("staff/applications/<uuid:lead_id>", g.ApplicationDetailView.as_view()),
+    path("staff/demo-requests", g.DemoRequestsView.as_view()),
+    path("staff/demo-requests/<uuid:demo_id>", g.DemoRequestDetailView.as_view()),
     path("staff/announcements", g.AnnouncementsView.as_view()),
     path("staff/announcements/preview", g.AnnouncementPreviewView.as_view()),
     path("staff/announcements/audience", fr.AnnouncementAudienceView.as_view()),
@@ -105,6 +107,7 @@ urlpatterns = [
     # what customers and visitors reach
     path("public/cards/<str:key>/report", pub.PublicReportView.as_view()),
     path("public/company-leads", pub.PublicCompanyLeadView.as_view()),
+    path("public/demo-requests", pub.PublicDemoRequestView.as_view()),
     path("flags", pub.FlagsView.as_view()),
     path("announcements", pub.AnnouncementsView.as_view()),
     path("announcements/<str:announcement_id>/dismiss", pub.AnnouncementDismissView.as_view()),

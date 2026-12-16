@@ -4,7 +4,7 @@ import { runtimeT } from "../i18n";
 import type { LeadStatus } from "../types";
 import type {
   AnalyticsQuery, DepartmentsResult, Delivery, LeadBulkResult, LeadDetail, LeadNote, LeadQuery, LinksResult, PeopleResult, Person,
-  ReportPrefs, ReportPreview, SourcesResult, Webhook, WebhookEvent,
+  AlertPrefs, ReportPrefs, ReportPreview, SourcesResult, Webhook, WebhookEvent,
 } from "./types";
 import type { Analytics, Lead } from "../types";
 
@@ -106,6 +106,9 @@ export const crm = {
   reportPrefs: (ws: string) => call<ReportPrefs>("GET", `workspaces/${ws}/report-preferences`),
   updateReportPrefs: (ws: string, body: Partial<{ personal_report: boolean; company_report: boolean }>) =>
     call<ReportPrefs>("PATCH", `workspaces/${ws}/report-preferences`, body),
+  alertPrefs: (ws: string) => call<AlertPrefs>("GET", `workspaces/${ws}/notification-preferences`),
+  updateAlertPrefs: (ws: string, body: Partial<Omit<AlertPrefs, "can_lead_email_all">>) =>
+    call<AlertPrefs>("PATCH", `workspaces/${ws}/notification-preferences`, body),
   reportPreview: (ws: string, kind: "personal" | "company", week: "last" | "current") =>
     call<ReportPreview>("GET", `workspaces/${ws}/reports/weekly/preview`, undefined, { kind, week }),
 };

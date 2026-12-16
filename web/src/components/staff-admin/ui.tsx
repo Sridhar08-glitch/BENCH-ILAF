@@ -4,7 +4,10 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Dialog } from "@/components/ops/shared";
-import { ErrorBox, SkeletonBlocks } from "@/components/app/ui";
+import { ErrorBox } from "@/components/app/ui";
+import { BrandDots, DotsLoader } from "@/components/app/BrandDots";
+import { useCountUp } from "@/lib/useCountUp";
+import { fmtNumber } from "@/lib/staff-admin/format";
 import { apiErrorText } from "@/lib/i18n/api-error";
 import { useI18n } from "@/lib/i18n/client";
 import { staffApi } from "@/lib/designs/api";
@@ -29,12 +32,12 @@ export function useFail(): (error: unknown) => string {
 export function Page({ title, sub, actions, children }: { title: string; sub?: string; actions?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="view">
-      <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
-        <div style={{ minWidth: 0 }}>
-          <h1>{title}</h1>
+      <div className="sc-head">
+        <div className="sc-titles">
+          <h1><BrandDots size="m" />{title}</h1>
           {sub && <p className="sub">{sub}</p>}
         </div>
-        {actions && <div className="row">{actions}</div>}
+        {actions && <div className="sc-actions">{actions}</div>}
       </div>
       {children}
     </div>
@@ -43,13 +46,10 @@ export function Page({ title, sub, actions, children }: { title: string; sub?: s
 
 export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: readonly { key: T; label: string; count?: number }[]; value: T; onChange: (v: T) => void }) {
   return (
-    <div role="tablist" className="row" style={{ gap: 4, borderBottom: "1px solid var(--line)", paddingBottom: 0, overflowX: "auto", flexWrap: "nowrap" }}>
+    <div role="tablist" className="sc-tabs">
       {tabs.map((tab) => (
-        <button
-          key={tab.key} type="button" role="tab" aria-selected={tab.key === value} onClick={() => onChange(tab.key)}
-          style={{ background: "none", border: 0, borderBottom: tab.key === value ? "3px solid var(--orange)" : "3px solid transparent", padding: "10px 12px", fontWeight: tab.key === value ? 700 : 500, cursor: "pointer", color: "var(--ink)", whiteSpace: "nowrap" }}
-        >
-          {tab.label}{tab.count != null && <span className="pill" style={{ marginInlineStart: 6 }}>{tab.count}</span>}
+        <button key={tab.key} type="button" role="tab" aria-selected={tab.key === value} onClick={() => onChange(tab.key)}>
+          {tab.label}{tab.count != null && <span className="pill">{tab.count}</span>}
         </button>
       ))}
     </div>
@@ -90,18 +90,39 @@ export function Pager({ page, pages, count, onPage }: { page: number; pages: num
   );
 }
 
-export function Kpi({ label, value, hint, tone }: { label: string; value: React.ReactNode; hint?: string; tone?: Tone }) {
+/** A drawn trend line with a soft fill; the line draws itself once (stopped for reduced motion in console.css). */
+export function SparkLine({ data, color }: { data: number[]; color: string }) {
+  if (data.length < 2) return null;
+  const w = 100, h = 30, max = Math.max(...data), min = Math.min(...data);
+  const pts = data.map((v, i) => [(i * w) / (data.length - 1), h - 3 - ((v - min) / (max - min || 1)) * (h - 8)]);
+  const d = `M${pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L")}`;
   return (
-    <div className="panel" style={{ padding: 14, display: "grid", gap: 2 }}>
-      <span className="hint">{label}</span>
-      <b style={{ fontSize: 26, lineHeight: 1.1, color: tone === "bad" ? "var(--danger)" : undefined }}>{value}</b>
-      {hint && <span className="hint">{hint}</span>}
+    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true" style={{ ["--c" as string]: color }}>
+      <path className="fl" d={`${d} L${w} ${h} L0 ${h}Z`} />
+      <path className="ln" pathLength={1} d={d} />
+    </svg>
+  );
+}
+
+/**
+ * A key number. Give `n` for a number that counts up (the shown text is then formatted from it); `value` stays for anything else.
+ * `spark` draws a trend line; `color` is one of the three brand dots.
+ */
+export function Kpi({ label, value, hint, tone, n, spark, color }: { label: string; value?: React.ReactNode; hint?: string; tone?: Tone; n?: number | null; spark?: number[]; color?: string }) {
+  const counted = useCountUp(n ?? 0);
+  const c = color ?? "var(--dot-orange)";
+  return (
+    <div className="panel sc-kpi" style={{ ["--c" as string]: c }}>
+      <small><i />{label}</small>
+      <b className={`n${tone === "bad" ? " bad" : ""}`}>{n != null ? fmtNumber(counted) : value}</b>
+      {hint && <span className="d">{hint}</span>}
+      {spark && spark.length > 1 && <SparkLine data={spark} color={c} />}
     </div>
   );
 }
 
 export function Loading() {
-  return <SkeletonBlocks rows={3} />;
+  return <DotsLoader label="Loading" />;
 }
 
 /** Waits for a query: a skeleton, an error box with Retry, or the data. */

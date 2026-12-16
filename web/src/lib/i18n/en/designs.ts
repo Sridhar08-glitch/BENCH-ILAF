@@ -1,7 +1,6 @@
 // English texts of the custom design requests (the company side). Keys start with "designs.". Arabic is in ../ar/designs.ts.
 export const designs = {
   "designs.nav": "Custom design",
-  "designs.navBar": "Design",
   "designs.badge": "{n} design updates",
   "designs.title": "Custom design requests",
   "designs.sub": "Ask our designers for a card face that only your company can use, and follow it from brief to launch.",

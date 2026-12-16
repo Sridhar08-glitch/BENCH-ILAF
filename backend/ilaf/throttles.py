@@ -73,6 +73,32 @@ class SupportChatThrottle(IpThrottle):
     scope = "support_chat"
 
 
+class SupportBotThrottle(SimpleRateThrottle):
+    """The help assistant, per minute: one counter per signed-in person, or per address for a visitor."""
+
+    scope = "support_bot"
+
+    def get_rate(self):
+        return settings.ILAF_THROTTLE_RATES.get(self.scope)
+
+    def get_cache_key(self, request, view):
+        user = getattr(request, "user", None)
+        ident = f"u{user.pk}" if user is not None and getattr(user, "is_authenticated", False) else throttle_ident(request)
+        return self.cache_format % {"scope": self.scope, "ident": ident}
+
+
+class SupportBotDayThrottle(IpThrottle):
+    """The help assistant, per day, for visitors only (a signed-in person has the minute limit)."""
+
+    scope = "support_bot_day"
+
+    def get_cache_key(self, request, view):
+        user = getattr(request, "user", None)
+        if user is not None and getattr(user, "is_authenticated", False):
+            return None
+        return super().get_cache_key(request, view)
+
+
 class SupportInboundThrottle(IpThrottle):
     scope = "support_inbound"
 
@@ -101,6 +127,7 @@ _ROUTE_SCOPES = [
     ("POST", r"auth/(change-password|set-password|logout-all|google/link|google/unlink)$", "user_sensitive"),
     ("POST", r"staff/(verify|totp/confirm|totp/enrol|recovery-codes)$", "user_sensitive"),
     ("POST", r"cards/[^/]+/file$", "user_heavy"),
+    ("POST", r"cards/[^/]+/starter$", "user_heavy"),  # decodes and re-encodes up to a dozen pictures
     ("POST", r"auth/(2fa/(setup|confirm|recovery-codes|disable)|devices/sign-out-others)$", "user_sensitive"),
     ("POST", r"workspaces/[^/]+/domains(/[^/]+/verify)?$", "user_sensitive"),
     ("POST", r"workspaces/[^/]+/design-requests(/[^/]+/(files|messages))?$", "user_create"),
@@ -152,6 +179,14 @@ class PublicReportThrottle(IpThrottle):
 
 class PublicCompanyLeadThrottle(IpThrottle):
     scope = "public_company_lead"
+
+
+class PublicDemoRequestThrottle(IpThrottle):
+    scope = "public_demo_request"
+
+
+class PublicEmbedThrottle(IpThrottle):
+    scope = "public_embed"
 
 
 class DomainResolveThrottle(IpThrottle):

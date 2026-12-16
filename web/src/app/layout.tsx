@@ -41,7 +41,9 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { locale } = await getRequestLanguage();
   return (
-    <html lang={locale} dir={dirOf(locale)} className={`${poppins.variable} ${jakarta.variable} ${playfair.variable} ${dmserif.variable} ${bebas.variable} ${jbmono.variable} ${syne.variable} ${plexArabic.variable}`}>
+    // suppressHydrationWarning: the signed-in app's inline theme script (app/app/layout.tsx) sets html[data-bd] before React hydrates, so the
+    // attribute is expected to differ from the server HTML. It only silences this one element's own attributes, not its children.
+    <html lang={locale} dir={dirOf(locale)} suppressHydrationWarning className={`${poppins.variable} ${jakarta.variable} ${playfair.variable} ${dmserif.variable} ${bebas.variable} ${jbmono.variable} ${syne.variable} ${plexArabic.variable}`}>
       <body>{children}</body>
     </html>
   );

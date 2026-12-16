@@ -6,7 +6,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/components/app/ui";
 import { sa } from "@/lib/staff-admin/api";
 import { fmtWhen, humanAction } from "@/lib/staff-admin/format";
-import { Await, NoRows, Page, Pager, Pill, RoleButton, Table, td, useDebounced, useFail } from "./ui";
+import { Await, NoRows, Page, Pager, Pill, RoleButton, useDebounced, useFail } from "./ui";
+
+const DOT = ["var(--dot-orange)", "var(--dot-blue)", "var(--dot-green)"] as const;
 
 export default function AuditLog() {
   const [category, setCategory] = useState("");
@@ -26,10 +28,10 @@ export default function AuditLog() {
   return (
     <Page title="Audit log" sub="Every staff action, newest first. Entries cannot be changed or deleted."
       actions={<RoleButton perm="export" className="btn ghost sm" onClick={() => void sa.downloadAudit(filters).catch((e) => toast(fail(e)))}>Download CSV</RoleButton>}>
-      <div className="row" role="group" aria-label="Category" style={{ gap: 6 }}>
-        <button type="button" className={`btn sm ${category === "" ? "" : "ghost"}`} aria-pressed={category === ""} onClick={() => change(() => setCategory(""))}>All</button>
+      <div className="sc-tabs" role="group" aria-label="Category">
+        <button type="button" aria-pressed={category === ""} onClick={() => change(() => setCategory(""))}>All</button>
         {q.data?.categories.map((c) => (
-          <button key={c.key} type="button" className={`btn sm ${category === c.key ? "" : "ghost"}`} aria-pressed={category === c.key} onClick={() => change(() => setCategory(c.key))}>{c.label}</button>
+          <button key={c.key} type="button" aria-pressed={category === c.key} onClick={() => change(() => setCategory(c.key))}>{c.label}</button>
         ))}
       </div>
       <div className="row">
@@ -43,19 +45,27 @@ export default function AuditLog() {
         {(d) => (
           <>
             {d.results.length === 0 ? <NoRows>No entries match.</NoRows> : (
-              <Table head={["When", "Who", "Category", "What", "Target", "From", "Details"]}>
-                {d.results.map((e) => (
-                  <tr key={e.id}>
-                    <td style={{ ...td, whiteSpace: "nowrap" }}>{fmtWhen(e.created_at)}</td>
-                    <td style={td}>{e.actor_name || "-"} <Pill>{e.actor_role || "system"}</Pill></td>
-                    <td style={td}>{e.category_label ? <Pill>{e.category_label}</Pill> : ""}</td>
-                    <td style={td}>{e.label || humanAction(e.action)}</td>
-                    <td style={td}>{e.target_label}</td>
-                    <td style={{ ...td, minWidth: 110 }}>{e.from}</td>
-                    <td style={td}>{Object.keys(e.details ?? {}).length ? <span className="hint">{Object.entries(e.details).map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : String(v)}`).join("; ").slice(0, 160)}</span> : ""}</td>
-                  </tr>
-                ))}
-              </Table>
+              <section className="panel sc-timeline" aria-label="Staff actions, newest first">
+                <ol>
+                  {d.results.map((e, i) => (
+                    <li key={e.id} style={{ ["--c" as string]: DOT[i % 3], animationDelay: `${Math.min(i, 12) * 0.04}s` }}>
+                      <i className="dt" />
+                      <div className="body">
+                        <div className="line">
+                          <b>{e.actor_name || "-"}</b> <Pill>{e.actor_role || "system"}</Pill> {e.label || humanAction(e.action)}
+                          {e.target_label ? <>: <span className="target">{e.target_label}</span></> : null}
+                          {e.category_label ? <Pill tone="accent">{e.category_label}</Pill> : null}
+                        </div>
+                        <div className="meta">
+                          <span>{fmtWhen(e.created_at)}</span>
+                          {e.from ? <span>from {e.from}</span> : null}
+                        </div>
+                        {Object.keys(e.details ?? {}).length ? <div className="hint">{Object.entries(e.details).map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : String(v)}`).join("; ").slice(0, 160)}</div> : null}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
             )}
             <Pager page={d.page} pages={d.pages} count={d.count} onPage={setPage} />
           </>

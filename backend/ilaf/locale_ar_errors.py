@@ -523,3 +523,41 @@ TEXTS.update({
     "Added an item to the extras catalogue": "أضاف عنصرًا إلى كتالوج الإضافات",
     "Changed an item of the extras catalogue": "غيّر عنصرًا في كتالوج الإضافات",
 })
+
+TEXTS.update({
+    "Choose a design that has sample content.": "\u0627\u062e\u062a\u0631 \u062a\u0635\u0645\u064a\u0645\u064b\u0627 \u0644\u0647 \u0645\u062d\u062a\u0648\u0649 \u062a\u062c\u0631\u064a\u0628\u064a.",
+})
+
+# Cancelling the renewal, and the monthly choice at checkout.
+TEXTS.update({
+    "There is no paid plan to change.": "لا توجد باقة مدفوعة لتغييرها.",
+    "Enterprise renewals are changed by us. Contact support.": "نتولّى نحن تغيير تجديد باقة المؤسسات (Enterprise). تواصل مع الدعم.",
+    "Update your card first, then turn the renewal back on.": "حدّث بطاقتك أولًا، ثم أعد تشغيل التجديد.",
+    "This plan was paid once and does not renew by itself. Pay again to extend it.": "دُفعت هذه الباقة مرة واحدة ولا تتجدد تلقائيًا. ادفع مرة أخرى لتمديدها.",
+    "We could not change the renewal. Please try again.": "تعذّر تغيير التجديد. حاول مرة أخرى.",
+    "This plan is only sold yearly.": "هذه الباقة تُباع سنويًا فقط.",
+    "Use an ISO date and time.": "استخدم تاريخًا ووقتًا بصيغة ISO.",
+})
+
+# Company design packs.
+TEXTS.update({
+    "Write down the approval first, then switch the pack on.": "اكتب الموافقة أولًا، ثم فعّل الحزمة.",
+    "Write down the approval first.": "اكتب الموافقة أولًا.",
+    "Choose one of the company designs that are available.": "اختر أحد تصاميم الشركة المتاحة.",
+    "Choose one of the company designs, or leave it empty.": "اختر أحد تصاميم الشركة، أو اتركه فارغًا.",
+    "Company designs are chosen on a card or in a design template.": "تصاميم الشركات تُختار على البطاقة أو في قالب تصميم.",
+    "Send a list of at most 20 domains.": "أرسل قائمة من 20 نطاقًا على الأكثر.",
+    "Use lower-case domains such as example.com.": "استخدم نطاقات بأحرف صغيرة مثل example.com.",
+    "Send the id of a company workspace.": "أرسل معرّف مساحة عمل شركة.",
+    "Send primary, secondary, accent and ink as hex colours such as #5C0632.": "أرسل الألوان الأساسي والثانوي والمميز والحبر بصيغة hex مثل #5C0632.",
+    "Use a plain file name such as logo.svg.": "استخدم اسم ملف بسيطًا مثل logo.svg.",
+    "Switched a company design pack on": "فعّل حزمة تصاميم شركة",
+    "Switched a company design pack off": "أوقف حزمة تصاميم شركة",
+    "Changed a company design pack": "عدّل حزمة تصاميم شركة",
+    "Changed a design of a company design pack": "عدّل تصميمًا في حزمة تصاميم شركة",
+    "Let a company use a company design pack": "سمح لشركة باستخدام حزمة تصاميم شركة",
+    "Took a company design pack away from a company": "سحب حزمة تصاميم شركة من شركة",
+})
+PATTERNS.append(
+    (re.compile(r"This design is only for employees of (?P<c>.+)\."), "هذا التصميم مخصص لموظفي {c} فقط."),
+)

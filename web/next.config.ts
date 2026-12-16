@@ -22,6 +22,10 @@ const nextConfig: NextConfig = {
       // (and the browser's own update check is never served a stale copy).
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Service-Worker-Allowed", value: "/" }, { key: "Content-Type", value: "application/javascript; charset=utf-8" }] },
       { source: "/sw-rules.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Content-Type", value: "application/javascript; charset=utf-8" }] },
+      // Company designs: files a card page shows in a sandboxed frame. They are fetched fresh within the hour, and even when one is opened on its
+      // own the sandbox header keeps it from reaching this site (no cookies, no storage, no same-origin access).
+      { source: "/company-packs/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=600, must-revalidate" }] },
+      { source: "/company-packs/:slug((?!_runtime)[a-z0-9-]+)/:file.html", headers: [{ key: "Content-Security-Policy", value: "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads allow-top-navigation-by-user-activation" }, { key: "X-Robots-Tag", value: "noindex" }] },
       // The manifest changes with the visitor's language (shortcut names), so it is revalidated on every use.
       { source: "/manifest.webmanifest", headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Content-Type", value: "application/manifest+json; charset=utf-8" }] },
     ];

@@ -134,6 +134,10 @@ export function goToStep(s: StepState, i: number): StepState {
 /** A step shows a tick once the owner has moved past it. */
 export const isDone = (s: StepState, i: number) => i < s.reached;
 
+/** The page styles from this number on are the Brand pages (one design per job or business, from the approved brand-page designs); they have their own tab. */
+export const BRAND_FIRST_TOP = 338;
+export const isBrandTop = (n: number) => n >= BRAND_FIRST_TOP;
+
 export const topNumberOf = (n: number): number => n - PACK1_BELOW_COUNT;
 
 function build(count: number, info: (n: number) => Item): Item[] {

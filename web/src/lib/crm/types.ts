@@ -161,7 +161,7 @@ export interface LinksResult {
   prev_total: number;
 }
 
-export type SourceKey = "nfc" | "qr" | "link" | "email" | "other";
+export type SourceKey = "nfc" | "qr" | "link" | "email" | "embed" | "other";
 
 export interface SourceRow {
   key: SourceKey;
@@ -194,6 +194,16 @@ export interface ReportPrefs {
   personal_report: boolean;
   company_report: boolean | null;
   can_company_report: boolean;
+}
+
+/** The e-mail alerts of the signed-in person in one workspace (`workspaces/{id}/notification-preferences`). */
+export interface AlertPrefs {
+  lead_email: boolean;
+  /** Owners and admins of a company only; null for everyone else. */
+  lead_email_all: boolean | null;
+  can_lead_email_all: boolean;
+  milestone_email: boolean;
+  spike_email: boolean;
 }
 
 export interface ReportPreview {

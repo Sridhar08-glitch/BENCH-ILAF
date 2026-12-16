@@ -3,7 +3,7 @@
 import { ApiError, errorFromResponse, waitingError } from "@/lib/api";
 import { staffToken } from "@/lib/designs/api";
 import type {
-  Canned, ChatPoll, ChatStarted, ChatStatus, Metrics, Presence, StaffChat, StaffInbox, StaffTicketDetail, SupportContext, SupportSettings, TicketDetail,
+  BotAnswer, BotAskBody, BotStats, Canned, ChatPoll, ChatStarted, ChatStatus, Metrics, Presence, StaffChat, StaffInbox, StaffTicketDetail, SupportContext, SupportSettings, TicketDetail,
   TicketSummary,
 } from "./types";
 
@@ -140,6 +140,12 @@ export const chatApi = {
   fileUrl: (id: string, file: string) => `/api/proxy/support/chat/${id}/files/${file}/download`,
 };
 
+/** The free help assistant. Visitors may ask too; nothing here needs a sign-in. */
+export const botApi = {
+  ask: (b: BotAskBody) => call<BotAnswer>("support/bot/ask", { method: "POST", body: b }),
+  feedback: (id: number, helpful: boolean) => call<void>(`support/bot/${id}/feedback`, { method: "POST", body: { helpful } }),
+};
+
 // ---------------------------------------------------------------- staff
 export interface InboxQuery { tab?: string; status?: string; priority?: string; category?: string; channel?: string; workspace?: string; assignee?: string; sla?: string; from?: string; to?: string; q?: string; page?: number }
 
@@ -185,6 +191,7 @@ export const staffSupportApi = {
   bans: () => call<{ id: number; ip_hash: string; reason: string; expires_at: string }[]>("staff/support/bans", { staff: true }),
   unban: (id: number) => call<void>(`staff/support/bans/${id}`, { method: "DELETE", staff: true }),
   metrics: (days: number) => call<Metrics>("staff/support/metrics", { staff: true, query: { days } }),
+  bot: (days: number) => call<BotStats>("staff/support/bot", { staff: true, query: { days } }),
   settings: () => call<SupportSettings>("staff/support/settings", { staff: true }),
   saveSettings: (body: Partial<SupportSettings>) => call<SupportSettings>("staff/support/settings", { method: "PUT", body, staff: true }),
 };

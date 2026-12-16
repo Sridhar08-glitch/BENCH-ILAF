@@ -14,6 +14,9 @@ import { platformName } from "@/lib/card/catalogue";
 import { useI18n } from "@/lib/i18n/client";
 import { tk, type MessageKey } from "@/lib/i18n";
 import type { Totals } from "@/lib/types";
+import { CountryMap, Donut, Funnel, KpiTile } from "@/components/analytics/Viz";
+import { Heatmap } from "@/components/analytics/Heatmap";
+import { heatTotal, normalizeHeatmap } from "@/lib/crm/heatmap";
 import { RankBars, StackedBars, TimeChart } from "./charts";
 import s from "./crm.module.css";
 
@@ -25,9 +28,9 @@ export interface TabProps {
 }
 
 const SOURCE_NAMES: Record<SourceKey, MessageKey> = {
-  nfc: tk("analytics.srcNfc"), qr: tk("analytics.srcQr"), link: tk("analytics.srcLink"), email: tk("analytics.srcEmail"), other: tk("analytics.srcOther"),
+  nfc: tk("analytics.srcNfc"), qr: tk("analytics.srcQr"), link: tk("analytics.srcLink"), email: tk("analytics.srcEmail"), embed: tk("analytics.srcEmbed"), other: tk("analytics.srcOther"),
 };
-const SOURCE_COLORS: Record<SourceKey, string> = { qr: "#FF6B35", nfc: "#3B82F6", link: "#10B981", email: "#101114", other: "#B7BBC3" };
+const SOURCE_COLORS: Record<SourceKey, string> = { qr: "#FF6B35", nfc: "#3B82F6", link: "#10B981", email: "#101114", embed: "#8B5CF6", other: "#B7BBC3" };
 const TOTALS: { k: keyof Totals; t: MessageKey; icon: string }[] = [
   { k: "views", t: tk("analytics.colViews"), icon: "eye" },
   { k: "unique_visitors", t: tk("analytics.totUnique"), icon: "users" },
@@ -116,15 +119,11 @@ export function OverviewTab({ ws, q, group, cardId }: TabProps) {
       {d && (
         <>
           <div className="kpis" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))" }}>
-            {TOTALS.map((tot) => {
+            {TOTALS.map((tot, i) => {
               const x = delta(d.totals[tot.k], d.prev_totals[tot.k], { t, number });
-              return (
-                <div className="panel kpi" key={tot.k}>
-                  <div className="t"><span>{t(tot.t)}</span><span className="chip"><Icon name={tot.icon} size="s" /></span></div>
-                  <b>{number(d.totals[tot.k])}</b>
-                  <span className={`d ${x.up ? "up" : "dn"}`}>{x.up ? "▲" : "▼"} {x.text}</span>
-                </div>
-              );
+              // Only the series the API sends per day can draw a sparkline.
+              const series = tot.k === "views" ? d.series.map((p) => p.views) : tot.k === "saves" ? d.series.map((p) => p.saves) : tot.k === "leads" ? d.series.map((p) => p.leads) : [];
+              return <KpiTile key={tot.k} label={t(tot.t)} icon={<Icon name={tot.icon} size="s" />} value={d.totals[tot.k]} change={x.text} up={x.up} series={series} color={[COLORS.orange, COLORS.blue, COLORS.green][i % 3]} />;
             })}
           </div>
           <div className="panel card">
@@ -141,6 +140,19 @@ export function OverviewTab({ ws, q, group, cardId }: TabProps) {
                 ]}
               />
             ) : <Empty title={t("analytics.noActivity")}>{t("analytics.noActivityText")}</Empty>}
+          </div>
+          <div className="g2" style={{ gridTemplateColumns: "minmax(0,1.5fr) minmax(0,1fr)" }}>
+            <div className="panel card">
+              <div className="head"><h2><span className="chip"><Icon name="pin" size="s" /></span>{t("analytics.mapTitle")}</h2></div>
+              {d.locations.length > 0 ? <CountryMap rows={d.locations} name={countryName} label={t("analytics.mapLabel")} unit={t("analytics.mapUnit")} /> : <p className="hint">{t("dash.chartNoData")}</p>}
+            </div>
+            <div className="panel card">
+              <div className="head"><h2><span className="chip ok"><Icon name="user" size="s" /></span>{t("analytics.funnelTitle")}</h2></div>
+              <Funnel
+                steps={[{ key: "views", label: t("analytics.colViews"), value: d.totals.views }, { key: "saves", label: t("analytics.colSaves"), value: d.totals.saves }, { key: "leads", label: t("analytics.seriesContacts"), value: d.totals.leads }]}
+                colors={[COLORS.orange, COLORS.blue, COLORS.green]}
+              />
+            </div>
           </div>
           <div className="g3">
             <div className="panel card">
@@ -159,6 +171,12 @@ export function OverviewTab({ ws, q, group, cardId }: TabProps) {
           <div className="panel card">
             <div className="head"><h2><span className="chip"><Icon name="clock" size="s" /></span>{t("analytics.viewsByHour")}</h2><span className="hint">{t("analytics.inZone", { tz: isolateLtr(d.period?.tz ?? "UTC") })}</span></div>
             <HoursChart hours={d.hours} />
+          </div>
+          <div className="panel card" data-guide="analytics-heatmap">
+            <div className="head"><h2><span className="chip"><Icon name="chart" size="s" /></span>{t("analytics.heatTitle")}</h2><span className="hint">{t("analytics.inZone", { tz: isolateLtr(d.period?.tz ?? "UTC") })}</span></div>
+            {d.totals.views > 0 && heatTotal(normalizeHeatmap(d.heatmap)) === 0
+              ? <div className="notice" role="status"><Icon name="lock" /><div className="grow"><b>{t("analytics.heatLockedTitle")}</b>{t("analytics.heatLockedText")}</div></div>
+              : <Heatmap data={d.heatmap} />}
           </div>
         </>
       )}
@@ -359,10 +377,16 @@ export function SourcesTab({ ws, q, group }: TabProps) {
                 label={t("analytics.viewsBySource")}
                 dates={d.series.map((x) => x.date)}
                 group={group}
-                series={(["qr", "nfc", "link", "email", "other"] as SourceKey[]).map((k) => ({ key: k, label: t(SOURCE_NAMES[k]), color: SOURCE_COLORS[k], values: d.series.map((x) => x[k]) }))}
+                series={(["qr", "nfc", "link", "email", "embed", "other"] as SourceKey[]).map((k) => ({ key: k, label: t(SOURCE_NAMES[k]), color: SOURCE_COLORS[k], values: d.series.map((x) => x[k]) }))}
               />
             ) : <Empty title={t("analytics.noViewsTitle")} />}
           </div>
+          {d.total > 0 && (
+            <div className="panel card">
+              <div className="head"><h2><span className="chip"><Icon name="scan" size="s" /></span>{t("analytics.sourcesDonut")}</h2></div>
+              <Donut label={t("analytics.viewsBySource")} totalLabel={t("analytics.colViews")} slices={d.rows.map((x) => ({ key: x.key, label: t(SOURCE_NAMES[x.key]), value: x.views, color: SOURCE_COLORS[x.key] }))} />
+            </div>
+          )}
           <div className="panel card">
             <div className="head"><h2><span className="chip accent"><Icon name="chart" size="s" /></span>{t("analytics.sourceComparison")}</h2><ExportButton onClick={exportCsv} /></div>
             <div className={s.scroll}>

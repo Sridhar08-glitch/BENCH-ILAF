@@ -20,18 +20,24 @@ function FlagCard({ f }: { f: Flag }) {
   const [dlg, setDlg] = useState<null | { state: Flag["state"] }>(null);
   const save = async (body: { state?: string; rollout_percent?: number; company_ids?: string[]; reason?: string }) => { await sa.setFlag(f.key, body); toast("Saved and logged"); await qc.invalidateQueries({ queryKey: ["staff-flags"] }); };
   return (
-    <section className="panel" style={{ padding: 14, display: "grid", gap: 10 }} aria-label={f.key}>
+    <section className={`panel sc-flag ${f.state}`} aria-label={f.key}>
       <div className="row" style={{ justifyContent: "space-between" }}>
         <div><h2 style={{ fontSize: 16 }}>{f.key}</h2><span className="hint">{f.description}</span></div>
         <Pill tone={toneOf(f.state)}>{STATE_WORDS[f.state]}{f.state === "everyone" && f.rollout_percent < 100 ? ` (${f.rollout_percent}%)` : ""}</Pill>
       </div>
-      <div className="row">
-        {(["everyone", "selected", "off"] as const).map((s) => (
-          <RoleButton key={s} perm="flags" className={`btn sm ${f.state === s ? "" : "ghost"}`} disabled={f.state === s} onClick={() => setDlg({ state: s })}>{s === "everyone" ? "On" : s === "selected" ? "Chosen companies" : "Off"}</RoleButton>
-        ))}
+      <div className="sc-switch" role="group" aria-label={`State of ${f.key}`}>
+        {(["everyone", "selected", "off"] as const).map((s) => {
+          const label = s === "everyone" ? "On" : s === "selected" ? "Chosen companies" : "Off";
+          return f.state === s
+            ? <button key={s} type="button" aria-pressed="true" disabled>{label}</button>
+            : <RoleButton key={s} perm="flags" className="" onClick={() => setDlg({ state: s })}>{label}</RoleButton>;
+        })}
       </div>
-      <div className="row">
-        <label className="row">Rollout <input type="number" min={0} max={100} value={percent} onChange={(e) => setPercent(e.target.value)} style={{ width: 80 }} /> % of companies</label>
+      <div className="sc-rollout">
+        <label htmlFor={`${f.key}-rollout`}>Rollout</label>
+        <input id={`${f.key}-rollout`} type="range" min={0} max={100} step={5} value={Number(percent) || 0} onChange={(e) => setPercent(e.target.value)} disabled={!canEdit} aria-label={`Rollout percent for ${f.key}`} />
+        <output htmlFor={`${f.key}-rollout`}>{Number(percent) || 0}%</output>
+        <span className="hint">of companies</span>
         <RoleButton perm="flags" className="btn sm ghost" onClick={() => void save({ rollout_percent: Number(percent) }).catch(() => toast("Enter a whole number from 0 to 100"))}>Save rollout</RoleButton>
       </div>
       <div className="row">

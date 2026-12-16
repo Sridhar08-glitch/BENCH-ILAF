@@ -143,6 +143,7 @@ def on_session(session):
         amount_minor=session.get("amount_total"),
         currency=(session.get("currency") or plan.currency).upper(),
         source="stripe",
+        interval=metadata.get("interval") if metadata.get("interval") in ("year", "month") else None,
     )
     if recurring:
         _link_stripe(workspace, session.get("customer"), session.get("subscription"))

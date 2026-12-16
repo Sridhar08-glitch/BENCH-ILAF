@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { StatusPill, STATUS_KEYS } from "@/components/designs/shared";
-import { ErrorBox, SkeletonBlocks } from "@/components/app/ui";
+import { ErrorBox } from "@/components/app/ui";
+import { BrandDots, DotsLoader } from "@/components/app/BrandDots";
 import { staffApi, REQUEST_STATUSES } from "@/lib/designs/api";
 import { useI18n } from "@/lib/i18n/client";
 
@@ -15,13 +16,13 @@ export default function BoardPage() {
   const [assignee, setAssignee] = useState("");
   const [q, setQ] = useState("");
   const board = useQuery({ queryKey: ["staff-board", status, assignee, q], queryFn: () => staffApi.board({ status, assignee, q }), placeholderData: (p) => p });
-  if (board.isLoading) return <SkeletonBlocks rows={3} />;
+  if (board.isLoading) return <DotsLoader label={t("staff.loading")} />;
   if (board.error || !board.data) return <ErrorBox error={board.error} onRetry={() => void board.refetch()} />;
   const b = board.data;
   const cols = REQUEST_STATUSES.filter((s) => !status || s === status);
   return (
     <div className="view">
-      <h1>{t("staff.boardTitle")}</h1>
+      <h1 className="sc-h1"><BrandDots size="m" />{t("staff.boardTitle")}</h1>
       <div className="row" style={{ flexWrap: "wrap" }}>
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("staff.search")} aria-label={t("staff.search")} />
         <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label={t("staff.filterStatus")}>
@@ -35,14 +36,14 @@ export default function BoardPage() {
           {b.staff.map((p) => <option key={p.id} value={p.id}>{p.full_name || p.email}</option>)}
         </select>
       </div>
-      <div style={{ display: "grid", gridAutoFlow: "column", gridAutoColumns: "minmax(240px, 1fr)", gap: 12, overflowX: "auto", paddingBottom: 8 }}>
-        {cols.map((s) => {
+      <div className="sc-kanban">
+        {cols.map((s, ci) => {
           const rows = b.results.filter((r) => r.status === s);
           return (
-            <section key={s} aria-label={t(STATUS_KEYS[s])} className="panel" style={{ padding: 10, display: "grid", gap: 8, alignContent: "start", minHeight: 120 }}>
-              <div className="row"><b>{t(STATUS_KEYS[s])}</b><span className="grow" /><span className="pill">{b.counts[s] ?? 0}</span></div>
+            <section key={s} aria-label={t(STATUS_KEYS[s])} className="panel sc-col" style={{ ["--c" as string]: ["var(--dot-orange)", "var(--dot-blue)", "var(--dot-green)"][ci % 3] }}>
+              <div className="row"><i className="sc-coldot" /><b>{t(STATUS_KEYS[s])}</b><span className="grow" /><span className="pill">{b.counts[s] ?? 0}</span></div>
               {rows.map((r) => (
-                <Link key={r.id} href={`/staff/requests/${r.id}`} className="panel" style={{ padding: 10, textDecoration: "none", display: "grid", gap: 4, background: r.waiting_for_staff ? "var(--tint-orange)" : undefined }}>
+                <Link key={r.id} href={`/staff/requests/${r.id}`} className="panel sc-card" style={{ background: r.waiting_for_staff ? "var(--tint-orange)" : undefined }}>
                   <b>{r.company.name}</b>
                   <span className="hint" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.goals}</span>
                   <div className="row" style={{ flexWrap: "wrap" }}>

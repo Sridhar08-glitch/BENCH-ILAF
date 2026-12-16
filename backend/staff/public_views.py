@@ -17,20 +17,29 @@ from ilaf.countries import country_or_none
 from ilaf.emails import send_brand_email
 from ilaf.errors import ApiError, validation_error
 from ilaf.i18n import DEFAULT_LANGUAGE, normalise_language, request_language, tr
-from ilaf.throttles import PublicCompanyLeadThrottle, PublicReadThrottle, PublicReportThrottle
+from ilaf.throttles import PublicCompanyLeadThrottle, PublicDemoRequestThrottle, PublicReadThrottle, PublicReportThrottle
 from operations.audit import ip_hash
 from public.views import card_state
 from workspaces.models import Member
 
 from . import announce, flags
-from .models import AbuseReport, Announcement, AnnouncementDismissal, CompanyLead
+from .models import AbuseReport, Announcement, AnnouncementDismissal, CompanyLead, DemoRequest
 
 EMAIL = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,}$")
 SIZES = ("1-5", "6-20", "21-50", "51-200", "200+")
+# The page styles the public demo page offers (Brand pages) and a colour as the page sends it.
+DEMO_TOPS = range(338, 448)
+HEX_COLOUR = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
 def _clean(value, limit):
     return re.sub(r"\s+", " ", str(value or "")).strip()[:limit]
+
+
+def _plain(value, limit):
+    """Text for a stored field: no angle brackets (so no HTML can be kept), no control characters, one space between words."""
+    text = re.sub(r"[<>\x00-\x1f\x7f]", " ", str(value or ""))
+    return re.sub(r"\s+", " ", text).strip()[:limit]
 
 
 class PublicBase(APIView):
@@ -109,6 +118,68 @@ class PublicCompanyLeadView(PublicBase):
                 [tr(DEFAULT_LANGUAGE, "{name} from {company} ({email}) asked to talk to us.", company=lead.company, name=lead.name, email=lead.email)], tr(DEFAULT_LANGUAGE, "Open the board"), f"{settings.WEB_BASE_URL}/staff/applications",
                 lang=DEFAULT_LANGUAGE, kind="staff",
             )
+        return Response({"ok": True}, status=201)
+
+
+class PublicDemoRequestView(PublicBase):
+    """"Try a demo card" (the public /demo page): a visitor who previewed a card asks the team for a demo. No account, no photo.
+    The card they typed in the preview never reaches the server; only the chosen look and colour do. A filled honeypot field or a
+    second request from the same e-mail address within a day is answered with success and stored nowhere."""
+
+    throttle_classes = [PublicDemoRequestThrottle]
+
+    def post(self, request):
+        data = request.data if isinstance(request.data, dict) else {}
+        fields = {}
+        name, company, email = _plain(data.get("name"), 120), _plain(data.get("company"), 120), _plain(data.get("email"), 254)
+        if not name:
+            fields["name"] = ["Enter your name."]
+        if not company:
+            fields["company"] = ["Enter your company name."]
+        if not EMAIL.match(email):
+            fields["email"] = ["Enter a valid email address."]
+        size = _plain(data.get("size"), 20)
+        if size and size not in SIZES:
+            fields["size"] = ["Choose a size from the list."]
+        country = country_or_none(data.get("country"))
+        if country is None:
+            fields["country"] = ["Choose a country from the list."]
+        top = data.get("top")
+        if top in (None, ""):
+            top = None
+        elif isinstance(top, bool) or not str(top).isdigit() or int(top) not in DEMO_TOPS:
+            fields["top"] = ["Choose a look from the list."]
+        else:
+            top = int(top)
+        accent = _plain(data.get("accent"), 7)
+        if accent and not HEX_COLOUR.match(accent):
+            fields["accent"] = ["Choose a colour from the list."]
+        if data.get("consent") is not True:
+            fields["consent"] = ["Please tick the box to agree."]
+        if fields:
+            raise validation_error(fields)
+        if _plain(data.get("website"), 100):
+            return Response({"ok": True}, status=201)
+        who = ip_hash(request)
+        since = timezone.now() - timedelta(days=1)
+        if DemoRequest.objects.filter(email__iexact=email, created_at__gte=since).exists():
+            return Response({"ok": True}, status=201)
+        lang = normalise_language(data.get("language")) or normalise_language(request_language(request)) or DEFAULT_LANGUAGE
+        row = DemoRequest.objects.create(
+            name=name, email=email, company=company, size=size, country=country, message=_plain(data.get("message"), 1000), top=top,
+            accent=accent.upper(), language=lang, consent_at=timezone.now(), reporter_hash=who,
+        )
+        for address in [a for a in getattr(settings, "STAFF_NOTIFY_EMAILS", []) if a]:
+            send_brand_email(
+                address, tr(DEFAULT_LANGUAGE, "Someone asked for a demo"), tr(DEFAULT_LANGUAGE, "New demo request"),
+                [tr(DEFAULT_LANGUAGE, "{name} from {company} ({email}) tried a demo card and asked for a demo.", company=row.company, name=row.name, email=row.email)],
+                tr(DEFAULT_LANGUAGE, "Open the board"), f"{settings.WEB_BASE_URL}/staff/applications", lang=DEFAULT_LANGUAGE, kind="staff",
+            )
+        send_brand_email(
+            row.email, tr(lang, "We got your demo request"), tr(lang, "Thank you for asking"),
+            [tr(lang, "Hi {name}, thank you for trying a demo card. Our team will write to you soon on this address.", name=row.name), tr(lang, "You can make your own card for free at any time.")],
+            tr(lang, "Create your card for free"), f"{settings.WEB_BASE_URL}/register", lang=lang, kind="transactional",
+        )
         return Response({"ok": True}, status=201)
 
 

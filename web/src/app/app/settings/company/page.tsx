@@ -5,6 +5,7 @@ import { PageHead } from "@/components/app/ui";
 import { useWs } from "@/components/app/WorkspaceContext";
 import { EmailBrandingPanel, Require2faPanel, VerifiedDomainsPanel } from "@/components/account/CompanyTrustPanels";
 import { useI18n } from "@/lib/i18n/client";
+import { SettingsNav } from "@/components/account/SettingsNav";
 
 export default function CompanyTrustPage() {
   const { t } = useI18n();
@@ -12,6 +13,7 @@ export default function CompanyTrustPage() {
   if (current.kind !== "company" || !isManager) {
     return (
       <div className="view">
+      <SettingsNav />
         <PageHead title={t("security.companyTitle")} sub={t("security.companyOnly")}>
           <Link className="btn ghost sm" href="/app/settings">{t("settings.backToSettings")}</Link>
         </PageHead>
@@ -20,6 +22,7 @@ export default function CompanyTrustPage() {
   }
   return (
     <div className="view">
+      <SettingsNav />
       <PageHead title={t("security.companyTitle")} sub={t("security.companySub", { name: current.name })}>
         <Link className="btn ghost sm" href="/app/settings">{t("settings.backToSettings")}</Link>
       </PageHead>

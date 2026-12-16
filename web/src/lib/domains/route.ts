@@ -92,7 +92,7 @@ export function decideMain(input: Pick<RouteInput, "pathname" | "search" | "sign
 
 // ---------------------------------------------------------------- a custom domain
 /** Static files and framework paths: served the same on every host (they hold nothing about any company). */
-const STATIC_FIRST = new Set(["_next", "card-library", "card-fonts", "og-fonts", "brand", "sw.js", "sw-rules.js", "manifest.webmanifest", "favicon.ico", "robots.txt"]);
+const STATIC_FIRST = new Set(["_next", "card-library", "card-fonts", "og-fonts", "company-packs", "brand", "sw.js", "sw-rules.js", "manifest.webmanifest", "favicon.ico", "robots.txt"]);
 /** Pages of the Bench site that must not be served under a company's name: the dashboard, sign-in, staff area, legal and tools. */
 const MAIN_ONLY = new Set([
   "app", "staff", "login", "register", "forgot", "reset", "join", "restore", "data-download", "verify-domain", "request-access",

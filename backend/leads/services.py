@@ -25,7 +25,7 @@ from workspaces.sharing import card_shares_with_company
 from . import workflow
 from .models import Lead
 
-CHANNELS = ("nfc", "qr", "link", "email")
+CHANNELS = ("nfc", "qr", "link", "email", "embed")
 EMAIL_OK = serializers.EmailField()
 MAX_TIMES = 3
 MAX_TIME_LEN = 80
@@ -224,7 +224,11 @@ def notify_lead(card, lead):
     """E-mail the lead's details to the card's holder (and company admins when enabled). Never raises."""
     sent = 0
     try:
+        from notify.alerts import holder_wants_lead_mail
+
         for address in card_recipients(card, lead):
+            if not holder_wants_lead_mail(address, card.workspace_id):  # the person switched the lead e-mail off
+                continue
             if not _recipient_has_room(address):
                 continue
             lang = language_for_email(address)
@@ -278,6 +282,12 @@ def save_lead(card, source, fields, data, consent=True):
     sent = notify_lead(card, lead)
     try:
         workflow.note_emailed(lead, sent)
+    except Exception:
+        pass
+    try:
+        from notify.alerts import send_lead_alerts
+
+        send_lead_alerts(card, lead)  # short, rate limited alert for owners and admins who asked for company leads
     except Exception:
         pass
     return lead

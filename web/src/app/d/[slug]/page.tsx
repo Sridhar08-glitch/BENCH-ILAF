@@ -81,6 +81,7 @@ export default async function DirectoryPage({ params, searchParams }: Props) {
 
   return (
     <div className={styles.page} style={theme}>
+      <div className={styles.blobs} aria-hidden="true"><i /><i /><i /></div>
       <main className={styles.wrap}>
         <header className={styles.head}>
           {logo && <span className={styles.logoChip}><img className={styles.logo} src={logo} alt={company.show_company_name ? "" : company.name} /></span>}

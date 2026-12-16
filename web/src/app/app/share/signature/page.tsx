@@ -12,7 +12,7 @@ import { useI18n } from "@/lib/i18n/client";
 import { copyRich, copyText } from "@/lib/tools/clipboard";
 import { announceFlag } from "@/lib/guide/api";
 import {
-  DEFAULT_COLOURS, PROBLEM_KEYS, TEMPLATES, buildSignatureHtml, buildSignatureText, emailHtmlProblems, signatureLabels, wrapForSource,
+  DEFAULT_COLOURS, DISCLAIMER_MAX, PROBLEM_KEYS, TEMPLATES, accentColours, buildSignatureHtml, buildSignatureText, emailHtmlProblems, signatureLabels, wrapForSource,
   type PaletteChoice, type SignatureData, type SignatureOptions, type SignatureTemplate,
 } from "@/lib/tools/signature";
 import type { Card, WorkspaceDetail } from "@/lib/types";
@@ -61,11 +61,24 @@ function SignatureMaker({ card, ws }: { card: Card; ws: WorkspaceDetail | undefi
   const [showQr, setShowQr] = useState(false);
   const [showButtons, setShowButtons] = useState(true);
   const [paletteChoice, setPaletteChoice] = useState<PaletteChoice>("card");
+  const [showTitle, setShowTitle] = useState(true);
+  const [showPhone, setShowPhone] = useState(true);
+  const [showLogo, setShowLogo] = useState(false);
+  const [showNote, setShowNote] = useState(false);
+  const [note, setNote] = useState("");
+  // "" keeps the accent of the palette; a #RRGGBB value replaces it.
+  const [accent, setAccent] = useState("");
   const choices = useMemo(() => linkChoices(card), [card]);
   const [picked, setPicked] = useState<string[]>(() => choices.filter((c) => /meeting|book|calendly/i.test(c.label)).slice(0, 1).map((c) => c.id));
 
   const cols = toolColours(card, ws);
-  const colours = paletteChoice === "company" && cols.company ? cols.company : paletteChoice === "card" ? cols.card : DEFAULT_COLOURS;
+  const palette = paletteChoice === "company" && cols.company ? cols.company : paletteChoice === "card" ? cols.card : DEFAULT_COLOURS;
+  const colours = (accent && accentColours(palette, accent)) || palette;
+  const swatches = [
+    { id: "card", name: t("tools.palCard"), hex: cols.card.acc },
+    ...(cols.company ? [{ id: "company", name: t("tools.palCompany"), hex: cols.company.acc }] : []),
+    { id: "default", name: t("tools.palDefault"), hex: DEFAULT_COLOURS.acc },
+  ];
   const logo = companyLogo(ws);
   // The signature is written in the language of the app: Arabic gives a right-to-left signature.
   const rtl = locale === "ar";
@@ -80,9 +93,10 @@ function SignatureMaker({ card, ws }: { card: Card; ws: WorkspaceDetail | undefi
     buttons: choices.filter((c) => picked.includes(c.id)).map((c) => ({ label: c.label, href: c.href })),
   };
   const labels = signatureLabels(t);
-  const options: SignatureOptions = { template, showPhoto, showQr, showButtons, colours, labels, rtl };
+  const disclaimer = showNote ? note : "";
+  const options: SignatureOptions = { template, showPhoto, showQr, showButtons, showTitle, showPhone, showLogo, disclaimer, colours, labels, rtl };
   const html = buildSignatureHtml(data, options);
-  const text = buildSignatureText(data, { showButtons, labels, rtl });
+  const text = buildSignatureText(data, { showButtons, showTitle, showPhone, disclaimer, labels, rtl });
   const problems = emailHtmlProblems(html);
   const testAddress = !/^https:/i.test(API_PUBLIC_URL);
 
@@ -105,7 +119,7 @@ function SignatureMaker({ card, ws }: { card: Card; ws: WorkspaceDetail | undefi
           <div className="head"><h2><span className="chip"><Icon name="card" size="s" /></span>{t("tools.sigStyle")}</h2></div>
           <div role="radiogroup" aria-label={t("tools.sigStyleAria")} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 10 }}>
             {TEMPLATES.map((tpl) => (
-              <label key={tpl.key} style={{ border: `2px solid ${template === tpl.key ? "var(--orange)" : "var(--line)"}`, borderRadius: 14, padding: 12, cursor: "pointer", gap: 4, background: "#fff" }}>
+              <label key={tpl.key} style={{ border: `2px solid ${template === tpl.key ? "var(--orange)" : "var(--line)"}`, borderRadius: 14, padding: 12, cursor: "pointer", gap: 4, background: "var(--surface)" }}>
                 <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <input className="chk" type="radio" name="template" checked={template === tpl.key} onChange={() => setTemplate(tpl.key)} />
                   <b>{t(tpl.name)}</b>
@@ -119,6 +133,9 @@ function SignatureMaker({ card, ws }: { card: Card; ws: WorkspaceDetail | undefi
         <div className="panel card">
           <div className="head"><h2><span className="chip"><Icon name="settings" size="s" /></span>{t("tools.sigOptions")}</h2></div>
           <Row label={t("tools.sigShowPhoto")} checked={showPhoto} onChange={setShowPhoto} hint={template === "compact" || template === "minimal" ? t("tools.sigShowPhotoHint") : undefined} />
+          <Row label={t("tools.sigShowTitle")} checked={showTitle} onChange={setShowTitle} />
+          <Row label={t("tools.sigShowPhone")} checked={showPhone} onChange={setShowPhone} />
+          <Row label={t("tools.sigShowLogo")} checked={showLogo} onChange={setShowLogo} hint={logo ? t("tools.sigShowLogoHint") : undefined} />
           <Row label={t("tools.sigShowQr")} checked={showQr} onChange={setShowQr} hint={t("tools.sigShowQrHint")} />
           <Row label={t("tools.sigShowButtons")} checked={showButtons} onChange={setShowButtons} hint={t("tools.sigShowButtonsHint")} />
           {showButtons && choices.length > 0 && (
@@ -143,14 +160,42 @@ function SignatureMaker({ card, ws }: { card: Card; ws: WorkspaceDetail | undefi
               </div>
             </fieldset>
           )}
+          <Row label={t("tools.sigShowDisclaimer")} checked={showNote} hint={t("tools.sigShowDisclaimerHint")} onChange={(on) => { setShowNote(on); if (on && !note.trim()) setNote(t("tools.sigDisclaimerDefault")); }} />
+          {showNote && (
+            <label>
+              {t("tools.sigDisclaimerLabel")}
+              <textarea rows={3} maxLength={DISCLAIMER_MAX} value={note} dir="auto" onChange={(e) => setNote(e.target.value)} />
+            </label>
+          )}
           <label style={{ maxWidth: 320 }}>
             {t("tools.sigColours")}
-            <select value={paletteChoice} onChange={(e) => setPaletteChoice(e.target.value as PaletteChoice)}>
+            <select value={paletteChoice} onChange={(e) => { setPaletteChoice(e.target.value as PaletteChoice); setAccent(""); }}>
               <option value="card">{t("tools.palCard")}</option>
               {cols.company && <option value="company">{t("tools.palCompany")}</option>}
               <option value="default">{t("tools.palDefault")}</option>
             </select>
           </label>
+          <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
+            <legend className="hint" style={{ marginBottom: 6 }}>{t("tools.sigAccent")}</legend>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+              {swatches.map((sw) => {
+                const on = colours.acc.toLowerCase() === sw.hex.toLowerCase();
+                return (
+                  <button
+                    key={sw.id}
+                    type="button"
+                    aria-pressed={on}
+                    aria-label={t("tools.sigAccentUse", { name: sw.name })}
+                    title={sw.name}
+                    onClick={() => setAccent(sw.hex)}
+                    style={{ width: 32, height: 32, borderRadius: "50%", background: sw.hex, border: "2px solid var(--surface)", boxShadow: `0 0 0 ${on ? 2 : 1}px ${on ? "var(--ink)" : "var(--line)"}`, cursor: "pointer", padding: 0 }}
+                  />
+                );
+              })}
+              <input type="color" aria-label={t("tools.sigAccentCustom")} title={t("tools.sigAccentCustom")} value={/^#[0-9a-f]{6}$/i.test(colours.acc) ? colours.acc : "#ff6b35"} onChange={(e) => setAccent(e.target.value)} style={{ width: 36, height: 32, padding: 0, border: "1px solid var(--line)", borderRadius: 8, background: "none", cursor: "pointer" }} />
+              {accent && <button type="button" className="btn ghost sm" onClick={() => setAccent("")}>{t("tools.sigAccentReset")}</button>}
+            </div>
+          </fieldset>
         </div>
       </div>
 

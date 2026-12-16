@@ -78,10 +78,12 @@ export const contacts = {
   "contacts.srcQr": "QR scan",
   "contacts.srcLink": "Link",
   "contacts.srcEmail": "Email",
+  "contacts.srcEmbed": "Embedded badge",
   "contacts.chNfc": "NFC tap",
   "contacts.chQr": "QR scan",
   "contacts.chLink": "link",
   "contacts.chEmail": "email",
+  "contacts.chEmbed": "embedded badge",
   "contacts.reachedVia": "{source} ({via})",
   "contacts.rangeProblem": "The start date is after the end date.",
   // side panel
@@ -134,4 +136,9 @@ export const contacts = {
   "contacts.shareHintText": "Contacts that arrive on your card belong to you: owners and admins cannot see them. If you want the company to see the new ones, you can turn on sharing in your settings. You can change it at any time.",
   "contacts.shareHintAction": "Open sharing settings",
   "contacts.shareHintDismiss": "Got it",
+  "contacts.statsAria": "Contacts by status",
+  "contacts.viewAria": "How to show the contacts",
+  "contacts.viewTable": "Table",
+  "contacts.viewBoard": "Board",
+  "contacts.boardEmpty": "Drop a contact here",
 } satisfies Record<string, string>;

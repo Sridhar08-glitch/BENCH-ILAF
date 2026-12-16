@@ -19,6 +19,7 @@ export const keys = {
   enterprise: (ws: string) => ["enterprise-request", ws] as const,
   subscription: (ws: string) => ["subscription", ws] as const,
   departments: (ws: string) => ["departments", ws] as const,
+  designTemplates: (ws: string) => ["design-templates", ws] as const,
   audit: (ws: string, q: object) => ["audit", ws, q] as const,
   fieldRules: (ws: string) => ["field-rules", ws] as const,
   changes: (ws: string, status: string) => ["changes", ws, status] as const,
@@ -40,8 +41,14 @@ export const useLeads = (ws: string, p: { card_id?: string; q?: string; status?:
   useQuery({ queryKey: keys.leads(ws, p), queryFn: () => api.leads(ws, p), enabled: !!ws });
 export const useDepartments = (ws: string, enabled = true) =>
   useQuery({ queryKey: keys.departments(ws), queryFn: () => api.departments(ws), enabled: !!ws && enabled });
+export const useDesignTemplates = (ws: string, enabled = true) =>
+  useQuery({ queryKey: keys.designTemplates(ws), queryFn: () => api.designTemplates(ws), enabled: !!ws && enabled });
 export const useAudit = (ws: string, q: AuditQuery) => useQuery({ queryKey: keys.audit(ws, q), queryFn: () => api.audit(ws, q), enabled: !!ws, placeholderData: (p) => p });
 export const useFieldRules = (ws: string, enabled = true) =>
   useQuery({ queryKey: keys.fieldRules(ws), queryFn: () => api.fieldRules(ws), enabled: !!ws && enabled });
 export const useChangeRequests = (ws: string, status: ChangeStatus | "all" = "pending", enabled = true) =>
   useQuery({ queryKey: keys.changes(ws, status), queryFn: () => api.changeRequests(ws, status), enabled: !!ws && enabled });
+
+/** The company design packs (browsable by anyone). `ws` is the card's workspace: the answer then says whether it may use them. */
+export const useCompanyPacks = (ws?: string, enabled = true) =>
+  useQuery({ queryKey: ["company-packs", ws ?? ""], queryFn: () => api.companyPacks(ws), enabled, staleTime: 60_000 });

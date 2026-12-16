@@ -105,6 +105,20 @@ TEXTS = {
     "You were invited to the staff of {product}. Create an account with this e-mail address, then ask an admin to give you your role.":
         "تمت دعوتك إلى فريق العمل في {product}. أنشئ حسابًا بهذا البريد الإلكتروني ثم اطلب من أحد المسؤولين منحك دورك.",
     "Create an account": "إنشاء حساب",
+    # ---------------------------------------------------------------- the public demo card page
+    "Choose a look from the list.": "اختر تصميمًا من القائمة.",
+    "Choose a colour from the list.": "اختر لونًا صالحًا.",
+    "Someone asked for a demo": "طلب شخص عرضًا تجريبيًا",
+    "New demo request": "طلب عرض تجريبي جديد",
+    "{name} from {company} ({email}) tried a demo card and asked for a demo.":
+        "جرّب {name} من {company} ({email}) بطاقة تجريبية وطلب عرضًا تجريبيًا.",
+    "We got your demo request": "وصلنا طلب العرض التجريبي",
+    "Thank you for asking": "شكرًا لطلبك",
+    "Hi {name}, thank you for trying a demo card. Our team will write to you soon on this address.":
+        "مرحبًا {name}، شكرًا لتجربتك البطاقة التجريبية. سيراسلك فريقنا قريبًا على هذا العنوان.",
+    "You can make your own card for free at any time.": "يمكنك إنشاء بطاقتك الخاصة مجانًا في أي وقت.",
+    "Create your card for free": "أنشئ بطاقتك مجانًا",
+    "Updated a demo request": "حُدّث طلب عرض تجريبي",
     "A company asked to talk to us": "طلبت شركة التحدث إلينا",
     "New application": "طلب جديد",
     "Open the board": "فتح اللوحة",

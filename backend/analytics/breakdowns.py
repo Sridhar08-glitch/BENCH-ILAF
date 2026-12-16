@@ -10,7 +10,7 @@ from leads.models import Lead
 from .models import Event, event_count
 
 METRICS = ("views", "scans", "taps", "saves", "link_clicks", "leads", "won")
-SOURCE_KEYS = ("nfc", "qr", "link", "email", "other")
+SOURCE_KEYS = ("nfc", "qr", "link", "email", "embed", "other")
 EVENT_FILTERS = {
     "views": Q(type="view"),
     "scans": Q(type="view", source="qr"),

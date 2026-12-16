@@ -11,7 +11,9 @@ from ilaf.i18n import direction, normalise_language, tr
 from ilaf.throttles import PublicReadThrottle, UserApiThrottle
 from security.devices import request_user_agent
 
-from . import services
+from workspaces.access import get_workspace_and_member
+
+from . import alerts, services
 
 
 def _body(request):
@@ -37,6 +39,32 @@ class PrefsView(APIView):
             prefs.timezone = name
         prefs.save()
         return Response(services.prefs_json(request.user))
+
+
+class AlertPrefsView(APIView):
+    """`workspaces/{id}/notification-preferences`: the e-mail alerts of the signed-in person in one workspace. Only their own."""
+
+    def get(self, request, workspace_id):
+        workspace, member = get_workspace_and_member(request.user, workspace_id)
+        return Response(alerts.prefs_json(alerts.get_pref(request.user, workspace), member))
+
+    def patch(self, request, workspace_id):
+        workspace, member = get_workspace_and_member(request.user, workspace_id)
+        data = _body(request)
+        errors = {}
+        for key in ("lead_email", "lead_email_all", "milestone_email", "spike_email"):
+            if key in data and not isinstance(data[key], bool):
+                errors[key] = ["Must be true or false."]
+        if errors:
+            raise validation_error(errors)
+        if "lead_email_all" in data and not alerts.is_manager(member):
+            raise ApiError("forbidden", "Only an owner or admin of a company can ask for all company leads.", 403)
+        pref = alerts.get_pref(request.user, workspace)
+        for key in ("lead_email", "lead_email_all", "milestone_email", "spike_email"):
+            if key in data:
+                setattr(pref, key, data[key])
+        pref.save()
+        return Response(alerts.prefs_json(pref, member))
 
 
 class PushSubscribeView(APIView):

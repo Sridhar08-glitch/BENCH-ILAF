@@ -135,7 +135,7 @@ describe("right to left signature", () => {
 describe("plain text version and helpers", () => {
   it("lists name, role, contact line, address and card link", () => {
     expect(buildSignatureText(data, { showButtons: true, labels })).toBe(
-      "Sara Al Thani\nHead of Sales, Gulf Studio & Co\n+974 5555 1234 | sara@gulfstudio.example | www.gulfstudio.example\nWest Bay, Doha, Qatar\nMy card: https://bench.example.com/c/sara",
+      "Sara Al Thani\nHead of Sales, Gulf Studio & Co\n+974 5555 1234 | sara@gulfstudio.example | www.gulfstudio.example\nWest Bay, Doha, Qatar\nMy card: https://bench.example.com/c/sara\nBook a meeting: https://calendly.com/sara",
     );
     expect(buildSignatureText(data, { showButtons: false, labels })).not.toContain("My card");
   });
@@ -148,5 +148,60 @@ describe("plain text version and helpers", () => {
   });
   it("escapes the five characters", () => {
     expect(esc(`<a href="x">&'`)).toBe("&lt;a href=&quot;x&quot;&gt;&amp;&#39;");
+  });
+});
+
+import { DISCLAIMER_MAX, accentColours } from "./signature";
+
+describe("builder options: fields on and off, accent, logo, disclaimer", () => {
+  const TEMPLATE_KEYS = TEMPLATES.map((x) => x.key);
+  it("hides the title and the phone in every style", () => {
+    for (const key of TEMPLATE_KEYS) {
+      const html = buildSignatureHtml(data, opts(key, { showTitle: false, showPhone: false }));
+      expect(html, key).not.toContain("Head of Sales");
+      expect(html, key).not.toContain("tel:");
+      expect(html, key).toContain("mailto:sara@gulfstudio.example");
+    }
+    expect(buildSignatureText(data, { showButtons: true, labels, showTitle: false, showPhone: false })).not.toMatch(/Head of Sales|5555/);
+  });
+  it("keeps the banner logo unless it is switched off, and shows a logo in the other styles only when asked", () => {
+    expect(buildSignatureHtml(data, opts("banner"))).toContain("logos/gulf.png");
+    expect(buildSignatureHtml(data, opts("banner", { showLogo: false }))).not.toContain("logos/gulf.png");
+    expect(buildSignatureHtml(data, opts("classic"))).not.toContain("logos/gulf.png");
+    const withLogo = buildSignatureHtml(data, opts("classic", { showLogo: true }));
+    expect(withLogo).toContain('src="https://cdn.example.com/media/logos/gulf.png"');
+    expect(emailHtmlProblems(withLogo)).toEqual([]);
+  });
+  it("adds a disclaimer under the signature, escaped, with line breaks", () => {
+    const note = 'Private <b>& "secret"</b>\nIf this reached you by mistake, tell us.';
+    for (const key of TEMPLATE_KEYS) {
+      const html = buildSignatureHtml(data, opts(key, { disclaimer: note }));
+      expect(html, key).toContain("Private &lt;b&gt;&amp; &quot;secret&quot;&lt;/b&gt;<br>If this reached you");
+      expect(html, key).not.toContain("<b>&amp;");
+      expect(emailHtmlProblems(html), key).toEqual([]);
+    }
+    expect(buildSignatureHtml(data, opts("compact", { disclaimer: "   " }))).toBe(buildSignatureHtml(data, opts("compact")));
+    expect(buildSignatureText(data, { showButtons: false, labels, disclaimer: note })).toContain("\n\nPrivate <b>");
+  });
+  it("cuts a very long disclaimer", () => {
+    const html = buildSignatureHtml(data, opts("minimal", { disclaimer: "x".repeat(DISCLAIMER_MAX + 200) }));
+    expect(html).toContain("x".repeat(DISCLAIMER_MAX));
+    expect(html).not.toContain("x".repeat(DISCLAIMER_MAX + 1));
+  });
+  it("escapes user text in the name, title and company in every style", () => {
+    const evil = { ...data, name: '<img src=x onerror="alert(1)">', title: "A & B", company: "<script>x</script>" };
+    for (const key of TEMPLATE_KEYS) {
+      const html = buildSignatureHtml(evil, opts(key));
+      expect(html, key).not.toContain("<script>");
+      expect(html, key).not.toContain("onerror=\"alert");
+      expect(html, key).toContain("&lt;img src=x onerror=&quot;alert(1)&quot;&gt;");
+    }
+  });
+  it("makes accent colours with readable text on them", () => {
+    expect(accentColours(DEFAULT_COLOURS, "#ffcc00")).toMatchObject({ acc: "#FFCC00", on: "#101114" });
+    expect(accentColours(DEFAULT_COLOURS, "#1a237e")).toMatchObject({ acc: "#1A237E", on: "#FFFFFF" });
+    expect(accentColours(DEFAULT_COLOURS, "red")).toBeNull();
+    const html = buildSignatureHtml(data, opts("classic", { colours: accentColours(DEFAULT_COLOURS, "#00796b")! }));
+    expect(html).toContain("#00796B");
   });
 });

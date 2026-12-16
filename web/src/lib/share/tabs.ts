@@ -1,7 +1,7 @@
 // The Share hub: one page group (/app/share) for everything that puts a card into people's hands, and the old addresses that lead to it.
 import { tk, type MessageKey } from "@/lib/i18n";
 
-export type ShareTabId = "qr" | "nfc" | "signature" | "wallet" | "event";
+export type ShareTabId = "qr" | "nfc" | "signature" | "embed" | "wallet" | "event";
 
 export interface ShareTab {
   id: ShareTabId;
@@ -14,6 +14,7 @@ const TABS: ShareTab[] = [
   { id: "qr", href: "/app/share", label: tk("tools.shareTabQr"), icon: "qr" },
   { id: "nfc", href: "/app/share/nfc", label: tk("tools.shareTabNfc"), icon: "nfc" },
   { id: "signature", href: "/app/share/signature", label: tk("tools.shareTabSignature"), icon: "mail" },
+  { id: "embed", href: "/app/share/embed", label: tk("tools.shareTabEmbed"), icon: "link" },
   { id: "wallet", href: "/app/share/wallet", label: tk("tools.shareTabWallet"), icon: "card" },
   { id: "event", href: "/app/share/event", label: tk("tools.shareTabEvent"), icon: "pin" },
 ];

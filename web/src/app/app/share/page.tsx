@@ -18,6 +18,7 @@ import { useResolvedIcons } from "@/lib/icons-client";
 import { useI18n } from "@/lib/i18n/client";
 import { QR_MAX_BYTES, buildQrContact, qrSizeWarning } from "@/lib/card/qr-vcard";
 import type { Card } from "@/lib/types";
+import s from "@/components/cards/cards.module.css";
 
 export default function QrPage() {
   return (
@@ -164,8 +165,11 @@ function QrView({ card, cards, onPick }: { card: Card; cards: Card[]; onPick: (i
       )}
 
       <div className="g3" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,340px),1fr))" }}>
-        <div className="panel card qrcard" data-guide="qr-main">
-          <span className="pill dark" dir="auto">{card.name}</span>
+        <div className={`panel card qrcard ${s.qrhero}`} data-guide="qr-main">
+          <span className={`${s.blob} ${s.b1}`} aria-hidden="true" /><span className={`${s.blob} ${s.b2}`} aria-hidden="true" />
+          <span className={s.pillname} dir="auto">{card.name}</span>
+          <div className={s.qrframe}>
+          <span className={s.scanline} aria-hidden="true" />
           <div className="qrbig">
             {type === "contact" && tooLong ? (
               <span className="hint">{t("tools.qrShorten")}</span>
@@ -175,15 +179,16 @@ function QrView({ card, cards, onPick }: { card: Card; cards: Card[]; onPick: (i
               <QrPreview text={`${card.public_url}?s=qr`} />
             )}
           </div>
+          </div>
           <div>
             {type === "contact" ? (
               <>
-                <b style={{ fontSize: 16 }} dir="auto">{card.name}</b>
+                <b className={s.addr} style={{ fontSize: 16 }} dir="auto">{card.name}</b>
                 <div className="hint">{t("tools.qrSavesContact", { bytes: contact.bytes })}</div>
               </>
             ) : (
               <>
-                <b className="ltr" style={{ fontSize: 16, overflowWrap: "anywhere" }}>{shortAddress(card)}</b>
+                <b className={`ltr ${s.addr}`} style={{ fontSize: 16, overflowWrap: "anywhere" }}>{shortAddress(card)}</b>
                 <div className="hint">{t("tools.qrPointCamera")}</div>
               </>
             )}
@@ -236,7 +241,7 @@ function QrView({ card, cards, onPick }: { card: Card; cards: Card[]; onPick: (i
         <div className="panel card">
           <div className="head"><h2><span className="chip"><Icon name="nfc" size="s" /></span>{t("tools.qrNfcTag")}</h2></div>
           <div className="nfc">
-            <span className="chip"><Icon name="nfc" size="l" /></span>
+            <span className={s.nfcring}><span className="chip"><Icon name="nfc" size="l" /></span></span>
             <div style={{ flex: 1, minWidth: 0 }}><b>{t("tools.qrTapToOpen")}</b><div className="hint">{t("tools.qrNfcText", { app: APP_NAME })}</div></div>
           </div>
           <div className="copybox">

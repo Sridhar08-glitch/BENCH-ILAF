@@ -10,6 +10,8 @@ import { useI18n } from "@/lib/i18n/client";
 import { TOUR_EVENT, WELCOME_EVENT } from "@/lib/guide/api";
 import { CHECKLIST } from "@/lib/guide/engine";
 import { tourFor } from "@/lib/guide/tours";
+import { startTour } from "@/lib/guide/roletour";
+import { useMyRoleTour } from "./RoleTour";
 import { useSaveProgress } from "@/lib/guide/hooks";
 import { useQuery } from "@tanstack/react-query";
 import { supportApi } from "@/lib/support/api";
@@ -24,6 +26,7 @@ export function HelpMenu() {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const hasTour = tourFor(pathname) !== null;
+  const roleTour = useMyRoleTour();
   // Replies waiting in support requests (checked once a minute).
   const unread = useQuery({ queryKey: ["support-summary"], queryFn: supportApi.summary, refetchInterval: 60_000, retry: false }).data?.unread ?? 0;
 
@@ -53,13 +56,14 @@ export function HelpMenu() {
   }
 
   return (
-    <div className={s.menuwrap} ref={wrap}>
+    <div className={s.menuwrap} ref={wrap} data-guide="help-menu">
       <button type="button" className="btn ghost sm" aria-haspopup="menu" aria-expanded={open} aria-label={t("guide.menu.label")} onClick={() => setOpen((o) => !o)}>
-        <Icon name="chat" size="s" />{t("guide.menu.help")}
+        <Icon name="chat" size="s" /><span className={s.helptxt}>{t("guide.menu.help")}</span>
       </button>
       {open && (
         <div className={s.menu} role="menu">
           <button type="button" role="menuitem" onClick={start}>{t("guide.menu.start")}</button>
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); startTour(roleTour); }}>{t("guide.rt.menu")}</button>
           <button type="button" role="menuitem" disabled={!hasTour} onClick={() => { setOpen(false); window.dispatchEvent(new CustomEvent(TOUR_EVENT)); }}>
             {hasTour ? t("guide.menu.tour") : t("guide.menu.noTour")}
           </button>

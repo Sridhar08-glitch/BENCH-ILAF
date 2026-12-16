@@ -25,6 +25,11 @@
   --dot-orange: #FF6B35;
   --dot-blue: #3B82F6;
   --dot-green: #10B981;
+  /* text and borders that sit on an ink-coloured fill (ink turns light in the dark theme, so these turn dark there) */
+  --on-ink: #FFFFFF;
+  --danger-on-ink: #FFB4B4;
+  /* the brand blue as TEXT on a light surface (the plain brand blue is 3.7:1 on white; this is 6:1) */
+  --blue-ink: #1D4ED8;
   --tint-blue: #F1F5FF;
   --tint-green: #F7FBF8;
   --tint-orange: #FFF2ED;
@@ -196,7 +201,7 @@ svg.chart { width: 100%; height: auto; display: block; }
 .btn.ghost:hover { background: var(--surface-2); border-color: var(--ink); }
 .btn.danger { color: var(--danger); background: var(--surface); border-color: var(--line); }
 .btn.danger:hover { background: var(--danger-bg); border-color: var(--danger); }
-.btn.accent { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.btn.accent { background: var(--accent); border-color: var(--accent); color: #101114; }
 .btn.accent:hover { background: var(--blue); border-color: var(--blue); color: #fff; }
 .btn.sm { padding: 8px 14px; font-size: 13px; }
 .btn.block { width: 100%; }
@@ -247,6 +252,10 @@ input[type=file] { padding: 8px; }
 .seg { display: flex; background: var(--surface-2); border-radius: var(--pill); padding: 3px; }
 .seg button { background: none; border: 0; padding: 6px 14px; font: inherit; font-weight: 700; color: var(--mute); cursor: pointer; border-radius: var(--pill); }
 .seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+/* a wide segmented control scrolls inside itself on a phone instead of pushing the page sideways */
+.seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.seg::-webkit-scrollbar { display: none; }
+.seg button { white-space: nowrap; }
 .tabs { display: flex; gap: 2px; border-block-end: 1px solid var(--line); overflow-x: auto; }
 .tab:where(:not(.cfl *)) { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; background: none; border: 0; border-block-end: 2px solid transparent; margin-block-end: -1px; color: var(--mute); padding: 10px 12px; font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .tab[aria-selected="true"]:where(:not(.cfl *)) { color: var(--ink); border-block-end-color: var(--blue); }
@@ -292,7 +301,7 @@ input[type=file] { padding: 8px; }
 .plat span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .plat:hover { border-color: var(--blue); }
 .plat i, .plat u { font-style: normal; text-decoration: none; font-size: 11px; min-width: 20px; height: 20px; border-radius: 4px; display: grid; place-items: center; font-weight: 700; }
-.plat i { background: var(--ink); color: #fff; }
+.plat i { background: var(--ink); color: var(--on-ink); }
 .plat u { background: var(--surface-2); color: var(--mute); }
 .irow { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: start; background: var(--surface-2); border-radius: var(--r); padding: 10px; }
 .irow.off { opacity: .6; }
@@ -477,6 +486,9 @@ html[lang="ar"] .btn, html[lang="ar"] input, html[lang="ar"] select, html[lang="
 .side-lang select { width: 100%; }
 .top-lang { display: none; }
 @media (max-width: 900px) { .top-lang { display: inline-block; } .side-lang { display: none; } }
+/* up to 480 px the language choice lives in the More panel, so the top bar keeps a usable workspace picker */
+.more-lang { display: none; }
+@media (max-width: 480px) { .top-lang { display: none; } .more-lang { display: block; margin-block-end: 8px; } .more-lang select { width: 100%; } }
 
 /* ---- Card isolation. The card library draws its faces with short class names (cl, cr, chip, tab, side ...) that this
    sheet also uses for the app's own screens. Every app rule that could match one of those names carries
@@ -506,3 +518,112 @@ html[lang="ar"] .btn, html[lang="ar"] input, html[lang="ar"] select, html[lang="
 
 /* Guided editor step buttons: room under them for the floating chat button on a phone. */
 @media (max-width: 900px) { .gnav { padding-block-end: 132px; } }
+
+/* Brand dots and motion primitives (BrandDots.tsx, useCountUp.ts). The three BENCH dots are a recurring motif: section marker, loader, celebration. */
+.brand-dots { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; }
+.brand-dots i { display: block; width: 8px; height: 8px; border-radius: 50%; }
+.brand-dots i:nth-child(1) { background: var(--dot-orange); }
+.brand-dots i:nth-child(2) { background: var(--dot-blue); }
+.brand-dots i:nth-child(3) { background: var(--dot-green); }
+.brand-dots.bd-m i { width: 11px; height: 11px; gap: 5px; }
+.brand-dots.bd-l i { width: 15px; height: 15px; }
+.brand-dots.bd-hop i { animation: brand-hop 1.2s ease-in-out infinite; }
+.brand-dots.bd-hop i:nth-child(2) { animation-delay: .15s; }
+.brand-dots.bd-hop i:nth-child(3) { animation-delay: .3s; }
+@keyframes brand-hop { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+.dots-loader { display: flex; align-items: center; gap: 12px; padding: 24px 4px; color: var(--mute); font-weight: 500; }
+@media (prefers-reduced-motion: reduce) {
+  .brand-dots.bd-hop i { animation: none; }
+}
+
+/* ---- App frame, round 2: grouped navigation, search, theme control (Shell.tsx, nav.ts, CommandPalette.tsx, ThemeToggle.tsx) */
+.nav .navgroup { display: flex; flex-direction: column; gap: 2px; }
+.nav .navgroup + .navgroup { margin-block-start: 10px; }
+.nav .grpbtn { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; background: none; border: 0; font: inherit; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); padding: 6px 12px; margin: 0; border-radius: var(--r-xs); cursor: pointer; text-align: start; }
+.nav .grpbtn:hover { color: var(--ink); }
+.nav .grpbtn .grpchev { transition: transform .2s; transform: rotate(90deg); }
+.nav .grpbtn[aria-expanded="false"] .grpchev { transform: rotate(0deg); }
+[dir="rtl"] .nav .grpbtn[aria-expanded="false"] .grpchev { transform: rotate(180deg); }
+.nav a .count { display: inline-flex; align-items: center; gap: 4px; }
+.iconbtn { width: 40px; height: 40px; flex: none; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: transform .2s, background .2s; }
+.iconbtn:hover { transform: scale(1.07); background: var(--surface-2); }
+.srchbtn { display: inline-flex; align-items: center; gap: 10px; height: 40px; padding-inline: 14px 8px; border-radius: var(--pill); border: 1px solid var(--line); background: var(--surface); color: var(--mute); font: inherit; font-weight: 500; cursor: pointer; transition: background .2s, border-color .2s; }
+.srchbtn:hover { background: var(--surface-2); border-color: var(--faint); }
+.srchbtn kbd { font: inherit; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 8px; background: var(--surface-2); color: var(--mute); }
+@media (max-width: 900px) {
+  .srchbtn { width: 38px; height: 38px; padding: 0; justify-content: center; flex: none; }
+  .srchbtn .srchtxt, .srchbtn kbd { display: none; }
+  /* the phone top bar is tight: the theme choice lives under More, and the workspace picker keeps a readable width */
+  .topbar .iconbtn { display: none; }
+  .topbar { gap: 8px; }
+  /* the picker takes what is left and shrinks (its text is cut with an ellipsis); the fixed items next to it never push the page sideways */
+  .pick { flex: 1 1 0; min-width: 0; }
+  .pick > svg { display: none; }
+  .pick select { min-width: 0; width: 100%; padding-inline: 10px; text-overflow: ellipsis; }
+}
+/* very narrow phones (320 px): the small logo gives way so the search, language, bell and help buttons all fit */
+@media (max-width: 360px) {
+  .topbar .logo.compact { display: none; }
+}
+.themeseg { align-self: stretch; }
+.themeseg button { flex: 1; display: grid; place-items: center; padding: 7px 0; }
+.morefoot { padding: 8px 4px 2px; }
+.bar a .dot { position: absolute; inset-block-start: 6px; inset-inline-end: calc(50% - 16px); width: 9px; height: 9px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 2px var(--surface); }
+.palscrim { position: fixed; inset: 0; z-index: 80; display: grid; align-items: start; justify-items: center; padding: 12dvh 12px 12px; background: rgba(10, 12, 16, .55); animation: palfade .15s ease-out; }
+.palbox { width: min(580px, 100%); max-height: 70dvh; display: flex; flex-direction: column; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--float); overflow: hidden; animation: palrise .22s cubic-bezier(.2, .8, .2, 1); }
+.palhead { display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 18px; border-block-end: 1px solid var(--line); color: var(--mute); }
+.palhead input { border: 0; background: none; padding: 14px 0; font-size: 15px; outline: none; flex: 1; width: auto; color: var(--ink); }
+.palhead input:focus { outline: none; border: 0; }
+.palbox ul { list-style: none; margin: 0; padding: 8px; overflow-y: auto; flex: 1; }
+.palbox li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--r-sm); cursor: pointer; color: var(--ink); }
+.palbox li svg { color: var(--mute); }
+.palbox li.on:where(:not(.cfl *)) { background: var(--surface-2); }
+.palbox li .trail { margin-inline-start: auto; color: var(--faint); font-size: 12px; }
+.palbox li .pill { margin-inline-start: 8px; }
+.palbox li .trail + .pill { margin-inline-start: 0; }
+.palempty { padding: 22px 18px; color: var(--mute); }
+.palfoot { display: flex; align-items: center; gap: 10px; padding: 9px 16px; border-block-start: 1px solid var(--line); color: var(--faint); font-size: 12px; }
+@keyframes palfade { from { opacity: 0; } }
+@keyframes palrise { from { opacity: 0; transform: translateY(-10px) scale(.98); } }
+.brandmark.bm-dark { display: none; }
+
+/* ---- Dark theme of the signed-in app. Only the .app frame: public card pages and /app/preview draw their own colours.
+   The script in app/app/layout.tsx and Shell.tsx set html[data-bd="dark"] from the saved choice (cookie) or the device setting. */
+html[data-bd="dark"] .app {
+  color-scheme: dark; color: var(--ink);
+  --bg: #0D0E11; --surface: #16181D; --surface-2: #1E2026; --ink: #F3F4F6; --on-ink: #101114;
+  --danger-on-ink: #B42318; --blue-ink: #7DB3FF;
+  --mute: #A4A9B3; --faint: #8B909B; --micro: #7C818C; --line: #2B2E36; --line-soft: #23262D;
+  --inv: #F3F4F6; --inv-mute: #4A4F5A;
+  --accent-ink: #FF8A5C; --accent-bg: rgba(255, 107, 53, .18);
+  --tint-blue: #131B2E; --tint-green: #10201A; --tint-orange: #2A1A14;
+  --ok: #34D399; --ok-bg: rgba(16, 185, 129, .18); --warn: #F2B34C; --warn-bg: rgba(245, 158, 11, .18);
+  --danger: #F87171; --danger-bg: rgba(248, 113, 113, .14);
+  --focus: #60A5FA; --float: 0 14px 35px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .35);
+}
+html[data-bd="dark"] .app .brandmark.bm-light { display: none; }
+html[data-bd="dark"] .app .brandmark.bm-dark { display: block; }
+html[data-bd="dark"] .app .byline img { background: #fff; border-radius: 8px; padding: 3px 8px; box-sizing: content-box; }
+/* text that sits on an ink-coloured fill: ink is light in the dark theme, so the text turns dark */
+html[data-bd="dark"] .app :is(.btn, .nav .count, .pill.dark, .toast span, .chipb[aria-pressed="true"], .av:where(:not(.cfl *))) { color: var(--on-ink); }
+html[data-bd="dark"] .app .btn.accent { color: #101114; }
+html[data-bd="dark"] .app .btn.ghost, html[data-bd="dark"] .app .btn.danger { color: var(--ink); }
+html[data-bd="dark"] .app .btn.danger { color: var(--danger); }
+/* surfaces that were drawn white */
+html[data-bd="dark"] .app :is(.chipb:not([aria-pressed="true"]), .opt, .th, .dg:where(:not(.cfl *)), .dg2, .fg:where(:not(.cfl *)), .pr:where(:not(.cfl *)), .tile, .plat, .prow, .dlg, .ipick, .nfc .chip, .eyebrow.pilled, .seg button[aria-pressed="true"], .dsz button[aria-pressed="true"], .device) { background: var(--surface); }
+html[data-bd="dark"] .app .langpick select { background-color: var(--surface); color: var(--ink); }
+html[data-bd="dark"] .app .eyebrow.pilled { color: var(--mute); }
+html[data-bd="dark"] .app .switch i { background: #3A3E47; }
+html[data-bd="dark"] .app .prow.on:where(:not(.cfl *)) { border-color: #3A3E47; }
+html[data-bd="dark"] .app .skeleton { background: linear-gradient(90deg, #1E2026, #272A32, #1E2026); background-size: 200% 100%; }
+html[data-bd="dark"] .app .sw:where(:not(.cfl *)) { border-color: var(--surface); }
+html[data-bd="dark"] .app .notice.warn { border-color: rgba(245, 158, 11, .35); }
+html[data-bd="dark"] .app .notice.bad { border-color: rgba(248, 113, 113, .35); }
+html[data-bd="dark"] .app :is(table, th, td) { border-color: var(--line); }
+html[data-bd="dark"] .app input[type="date"], html[data-bd="dark"] .app input[type="time"] { color-scheme: dark; }
+html[data-bd="dark"] .app .srchbtn:hover { border-color: var(--faint); }
+/* The page behind the loading screen and the frame is dark too, so a dark theme never flashes white while the workspace loads. */
+html[data-bd="dark"]:has(.app, [data-boot]) { color-scheme: dark; background: #0D0E11; }
+html[data-bd="dark"]:has(.app, [data-boot]) body { background: #0D0E11; color: #F3F4F6; }
+html[data-bd="dark"] [data-boot] .skeleton { background: linear-gradient(90deg, #1E2026, #272A32, #1E2026); background-size: 200% 100%; }
+html[data-bd="dark"] [data-boot] .hint:where(:not(.cfl *)) { color: #8B909B; }

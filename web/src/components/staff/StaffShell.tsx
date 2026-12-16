@@ -10,7 +10,11 @@ import { Icon } from "@/components/Icon";
 import { Providers } from "@/components/app/Providers";
 import { QrPreview, ToastProvider } from "@/components/app/ui";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { Lockup, Logo } from "@/components/Logo";
+import { BrandMark, Logo } from "@/components/Logo";
+import { ThemeToggle } from "@/components/app/ThemeToggle";
+import { BrandDots } from "@/components/app/BrandDots";
+import { normalizeTheme, readStoredTheme, saveTheme, type ThemePref } from "@/lib/theme";
+import "./console.css";
 import { ApiError } from "@/lib/api";
 import { errorText, staffApi, staffToken, type StaffMe } from "@/lib/designs/api";
 import { useI18n } from "@/lib/i18n/client";
@@ -20,6 +24,8 @@ import { navFor } from "@/lib/staff-admin/roles";
 import { countFor } from "@/lib/staff-admin/frame";
 import { CountBadge, NavBadge, StaffBell, useStaffAlerts, useStaffCounts } from "./StaffAlerts";
 import { StaffSearch } from "./StaffSearch";
+import { navGuide } from "@/lib/guide/roletour";
+import { RoleTourHost, TourMenuButton } from "@/components/guide/RoleTour";
 
 const NAV: { href: string; label: MessageKey; icon: string }[] = [
   { href: "/staff/design-requests", label: tk("staff.navRequests"), icon: "palette" },
@@ -28,21 +34,43 @@ const NAV: { href: string; label: MessageKey; icon: string }[] = [
   { href: "/staff/security", label: tk("staff.navSecurity"), icon: "lock" },
 ];
 
-export function StaffShell({ children }: { children: React.ReactNode }) {
+export function StaffShell({ children, theme = "system" }: { children: React.ReactNode; theme?: ThemePref }) {
   return (
     <Providers>
       <ToastProvider>
-        <Frame>{children}</Frame>
+        <Frame theme={theme}>{children}</Frame>
       </ToastProvider>
     </Providers>
   );
 }
 
-function Frame({ children }: { children: React.ReactNode }) {
+function Frame({ children, theme: savedTheme }: { children: React.ReactNode; theme: ThemePref }) {
   const { t } = useI18n();
   const pathname = usePathname();
   const qc = useQueryClient();
   const [more, setMore] = useState(false);
+  // ---- colour theme, as in the customer app: the saved choice (cookie), the device setting for "system", html[data-bd] for the CSS
+  const [theme, setTheme] = useState<ThemePref>(savedTheme);
+  useEffect(() => {
+    if (savedTheme !== "system") return;
+    const stored = readStoredTheme();
+    if (stored && stored !== "system") setTheme(stored);
+  }, [savedTheme]);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      document.documentElement.dataset.bd = theme === "dark" || (theme === "system" && mq.matches) ? "dark" : "light";
+    };
+    apply();
+    if (theme !== "system") return;
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, [theme]);
+  const changeTheme = (next: ThemePref) => {
+    const v = normalizeTheme(next);
+    setTheme(v);
+    saveTheme(v);
+  };
   const me = useQuery({ queryKey: ["staff-me"], queryFn: staffApi.me, retry: false });
   useEffect(() => setMore(false), [pathname]);
   // Waits for the second step: before it the server refuses the alerts.
@@ -79,9 +107,9 @@ function Frame({ children }: { children: React.ReactNode }) {
   };
   const role = t(ROLE_KEYS[staff.staff_role]);
   return (
-    <div className="app">
+    <div className="app staffapp" data-theme={theme}>
       <aside className="side" aria-label={t("staff.sidebar")}>
-        <Logo href="/staff" />
+        <Link href="/staff" className="logo" aria-label={t("staff.area")}><BrandMark tone="dark" height={30} /></Link>
         <nav className="nav" aria-label={t("staff.backToApp")}>
           <Link href="/app" data-testid="back-to-app">
             <Icon name="home" />
@@ -89,12 +117,12 @@ function Frame({ children }: { children: React.ReactNode }) {
           </Link>
         </nav>
         <div>
-          <div className="grp" title={t("staff.strip")}>{t("staff.area")}</div>
+          <div className="grp" title={t("staff.strip")}><BrandDots size="s" />{t("staff.area")}</div>
           <nav className="nav" aria-label={t("staff.menu")}>
             {items.map((n) => (
               <Fragment key={n.href}>
                 {n.group && <div className="grp" style={{ marginBlockStart: 14, marginBlockEnd: 4 }}>{n.group}</div>}
-                <Link href={n.href} aria-current={n.on ? "page" : undefined}>
+                <Link href={n.href} data-guide={navGuide(n.href)} aria-current={n.on ? "page" : undefined}>
                   <Icon name={n.icon} />
                   {n.label}
                   <NavBadge total={support(n.href)} place="side" />
@@ -115,8 +143,9 @@ function Frame({ children }: { children: React.ReactNode }) {
             </button>
           )}
         </div>
+        <ThemeToggle theme={theme} onChange={changeTheme} variant="segmented" />
         <LanguageSwitcher className="langpick side-lang" />
-        <div className="sidefoot"><Lockup /></div>
+        <div className="sidefoot"><BrandMark tone="dark" height={22} /></div>
       </aside>
 
       <main className="main staffpages">
@@ -126,16 +155,19 @@ function Frame({ children }: { children: React.ReactNode }) {
             <span className="pill dark" title={t("staff.strip")}>{t("staff.area")}</span>
             {staff.verified && <StaffSearch />}
           </div>
+          {staff.verified && <TourMenuButton id="staff" />}
           {staff.verified && <StaffBell data={alerts} />}
+          <ThemeToggle theme={theme} onChange={changeTheme} />
           <LanguageSwitcher className="langpick top-lang" />
         </header>
         <SupportBanner />
         {staff.verified ? children : <Gate me={staff} onDone={() => void qc.invalidateQueries({ queryKey: ["staff-me"] })} />}
       </main>
 
+      {staff.verified && <RoleTourHost id="staff" userKey={staff.email} />}
       <nav className="bar" aria-label={t("staff.menu")}>
         {barItems.map((n) => (
-          <Link key={n.href} href={n.href} aria-current={n.on ? "page" : undefined}>
+          <Link key={n.href} href={n.href} data-guide={navGuide(n.href)} aria-current={n.on ? "page" : undefined}>
             <Icon name={n.icon} />
             {n.label}
             <NavBadge total={support(n.href)} place="bar" />
@@ -152,7 +184,7 @@ function Frame({ children }: { children: React.ReactNode }) {
       {more && (
         <div className="morepanel">
           {moreItems.map((n) => (
-            <Link key={n.href} href={n.href}><Icon name={n.icon} />{n.label}<NavBadge total={support(n.href)} place="side" /><CountBadge total={open(n.href)} place="side" testId="staff-count-badge-more-item" /></Link>
+            <Link key={n.href} href={n.href} data-guide={navGuide(n.href)}><Icon name={n.icon} />{n.label}<NavBadge total={support(n.href)} place="side" /><CountBadge total={open(n.href)} place="side" testId="staff-count-badge-more-item" /></Link>
           ))}
           <Link href="/app" data-testid="back-to-app-more"><Icon name="home" />{t("staff.backToApp")}</Link>
           {staff.verified && <button type="button" onClick={() => void endSession()}><Icon name="logout" className="flip-rtl" />{t("staff.endSession")}</button>}

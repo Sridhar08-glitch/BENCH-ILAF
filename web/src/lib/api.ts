@@ -1,11 +1,12 @@
 // The typed API client, written by hand from the API contract.
 import { runtimeT, type MessageKey } from "@/lib/i18n";
+import type { LiveAnswer } from "@/lib/live/feed";
 import { noteThrottle, parseRetryAfter, secondsLeft } from "@/lib/throttle";
 // Browser calls go to this app's /api/proxy, which adds the signed-in token. One error type carries
 // the contract's error fields (code, message, fields).
 import type {
   Analytics, AuditPage, BulkResult, Card, CardPatch, ChangeRequest, CommerceAccess, ChangeStatus, CustomDomainInfo, Department, DepartmentDesign, DomainCheckResult, EnterpriseRequest, FieldRules, Invoice, Lead,
-  LeadSettings, LeadStatus, Member, MyMembership, MandatoryButton, Plan, Role, Subscription, User, WorkspaceDetail, WorkspaceSummary, Brand, BrandArtwork,
+  LeadSettings, LeadStatus, Member, MyMembership, MandatoryButton, Plan, Role, Subscription, User, WorkspaceDetail, WorkspaceSummary, Brand, BrandArtwork, DesignTemplate, TemplateBody, CompanyPack,
 } from "./types";
 
 export class ApiError extends Error {
@@ -228,6 +229,8 @@ export const api = {
   me: () => request<User>("auth/me"),
   updateMe: (b: { full_name?: string; language?: string | null; product_updates?: boolean }) => request<User>("auth/me", { method: "PATCH", body: b }),
   forgot: (email: string) => request<void>("auth/forgot", { method: "POST", body: { email } }),
+  /** Asks for a new confirmation e-mail for the signed-in address. */
+  resendVerification: () => request<void>("auth/resend-verification", { method: "POST", body: {} }),
   reset: (token: string, password: string) => request<void>("auth/reset", { method: "POST", body: { token, password } }),
   /** The server stores the fresh tokens the API returns in the cookies, so the person stays signed in on this device. */
   changePassword: (old_password: string, new_password: string) =>
@@ -244,8 +247,11 @@ export const api = {
 
   // plans and billing
   plans: () => request<Plan[]>("plans"),
-  checkout: (ws: string, plan_code: string, seats?: number) =>
-    request<{ checkout_url: string }>(`workspaces/${ws}/checkout`, { method: "POST", body: { plan_code, seats } }),
+  checkout: (ws: string, plan_code: string, seats?: number, interval: "year" | "month" = "year") =>
+    request<{ checkout_url: string }>(`workspaces/${ws}/checkout`, { method: "POST", body: { plan_code, seats, interval } }),
+  /** Owner only: switch the automatic renewal off (the paid period keeps running) or on again. Answers the subscription. */
+  setRenewal: (ws: string, auto_renew: boolean) =>
+    request<Subscription>(`workspaces/${ws}/subscription/renewal`, { method: "POST", body: { auto_renew } }),
   subscription: (ws: string) => request<Subscription>(`workspaces/${ws}/subscription`),
   invoices: (ws: string) => request<Invoice[]>(`workspaces/${ws}/invoices`),
   billingPortal: (ws: string) => request<{ url: string }>(`workspaces/${ws}/billing-portal`, { method: "POST" }),
@@ -287,6 +293,8 @@ export const api = {
   /** Which of the Orders and Bookings pages this person has, and the extras their company lets them add. */
   commerceAccess: (ws: string) => request<CommerceAccess>(`workspaces/${ws}/commerce-access`),
   card: (id: string) => request<Card>(`cards/${id}`),
+  /** The company design packs anyone may browse; with a workspace the answer says whether that workspace may use them. */
+  companyPacks: (workspaceId?: string) => request<{ packs: CompanyPack[] }>("company-packs", { query: { workspace_id: workspaceId } }),
   updateCard: (id: string, b: CardPatch) => request<Card>(`cards/${id}`, { method: "PATCH", body: b }),
   deleteCard: (id: string) => request<void>(`cards/${id}`, { method: "DELETE" }),
   uploadPhoto: (id: string, file: File) => {
@@ -342,6 +350,12 @@ export const api = {
   deleteDepartment: (ws: string, id: string) => request<void>(`workspaces/${ws}/departments/${id}`, { method: "DELETE" }),
   assignDepartment: (ws: string, id: string, member_ids: string[]) =>
     request<BulkResult>(`workspaces/${ws}/departments/${id}/assign`, { method: "POST", body: { member_ids } }),
+  designTemplates: (ws: string) => request<DesignTemplate[]>(`workspaces/${ws}/design-templates`),
+  createDesignTemplate: (ws: string, b: TemplateBody) => request<DesignTemplate>(`workspaces/${ws}/design-templates`, { method: "POST", body: b }),
+  updateDesignTemplate: (ws: string, id: string, b: TemplateBody) => request<DesignTemplate>(`workspaces/${ws}/design-templates/${id}`, { method: "PATCH", body: b }),
+  deleteDesignTemplate: (ws: string, id: string) => request<void>(`workspaces/${ws}/design-templates/${id}`, { method: "DELETE" }),
+  /** Put the template on the cards of everyone it is for: `applied` cards were in its audience, `changed` really changed. */
+  applyDesignTemplate: (ws: string, id: string) => request<{ applied: number; changed: number }>(`workspaces/${ws}/design-templates/${id}/apply`, { method: "POST" }),
   fieldRules: (ws: string) => request<FieldRules>(`workspaces/${ws}/field-rules`),
   updateFieldRules: (ws: string, b: Partial<FieldRules>) => request<FieldRules>(`workspaces/${ws}/field-rules`, { method: "PATCH", body: b }),
   changeRequests: (ws: string, status: ChangeStatus | "all" = "pending") =>
@@ -364,4 +378,6 @@ export const api = {
 
   // analytics
   analytics: (ws: string, days: number, card_id?: string) => request<Analytics>(`workspaces/${ws}/analytics`, { query: { days, card_id } }),
+  /** Event mode: what just happened on the cards, newest first. 403 plan_limit without full analytics. */
+  liveFeed: (ws: string, since: string | null, limit = 30) => request<LiveAnswer>(`workspaces/${ws}/analytics/live`, { query: { since: since ?? undefined, limit } }),
 };

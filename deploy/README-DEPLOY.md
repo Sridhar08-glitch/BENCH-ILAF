@@ -234,6 +234,7 @@ asks it a few questions, prints `DRILL OK` and deletes the scratch copy. Repeat 
 | prune_analytics | daily 03:40 | rolls visit events older than 400 days into summary rows, deletes webhook deliveries older than 90 days, old reset rows and expired invitation links |
 | send_renewal_reminders | daily 07:00 | e-mails owners 7 days and 1 day before a plan ends |
 | send_weekly_reports | Monday 07:00 | weekly report e-mails (sending twice is impossible) |
+| send_milestone_alerts | daily 06:30 | e-mails when a card reaches 100, 500, 1,000, 5,000 or 10,000 views (once per card and milestone), the optional busy-day e-mail, and the batched "N new leads" alerts. Run it once with `--baseline` when switching the feature on, so old cards get no mail for old milestones |
 | send_daily_summary | hourly (at :05) | the daily summary e-mail, sent to each person who switched it on during their own morning (7 to 11 local time, `Asia/Qatar` when they set no time zone); one per person per day, so running it often is harmless |
 | prune_security | daily 03:55 | deletes sign-in device rows idle for 31 days, expired "remember this device" entries, old security events, dead push subscriptions, expired domain confirmations |
 | clearsessions | Sunday 04:00 | cleans old admin sessions |

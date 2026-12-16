@@ -5,6 +5,9 @@ import http from "node:http";
 import crypto from "node:crypto";
 import { createRequire } from "node:module";
 import { createExtras } from "./mock-extras.mjs";
+import { createPacks } from "./mock-packs.mjs";
+import { createStarter, KITS as STARTER_KITS } from "./mock-starter.mjs";
+import { createGrowth } from "./mock-growth.mjs";
 
 const require = createRequire(import.meta.url);
 const QRCode = require("qrcode");
@@ -26,7 +29,7 @@ const PLANS = [
   { code: "free", name: "Free", kind: "personal", interval: "month", price_minor: 0, currency: "QAR", max_cards: 1, per_seat: false, min_seats: 1, features: ["1 digital card for 7 days"], purchasable: false },
   { code: "personal", name: "Personal", legacy: true, purchasable: false, kind: "personal", interval: "year", price_minor: 4900, currency: "QAR", max_cards: 1, per_seat: false, min_seats: 1, features: ["NFC and QR sharing", "Contact collection", "Basic analytics"] },
   { code: "business", name: "Business", legacy: true, purchasable: false, kind: "personal", interval: "year", price_minor: 9900, currency: "QAR", max_cards: 5, per_seat: false, min_seats: 1, features: ["All 100 designs", "Contact export", "Full analytics"] },
-  { code: "company", name: "Company", kind: "company", interval: "year", price_minor: 3900, currency: "QAR", max_cards: 1, per_seat: true, min_seats: 5, features: ["Company brand and design lock", "Team management", "Custom domain"] },
+  { code: "company", name: "Company", kind: "company", interval: "year", price_minor: 3900, monthly_price_minor: 400, yearly_saving_percent: 19, currency: "QAR", max_cards: 1, per_seat: true, min_seats: 5, features: ["Company brand and design lock", "Team management", "Custom domain"] },
 ];
 const DEFAULT_VC = { company: true, photo: true, phones: true, emails: true, urls: true, social: true, addr: true, note: "Saved from my BENCH card" };
 // A design is numbers: face 1..400 with colourway 0..3, the layout below the card 1..400, the opening 0..400 (0 = none).
@@ -41,7 +44,7 @@ function seed() {
   const company = {
     id: id(), kind: "company", name: "Gulf Studio", owner: demo.id, custom_domain: null,
     brand: { company_name: "Gulf Studio", logo_url: null, website: "gulfstudio.example", design: DESIGN({ face: 60, colour: 0, below: 12, intro: 9 }), lock_design: false, show_footer: true },
-    sub: { status: "active", plan_code: "company", seats_total: 5, starts_at: days(-30), ends_at: days(335) },
+    sub: { status: "active", plan_code: "company", seats_total: 5, starts_at: days(-30), ends_at: days(335), auto_renew: true },
   };
   db.workspaces.push(personal, company);
   db.members.push(
@@ -76,7 +79,10 @@ function seed() {
   db.invoices.push({ id: id(), ws: company.id, number: "SUB-20260410-00501", amount_minor: 19500, currency: "QAR", plan_code: "company", paid_at: days(-30) });
 }
 seed();
+const packs = createPacks({ db, id, now, E: (s, c, m, f) => new HttpError(s, c, m, f), send: (...a) => send(...a), roleOf: (w, u) => roleOf(w, u) });
 const extras = createExtras({ db, id, now, days, BASE, E: (s, c, m, f) => new HttpError(s, c, m, f), send: (...a) => send(...a), storeMedia: (p) => storeMedia(p), parseMultipart: (b, t) => parseMultipart(b, t), DESIGN, DEFAULT_VC, code, WEB, subOf: (w) => subOf(w), roleOf: (w, u) => roleOf(w, u), cardPublic: (x) => cardPublic(x), PLANS });
+const growth = createGrowth({ db, send: (...a) => send(...a), BASE, E: (s, c, m, f) => new HttpError(s, c, m, f) });
+const starter = createStarter({ db, id, now, E: (s, c, m, f) => new HttpError(s, c, m, f), send: (...a) => send(...a), BASE, storeMedia: (p) => storeMedia(p), cardPublic: (x) => cardPublic(x) }, extras);
 
 // ---- helpers
 const subOf = (ws) => {
@@ -84,17 +90,18 @@ const subOf = (ws) => {
   const used = db.members.filter((m) => m.ws === ws.id && m.status !== "suspended").length;
   const graceEnd = s.ends_at ? new Date(new Date(s.ends_at).getTime() + (s.plan_code === "free" ? 0 : 7) * 86400000).toISOString() : null;
   const live = s.status !== "none" && s.ends_at && Date.now() <= new Date(graceEnd).getTime();
-  return { status: s.status === "active" && Date.now() > new Date(s.ends_at).getTime() ? "expired" : s.status, plan_code: s.plan_code, seats_total: s.seats_total, seats_used: ws.kind === "company" ? used : Math.min(1, used), starts_at: s.starts_at, ends_at: s.ends_at, grace_ends_at: s.status === "none" ? null : graceEnd, live: !!live };
+  return { status: s.status === "active" && Date.now() > new Date(s.ends_at).getTime() ? "expired" : s.status, plan_code: s.plan_code, auto_renew: !!s.auto_renew, cancel_at_period_end: !!s.cancel_at_period_end, renews_at: s.auto_renew && !s.cancel_at_period_end ? s.ends_at : null, payment_failed: !!s.payment_failed, can_manage_billing: !!s.auto_renew, seats_total: s.seats_total, seats_used: ws.kind === "company" ? used : Math.min(1, used), starts_at: s.starts_at, ends_at: s.ends_at, grace_ends_at: s.status === "none" ? null : graceEnd, live: !!live, ...(s.features ? { features: s.features } : {}) };
 };
 const roleOf = (ws, user) => db.members.find((m) => m.ws === ws.id && m.user === user.id && m.status !== "suspended")?.role ?? null;
 const cardPublic = (c) => {
   const ws = db.workspaces.find((w) => w.id === c.workspace_id);
   const owner = c.owner_id ? db.users.find((u) => u.id === c.owner_id) : null;
   const locked = ws.kind === "company" && ws.brand?.lock_design;
+  const tpl = extras.lockFor(c, ws);
   return {
     id: c.id, workspace_id: c.workspace_id, owner: owner ? { id: owner.id, full_name: owner.full_name, email: owner.email } : null, public_code: c.public_code,
-    public_url: `${WEB}/c/${c.slug || c.public_code}`, slug: c.slug, status: c.status, name: c.name, title: c.title, company: c.company, address: c.address, photo_url: c.photo_url, cover_url: c.cover_url ?? null,
-    save_contact: c.save_contact, vc: c.vc, design: locked ? ws.brand.design : c.design, items: c.items.map((it, i) => ({ ...it, order: i })), created_at: c.created_at, updated_at: c.updated_at, stats: statsOf(c),
+    public_url: `${WEB}/c/${c.slug || c.public_code}`, slug: c.slug, status: c.status, name: c.name, title: c.title, company: c.company, address: c.address, bio: c.bio ?? "", photo_url: c.photo_url, cover_url: c.cover_url ?? null,
+    save_contact: c.save_contact, vc: c.vc, design: tpl ? { ...c.design, ...tpl.design, photo: c.design.photo } : locked ? ws.brand.design : c.design, design_lock: tpl ? { template_id: tpl.id, template_name: tpl.name } : null, pack: packs.infoFor(c, ws), items: c.items.map((it, i) => ({ ...it, order: i })), created_at: c.created_at, updated_at: c.updated_at, stats: statsOf(c),
   };
 };
 const statsOf = (c) => {
@@ -171,6 +178,37 @@ function vcardOf(c) {
 
 // ---- analytics (stable pseudo-random so charts look alive)
 function rng(seed) { let s = seed; return () => ((s = (s * 9301 + 49297) % 233280) / 233280); }
+// Views by weekday (Monday first) and hour: busy in weekday office hours, peak on Wednesday at 14:00, quiet at night and at weekends.
+function heatmap(views, r) {
+  const hourShape = [1, 0, 0, 0, 0, 1, 3, 8, 14, 18, 17, 15, 14, 16, 20, 18, 14, 10, 7, 5, 4, 3, 2, 1];
+  const dayShape = [0.9, 0.95, 1.2, 1, 0.85, 0.35, 0.25];
+  const raw = dayShape.map((d, di) => hourShape.map((h, hi) => h * d * (0.75 + r() * 0.5) * (di === 2 && hi === 14 ? 1.4 : 1)));
+  const total = raw.flat().reduce((a, b) => a + b, 0) || 1;
+  return raw.map((row) => row.map((v) => Math.round((v / total) * views)));
+}
+
+// ---- live feed (event mode): a fake event every few seconds, kept per workspace, newest first
+const liveStore = new Map();
+const LIVE_PLACES = ["QA", "AE", "SA", "GB", "US", "KW", ""];
+const LIVE_KINDS = [["view", "qr"], ["view", "nfc"], ["tap", "nfc"], ["view", "link"], ["save", "qr"], ["link_click", "nfc"]];
+const LIVE_BUTTONS = ["whatsapp", "instagram", "website", "email", "phone"];
+function liveFor(ws, sinceIso, limit) {
+  const cards = db.cards.filter((c) => c.workspace_id === ws.id);
+  let st = liveStore.get(ws.id);
+  if (!st) { st = { seq: 1, events: [], last: 0 }; liveStore.set(ws.id, st); }
+  const t = Date.now();
+  if (cards.length && t - st.last > 3500) {
+    const c = cards[Math.floor(Math.random() * cards.length)];
+    const [type, source] = LIVE_KINDS[Math.floor(Math.random() * LIVE_KINDS.length)];
+    st.events.unshift({ id: st.seq++, card_id: c.id, card_name: c.name, type, source, kind: type === "link_click" ? LIVE_BUTTONS[Math.floor(Math.random() * LIVE_BUTTONS.length)] : "", country: LIVE_PLACES[Math.floor(Math.random() * LIVE_PLACES.length)], count: 1, at: new Date(t).toISOString() });
+    st.events.length = Math.min(st.events.length, 100);
+    st.last = t;
+  }
+  const since = sinceIso ? Date.parse(sinceIso) : NaN;
+  const out = st.events.filter((e) => Number.isNaN(since) || Date.parse(e.at) > since).slice(0, Math.min(50, Math.max(1, limit || 30)));
+  return { now: new Date(t).toISOString(), events: out };
+}
+
 function analytics(ws, daysN, cardId) {
   const cards = db.cards.filter((c) => c.workspace_id === ws.id && (!cardId || c.id === cardId));
   const r = rng(daysN * 7 + cards.length);
@@ -189,6 +227,7 @@ function analytics(ws, daysN, cardId) {
     locations: [{ country: "United Arab Emirates", count: Math.round(views * 0.5) }, { country: "Qatar", count: Math.round(views * 0.2) }, { country: "Saudi Arabia", count: Math.round(views * 0.12) }, { country: "United Kingdom", count: Math.round(views * 0.08) }, { country: "unknown", count: Math.round(views * 0.05) }],
     devices: [{ key: "ios", count: Math.round(views * 0.6) }, { key: "android", count: Math.round(views * 0.33) }, { key: "desktop", count: Math.round(views * 0.06) }, { key: "other", count: Math.round(views * 0.01) }],
     hours: [2, 1, 1, 0, 1, 3, 8, 16, 22, 26, 24, 20, 18, 19, 21, 23, 22, 19, 15, 11, 8, 6, 4, 3].map((v) => Math.round(v * views / 300)),
+    heatmap: heatmap(views, r),
     top_buttons: [{ kind: "Mobile", count: 120 }, { kind: "WhatsApp", count: 96 }, { kind: "Instagram", count: 44 }, { kind: "Website", count: 31 }, { kind: "Email", count: 19 }],
     cards: cards.map((c) => ({ card_id: c.id, name: c.name, views: Math.round(views / Math.max(1, cards.length)), saves: Math.round(totals.saves / Math.max(1, cards.length)), leads: Math.round(totals.leads / Math.max(1, cards.length)) })),
   };
@@ -248,7 +287,10 @@ async function route(req, res, url, raw) {
     return { c, ws, role };
   };
   let r;
+  if (await packs.route({ p, m, body, res, q, user })) return;
   if (await extras.route({ p, m, body, res, ct, raw, q, user, need, wsFor, cardFor })) return;
+  if (await starter.route({ p, m, body, res, user, need, cardFor })) return;
+  if (await growth.route({ p, m, body, res, q, starterKits: STARTER_KITS })) return;
 
   // ---- auth
   if (p === "auth/register" && m === "POST") {
@@ -300,9 +342,24 @@ async function route(req, res, url, raw) {
     const plan = PLANS.find((x) => x.code === body.plan_code);
     if (!plan) throw E(400, "validation_error", "Unknown plan.", { plan_code: ["Unknown plan."] });
     const seats = plan.per_seat ? Math.max(plan.min_seats, body.seats || plan.min_seats) : 1;
-    ws.sub = { status: "active", plan_code: plan.code, seats_total: seats, starts_at: now(), ends_at: days(365) };
-    db.invoices.push({ id: id(), ws: ws.id, number: `SUB-${Date.now()}`, amount_minor: plan.per_seat ? plan.price_minor * seats : plan.price_minor, currency: plan.currency, plan_code: plan.code, paid_at: now() });
+    const interval = body.interval === "month" ? "month" : "year";
+    if (interval === "month" && !plan.monthly_price_minor) throw E(400, "validation_error", "This plan is only sold yearly.", { interval: ["This plan is only sold yearly."] });
+    const unit = interval === "month" ? plan.monthly_price_minor : plan.price_minor;
+    ws.sub = { status: "active", plan_code: plan.code, seats_total: seats, starts_at: now(), ends_at: days(interval === "month" ? 30 : 365), auto_renew: true, cancel_at_period_end: false };
+    db.invoices.push({ id: id(), ws: ws.id, number: `SUB-${Date.now()}`, amount_minor: plan.per_seat ? unit * seats : unit, currency: plan.currency, plan_code: plan.code, paid_at: now() });
     return send(res, 200, { checkout_url: `${WEB}/app/billing?paid=1` });
+  }
+  if ((r = /^workspaces\/([^/]+)\/subscription\/renewal$/.exec(p)) && m === "POST") {
+    const { ws } = wsFor(r[1], ["owner"]);
+    if (typeof body.auto_renew !== "boolean") throw E(400, "validation_error", "Send true or false.", { auto_renew: ["Send true or false."] });
+    const sub = subOf(ws);
+    const paid = ws.sub.plan_code && !["free", "none"].includes(ws.sub.plan_code);
+    if (!paid || !sub.live) throw E(409, "no_active_plan", "There is no paid plan to change.");
+    if (ws.sub.plan_code === "enterprise") throw E(409, "enterprise_by_contact", "Enterprise renewals are changed by us. Contact support.");
+    if (body.auto_renew && ws.sub.payment_failed) throw E(409, "payment_failed", "Update your card first, then turn the renewal back on.");
+    if (body.auto_renew && !ws.sub.auto_renew) throw E(409, "no_billing_account", "This plan was paid once and does not renew by itself. Pay again to extend it.");
+    ws.sub.cancel_at_period_end = !body.auto_renew;
+    return send(res, 200, subOf(ws));
   }
   if ((r = /^workspaces\/([^/]+)\/subscription$/.exec(p))) return send(res, 200, subOf(wsFor(r[1]).ws));
   if ((r = /^workspaces\/([^/]+)\/invoices$/.exec(p))) { const { ws } = wsFor(r[1], ["owner", "admin"]); return send(res, 200, db.invoices.filter((i) => i.ws === ws.id).map(({ ws: _w, ...i }) => i)); }
@@ -353,8 +410,14 @@ async function route(req, res, url, raw) {
     if (m === "DELETE") { if (role === "employee") throw E(403, "forbidden", "Only owners and admins can delete cards."); db.cards.splice(db.cards.indexOf(c), 1); return send(res, 204); }
     if (m === "PATCH") {
       const locked = ws.kind === "company" && ws.brand?.lock_design;
-      for (const k of ["name", "title", "company", "address", "save_contact", "vc"]) if (k in body) c[k] = body[k];
-      if ("design" in body && !locked) c.design = { ...c.design, ...body.design };
+      const tpl = extras.lockFor(c, ws);
+      if (tpl && body.design && Object.keys(tpl.design).some((k) => k in body.design && JSON.stringify(body.design[k]) !== JSON.stringify(tpl.design[k]))) {
+        throw E(403, "design_locked", "Your company controls the look of your card.", { design: ["Your company controls the look of your card."] });
+      }
+      if (body.design && !locked && !tpl) packs.checkDesign(c, ws, body.design);
+      for (const k of ["name", "title", "company", "address", "bio", "save_contact", "vc"]) if (k in body) c[k] = body[k];
+      if ("design" in body && !locked && !tpl) c.design = { ...c.design, ...body.design };
+      else if ("design" in body && tpl && "photo" in body.design) c.design = { ...c.design, photo: body.design.photo };
       if ("slug" in body) {
         if (body.slug && db.cards.some((x) => x.id !== c.id && (x.slug === body.slug || x.slugs.includes(body.slug)))) throw E(409, "slug_taken", "That address is taken.");
         c.slug = body.slug || null;
@@ -493,6 +556,7 @@ async function route(req, res, url, raw) {
     return send(res, 200, { count: rows.length, results: rows.slice(off, off + lim) });
   }
   if ((r = /^leads\/([^/]+)$/.exec(p)) && m === "PATCH") { need(); const l = db.leads.find((x) => x.id === r[1]); if (!l) throw E(404, "not_found", "Not found."); l.status = body.status; return send(res, 200, l); }
+  if (p.startsWith("workspaces/") && p.endsWith("/analytics/live")) { const { ws } = wsFor(p.split("/")[1], ["owner", "admin"]); return send(res, 200, liveFor(ws, q.get("since"), Number(q.get("limit") || 30))); }
   if ((r = /^workspaces\/([^/]+)\/analytics$/.exec(p))) { const { ws } = wsFor(r[1], ["owner", "admin"]); return send(res, 200, analytics(ws, Number(q.get("days") || 30), q.get("card_id") || null)); }
 
   // ---- public
@@ -509,7 +573,7 @@ async function route(req, res, url, raw) {
     const canonical = c.slug || c.public_code;
     return send(res, 200, {
       state: "live", canonical,
-      card: { sections: extras.sectionsFor(c), name: c.name, title: c.title, company: c.company, address: c.address, photo_url: c.photo_url, cover_url: c.cover_url ?? null, items: full.items.filter((i) => i.on && i.value).map(({ kind, value, label, icon }) => ({ kind, value, label, icon })), save_contact: c.save_contact, design: full.design, footer: ws.kind === "company" ? ws.brand.show_footer : c.design.foot, brand: ws.kind === "company" ? { company_name: ws.brand.company_name, logo_url: ws.brand.logo_url } : null, public_url: full.public_url, vcard_url: `${BASE}/api/v1/public/cards/${c.public_code}/vcard`, qr_url: `${BASE}/api/v1/public/cards/${c.public_code}/qr.svg` },
+      card: { sections: extras.sectionsFor(c), name: c.name, title: c.title, company: c.company, address: c.address, bio: c.bio ?? "", photo_url: c.photo_url, cover_url: c.cover_url ?? null, items: full.items.filter((i) => i.on && i.value).map(({ kind, value, label, icon }) => ({ kind, value, label, icon })), save_contact: c.save_contact, design: full.design, pack: full.pack, footer: ws.kind === "company" ? ws.brand.show_footer : c.design.foot, brand: ws.kind === "company" ? { company_name: ws.brand.company_name, logo_url: ws.brand.logo_url } : null, public_url: full.public_url, vcard_url: `${BASE}/api/v1/public/cards/${c.public_code}/vcard`, qr_url: `${BASE}/api/v1/public/cards/${c.public_code}/qr.svg` },
       og: { title: `${c.name}${c.title ? ", " + c.title : ""}`, description: c.company || "Digital business card", image_url: c.photo_url },
     });
   }
@@ -546,6 +610,63 @@ async function route(req, res, url, raw) {
   }
   throw E(404, "not_found", `No route for ${m} ${p}`);
 }
+
+// ---- redesign: one sign-in per plan variant of the dashboard (all with password demo1234) ----
+//   personal@ilaf.test   owner of a PERSONAL workspace only (pays per card, no team)
+//   company@ilaf.test    owner of a COMPANY-plan workspace "Desert Rose Hotels": no Enterprise features (departments, directory,
+//                        field rules, activity log, custom domain, sign-in rules and integrations are locked)
+//   enterprise@ilaf.test owner of an ENTERPRISE workspace "Pearl Logistics": every Enterprise feature on
+//   employee@ilaf.test   employee of "Pearl Logistics" (own card only)
+// demo@ilaf.test keeps its two workspaces (its company has no feature list, so it behaves like Enterprise) and staff@ilaf.test its employee seat.
+(function seedPlanVariants() {
+  const FEATURES = ["departments", "directory", "field_rules", "activity_log", "integrations", "custom_domain", "sign_in_rules"];
+  const flags = (on) => Object.fromEntries(FEATURES.map((f) => [f, on]));
+  const user = (email, full_name) => { const u = { id: id(), email, full_name, photo_url: null, created_at: now(), password: "demo1234" }; db.users.push(u); return u; };
+  const member = (ws, u, role) => db.members.push({ id: id(), ws: ws.id, user: u.id, email: u.email, full_name: u.full_name, role, status: "active", card_id: null, invited_at: now(), joined_at: now() });
+  const card = (ws, u, title, company_, slug, design) => {
+    const c = {
+      id: id(), workspace_id: ws.id, owner_id: u.id, public_code: code(), slug, status: "published", name: u.full_name, title, company: company_,
+      address: "West Bay, Doha", photo_url: null, cover_url: null, save_contact: true, vc: { ...DEFAULT_VC }, design,
+      items: [{ kind: "Mobile", value: "+974 5555 0142" }, { kind: "Email", value: u.email }, { kind: "LinkedIn", value: "linkedin.com/in/" + slug }].map((it, i) => ({ id: id(), icon: null, label: "", on: true, ...it, order: i })),
+      created_at: now(), updated_at: now(), slugs: [slug],
+    };
+    db.cards.push(c);
+    return c;
+  };
+  const company = (name, owner, plan_code, seats, features) => {
+    const ws = { id: id(), kind: "company", name, owner: owner.id, custom_domain: null, brand: { company_name: name, logo_url: null, website: "", design: DESIGN({ face: 12, colour: 1, below: 3, intro: 1 }), lock_design: false, show_footer: true }, sub: { status: "active", plan_code, seats_total: seats, starts_at: days(-40), ends_at: days(325), features: flags(features) } };
+    db.workspaces.push(ws);
+    member(ws, owner, "owner");
+    return ws;
+  };
+
+  // personal only
+  const p = user("personal@ilaf.test", "Layla Hassan");
+  const pw = { id: id(), kind: "personal", name: "Personal", owner: p.id, custom_domain: null, brand: null, sub: { status: "active", plan_code: "personal", seats_total: 1, starts_at: days(-90), ends_at: days(275) } };
+  db.workspaces.push(pw);
+  member(pw, p, "owner");
+  card(pw, p, "Photographer", "Layla Studio", "layla-personal", DESIGN({ face: 44, colour: 2, below: 7, intro: 12 }));
+
+  // company plan (no Enterprise features)
+  const c = user("company@ilaf.test", "Rania Costa");
+  const cw = company("Desert Rose Hotels", c, "company", 10, false);
+  card(cw, c, "General manager", "Desert Rose Hotels", "rania-drh", cw.brand.design);
+  const cm = user("omar@desertrose.example", "Omar Haddad");
+  member(cw, cm, "employee");
+  card(cw, cm, "Front desk lead", "Desert Rose Hotels", "omar-drh", cw.brand.design);
+
+  // enterprise + an employee
+  const e = user("enterprise@ilaf.test", "Noura Al-Kuwari");
+  const ew = company("Pearl Logistics", e, "company", 40, true);
+  card(ew, e, "Group CEO", "Pearl Logistics", "noura-pl", ew.brand.design);
+  const emp = user("employee@ilaf.test", "Khalid Nasser");
+  member(ew, emp, "employee");
+  const empCard = card(ew, emp, "Account executive", "Pearl Logistics", "khalid-pl", ew.brand.design);
+  db.members.find((m) => m.user === emp.id && m.ws === ew.id).card_id = empCard.id;
+  const ad = user("admin@ilaf.test", "Sara Idris");
+  member(ew, ad, "admin");
+  console.log("  redesign sign-ins: personal@ / company@ / enterprise@ / employee@ / admin@ ilaf.test (password demo1234)");
+})();
 
 http
   .createServer(async (req, res) => {

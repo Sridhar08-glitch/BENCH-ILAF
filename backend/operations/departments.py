@@ -24,6 +24,8 @@ def clean_design(raw, workspace):
         raise validation_error({"design": [f"A department can set only the face, colour, layout below, opening, top of the page, font and text size, not {extra[0]}."]})
     require_pack2_face(raw, workspace)
     require_page_styles(raw, workspace)
+    if raw.get("pack"):
+        raise validation_error({"design.pack": ["Company designs are chosen on a card or in a design template."]})
     try:
         validate_design(raw, company_colour_ok=has_palette(workspace), custom_face_ok=custom_face_checker(workspace))
     except ValidationError as exc:
@@ -68,6 +70,11 @@ def apply_template(card, workspace, member, rules_mandatory):
     own = department_design_for(workspace, department)
     if own:
         design.update({k: own[k] for k in LOCKED_KEYS})
+    from .templates import TEMPLATE_KEYS, template_for_member
+
+    template = template_for_member(workspace, member) if member is not None else None
+    if template is not None:  # the company's (or the department's) design template is what a new member starts with
+        design.update({k: template.design[k] for k in TEMPLATE_KEYS if k in template.design})
     card.design = design
     card.save(update_fields=["design"])
     existing = [{"kind": i.kind, "value": i.value} for i in card.items.all()]

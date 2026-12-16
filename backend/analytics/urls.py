@@ -4,6 +4,7 @@ from . import report_views, views
 
 urlpatterns = [
     path("workspaces/<uuid:workspace_id>/analytics", views.AnalyticsView.as_view()),
+    path("workspaces/<uuid:workspace_id>/analytics/live", views.LiveView.as_view()),
     path("workspaces/<uuid:workspace_id>/analytics/people", views.PeopleView.as_view()),
     path("workspaces/<uuid:workspace_id>/analytics/departments", views.DepartmentsView.as_view()),
     path("workspaces/<uuid:workspace_id>/analytics/links", views.LinksView.as_view()),

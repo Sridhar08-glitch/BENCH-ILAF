@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
+import { ORDER_TONE, OrderDots, OrderTimeline, Pipeline } from "@/components/leads/OrderViews";
+import { TONE } from "@/components/leads/StatStrip";
+import s from "@/components/leads/leads.module.css";
 import { ErrorBox, PageHead, SkeletonBlocks, useToast } from "@/components/app/ui";
 import { useWs } from "@/components/app/WorkspaceContext";
 import { ListFiltersBar } from "@/components/commerce/ListFilters";
@@ -39,6 +42,15 @@ export default function OrdersPage() {
   const orders = useQuery({ queryKey: commerceKeys.orders(current.id, query), queryFn: () => commerceApi.orders(current.id, query), enabled: !bad, placeholderData: (p) => p });
   const rows = orders.data?.results ?? [];
   const total = orders.data?.count ?? 0;
+
+  // How many orders each status holds for the chosen card and dates: the number on every step of the pipeline.
+  const base: ListFilters = { ...NO_FILTERS, card: f.card, from: f.from, to: f.to };
+  const counts = useQueries({
+    queries: ORDER_STATUSES.map((st) => {
+      const q = listQuery({ ...base, status: st }, 1, 1);
+      return { queryKey: ["orders", current.id, "count", st, q], queryFn: () => commerceApi.orders(current.id, q), enabled: !bad, staleTime: 30_000 };
+    }),
+  });
 
   // A link from the bell or an e-mail may name one order: ?order=<id>
   useEffect(() => {
@@ -79,6 +91,17 @@ export default function OrdersPage() {
       </PageHead>
       {cut && <div className="notice warn" role="status"><Icon name="alert" /><div className="grow">{t("commerce.exportCut")}</div></div>}
 
+      <Pipeline
+        label={t("commerce.pipelineAria")}
+        nodes={ORDER_STATUSES.map((st, i) => ({
+          key: st,
+          label: t(ORDER_STATUS_NAME[st]),
+          count: counts[i]?.data?.count ?? 0,
+          pressed: f.status === st,
+          onClick: () => change({ ...f, status: f.status === st ? "" : st }),
+        }))}
+      />
+
       <ListFiltersBar
         value={f}
         onChange={change}
@@ -87,8 +110,8 @@ export default function OrdersPage() {
         cards={commerceCards(cards.data ?? [], user.id, isManager).map((c) => ({ id: c.id, name: c.is_company ? t("cards.companyCardPill") : c.name }))}
       />
 
-      <div className="panel card">
-        <div className="trow h" style={{ ["--cols" as string]: COLS }}>
+      <div className={s.rowStack}>
+        <div className={`trow h ${s.rowHead}`} style={{ ["--cols" as string]: COLS }}>
           <span>{t("commerce.colOrder")}</span><span className="hide-sm">{t("commerce.colItems")}</span><span className="hide-sm">{t("commerce.colTotal")}</span><span>{t("commerce.filterStatus")}</span>
         </div>
         {orders.isLoading ? (
@@ -98,16 +121,17 @@ export default function OrdersPage() {
         ) : rows.length === 0 ? (
           <EmptyState title={filtered ? t("commerce.ordersNoMatch") : t("commerce.ordersEmpty")}>{filtered ? t("commerce.ordersNoMatchText") : t("commerce.ordersEmptyText")}</EmptyState>
         ) : (
-          rows.map((o) => {
+          rows.map((o, idx) => {
             const next = nextOrderStatuses(o.status);
             return (
-              <div key={o.id} className="trow" style={{ ["--cols" as string]: COLS }}>
+              <div key={o.id} className={`${s.rowCard} ${TONE[ORDER_TONE[o.status]]}`} style={{ ["--cols" as string]: COLS, animationDelay: `${Math.min(idx, 8) * 0.04}s` }}>
                 <div style={{ minWidth: 0 }}>
                   <button type="button" className="linkbtn" style={{ background: "none", border: 0, padding: 0, font: "inherit", cursor: "pointer", textAlign: "start" }} onClick={() => setOpenId(o.id)} aria-label={t("commerce.openOrder", { number: o.number })}>
                     <b>{o.number}</b> · <span dir="auto">{o.customer_name}</span>
                   </button>
                   <div className="hint"><bdi>{o.card_name}</bdi> · {date(o.created_at, { day: "numeric", month: "short" })}{o.payment_status !== "unpaid" ? ` · ${t(PAYMENT_NAME[o.payment_status])}` : ""}</div>
                   <div className="only-sm hint" dir="auto">{itemsSummary(o)} · {money(Math.round(Number(o.total) * 100), o.currency)}</div>
+                  <div style={{ marginBlockStart: 6 }}><OrderDots status={o.status} /></div>
                 </div>
                 <span className="hide-sm hint" dir="auto">{itemsSummary(o)}</span>
                 <b className="hide-sm" style={{ fontVariantNumeric: "tabular-nums" }}>{money(Math.round(Number(o.total) * 100), o.currency)}</b>
@@ -173,6 +197,7 @@ function OrderDialog({ order: o, busy, onClose, onStatus, onPayment }: { order: 
           </div>
           <div className="hint">{t("commerce.paidBy", { method: t(METHOD_NAME[o.payment_method]) })}</div>
         </div>
+        <OrderTimeline status={o.status} />
         <div className="two">
           <label>{t("commerce.filterStatus")}
             <select value={o.status} disabled={busy || orderIsFinal(o.status)} onChange={(e) => onStatus(e.target.value as OrderStatus)}>

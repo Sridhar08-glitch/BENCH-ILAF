@@ -6,7 +6,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/components/app/ui";
+import { BrandDots } from "@/components/app/BrandDots";
+import { WorldMap } from "@/components/app/WorldMap";
 import { sa } from "@/lib/staff-admin/api";
+import { countryCounts, initials, seatPercent, seatTone, tileColour } from "@/lib/staff-admin/console";
 import { countryName } from "@/lib/countries";
 import { NO_BILLING_FILTERS, announceHref, billingFilterQuery, exportQuery, seatsNearlyFull, storeAnnounceSelection, togglePage, type BillingFilters } from "@/lib/staff-admin/companies";
 import { DOMAIN_WORDS, domainTone, renewalTone, renewalWord } from "@/lib/staff-admin/billing";
@@ -94,13 +97,13 @@ export default function Companies() {
           <option value="cards">Most cards</option>
         </select>
       </div>
-      <div className="row" role="group" aria-label="Plan filters">
+      <div className="sc-tabs" role="group" aria-label="Plan filters">
         {([["autoRenewOff", "Auto-renew off"], ["paymentFailed", "Payment failed"], ["grandfathered", "Grandfathered"], ["enterprise", "Enterprise features"]] as const).map(([key, label]) => (
-          <button key={key} type="button" className={`btn sm ${billing[key] ? "" : "ghost"}`} aria-pressed={billing[key]} onClick={() => { setBilling((b) => ({ ...b, [key]: !b[key] })); reset(); }}>{label}</button>
+          <button key={key} type="button" aria-pressed={billing[key]} onClick={() => { setBilling((b) => ({ ...b, [key]: !b[key] })); reset(); }}>{label}</button>
         ))}
       </div>
       {picked.length > 0 && canPick && (
-        <div className="notice" role="region" aria-label="Selected companies">
+        <div className="sc-bulk" role="region" aria-label="Selected companies">
           <div className="grow row"><b>{picked.length} selected</b>
             <RoleButton perm="export" className="btn sm ghost" disabled={exporting} onClick={() => void exportCsv()}>Export CSV</RoleButton>
             <RoleButton perm="announce" className="btn sm ghost" onClick={announce}>Announce to selected</RoleButton>
@@ -113,6 +116,12 @@ export default function Companies() {
       <Await q={list}>
         {(d) => (
           <>
+            {countryCounts(d.results).length > 0 && (
+              <section className="panel" style={{ padding: 16, display: "grid", gap: 8 }} aria-label="Where the listed companies are">
+                <h2 style={{ fontSize: 16 }}><BrandDots />Where the companies on this page are</h2>
+                <WorldMap className="sc-mapcap" label="World map of the companies listed on this page, by country" unit=" companies" pins={countryCounts(d.results).map((c) => ({ city: countryName(c.country, "en"), country: c.country, value: c.count }))} />
+              </section>
+            )}
             {d.results.length === 0 ? <NoRows>No company matches.</NoRows> : (
               <CompaniesTable
                 canPick={canPick} allPicked={d.results.length > 0 && d.results.every((c) => picked.includes(c.id))}
@@ -121,10 +130,20 @@ export default function Companies() {
                 {d.results.map((c) => (
                   <tr key={c.id}>
                     <td style={td}>{canPick && <input type="checkbox" checked={picked.includes(c.id)} onChange={() => toggle(c.id)} aria-label={`Select ${c.name}`} />}</td>
-                    <td style={td}><Link href={`/staff/companies/${c.id}`}><b>{c.name}</b></Link></td>
+                    <td style={td}>
+                      <Link href={`/staff/companies/${c.id}`} className="sc-co">
+                        <span className="sc-tilebadge" style={{ ["--c" as string]: tileColour(c.name) }} aria-hidden="true">{initials(c.name)}</span>
+                        <span><b>{c.name}</b><small>{c.owner_email}</small></span>
+                      </Link>
+                    </td>
                     <td style={td}>{c.country ? countryName(c.country, "en") : "-"}</td>
                     <td style={td}>{c.plan ? <Pill tone="accent">{c.plan}</Pill> : "-"}</td>
-                    <td style={{ ...td, ...(seatsNearlyFull(c.seats_used, c.seats_total) ? { color: "var(--warn)", fontWeight: 700 } : {}) }} title={seatsNearlyFull(c.seats_used, c.seats_total) ? "90% or more of the seats are taken" : undefined}>{c.seats_used} / {c.seats_total}</td>
+                    <td style={td} title={seatsNearlyFull(c.seats_used, c.seats_total) ? "90% or more of the seats are taken" : undefined}>
+                      <div className={`sc-meter ${seatTone(c.seats_used, c.seats_total)}`}>
+                        <div className="tr"><div className="fl" style={{ width: `${seatPercent(c.seats_used, c.seats_total)}%` }} /></div>
+                        <small>{c.seats_used} / {c.seats_total}</small>
+                      </div>
+                    </td>
                     <td style={td}>{c.cards ?? 0}</td>
                     <td style={td}><Pill tone={toneOf(c.status)}>{STATUS_WORDS[c.status] ?? c.status}</Pill></td>
                     <td style={td}>{c.auto_renew && c.auto_renew !== "none" ? <Pill tone={renewalTone(c.auto_renew)}>{renewalWord(c.auto_renew)}</Pill> : "-"}</td>

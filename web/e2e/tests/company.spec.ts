@@ -47,7 +47,7 @@ test.describe("company workspace", () => {
     clearMails();
     const { owner, ws } = await companyFor();
     await signIn(page, owner, ws);
-    await page.goto("/app/team");
+    await page.goto("/app/people");
     await page.waitForLoadState("networkidle");
     const email = uniqueEmail("invitee");
     await page.getByLabel("Email addresses").fill(`${email}, Sara Invitee`);
@@ -88,7 +88,7 @@ test.describe("company workspace", () => {
     expect(card.design.face).toBe(12);
 
     await signIn(page, owner, ws);
-    await page.goto("/app/departments");
+    await page.goto("/app/people?view=departments");
     await expect(page.getByText("Sales E2E")).toBeVisible();
     await expect(page.getByText("1 person")).toBeVisible();
   });
@@ -97,7 +97,7 @@ test.describe("company workspace", () => {
     const { owner, ws } = await companyFor();
     const employee = await addEmployee(owner, ws, { name: "Eli Employee" });
     await signIn(page, owner, ws);
-    await page.goto("/app/fields");
+    await page.goto("/app/brand?tab=rules");
     await page.waitForLoadState("networkidle");
     await page.getByRole("radio", { name: "Job title: Locked" }).check();
     await page.getByRole("button", { name: "Save rules" }).click();
@@ -139,7 +139,7 @@ test.describe("company workspace", () => {
     }
 
     await signIn(page, owner, ws);
-    await page.goto("/app/fields");
+    await page.goto("/app/brand?tab=rules");
     await page.getByRole("tab", { name: /Approvals/ }).click();
     await expect(page.getByText("Head of Sales")).toBeVisible();
     await page.getByRole("button", { name: "Approve", exact: true }).first().click();
@@ -156,7 +156,7 @@ test.describe("company workspace", () => {
     await api("POST", `workspaces/${ws}/departments`, { token: owner.access, body: { name: "Support E2E" } });
     for (const n of ["Bulk One", "Bulk Two"]) await inviteMember(owner, ws, uniqueEmail("bulk"), { full_name: n });
     await signIn(page, owner, ws);
-    await page.goto("/app/team");
+    await page.goto("/app/people");
     await page.waitForLoadState("networkidle");
     await page.getByLabel("Select everyone shown").check();
     await page.getByRole("button", { name: "Move to department" }).click();

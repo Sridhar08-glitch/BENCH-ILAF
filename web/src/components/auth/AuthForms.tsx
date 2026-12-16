@@ -3,7 +3,7 @@
 // The sign-in family of forms: login, register, forgot password, reset password and accept invite.
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm, type FieldValues, type Path, type UseFormSetError } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -15,8 +15,11 @@ import { useI18n } from "@/lib/i18n/client";
 import type { TFunction } from "@/lib/i18n";
 import { useThrottleWait } from "@/lib/throttle-hook";
 import { isMfaChallenge } from "@/lib/security-api";
+import { setDraftName } from "@/lib/auth/registerDraft";
+import { loadCarry } from "@/lib/demo/demo";
 import { GoogleButton } from "./GoogleButton";
 import { MfaStep } from "./MfaStep";
+import { PasswordInput, PasswordMeter } from "./PasswordInput";
 
 /** Send API field errors to the matching form fields; everything else becomes one message. */
 function showApiError<T extends FieldValues>(e: unknown, setError: UseFormSetError<T>, setGeneral: (m: string) => void, t: TFunction) {
@@ -152,7 +155,7 @@ export function LoginForm() {
         <input type="email" autoComplete="email" aria-invalid={!!errors.email} {...register("email")} />
       </Field>
       <Field label={t("common.password")} error={errors.password?.message}>
-        <input type="password" autoComplete="current-password" aria-invalid={!!errors.password} {...register("password")} />
+        <PasswordInput autoComplete="current-password" aria-invalid={!!errors.password} {...register("password")} />
       </Field>
       {general && <div className="notice bad" role="alert">{general}</div>}
       {scheduled && <RestoreNotice until={scheduled.until} onRestore={scheduled.restore} />}
@@ -193,7 +196,18 @@ export function RegisterForm() {
   const [general, setGeneral] = useState("");
   const [mfaToken, setMfaToken] = useState<string | null>(null);
   const schema = useMemo(() => registerSchema(t), [t]);
-  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<RegisterValues>({ resolver: zodResolver(schema) });
+  const { register, handleSubmit, setError, setValue, watch, formState: { errors, isSubmitting } } = useForm<RegisterValues>({ resolver: zodResolver(schema) });
+  const typedPassword = watch("password") ?? "";
+  // The live card beside the form follows the name; it is cleared when the form goes away.
+  useEffect(() => () => setDraftName(""), []);
+  // Coming from the demo page: the name typed there is put in the form (once, only when the field is still empty).
+  useEffect(() => {
+    const carried = loadCarry();
+    if (carried?.name) {
+      setValue("full_name", carried.name);
+      setDraftName(carried.name);
+    }
+  }, [setValue]);
 
   if (mfaToken) return <MfaStep token={mfaToken} onDone={() => { router.replace("/app"); router.refresh(); }} onBack={() => setMfaToken(null)} />;
 
@@ -215,14 +229,15 @@ export function RegisterForm() {
       })}
     >
       <Field label={t("auth.fullName")} error={errors.full_name?.message}>
-        <input autoComplete="name" dir="auto" aria-invalid={!!errors.full_name} {...register("full_name")} />
+        <input autoComplete="name" dir="auto" aria-invalid={!!errors.full_name} {...register("full_name", { onChange: (e) => setDraftName(e.target.value) })} />
       </Field>
       <Field label={t("common.email")} error={errors.email?.message}>
         <input type="email" autoComplete="email" aria-invalid={!!errors.email} {...register("email")} />
       </Field>
       <Field label={t("common.password")} error={errors.password?.message}>
-        <input type="password" autoComplete="new-password" aria-invalid={!!errors.password} {...register("password")} />
+        <PasswordInput autoComplete="new-password" aria-invalid={!!errors.password} {...register("password")} />
       </Field>
+      <PasswordMeter value={typedPassword} />
       {general && <div className="notice bad" role="alert">{general}</div>}
       <WaitNote wait={wait} />
       <button className="btn" type="submit" disabled={isSubmitting || wait > 0}>{isSubmitting ? t("auth.creating") : t("auth.createAccount")}</button>
@@ -340,10 +355,10 @@ export function ResetForm({ token }: { token: string }) {
       })}
     >
       <Field label={t("auth.newPassword")} error={errors.password?.message}>
-        <input type="password" autoComplete="new-password" aria-invalid={!!errors.password} {...register("password")} />
+        <PasswordInput autoComplete="new-password" aria-invalid={!!errors.password} {...register("password")} />
       </Field>
       <Field label={t("auth.repeatPassword")} error={errors.confirm?.message}>
-        <input type="password" autoComplete="new-password" aria-invalid={!!errors.confirm} {...register("confirm")} />
+        <PasswordInput autoComplete="new-password" aria-invalid={!!errors.confirm} {...register("confirm")} />
       </Field>
       {general && (
         <div className="notice bad" role="alert">
@@ -406,7 +421,7 @@ export function JoinForm({ token, email: invitedEmail, fullName, workspaceName }
         <input autoComplete="name" dir="auto" {...register("full_name")} />
       </Field>
       <Field label={t("auth.choosePassword")} error={errors.password?.message}>
-        <input type="password" autoComplete="new-password" aria-invalid={!!errors.password} {...register("password")} />
+        <PasswordInput autoComplete="new-password" aria-invalid={!!errors.password} {...register("password")} />
       </Field>
       <div className="hint">{t("auth.joinExistingHint")}</div>
       {general && <div className="notice bad" role="alert">{general}</div>}

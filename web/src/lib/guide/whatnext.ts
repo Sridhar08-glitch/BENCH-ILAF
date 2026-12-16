@@ -6,8 +6,8 @@ import type { Condition, NextPrompt } from "./types";
 /** One prompt per key event. An event is shown to a person only once (the engine records it). */
 export const PROMPTS: NextPrompt[] = [
   { event: "card_published", title: tk("guide.next.cardPublished.title"), text: tk("guide.next.cardPublished.text"), action: tk("guide.next.cardPublished.action"), route: "/app/share" },
-  { event: "first_invite_sent", title: tk("guide.next.invite.title"), text: tk("guide.next.invite.text"), action: tk("guide.next.invite.action"), route: "/app/fields" },
-  { event: "brand_saved", title: tk("guide.next.brand.title"), text: tk("guide.next.brand.text"), action: tk("guide.next.brand.action"), route: "/app/team" },
+  { event: "first_invite_sent", title: tk("guide.next.invite.title"), text: tk("guide.next.invite.text"), action: tk("guide.next.invite.action"), route: "/app/brand?tab=rules" },
+  { event: "brand_saved", title: tk("guide.next.brand.title"), text: tk("guide.next.brand.text"), action: tk("guide.next.brand.action"), route: "/app/people" },
   { event: "first_lead", title: tk("guide.next.lead.title"), text: tk("guide.next.lead.text"), action: tk("guide.next.lead.action"), route: "/app/contacts" },
   { event: "export_done", title: tk("guide.next.export.title"), text: tk("guide.next.export.text"), action: tk("guide.next.export.action"), route: "/app/settings/integrations" },
 ];
@@ -50,7 +50,7 @@ export const SUGGESTIONS: Record<string, Suggestion> = {
     id: "team",
     title: tk("guide.sug.team.title"),
     text: tk("guide.sug.team.text"),
-    route: "/app/team",
+    route: "/app/people",
     action: tk("guide.sug.team.action"),
     when: { all: [{ is: "is_company" }, { is: "is_manager" }] },
     doneWhen: { gte: ["invites_sent", 1] },

@@ -18,6 +18,7 @@ import { tourFor } from "@/lib/guide/tours";
 import type { NextPrompt, Step, Tour } from "@/lib/guide/types";
 import { TourRunner } from "./Tour";
 import { Welcome } from "./Welcome";
+import { RoleTourHost, useMyRoleTour } from "./RoleTour";
 import s from "./guide.module.css";
 
 /** Only accounts this young see the welcome by themselves; an older account can replay it from the Help menu. */
@@ -29,7 +30,8 @@ const PROMPT_SECONDS = 20;
 const allSteps: Step[] = Object.values(GUIDES).flatMap((g) => g.steps);
 
 export function GuideRoot() {
-  const { user, closed } = useWs();
+  const { user, closed, suspended, has } = useWs();
+  const tourId = useMyRoleTour();
   const pathname = usePathname();
   const progressQ = useGuideProgress();
   const progress = progressQ.data;
@@ -45,7 +47,7 @@ export function GuideRoot() {
 
   // The welcome opens by itself for a new account that has not seen it.
   const young = Date.now() - new Date(user.created_at).getTime() < WELCOME_WINDOW_DAYS * 86_400_000;
-  const due = !!progress && !closed && !preview && young && needsWelcome({ kind: "personal", role: "owner" }, progress);
+  const due = !!progress && !closed && !suspended && !preview && young && needsWelcome({ kind: "personal", role: "owner" }, progress);
   useEffect(() => {
     if (due) setWelcome(true);
   }, [due]);
@@ -92,6 +94,7 @@ export function GuideRoot() {
     <>
       {welcome && !preview && <Welcome onClose={() => setWelcome(false)} />}
       {prompt && !welcome && <Prompt prompt={prompt} onClose={() => setPrompt(null)} />}
+      <RoleTourHost id={tourId} userKey={user.id} has={has} blocked={closed || suspended || preview} />
       {tour && <TourRunner tour={tour} onClose={() => setTour(null)} />}
       {!preview && <Highlight pathname={pathname} />}
     </>

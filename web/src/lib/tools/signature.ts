@@ -69,6 +69,13 @@ export interface SignatureOptions {
   showPhoto: boolean;
   showQr: boolean;
   showButtons: boolean;
+  /** Each of these defaults to on. Turning one off removes it from every style. */
+  showTitle?: boolean;
+  showPhone?: boolean;
+  /** The company logo: the banner style uses it unless this is false; the other styles show it above the signature only when this is true. */
+  showLogo?: boolean;
+  /** A confidentiality or legal note under the signature; empty or only spaces means none. */
+  disclaimer?: string;
   colours: SignatureColours;
   labels: SignatureLabels;
   /** Right to left layout, for Arabic. */
@@ -269,22 +276,59 @@ function minimal(d: SignatureData, o: SignatureOptions): string {
   );
 }
 
+/** The most text a disclaimer may hold. */
+export const DISCLAIMER_MAX = 600;
+
+/** Light text on a dark accent, dark text on a light one: whichever reads better. Returns null for anything but #RRGGBB. */
+export function accentColours(base: SignatureColours, hex: string): SignatureColours | null {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return null;
+  const lum = (h: string) => {
+    const c = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const a = lum(m[1]);
+  const ratio = (l: number) => (Math.max(a, l) + 0.05) / (Math.min(a, l) + 0.05);
+  return { ...base, acc: `#${m[1].toUpperCase()}`, on: ratio(lum("101114")) >= ratio(1) ? "#101114" : "#FFFFFF" };
+}
+
+function disclaimerOf(o: SignatureOptions): string {
+  return (o.disclaimer ?? "").trim().slice(0, DISCLAIMER_MAX);
+}
+
 /** The signature as e-mail-safe HTML (a fragment; the mail app puts it inside its own body). */
-export function buildSignatureHtml(d: SignatureData, o: SignatureOptions): string {
+export function buildSignatureHtml(data: SignatureData, o: SignatureOptions): string {
+  const d: SignatureData = { ...data };
+  if (o.showTitle === false) d.title = "";
+  if (o.showPhone === false) d.phone = "";
+  if (o.showLogo === false) d.logoUrl = null;
+  let body: string;
   switch (o.template) {
     case "classic":
-      return classic(d, o);
+      body = classic(d, o);
+      break;
     case "banner":
-      return banner(d, o);
+      body = banner(d, o);
+      break;
     case "minimal":
-      return minimal(d, o);
+      body = minimal(d, o);
+      break;
     default:
-      return compact(d, o);
+      body = compact(d, o);
   }
+  const L = layoutOf(o);
+  const logo = o.template !== "banner" && o.showLogo === true ? imageSrc(d.logoUrl) : null;
+  const logoBlock = logo ? `<table ${L.table}><tr><td style="padding-bottom:8px;">${img(logo, 120, 36, d.company || o.labels.logoAlt).replace("display:block;", "display:block;object-fit:contain;")}</td></tr></table>` : "";
+  const note = disclaimerOf(o);
+  const noteBlock = note
+    ? `<table ${L.table} width="460" style="width:460px;max-width:100%;"><tr><td style="font-family:${L.font};${L.align}font-size:11px;line-height:16px;color:#6B7280;padding-top:10px;">${esc(note).replace(/\r?\n/g, "<br>")}</td></tr></table>`
+    : "";
+  return logoBlock + body + noteBlock;
 }
 
 /** The same signature as plain text, for mail apps and people who read mail as text. */
-export function buildSignatureText(d: SignatureData, o: Pick<SignatureOptions, "showButtons" | "labels" | "rtl">): string {
+export function buildSignatureText(data: SignatureData, o: Pick<SignatureOptions, "showButtons" | "labels" | "rtl" | "showTitle" | "showPhone" | "disclaimer">): string {
+  const d = { ...data, title: o.showTitle === false ? "" : data.title, phone: o.showPhone === false ? "" : data.phone };
   const lines: string[] = [];
   if (d.name.trim()) lines.push(d.name.trim());
   const role = [d.title.trim(), d.company.trim()].filter(Boolean).join(o.rtl ? "، " : ", ");
@@ -293,6 +337,9 @@ export function buildSignatureText(d: SignatureData, o: Pick<SignatureOptions, "
   if (contact.length) lines.push(contact.join(" | "));
   if (d.address.trim()) lines.push(d.address.trim().replace(/\s*\n\s*/g, o.rtl ? "، " : ", "));
   if (o.showButtons && isSafeHref(d.cardUrl)) lines.push(`${o.labels.myCard}: ${d.cardUrl}`);
+  if (o.showButtons) for (const b of d.buttons) if (isSafeHref(b.href) && b.label.trim()) lines.push(`${b.label.trim()}: ${b.href}`);
+  const note = (o.disclaimer ?? "").trim().slice(0, DISCLAIMER_MAX);
+  if (note) lines.push("", note);
   return lines.join("\n");
 }
 

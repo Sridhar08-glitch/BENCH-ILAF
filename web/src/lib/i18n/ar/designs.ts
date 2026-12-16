@@ -4,7 +4,6 @@ import type { designs as en } from "../en/designs";
 
 export const designs: Messages<typeof en> = {
   "designs.nav": "تصميم مخصص",
-  "designs.navBar": "التصميم",
   "designs.badge": "{n} تحديثات في التصميم",
   "designs.title": "طلبات التصميم المخصص",
   "designs.sub": "اطلب من مصممينا وجه بطاقة لا تستخدمه إلا شركتك، وتابعه من الطلب حتى الإطلاق.",

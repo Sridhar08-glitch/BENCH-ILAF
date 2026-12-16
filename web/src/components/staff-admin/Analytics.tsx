@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/components/app/ui";
+import { WorldMap } from "@/components/app/WorldMap";
 import { sa } from "@/lib/staff-admin/api";
 import { countryName } from "@/lib/countries";
 import { fmtNumber } from "@/lib/staff-admin/format";
@@ -73,6 +74,17 @@ export default function Analytics() {
                 </Panel>
               )}
               {tab === "where" && (
+                <>
+                  <Panel title="Companies and views around the world">
+                    <WorldMap
+                      label="World map: companies by country (green) and visitor views by country (orange)"
+                      unit=""
+                      pins={[
+                        ...d.company_countries.map((c) => ({ city: `${countryName(c.country, "en")} (companies)`, country: c.country, value: c.companies, tone: "green" as const })),
+                        ...d.countries.map((c) => ({ city: `${countryName(c.country, "en")} (views)`, country: c.country, value: c.views, tone: "orange" as const })),
+                      ]}
+                    />
+                  </Panel>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 14 }}>
                   <Panel title="Views by country, last 90 days"><HBars rows={d.countries.map((c) => ({ label: c.country, value: c.views }))} format={fmtNumber} /></Panel>
                   <Panel title="Companies by country (own country, else guessed from visitors)">
@@ -80,6 +92,7 @@ export default function Analytics() {
                   </Panel>
                   <Panel title="Companies by size (people)"><HBars color="#3B82F6" rows={d.sizes.map((s) => ({ label: s.label, value: s.companies }))} /></Panel>
                 </div>
+                </>
               )}
               {tab === "top" && (
                 <Panel title="Top companies by views, last 30 days"><HBars rows={d.top_companies.map((c) => ({ label: c.name, value: c.views }))} format={fmtNumber} /></Panel>

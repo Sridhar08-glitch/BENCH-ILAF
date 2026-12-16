@@ -89,7 +89,7 @@ describe("tours", () => {
     expect(tourFor("/app/cards/")?.id).toBe("cards");
     expect(tourFor("/app/cards/abc")?.id).toBe("editor");
     expect(tourFor("/app/brand")?.id).toBe("brand");
-    expect(tourFor("/app/team")?.id).toBe("team");
+    expect(tourFor("/app/people")?.id).toBe("team");
     expect(tourFor("/app/contacts")?.id).toBe("contacts");
     expect(tourFor("/app/analytics")?.id).toBe("analytics");
     expect(tourFor("/app/settings/integrations")?.id).toBe("integrations");

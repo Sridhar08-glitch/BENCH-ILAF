@@ -2,15 +2,16 @@ import { describe, expect, it } from "vitest";
 import { LEGACY_ROUTES, activeShareTab, shareTabs } from "./tabs";
 
 describe("the Share hub", () => {
-  it("lists the five sections, the wallet pass only where it is offered", () => {
-    expect(shareTabs({ wallet: true }).map((t) => t.id)).toEqual(["qr", "nfc", "signature", "wallet", "event"]);
-    expect(shareTabs({ wallet: false }).map((t) => t.id)).toEqual(["qr", "nfc", "signature", "event"]);
+  it("lists the six sections, the wallet pass only where it is offered", () => {
+    expect(shareTabs({ wallet: true }).map((t) => t.id)).toEqual(["qr", "nfc", "signature", "embed", "wallet", "event"]);
+    expect(shareTabs({ wallet: false }).map((t) => t.id)).toEqual(["qr", "nfc", "signature", "embed", "event"]);
   });
 
   it("knows the section from the path", () => {
     expect(activeShareTab("/app/share")).toBe("qr");
     expect(activeShareTab("/app/share/nfc")).toBe("nfc");
     expect(activeShareTab("/app/share/signature")).toBe("signature");
+    expect(activeShareTab("/app/share/embed")).toBe("embed");
     expect(activeShareTab("/app/share/wallet")).toBe("wallet");
     expect(activeShareTab("/app/share/event")).toBe("event");
     expect(activeShareTab("/app/share/event/x")).toBe("event");

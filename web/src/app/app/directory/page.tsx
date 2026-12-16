@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
+import { BrandDots } from "@/components/app/BrandDots";
+import { AccountHero, Fact } from "@/components/account/AccountHero";
+import a from "@/components/account/account.module.css";
 import { Empty, ErrorBox, PageHead, QrPreview, SkeletonBlocks, useToast } from "@/components/app/ui";
 import { Switch } from "@/components/app/Switch";
 import { useWs } from "@/components/app/WorkspaceContext";
@@ -80,8 +83,14 @@ function DirectorySettings({ ws, isOwner }: { ws: WorkspaceDetail; isOwner: bool
 
   return (
     <div className="view">
-      <PageHead title={t("company.dirTitle")} sub={t("company.dirSub")} />
+      <AccountHero
+        title={t("company.dirTitle")}
+        sub={t("company.dirSub")}
+        facts={<Fact tone={enabled ? "ok" : "warn"}>{enabled ? t("company.dirCount", { shown: live.length - hidden, total: live.length }) : t("company.dirOffSaved")}</Fact>}
+      />
 
+      <div className={a.split}>
+      <div className="pane">
       <section className="panel card" aria-label={t("company.dirSettingsAria")} data-guide="directory-main">
         <div className="head"><h2><span className="chip accent"><Icon name="globe" size="s" /></span>{t("company.publicDirectory")}</h2></div>
         <div className="toggle first" style={{ paddingBlockStart: 0 }}>
@@ -127,6 +136,28 @@ function DirectorySettings({ ws, isOwner }: { ws: WorkspaceDetail; isOwner: bool
           </div>
         </section>
       )}
+      </div>
+
+      <aside className={`${a.browser} ${enabled ? "" : a.off}`} aria-label={t("company.publicDirectory")}>
+        <div className={a.browserBar}>
+          <BrandDots />
+          <span className={a.addr}>{link || directoryUrl(WEB_URL, clean || "your-company")}</span>
+        </div>
+        <div className={a.browserBody}>
+          {live.filter((c) => !c.hide_from_directory).length === 0 ? (
+            <div className={a.previewEmpty}>{t("company.dirNeverListed")}</div>
+          ) : (
+            live.filter((c) => !c.hide_from_directory).slice(0, 8).map((c) => (
+              <div className={a.person} key={c.id}>
+                <div className={a.personCover} style={c.cover_url ? { backgroundImage: `url(${c.cover_url})` } : undefined} />
+                <div className={a.personAv} style={c.photo_url ? { backgroundImage: `url(${c.photo_url})` } : undefined} aria-hidden="true">{c.photo_url ? "" : (c.name || "?").slice(0, 1).toUpperCase()}</div>
+                <div className={a.personTxt}><b dir="auto">{c.name || t("cards.untitled")}</b><small dir="auto">{c.title}</small></div>
+              </div>
+            ))
+          )}
+        </div>
+      </aside>
+      </div>
     </div>
   );
 }

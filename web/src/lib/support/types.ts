@@ -88,3 +88,21 @@ export interface SupportSettings {
   mail: { reply_to: string; imap_configured: boolean; imap_folder: string; webhook_path: string; webhook_secret_set: boolean; ticket_prefix: string };
 }
 export interface Presence { status: "online" | "away" | "offline"; capacity: number }
+
+// ---------------------------------------------------------------- the help assistant (see "Support assistant" in API_CONTRACT.md)
+export const BOT_ACTION_IDS = ["reset_password_email", "resend_verification", "open_ticket", "talk_to_human", "weekly_report_off", "weekly_report_on", "open_billing_portal"] as const;
+export type BotActionId = (typeof BOT_ACTION_IDS)[number];
+export interface BotAction { id: BotActionId; label: string; confirm: string }
+export interface BotLink { label: string; href: string }
+export interface BotQuickReply { label: string; topic: string }
+export interface BotLocked { feature: string; message: string; href: string }
+export interface BotAnswer {
+  id: number; topic: string | null; matched: boolean; title: string; answer: string; steps: string[]; links: BotLink[]; locked: BotLocked | null;
+  actions: BotAction[]; quick_replies: BotQuickReply[]; handoff: boolean;
+}
+export interface BotAskBody { text: string; language: "en" | "ar"; path?: string; workspace_id?: string; topic?: string }
+export interface BotStats {
+  totals: { asked: number; matched: number; unmatched: number; handed_off: number; helpful: number; not_helpful: number };
+  topics: { topic: string; title: string; count: number; helpful: number; not_helpful: number }[];
+  unanswered: { text: string; count: number; last_at: string }[];
+}

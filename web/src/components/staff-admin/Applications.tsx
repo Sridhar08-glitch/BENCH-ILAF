@@ -10,6 +10,7 @@ import { Dialog } from "@/components/ops/shared";
 import { countryName } from "@/lib/countries";
 import { sa, type Application, type Assignee } from "@/lib/staff-admin/api";
 import { fmtDay, fmtWhen } from "@/lib/staff-admin/format";
+import { DemoRequests } from "./DemoRequests";
 import { Await, NoRows, Page, Pill, RoleButton, Table, Tabs, td, toneOf, useCan, useFail } from "./ui";
 
 const STAGES = ["new", "contacted", "qualified", "won", "lost"] as const;
@@ -102,16 +103,17 @@ function RequestsTable({ rows, people, onOpen }: { rows: Application[]; people: 
 }
 
 export default function Applications() {
-  const [tab, setTab] = useState<"signups" | "design">("signups");
+  const [tab, setTab] = useState<"signups" | "demo" | "design">("signups");
   const [view, setView] = useState<View>("table");
   const [stage, setStage] = useState<string>("all");
   const [openId, setOpenId] = useState<string | null>(null);
   const q = useQuery({ queryKey: ["staff-applications"], queryFn: () => sa.applications({ page_size: "100" }), refetchInterval: 60_000 });
+  const demo = useQuery({ queryKey: ["staff-demo-requests"], queryFn: () => sa.demoRequests({ page_size: "100" }), refetchInterval: 60_000 });
   const open = q.data?.results.find((a) => a.id === openId) ?? null;
   return (
     <Page title="Applications and requests" sub="Companies that asked to talk to us, and design requests.">
-      <Tabs tabs={[{ key: "signups", label: "Sign-up and access requests" }, { key: "design", label: "Design requests", count: q.data?.design_requests_open }]} value={tab} onChange={setTab} />
-      {tab === "design" ? (
+      <Tabs tabs={[{ key: "signups", label: "Sign-up and access requests" }, { key: "demo", label: "Demo requests", count: demo.data?.counts.new }, { key: "design", label: "Design requests", count: q.data?.design_requests_open }]} value={tab} onChange={setTab} />
+      {tab === "demo" ? <DemoRequests /> : tab === "design" ? (
         <div className="panel" style={{ padding: 16, display: "grid", gap: 8 }}>
           <p style={{ margin: 0 }}>Custom card design requests have their own board with messages, files and the face studio.</p>
           <div><Link href="/staff/design-requests" className="btn">Open the design requests board</Link></div>

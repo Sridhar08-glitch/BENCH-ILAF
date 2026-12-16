@@ -1,0 +1,30 @@
+/* Plan chooser switch, animated prices and the cancel-renewal dialog. Tokens only, so light and dark both work; logical properties for RTL. */
+.switchRow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.switch button { display: inline-flex; align-items: center; gap: 8px; }
+.save { display: inline-block; padding: 2px 8px; border-radius: var(--pill); background: var(--ok-bg); color: var(--ok); font-size: 11px; font-weight: 700; letter-spacing: 0; line-height: 1.5; }
+.price { font-variant-numeric: tabular-nums; }
+.yearlyOnly { font-size: 12px; color: var(--mute); }
+
+.reasons { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.reasons legend { font-weight: 700; padding: 0; margin-block-end: 6px; }
+.reason { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: var(--r); background: var(--surface); cursor: pointer; }
+.reason:has(input:checked) { border-color: var(--ink); background: var(--surface-2); }
+.reason input { width: 18px; height: 18px; accent-color: var(--ink); margin: 0; }
+
+.points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.points li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.5; }
+.points .dot { flex: 0 0 auto; margin-block-start: 3px; }
+.actions { display: flex; flex-direction: column; gap: 8px; }
+@media (min-width: 640px) { .actions { flex-direction: row-reverse; justify-content: flex-start; } .actions .btn { flex: 0 1 auto; } }
+
+.renewRow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+/* the live price list of the pay screen */
+.lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.lines li { display: flex; justify-content: space-between; gap: 10px; color: var(--mute); }
+.lines li span:last-child { font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.lines li small { color: var(--mute); }
+.lineIn { animation: lineIn .25s ease both; }
+@keyframes lineIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lineIn { animation: none; } }
+.quoteNote { font-size: 12px; color: var(--mute); margin: 0; }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { designsApi } from "@/lib/designs/api";
 import { Icon } from "@/components/Icon";
@@ -20,84 +20,44 @@ import { keys, useChangeRequests } from "@/lib/hooks";
 import { APP_NAME } from "@/lib/config";
 import { apiErrorText } from "@/lib/i18n/api-error";
 import { useI18n } from "@/lib/i18n/client";
-import { tk, type MessageKey } from "@/lib/i18n";
-import type { EnterpriseFeature } from "@/lib/types";
 import { GuideRoot } from "@/components/guide/GuideRoot";
+import { navGuide } from "@/lib/guide/roletour";
 import { PwaRoot } from "@/components/app/PwaRoot";
 import { clearOfflineData } from "@/lib/pwa/store";
 import { HelpMenu } from "@/components/guide/HelpMenu";
 import { LeadBell } from "./LeadBell";
 import { ChatLauncher } from "@/components/support/ChatLauncher";
+import { planKind } from "@/lib/plan";
 import { CountrySelect } from "./CountrySelect";
 import { useSignOutGuard } from "./SignOutGuard";
 import { useStaffShortcut } from "./useStaffShortcut";
 import { NEW_COMPANY_EVENT } from "@/lib/guide/api";
+import { CommandPalette } from "./CommandPalette";
+import { ThemeToggle } from "./ThemeToggle";
+import { MANAGER_ONLY, barSplit, isNavActive, navItems, navSections, type NavItem } from "./nav";
+import { destinations as paletteDestinations } from "./palette";
+import { normalizeTheme, readStoredTheme, saveTheme, type ThemePref } from "@/lib/theme";
 
-interface NavItem {
-  href: string;
-  label: MessageKey;
-  bar: MessageKey;
-  icon: string;
-  /** A small heading shown above this item in the sidebar, where a new group starts. */
-  group?: MessageKey;
-}
+/** The shortcut shown in the search button: the Command key on Apple devices, Control elsewhere. */
+const kbdLabel = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K";
 
-/** Navigation for the current role: employees only see their card, Share and contacts. */
-function navFor(isManager: boolean, isCompany: boolean): NavItem[] {
-  const base: NavItem[] = isManager
-    ? [
-        { href: "/app", label: tk("shell.navOverview"), bar: tk("shell.barHome"), icon: "home" },
-        { href: "/app/cards", label: tk("shell.navCards"), bar: tk("shell.barCards"), icon: "card" },
-        { href: "/app/share", label: tk("shell.navShare"), bar: tk("shell.barShare"), icon: "share" },
-        { href: "/app/contacts", label: tk("shell.navContacts"), bar: tk("shell.barPeople"), icon: "users" },
-        { href: "/app/orders", label: tk("commerce.navOrders"), bar: tk("commerce.barOrders"), icon: "gem" },
-        { href: "/app/bookings", label: tk("commerce.navBookings"), bar: tk("commerce.barBookings"), icon: "clock" },
-        { href: "/app/analytics", label: tk("shell.navAnalytics"), bar: tk("shell.barStats"), icon: "chart" },
-      ]
-    : [
-        { href: "/app/cards", label: tk("shell.navMyCard"), bar: tk("shell.barCard"), icon: "card" },
-        { href: "/app/share", label: tk("shell.navShare"), bar: tk("shell.barShare"), icon: "share" },
-        { href: "/app/contacts", label: tk("shell.navMyContacts"), bar: tk("shell.barPeople"), icon: "users" },
-        { href: "/app/orders", label: tk("commerce.navOrders"), bar: tk("commerce.barOrders"), icon: "gem" },
-        { href: "/app/bookings", label: tk("commerce.navBookings"), bar: tk("commerce.barBookings"), icon: "clock" },
-      ];
-  // QR code, NFC, e-mail signature, wallet pass and event mode live together under Share; the paper-card scanner is in Contacts.
-  if (isManager && isCompany) {
-    base.push(
-      { href: "/app/team", label: tk("shell.navTeam"), bar: tk("shell.barTeam"), icon: "adduser", group: tk("shell.groupCompany") },
-      { href: "/app/departments", label: tk("shell.navDepartments"), bar: tk("shell.barDepartments"), icon: "users" },
-      { href: "/app/brand", label: tk("shell.navBrand"), bar: tk("shell.barBrand"), icon: "brand" },
-      { href: "/app/requests", label: tk("designs.nav"), bar: tk("designs.navBar"), icon: "palette" },
-      { href: "/app/fields", label: tk("shell.navFields"), bar: tk("shell.barFields"), icon: "lock" },
-      { href: "/app/directory", label: tk("shell.navDirectory"), bar: tk("shell.barDirectory"), icon: "globe" },
-      { href: "/app/activity", label: tk("shell.navActivity"), bar: tk("shell.barActivity"), icon: "clock" },
-    );
-  }
-  if (isManager) base.push({ href: "/app/billing", label: tk("shell.navBilling"), bar: tk("shell.barPlan"), icon: "crown", group: tk("shell.groupAccount") });
-  base.push({ href: "/app/settings", label: tk("shell.navSettings"), bar: tk("shell.barSettings"), icon: "settings", group: isManager ? undefined : tk("shell.groupAccount") });
-  return base;
-}
+/** Which navigation group headings the person folded away on this device. */
+const FOLDED_KEY = "bench_nav_folded";
 
-const LOCKED_BY: Record<string, EnterpriseFeature> = {
-  "/app/departments": "departments", "/app/fields": "field_rules", "/app/directory": "directory", "/app/activity": "activity_log",
-};
 
-function isActive(pathname: string, href: string): boolean {
-  return href === "/app" ? pathname === "/app" : pathname === href || pathname.startsWith(`${href}/`);
-}
-
-export function Shell({ children }: { children: React.ReactNode }) {
+/** `theme` is the choice saved in the cookie, read on the server so the first paint already has the right colours. */
+export function Shell({ children, theme = "system" }: { children: React.ReactNode; theme?: ThemePref }) {
   return (
     <ToastProvider>
-      <ShellInner>{children}</ShellInner>
+      <ShellInner theme={theme}>{children}</ShellInner>
     </ToastProvider>
   );
 }
 
-function ShellInner({ children }: { children: React.ReactNode }) {
+function ShellInner({ children, theme: savedTheme }: { children: React.ReactNode; theme: ThemePref }) {
   const { user, workspaces, current, setCurrent, isManager, isCompany, role, closed, closingDue, suspended, has } = useWs();
   // Menu entries that belong to the Enterprise plan show a lock on a company that does not have it; the page explains.
-  const locked = (href: string) => isCompany && LOCKED_BY[href] !== undefined && !has(LOCKED_BY[href]);
+  const locked = (n: Pick<NavItem, "lock">) => isCompany && n.lock !== undefined && !has(n.lock);
   const { t, locale } = useI18n();
   const pathname = usePathname();
   const router = useRouter();
@@ -110,13 +70,79 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   // The Orders and Bookings pages show once the person has a shop or a booking page (and may have one), or already has orders or bookings.
   const commerce = useQuery({ queryKey: ["commerce-access", current.id], queryFn: () => api.commerceAccess(current.id), staleTime: 60000 }).data;
   // A feature the product team switched off for this company has no menu entry.
-  const nav = navFor(isManager, isCompany).filter((n) => (n.href !== "/app/directory" || flags.directory) && (n.href !== "/app/requests" || flags.custom_designs) && (n.href !== "/app/orders" || commerce?.orders !== false) && (n.href !== "/app/bookings" || commerce?.bookings !== false));
+  const items = navItems({ isManager, isCompany, directory: flags.directory, orders: commerce?.orders, bookings: commerce?.bookings });
+  const sections = navSections(items);
+  const { bar: barItems, more: moreItems } = barSplit(items, { isManager, isCompany });
   const waiting = useChangeRequests(current.id, "pending", isManager && isCompany).data?.pending_count ?? 0;
   const designUnread = useQuery({ queryKey: ["design-requests-summary", current.id], queryFn: () => designsApi.summary(current.id), enabled: isManager && isCompany, refetchInterval: 60000 }).data;
   const designBadge = (designUnread?.unread ?? 0) + (designUnread?.in_review ?? 0);
+  // Brand center holds the field-change approvals and the custom-design requests, so its badge counts both.
+  const brandBadge = waiting + designBadge;
+  const brandBadgeTitle = [waiting > 0 ? t("shell.changesWaiting", { n: waiting }) : "", designBadge > 0 ? t("designs.badge", { n: designBadge }) : ""].filter(Boolean).join(" · ");
   const moreRef = useRef<HTMLDivElement>(null);
   // Only a person with a staff role gets the shortcut; for everyone else this stays empty and nothing shows.
   const staff = useStaffShortcut();
+
+  // ---- colour theme: the saved choice (cookie, read on the server), the device setting for "system", and html[data-bd] for the CSS
+  const [theme, setTheme] = useState<ThemePref>(savedTheme);
+  useEffect(() => {
+    if (savedTheme !== "system") return;
+    const stored = readStoredTheme();
+    if (stored && stored !== "system") setTheme(stored);
+  }, [savedTheme]);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      document.documentElement.dataset.bd = theme === "dark" || (theme === "system" && mq.matches) ? "dark" : "light";
+    };
+    apply();
+    if (theme !== "system") return;
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, [theme]);
+  const changeTheme = (next: ThemePref) => {
+    const v = normalizeTheme(next);
+    setTheme(v);
+    saveTheme(v);
+  };
+
+  // ---- the "jump to" search
+  const [palette, setPalette] = useState(false);
+  const jumpTo = useMemo(
+    () => paletteDestinations({ isManager, isCompany, directory: flags.directory, customDesigns: flags.custom_designs, orders: commerce?.orders, bookings: commerce?.bookings }),
+    [isManager, isCompany, flags.directory, flags.custom_designs, commerce?.orders, commerce?.bookings],
+  );
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPalette((o) => !o);
+      }
+    };
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, []);
+
+  // ---- folded navigation groups (kept on this device; the group of the page you are on always stays open)
+  const [folded, setFolded] = useState<string[]>([]);
+  useEffect(() => {
+    try {
+      const v = JSON.parse(window.localStorage.getItem(FOLDED_KEY) ?? "[]");
+      if (Array.isArray(v)) setFolded(v.filter((x): x is string => typeof x === "string"));
+    } catch {
+      // unreadable storage: everything stays open
+    }
+  }, []);
+  const toggleGroup = (id: string) =>
+    setFolded((cur) => {
+      const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
+      try {
+        window.localStorage.setItem(FOLDED_KEY, JSON.stringify(next));
+      } catch {
+        // storage blocked: the fold lasts until the page is closed
+      }
+      return next;
+    });
 
   useEffect(() => setMore(false), [pathname]);
 
@@ -129,7 +155,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 
   // An employee has no business on manager-only screens; send them to their card.
   useEffect(() => {
-    if (!isManager && (pathname === "/app" || /^\/app\/(analytics|team|brand|billing|departments|fields|directory|activity|requests)/.test(pathname))) router.replace("/app/cards");
+    if (!isManager && (pathname === "/app" || MANAGER_ONLY.test(pathname))) router.replace("/app/cards");
   }, [isManager, pathname, router]);
 
   // Someone with no shop has no Orders page: typing its address leads back to their cards.
@@ -162,28 +188,38 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   const sub = current.subscription;
   // The preview tab is a card page on its own, without the sidebar.
   if (pathname.startsWith("/app/preview/")) return <>{children}</>;
-  const barItems = nav.length <= 5 ? nav : nav.slice(0, 4);
-  const moreItems = nav.length <= 5 ? [] : nav.slice(4);
+  const badgeOf = (n: NavItem) => (n.badge === "brand" && brandBadge > 0 ? brandBadge : 0);
 
   return (
-    <div className="app">
+    <div className="app" data-theme={theme}>
       <aside className="side" aria-label={t("shell.sidebar")}>
-        <Logo href="/app" />
+        <Logo href="/app" adaptive />
         <div>
           <div className="grp">{current.kind === "company" ? current.name : t("shell.workspace")}</div>
           <nav className="nav" aria-label={t("shell.mainNav")}>
-            {nav.map((n) => (
-              <Fragment key={n.href}>
-                {n.group && <div className="grp" style={{ marginBlockStart: 14, marginBlockEnd: 4 }}>{t(n.group)}</div>}
-                <Link href={n.href} aria-current={isActive(pathname, n.href) ? "page" : undefined}>
-                  <Icon name={n.icon} />
-                  {t(n.label)}
-                  {locked(n.href) && <span className="count" title={t("billing.entLockedNav")} aria-label={t("billing.entLockedNav")}><Icon name="lock" size="s" /></span>}
-                  {n.href === "/app/requests" && designBadge > 0 && <span className="count" aria-label={t("designs.badge", { n: designBadge })}>{designBadge}</span>}
-                  {n.href === "/app/fields" && waiting > 0 && <span className="count" aria-label={t("shell.changesWaiting", { n: waiting })}>{waiting}</span>}
-                </Link>
-              </Fragment>
-            ))}
+            {sections.map((s) => {
+              const here = s.items.some((n) => isNavActive(pathname, n));
+              const shut = !!s.id && folded.includes(s.id) && !here;
+              return (
+                <div className="navgroup" key={s.id ?? "plain"}>
+                  {s.id && s.label && (
+                    <button type="button" className="grp grpbtn" aria-expanded={!shut} aria-label={t("shell.groupCollapse", { group: t(s.label) })} onClick={() => toggleGroup(s.id as string)}>
+                      <span>{t(s.label)}</span>
+                      <Icon name="chev" size="s" className="grpchev" />
+                    </button>
+                  )}
+                  {!shut &&
+                    s.items.map((n) => (
+                      <Link key={n.href} href={n.href} data-guide={navGuide(n.href)} aria-current={isNavActive(pathname, n) ? "page" : undefined}>
+                        <Icon name={n.icon} />
+                        {t(n.label)}
+                        {locked(n) && <span className="count" title={t("billing.entLockedNav")} aria-label={t("billing.entLockedNav")}><Icon name="lock" size="s" /></span>}
+                        {badgeOf(n) > 0 && <span className="count" title={brandBadgeTitle} aria-label={t("shell.brandWaiting", { n: badgeOf(n) })}>{badgeOf(n)}</span>}
+                      </Link>
+                    ))}
+                </div>
+              );
+            })}
           </nav>
         </div>
         {isManager && !sub.live && (
@@ -213,12 +249,13 @@ function ShellInner({ children }: { children: React.ReactNode }) {
           </button>
         </div>
         <LanguageSwitcher signedIn className="langpick side-lang" />
-        <div className="sidefoot"><Lockup /></div>
+        <ThemeToggle theme={theme} onChange={changeTheme} variant="segmented" />
+        <div className="sidefoot"><Lockup adaptive /></div>
       </aside>
 
       <main className="main">
         <header className="topbar">
-          <Logo href="/app" compact />
+          <Logo href="/app" compact adaptive />
           <div className="pick">
             <Icon name="card" />
             <select
@@ -237,6 +274,12 @@ function ShellInner({ children }: { children: React.ReactNode }) {
               <option value="__new">{t("shell.newCompanyOption")}</option>
             </select>
           </div>
+          <button type="button" className="srchbtn" aria-label={t("shell.palOpen")} aria-haspopup="dialog" onClick={() => setPalette(true)}>
+            <Icon name="search" />
+            <span className="srchtxt">{t("shell.palOpen")}</span>
+            <kbd className="ltr">{kbdLabel}</kbd>
+          </button>
+          <ThemeToggle theme={theme} onChange={changeTheme} />
           <LanguageSwitcher signedIn className="langpick top-lang" />
           <LeadBell />
           <HelpMenu />
@@ -257,9 +300,10 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 
       <nav className="bar" aria-label={t("shell.mainNav")}>
         {barItems.map((n) => (
-          <Link key={n.href} href={n.href} aria-current={isActive(pathname, n.href) ? "page" : undefined}>
+          <Link key={n.href} href={n.href} data-guide={navGuide(n.href)} aria-current={isNavActive(pathname, n) ? "page" : undefined}>
             <Icon name={n.icon} />
             {t(n.bar)}
+            {badgeOf(n) > 0 && <span className="dot" aria-label={t("shell.brandWaiting", { n: badgeOf(n) })} />}
           </Link>
         ))}
         {moreItems.length > 0 && (
@@ -278,15 +322,18 @@ function ShellInner({ children }: { children: React.ReactNode }) {
       {more && (
         <div className="morepanel" ref={moreRef}>
           {moreItems.map((n) => (
-            <Link key={n.href} href={n.href}><Icon name={n.icon} />{t(n.label)}{locked(n.href) && <Icon name="lock" size="s" />}</Link>
+            <Link key={n.href} href={n.href} data-guide={navGuide(n.href)}><Icon name={n.icon} />{t(n.label)}{locked(n) && <Icon name="lock" size="s" />}{badgeOf(n) > 0 && <span className="count" aria-label={t("shell.brandWaiting", { n: badgeOf(n) })}>{badgeOf(n)}</span>}</Link>
           ))}
           {staff && <Link href={staff.href} data-testid="staff-link-more"><Icon name="shield" />{t("shell.staffLink")} · {t(staff.roleKey)}</Link>}
           <button type="button" onClick={signOut}><Icon name="logout" className="flip-rtl" />{t("shell.signOut")}</button>
+          <div className="morefoot"><LanguageSwitcher signedIn className="langpick more-lang" /><ThemeToggle theme={theme} onChange={changeTheme} variant="segmented" /></div>
         </div>
       )}
 
+      <CommandPalette open={palette} onClose={() => setPalette(false)} destinations={jumpTo} isLocked={(d) => isCompany && d.lock !== undefined && !has(d.lock)} onGo={(href) => router.push(href)} />
+
       <GuideRoot />
-      {flags.support_chat && <ChatLauncher workspaceId={current.id} />}
+      {flags.support_chat && <ChatLauncher workspaceId={current.id} profile={{ kind: planKind({ isManager, isCompany, has }), name: user.full_name, email: user.email, canCompanyReport: isManager && isCompany }} />}
       {signOutDialog}
       <PwaRoot />
 

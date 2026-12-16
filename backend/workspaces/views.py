@@ -210,6 +210,9 @@ class WorkspaceDetailView(APIView):
                 allowed = bool(brand.get("palette")) and ws.kind == "company"
                 require_pack2_face(incoming["design"], ws)
                 require_page_styles(incoming["design"], ws)
+                if isinstance(incoming["design"], dict) and incoming["design"].get("pack"):
+                    # A company design pack is put on cards (or in a design template) by a person who may use it, never on the brand design.
+                    raise validation_error({"brand.design.pack": ["Company designs are chosen on a card or in a design template."]})
                 try:
                     brand["design"] = validate_design(
                         incoming["design"], base=brand.get("design"), company_colour_ok=allowed,

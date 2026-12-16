@@ -45,7 +45,7 @@ export default function RequestPage({ params }: { params: Promise<{ id: string }
   return (
     <div className="view">
       <PageHead title={t("designs.requestTitle")} sub={t("designs.requestedOn", { date: date(r.created_at) })}>
-        <Link className="btn ghost sm" href="/app/requests">{t("designs.allRequests")}</Link>
+        <Link className="btn ghost sm" href="/app/brand?tab=templates">{t("designs.allRequests")}</Link>
       </PageHead>
       <div className="row" style={{ flexWrap: "wrap" }}><StatusPill status={r.status} /></div>
       <Timeline status={r.status} />

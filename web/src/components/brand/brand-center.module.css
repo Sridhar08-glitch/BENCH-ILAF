@@ -1,0 +1,52 @@
+/* The Brand center: the tab bar, the four domain steps and the notes beside the preview. Logical properties only (right-to-left safe). */
+.tabwrap { display: flex; flex-direction: column; gap: 10px; }
+.tablist { display: flex; gap: 6px; flex-wrap: wrap; }
+.tab {
+  display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: var(--pill); border: 1px solid var(--line);
+  background: var(--surface); color: var(--mute); font: inherit; font-weight: 600; cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s, transform .2s;
+}
+.tab:hover { color: var(--ink); transform: translateY(-1px); }
+.tab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.tab:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tab .pill { padding: 1px 8px; font-size: 11px; }
+.dirtydot { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--dot-orange); flex: none; }
+
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; counter-reset: none; }
+.step {
+  position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-sm);
+  background: var(--surface); min-inline-size: 0;
+}
+.stepmark {
+  flex: none; inline-size: 30px; block-size: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 12px;
+  background: var(--surface-2); color: var(--mute); position: relative;
+}
+.steptext { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
+.steptext b { font-size: 13px; line-height: 1.3; }
+.steptext small { color: var(--mute); font-size: 12px; line-height: 1.35; }
+.steptext em { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin-block-start: 4px; color: var(--faint); }
+.done .stepmark { background: var(--dot-green); color: #fff; }
+.done .steptext em { color: var(--ok); }
+.current { border-color: var(--dot-blue); box-shadow: 0 0 0 3px rgba(59, 130, 246, .12); }
+.current .stepmark { background: rgba(59, 130, 246, .14); color: var(--blue-ink); }
+.current .stepmark::after {
+  content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--dot-blue); border-block-start-color: transparent;
+  animation: bc-spin 1s linear infinite;
+}
+.current .steptext em { color: var(--blue-ink); }
+.problem { border-color: var(--warn); }
+.problem .stepmark { background: var(--warn-bg); color: var(--warn); }
+.problem .steptext em { color: var(--warn); }
+@keyframes bc-spin { to { transform: rotate(360deg); } }
+
+.marks { display: flex; flex-direction: column; gap: 8px; }
+.marks h3 { font-size: 13px; margin: 0; }
+.markrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.pvnote { color: var(--mute); font-size: 12.5px; }
+
+@media (max-width: 900px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) {
+  .current .stepmark::after { animation: none; }
+  .tab { transition: none; }
+  .tab:hover { transform: none; }
+}

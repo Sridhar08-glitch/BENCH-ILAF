@@ -297,7 +297,7 @@ class EventAndAnalyticsTests(ApiTestCase):
         today = data["series"][-1]
         self.assertEqual((today["views"], today["saves"], today["leads"]), (6, 1, 1))
         self.assertEqual(data["series"][0]["views"], 0)
-        self.assertEqual({s["key"]: s["count"] for s in data["sources"]}, {"nfc": 1, "qr": 2, "link": 2, "email": 0, "other": 1})
+        self.assertEqual({s["key"]: s["count"] for s in data["sources"]}, {"nfc": 1, "qr": 2, "link": 2, "email": 0, "embed": 0, "other": 1})
         self.assertEqual({d["key"]: d["count"] for d in data["devices"]}, {"ios": 3, "android": 1, "desktop": 1, "other": 1})
         self.assertEqual({l["country"]: l["count"] for l in data["locations"]}, {"QA": 4, "AE": 1, "unknown": 1})
         self.assertEqual(len(data["hours"]), 24)

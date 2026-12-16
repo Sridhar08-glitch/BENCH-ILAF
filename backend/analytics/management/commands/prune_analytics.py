@@ -12,6 +12,7 @@ What it does
   * Finished webhook deliveries older than 90 days are deleted (they hold copies of lead data).
   * Password-reset rows older than a day are deleted, and the link of an invitation that expired a week ago is cleared
     (a resend makes a new one).
+  * The help assistant's question log (support.BotLog) is deleted after 180 days.
   * Audit entries are never touched.
 
 Running it twice, or stopping it half way, is safe: each batch is one transaction.
@@ -113,6 +114,10 @@ class Command(BaseCommand):
         now = timezone.now()
         rolled, written = roll_up_events(now - timedelta(days=days), options["batch"], options["dry_run"])
         other = prune_other(now, options["webhook_days"], options["dry_run"])
+        if not options["dry_run"]:
+            from support.assistant import service as assistant
+
+            assistant.prune(now)  # the help assistant's question log is kept 180 days (also: manage.py prune_assistant_logs)
         prefix = "Would roll up" if options["dry_run"] else "Rolled up"
         into = "" if options["dry_run"] else f" into {written} summary rows"
         self.stdout.write(

@@ -12,7 +12,7 @@ import { useI18n } from "@/lib/i18n/client";
 export function Loading({ full, label }: { full?: boolean; label?: string }) {
   const { t } = useI18n();
   return (
-    <div role="status" aria-live="polite" style={{ padding: full ? "30vh 16px" : 24, textAlign: "center" }}>
+    <div role="status" aria-live="polite" data-boot={full ? "" : undefined} style={{ padding: full ? "30vh 16px" : 24, textAlign: "center" }}>
       <div className="skeleton" style={{ height: 10, width: 120, margin: "0 auto 10px" }} />
       <span className="hint">{label ?? t("dash.uiLoading")}...</span>
     </div>

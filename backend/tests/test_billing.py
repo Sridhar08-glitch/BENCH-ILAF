@@ -55,7 +55,7 @@ class PlanTests(ApiTestCase):
         self.assertEqual(codes["company"]["min_seats"], 5)
         self.assertEqual(
             set(codes["personal"]),
-            {"code", "name", "kind", "interval", "price_minor", "currency", "max_cards", "per_seat", "min_seats", "features", "purchasable", "by_quote", "legacy", "per_card"},
+            {"code", "name", "kind", "interval", "price_minor", "monthly_price_minor", "yearly_saving_percent", "currency", "max_cards", "per_seat", "min_seats", "features", "purchasable", "by_quote", "legacy", "per_card"},
         )
         # Enterprise has no price: it is asked for, not bought.
         self.assertEqual(codes["enterprise"]["price_minor"], 0)

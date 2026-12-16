@@ -27,7 +27,7 @@ export function BrandCustomPanel({ wsId }: { wsId: string }) {
     <div>
       <h4 style={{ margin: "8px 0" }}>{t("designs.newRequest")}</h4>
       <RequestForm wsId={wsId} />
-      <p style={{ marginBlockStart: 10 }}><Link href="/app/requests" className="linkbtn">{t("designs.seeAllRequests")}</Link></p>
+      <p style={{ marginBlockStart: 10 }}><Link href="/app/brand?tab=templates" className="linkbtn">{t("designs.seeAllRequests")}</Link></p>
     </div>
   );
 }

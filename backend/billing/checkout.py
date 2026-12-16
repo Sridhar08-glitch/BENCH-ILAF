@@ -25,14 +25,15 @@ def require_stripe():
     stripe.api_key = settings.STRIPE_SECRET_KEY
 
 
-def create_checkout(user, workspace, plan, seats, unit_amount, extra_metadata=None):
+def create_checkout(user, workspace, plan, seats, unit_amount, extra_metadata=None, interval=None):
     """Start a Stripe Checkout for `seats` seats at `unit_amount` (minor units per seat, or per plan when it is not per seat).
     Returns the checkout URL. Nothing is granted until the webhook arrives."""
     require_stripe()
     label = f"{settings.PRODUCT_NAME} - {plan.name}"
     if plan.per_seat:
         label += f" ({seats} seats)"
-    metadata = {"workspace_id": str(workspace.id), "plan_code": plan.code, "seats": str(seats), **(extra_metadata or {})}
+    interval = interval or plan.interval
+    metadata = {"workspace_id": str(workspace.id), "plan_code": plan.code, "seats": str(seats), "interval": interval, **(extra_metadata or {})}
     quantity = seats if plan.per_seat else 1
     price_data = {
         "currency": plan.currency.lower(),
@@ -54,7 +55,7 @@ def create_checkout(user, workspace, plan, seats, unit_amount, extra_metadata=No
         if getattr(settings, "STRIPE_RECURRING", True):
             session = stripe.checkout.Session.create(
                 mode="subscription",
-                line_items=[{"quantity": quantity, "price_data": {**price_data, "recurring": {"interval": plan.interval}}}],
+                line_items=[{"quantity": quantity, "price_data": {**price_data, "recurring": {"interval": interval}}}],
                 subscription_data={"metadata": metadata},
                 **common,
             )
@@ -73,6 +74,16 @@ def create_checkout(user, workspace, plan, seats, unit_amount, extra_metadata=No
         log.exception("Stripe checkout creation failed")
         raise ApiError("payments_unavailable", "We could not start the payment. Please try again.", 502)
     return session.url
+
+
+def set_cancel_at_period_end(stripe_subscription_id, value):
+    """Switch the automatic renewal off (value True) or back on (False) at Stripe. The period already paid keeps running."""
+    require_stripe()
+    try:
+        stripe.Subscription.modify(stripe_subscription_id, cancel_at_period_end=bool(value))
+    except stripe.error.StripeError:
+        log.exception("Stripe could not change the renewal")
+        raise ApiError("payments_unavailable", "We could not change the renewal. Please try again.", 502)
 
 
 def create_portal(customer_id, return_url):

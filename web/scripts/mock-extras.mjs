@@ -1,4 +1,5 @@
 import { createBilling } from "./mock-extras-billing.mjs";
+import { createBot } from "./mock-bot.mjs";
 // The dev mock API's part for products with details, public product sections, orders and (below) per-card extras.
 // Loaded by mock-api.mjs: `extrasRoute(ctx)` answers a call and returns true, or returns false for routes it does not know.
 // Shapes follow the web app's expectations; the real shapes are in EXTRAS_API_CONTRACT.md.
@@ -10,7 +11,8 @@ function svg(bg, fg, label) {
 
 export function createExtras(core) {
   const { db, id, now, days, BASE, E, send, storeMedia, parseMultipart } = core;
-  const store = { products: new Map(), sections: new Map() }; // card id -> product[] / section[]
+  const store = { products: new Map(), sections: new Map(), alerts: new Map(), templates: new Map() }; // card id -> product[] / section[]; "workspace:user" -> alert switches; workspace id -> design templates
+  const DEPARTMENTS = [{ id: "sales", name: "Sales", n: 3 }, { id: "support", name: "Support", n: 2 }];
 
   const pic = (bg, fg, label) => {
     const mid = id();
@@ -119,8 +121,151 @@ export function createExtras(core) {
 
   /** Returns true when the call was answered here. `c` carries the helpers of mock-api's route(). */
   async function route(c) {
-    const { p, m, body, res, ct, raw, cardFor } = c;
+    const { p, m, body, res, ct, raw, q, cardFor, wsFor, user } = c;
     let r;
+    // ---- e-mail alerts: the signed-in person's switches in one workspace (defaults: leads on, milestones on, busy days off)
+    if ((r = /^workspaces\/([^/]+)\/notification-preferences$/.exec(p))) {
+      const { ws, role } = wsFor(r[1]);
+      const key = `${ws.id}:${user.id}`;
+      const manager = ws.kind === "company" && (role === "owner" || role === "admin");
+      const mine = store.alerts.get(key) || { lead_email: true, lead_email_all: false, milestone_email: true, spike_email: false };
+      if (m === "PATCH") {
+        for (const k of ["lead_email", "lead_email_all", "milestone_email", "spike_email"]) {
+          if (!(k in body)) continue;
+          if (typeof body[k] !== "boolean") throw E(400, "validation_error", "Please check the highlighted fields.", { [k]: ["Must be true or false."] });
+          if (k === "lead_email_all" && !manager) throw E(403, "forbidden", "Only an owner or admin of a company can ask for all company leads.");
+          mine[k] = body[k];
+        }
+        store.alerts.set(key, mine);
+      }
+      send(res, 200, { lead_email: mine.lead_email, lead_email_all: manager ? mine.lead_email_all : null, can_lead_email_all: manager, milestone_email: mine.milestone_email, spike_email: mine.spike_email });
+      return true;
+    }
+    // ---- departments (just the names the template form needs)
+    if ((r = /^workspaces\/([^/]+)\/departments$/.exec(p)) && m === "GET") {
+      wsFor(r[1]);
+      send(res, 200, DEPARTMENTS.map((d) => ({ id: `${r[1]}-${d.id}`, name: d.name, design: {}, items: [], mandatory_items: [], member_count: d.n, created_at: now() })));
+      return true;
+    }
+    // ---- design templates: saved full designs, optionally locked for the company or a department
+    if ((r = /^workspaces\/([^/]+)\/design-templates(?:\/([^/]+)(?:\/(apply))?)?$/.exec(p))) {
+      const { ws } = wsFor(r[1], ["owner", "admin"]);
+      if (!store.templates.has(ws.id)) store.templates.set(ws.id, []);
+      const list = store.templates.get(ws.id);
+      const cardsOf = () => db.cards.filter((x) => x.workspace_id === ws.id && !x.is_company && x.owner_id);
+      const out = (t) => ({ ...t, members: t.audience === "none" ? null : cardsOf().length });
+      const KEYS = ["face", "custom_face", "colour", "below", "intro", "top", "font", "size", "brand_colors", "foot"];
+      const DEFAULTS = { face: 1, custom_face: null, colour: 0, below: 1, intro: 1, top: 0, font: "face", size: 100, brand_colors: false, foot: true };
+      const full = (d, base = {}) => Object.fromEntries(KEYS.map((k) => [k, d && k in d ? d[k] : k in base ? base[k] : DEFAULTS[k]]));
+      const check = (b, self) => {
+        const errors = {};
+        if ("name" in b || !self) {
+          const name = String(b.name || "").trim();
+          if (!name) errors.name = ["Enter a template name."];
+          else if (list.some((x) => x.id !== self?.id && x.name.toLowerCase() === name.toLowerCase())) errors.name = ["You already have a template with this name."];
+        }
+        const audience = b.audience ?? self?.audience ?? "none";
+        if (!["none", "company", "department"].includes(audience)) errors.audience = ["Choose none, company or department."];
+        const deptId = b.department_id ?? self?.department?.id;
+        if (audience === "department" && !deptId) errors.department_id = ["Choose a department."];
+        if (audience !== "none" && list.some((x) => x.id !== self?.id && x.audience === audience && (audience === "company" || x.department?.id === deptId))) errors.audience = ["Another template is already set for this group. Change that one first."];
+        if ((b.locked ?? self?.locked) && audience === "none") errors.locked = ["Choose who the template is for before you lock it."];
+        if (Object.keys(errors).length) throw E(400, "validation_error", "Please check the highlighted fields.", errors);
+      };
+      const dept = (did) => { const d = DEPARTMENTS.find((x) => `${ws.id}-${x.id}` === did); return d ? { id: did, name: d.name } : null; };
+      if (!r[2]) {
+        if (m === "GET") { send(res, 200, list.map(out)); return true; }
+        if (m === "POST") {
+          check(body, null);
+          const src = body.from_card_id ? db.cards.find((x) => x.id === body.from_card_id && x.workspace_id === ws.id) : null;
+          if (body.from_card_id && !src) throw E(400, "validation_error", "Please check the highlighted fields.", { from_card_id: ["Choose a card of this company."] });
+          const audience = body.audience || "none";
+          const t = { id: id(), name: String(body.name).trim(), design: full(src ? src.design : body.design), audience, department: audience === "department" ? dept(body.department_id) : null, locked: !!body.locked && audience !== "none", created_at: now(), updated_at: now() };
+          list.push(t);
+          send(res, 201, out(t));
+          return true;
+        }
+      } else {
+        const t = list.find((x) => x.id === r[2]);
+        if (!t) throw E(404, "not_found", "Not found.");
+        if (r[3] === "apply" && m === "POST") {
+          const cards = cardsOf();
+          cards.forEach((x) => { x.design = { ...x.design, ...full(t.design) }; });
+          send(res, 200, { applied: cards.length, changed: cards.length });
+          return true;
+        }
+        if (m === "GET") { send(res, 200, out(t)); return true; }
+        if (m === "PATCH") {
+          check(body, t);
+          if ("name" in body) t.name = String(body.name).trim();
+          if ("audience" in body) { t.audience = body.audience; t.department = body.audience === "department" ? dept(body.department_id) : null; }
+          if ("locked" in body) t.locked = !!body.locked;
+          if (t.audience === "none") t.locked = false;
+          if (body.design) t.design = full(body.design, t.design);
+          t.updated_at = now();
+          send(res, 200, out(t));
+          return true;
+        }
+        if (m === "DELETE") { list.splice(list.indexOf(t), 1); send(res, 204); return true; }
+      }
+    }
+    // ---- redesign: opening hours (booking-settings) and staff tickets with deadline fields
+    if ((r = /^cards\/([^/]+)\/booking-settings$/.exec(p))) {
+      const { c: card } = cardFor(r[1]);
+      store.booking = store.booking || new Map();
+      const current = store.booking.get(card.id) || { enabled: false, timezone: "Asia/Qatar", slot_minutes: 30, buffer_minutes: 0, days_ahead: 30, weekly: [0, 1, 2, 3, 4].map((d) => ({ d, from: "09:00", to: "17:00" })), location_note: "", meet_link: "" };
+      if (m === "GET") { send(res, 200, current); return true; }
+      if (m === "PUT") {
+        const errors = {};
+        const tz = body.timezone ?? current.timezone;
+        try { new Intl.DateTimeFormat("en", { timeZone: tz }); } catch { errors.timezone = ["Choose a valid time zone, such as Asia/Qatar."]; }
+        if (![15, 30, 45, 60].includes(body.slot_minutes ?? current.slot_minutes)) errors.slot_minutes = ["Choose 15, 30, 45 or 60 minutes."];
+        const buffer = body.buffer_minutes ?? current.buffer_minutes;
+        if (!Number.isInteger(buffer) || buffer < 0 || buffer > 60) errors.buffer_minutes = ["Choose a buffer between 0 and 60 minutes."];
+        const ahead = body.days_ahead ?? current.days_ahead;
+        if (!Number.isInteger(ahead) || ahead < 7 || ahead > 90) errors.days_ahead = ["Choose between 7 and 90 days."];
+        const weekly = Array.isArray(body.weekly) ? body.weekly : [];
+        const hhmm = /^([01]\d|2[0-3]):[0-5]\d$/;
+        if (weekly.length > 21) errors.weekly = ["Add at most 21 windows a week."];
+        else if (weekly.some((w) => !hhmm.test(w.from) || !hhmm.test(w.to))) errors.weekly = ["Times must be written as HH:MM, for example 09:00."];
+        else if (weekly.some((w) => w.from >= w.to)) errors.weekly = ["A window must end after it starts."];
+        if (body.meet_link && !/^https:\/\/.+\..+/.test(body.meet_link)) errors.meet_link = ["Enter a secure web address starting with https://."];
+        if (Object.keys(errors).length) throw E(400, "validation_error", "Check the highlighted fields.", errors);
+        const next = { ...current, ...body, weekly: [...weekly].sort((a, b) => a.d - b.d || a.from.localeCompare(b.from)) };
+        store.booking.set(card.id, next);
+        send(res, 200, next);
+        return true;
+      }
+    }
+    if (p === "staff/me" && m === "GET") { send(res, 200, { id: "staff-1", email: "support@ilaf.test", full_name: "Mock Support", staff_role: "support" }); return true; }
+    if ((r = /^staff\/support\/tickets(?:\/([^/]+))?$/.exec(p)) && m === "GET") {
+      const at = Date.now();
+      const iso = (mins) => new Date(at + mins * 60000).toISOString();
+      const mk = (n, subject, status, priority, firstDue, resolveDue, replied) => ({
+        id: `t${n}`, number: n, label: `SUP-${1000 + n}`, subject, category: "account", status, channel: "form", priority, requester_email: `guest${n}@example.com`, requester_name: `Guest ${n}`, requester_id: null,
+        language: "en", assigned_to: null, assigned_name: "", workspace_id: null, workspace_name: "", first_due_at: firstDue === null ? null : iso(firstDue), resolve_due_at: resolveDue === null ? null : iso(resolveDue),
+        first_response_at: replied ? iso(-90) : null, created_at: iso(-240), last_message_at: iso(-30), last_author: "customer", rating: null, spam: false, merged_into: null,
+        sla: status === "waiting_customer" ? "paused" : status === "solved" ? "done" : (replied ? resolveDue : firstDue) < 0 ? "breached" : (replied ? resolveDue : firstDue) < 120 ? "at_risk" : "ok",
+      });
+      const all = [
+        mk(1, "Cannot sign in on my phone", "open", "high", -25, 900, false),
+        mk(2, "How do I add a second card?", "new", "normal", 80, 1200, false),
+        mk(3, "Invoice question", "open", "normal", -300, 600, true),
+        mk(4, "Change my company logo", "open", "low", 600, 2400, false),
+        mk(5, "Waiting for your screenshot", "waiting_customer", "normal", 300, 1500, false),
+        mk(6, "Thank you!", "solved", "low", -600, -100, true),
+      ];
+      if (r[1]) {
+        const row = all.find((x) => x.id === r[1]);
+        if (!row) throw E(404, "not_found", "Request not found.");
+        send(res, 200, { ...row, messages: [], agents: [], context: {}, rating_comment: "", customer: { email: row.requester_email, name: row.requester_name, full_name: row.requester_name, signed_in: false, email_verified: false, created_at: null, last_sign_in: null, ticket_count: 1, workspace: null, recent_errors: [], support_view: { available: false } } });
+        return true;
+      }
+      const want = (q && q.get("sla")) || "";
+      const list = want ? all.filter((x) => x.sla === want) : all;
+      send(res, 200, { count: list.length, page: 1, pages: 1, page_size: 25, results: list, counts: { mine: 0, unassigned: all.length, open: all.length }, agents: [] });
+      return true;
+    }
     if ((r = /^cards\/([^/]+)\/products$/.exec(p))) {
       const { c: card } = cardFor(r[1]);
       if (m === "GET") { send(res, 200, productsOf(card.id).map(owner)); return true; }
@@ -251,6 +396,14 @@ export function createExtras(core) {
 
   seed();
   const billing = createBilling(core, productsOf, sectionsList);
-  const routeAll = async (c) => (await billing.route(c)) || (await route(c));
-  return { route: routeAll, sectionsFor, store };
+  const bot = createBot(core);
+  const routeAll = async (c) => (await bot.route(c)) || (await billing.route(c)) || (await route(c));
+  /** The locked design template that controls this card (an employee card in a company), or null. Used by mock-api card answers and PATCH. */
+  function lockFor(card, ws) {
+    if (ws.kind !== "company" || card.is_company) return null;
+    const role = card.owner_id ? core.roleOf(ws, { id: card.owner_id }) : null;
+    if (role !== "employee") return null;
+    return (store.templates.get(ws.id) || []).find((t) => t.locked && t.audience === "company") || null;
+  }
+  return { route: routeAll, lockFor, sectionsFor, store, gate: (...a) => billing.gate(...a), productsOf, sectionsList, mkProduct };
 }

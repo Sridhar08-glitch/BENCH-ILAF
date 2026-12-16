@@ -16,6 +16,7 @@ import { tk, type MessageKey } from "@/lib/i18n";
 import { apiFirstFieldText } from "@/lib/i18n/api-error";
 import { useI18n } from "@/lib/i18n/client";
 import { copyText } from "@/lib/tools/clipboard";
+import { SettingsNav } from "@/components/account/SettingsNav";
 
 const SCOPE_TEXT: Record<string, MessageKey> = {
   "cards:read": tk("dev.scCardsRead"),
@@ -53,6 +54,7 @@ function DevelopersPageContent() {
   if (!isCompany || !isManager) {
     return (
       <div className="view">
+      <SettingsNav />
         <PageHead title={t("dev.title")} sub={t("dev.sub")} />
         <div className="panel card"><Empty title={isCompany ? t("settings.intOnlyManagers") : t("settings.intCompanyOnly")}>
           {isCompany ? t("settings.intAskOwner") : t("settings.intSwitch")}
@@ -63,6 +65,7 @@ function DevelopersPageContent() {
 
   return (
     <div className="view">
+      <SettingsNav />
       <PageHead title={t("dev.title")} sub={t("dev.sub")}>
         <Link className="btn ghost sm" href="/developers">{t("dev.guide")}</Link>
         <Link className="btn ghost sm" href="/app/settings">{t("settings.backToSettings")}</Link>

@@ -102,6 +102,7 @@ INSTALLED_APPS = [
     "security",
     "notify",
     "orders",
+    "packs",
 ]
 
 MIDDLEWARE = [
@@ -166,6 +167,8 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 # A folder outside the code folder keeps uploads safe when the code is replaced during a deploy.
 MEDIA_ROOT = Path(env("MEDIA_ROOT")) if env("MEDIA_ROOT") else BASE_DIR / "media"
+# The starter kits (sample content per page style): kits.json and the sample photos in assets/. They ship with the code (cards/starter).
+STARTER_DIR = Path(env("STARTER_DIR")) if env("STARTER_DIR") else BASE_DIR / "cards" / "starter"
 
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
@@ -240,9 +243,15 @@ ILAF_THROTTLE_RATES = {
     "support_chat_start": "10/hour",
     "support_chat": "180/min",
     "support_inbound": "240/min",
+    # The help assistant: a minute limit for everybody (per person when signed in, else per address) and a day limit for visitors.
+    "support_bot": "40/min",
+    "support_bot_day": "300/day",
     # Public forms of the back office: report a card, ask to talk to the team, unsubscribe.
     "public_report": "5/hour",
     "public_company_lead": "5/hour",
+    # The public "try a demo card" request form, and the embed widget (badge page, QR images, script, save-contact link).
+    "public_demo_request": "5/hour",
+    "public_embed": "120/min",
     # Signed-in API, per person: reads, writes, and the stricter groups (see ilaf/throttles.py).
     "user_read": "600/min",
     "user_write": "120/min",
@@ -360,6 +369,8 @@ ABUSE_SLA_HOURS = int(env("ABUSE_SLA_HOURS", "48"))
 SUPPORT_VIEW_MINUTES = int(env("SUPPORT_VIEW_MINUTES", "30"))
 # Addresses told about new design requests and new "Talk to us" applications (staff admins and support are told anyway for requests).
 STAFF_NOTIFY_EMAILS = env_list("STAFF_NOTIFY_EMAILS")
+# Demo requests (the public /demo page) are deleted after this many days by `prune_back_office`.
+DEMO_REQUEST_RETENTION_DAYS = int(env("DEMO_REQUEST_RETENTION_DAYS", "180"))
 # Tests turn this on: a staff write that leaves no audit event is then recorded as "staff.unlabelled_write".
 STAFF_AUDIT_STRICT = False
 

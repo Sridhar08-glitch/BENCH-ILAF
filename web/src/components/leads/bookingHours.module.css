@@ -1,0 +1,35 @@
+/* The opening-hours editor on the Bookings page: weekly rows on one side, a live preview of free times on the other.
+   Tokens only (light and dark), logical properties (right to left), motion is transform/opacity and stops for reduced motion. */
+.wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; align-items: start; }
+.col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.day { display: grid; grid-template-columns: minmax(96px, auto) minmax(0, 1fr) auto; gap: 8px 12px; align-items: start; padding: 10px 0; border-block-start: 1px solid var(--line-soft); }
+.day:first-of-type { border-block-start: 0; }
+.dayName { display: flex; align-items: center; gap: 10px; font-weight: 700; min-height: 36px; }
+.wins { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.win { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.win input[type="time"] { padding: 6px 8px; width: auto; min-width: 0; }
+.dash { color: var(--faint); }
+.closed { color: var(--faint); font-size: 13px; min-height: 36px; display: flex; align-items: center; }
+.tools { display: flex; gap: 6px; align-items: center; }
+.iconbtn { width: 32px; height: 32px; border-radius: var(--r-xs); border: 1px solid var(--line); background: var(--surface); color: var(--ink); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.iconbtn:hover:not(:disabled) { background: var(--surface-2); }
+.iconbtn:disabled { opacity: .35; cursor: not-allowed; }
+.copy { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; border-radius: var(--r-sm); background: var(--surface-2); animation: rise .25s both; }
+.copy > span { font-size: 12px; font-weight: 700; color: var(--mute); margin-inline-end: 4px; }
+.chip { position: relative; display: inline-flex; flex-direction: row; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 12px; font-weight: 700; cursor: pointer; color: var(--ink); }
+.chip:has(input:checked) { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.chip:has(input:focus-visible) { outline: 2px solid var(--dot-blue); outline-offset: 2px; }
+.chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.err { color: var(--danger); font-size: 12px; font-weight: 600; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; position: sticky; inset-block-end: 0; padding: 10px 0; background: var(--bg); }
+.dirty { color: var(--warn); font-size: 13px; font-weight: 600; }
+.pDays { display: flex; flex-direction: column; gap: 10px; }
+.pDay { display: grid; grid-template-columns: minmax(92px, auto) minmax(0, 1fr); gap: 8px 12px; align-items: start; animation: rise .3s both; }
+.pDay > b { font-size: 13px; padding-block-start: 4px; }
+.pDay > b small { display: block; color: var(--faint); font-weight: 500; font-size: 11px; }
+.slots { display: flex; flex-wrap: wrap; gap: 6px; }
+.slot { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--dot-green) 14%, var(--surface)); color: var(--ink); box-shadow: 0 0 0 1px color-mix(in srgb, var(--dot-green) 35%, transparent) inset; }
+.none { color: var(--faint); font-size: 12px; padding-block-start: 4px; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .copy, .pDay { animation: none; } }
+@media (max-width: 520px) { .day { grid-template-columns: minmax(0, 1fr) auto; } .day .wins { grid-column: 1 / -1; } }

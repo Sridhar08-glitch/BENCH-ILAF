@@ -1,0 +1,107 @@
+import { describe, expect, it } from "vitest";
+import { en } from "@/lib/i18n/messages";
+import { destinations, fold, matchDestinations, type PaletteInput } from "./palette";
+
+const t = (key: string) => (en as Record<string, string>)[key] ?? key;
+const base: PaletteInput = { isManager: true, isCompany: true, directory: true, customDesigns: true };
+const ids = (input: Partial<PaletteInput> = {}) => destinations({ ...base, ...input }).map((d) => d.id);
+const find = (query: string, input: Partial<PaletteInput> = {}) => matchDestinations(destinations({ ...base, ...input }), query, t as never).map((m) => m.dest.id);
+
+describe("palette destinations", () => {
+  it("lists the company screens and key settings for a company manager", () => {
+    expect(ids()).toEqual(expect.arrayContaining(["home", "cards", "people", "invite", "departments", "approvals", "brand", "look", "domain", "rules", "templates", "directory", "share", "contacts", "analytics", "activity", "billing", "settings", "signin", "verified"]));
+  });
+
+  it("points the settings that moved at their new homes", () => {
+    const by = Object.fromEntries(destinations(base).map((d) => [d.id, d.href]));
+    expect(by.domain).toBe("/app/brand?tab=domain");
+    expect(by.rules).toBe("/app/brand?tab=rules");
+    expect(by.invite).toBe("/app/people?invite=1");
+    expect(by.departments).toBe("/app/people?view=departments");
+    expect(by.verified).toBe("/app/settings/company");
+    expect(by.signin).toBe("/app/settings/sign-in");
+  });
+
+  it("marks the Enterprise destinations so the palette can show a lock", () => {
+    const lock = Object.fromEntries(destinations(base).filter((d) => d.lock).map((d) => [d.id, d.lock]));
+    expect(lock).toEqual({ departments: "departments", domain: "custom_domain", rules: "field_rules", directory: "directory", activity: "activity_log" });
+  });
+
+  it("gives an employee only their own screens", () => {
+    const list = ids({ isManager: false });
+    expect(list).toEqual(expect.arrayContaining(["cards", "share", "contacts", "settings", "signin"]));
+    for (const gone of ["home", "people", "brand", "domain", "rules", "analytics", "billing", "activity", "directory", "verified"]) expect(list, gone).not.toContain(gone);
+  });
+
+  it("leaves out company screens in a personal workspace", () => {
+    const list = ids({ isCompany: false });
+    expect(list).toContain("analytics");
+    for (const gone of ["people", "invite", "brand", "domain", "directory", "activity", "verified"]) expect(list, gone).not.toContain(gone);
+  });
+
+  it("honours the directory and custom design switches and a missing shop", () => {
+    expect(ids({ directory: false })).not.toContain("directory");
+    expect(ids({ customDesigns: false })).not.toContain("templates");
+    expect(ids({ orders: false })).not.toContain("orders");
+    expect(ids({ bookings: false })).not.toContain("bookings");
+    expect(ids()).toContain("orders");
+  });
+
+  it("has a name, a hidden-word list and a destination for every entry", () => {
+    for (const d of destinations(base)) {
+      expect(t(d.label), d.id).not.toBe(d.label);
+      expect(t(d.words), d.id).not.toBe(d.words);
+      expect(d.href.startsWith("/app")).toBe(true);
+    }
+  });
+});
+
+describe("palette matching", () => {
+  it("suggests the whole list in its own order for an empty query", () => {
+    expect(find("")).toEqual(ids());
+    expect(find("   ")).toEqual(ids());
+  });
+
+  it("finds the custom domain by plain words, best match first", () => {
+    expect(find("domain")[0]).toBe("domain");
+    expect(find("dns")).toContain("domain");
+    expect(find("cname")).toContain("domain");
+  });
+
+  it("finds invite, approvals, rules and templates by what people say", () => {
+    expect(find("invite")[0]).toBe("invite");
+    expect(find("csv")).toContain("invite");
+    expect(find("approve")).toContain("approvals");
+    expect(find("lock")).toContain("rules");
+    expect(find("template")).toContain("templates");
+  });
+
+  it("needs every word to match, in any order", () => {
+    expect(find("company domain")).toContain("verified");
+    expect(find("domain company")).toContain("verified");
+    expect(find("domain zzzz")).toEqual([]);
+  });
+
+  it("ignores case and accents", () => {
+    expect(find("DOMAIN")[0]).toBe("domain");
+    expect(find("Dômáin")[0]).toBe("domain");
+  });
+
+  it("puts a name that starts with the word before one that only contains it", () => {
+    const order = find("share");
+    expect(order[0]).toBe("share");
+    expect(order.indexOf("share")).toBeLessThan(order.indexOf("signature"));
+  });
+
+  it("finds nothing for a word that is not there", () => {
+    expect(find("qqqq")).toEqual([]);
+  });
+});
+
+describe("fold", () => {
+  it("lower-cases, strips accents, Arabic vowel marks and the letter hamza forms", () => {
+    expect(fold("Café ÉCOLE")).toBe("cafe ecole");
+    expect(fold("النِّطَاق")).toBe("النطاق");
+    expect(fold("أحمد إبراهيم آمنة")).toBe("احمد ابراهيم امنة");
+  });
+});

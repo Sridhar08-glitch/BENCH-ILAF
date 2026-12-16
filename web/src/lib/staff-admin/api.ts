@@ -3,6 +3,7 @@ import { errorFromResponse } from "@/lib/api";
 import { call, staffToken } from "@/lib/designs/api";
 import type { StaffAuditRow, StaffMe } from "@/lib/designs/api";
 import type { StaffRole } from "./roles";
+import type { PackGrant, StaffCompanyPack, StaffPackDesign } from "@/lib/types";
 import type { CatalogueList, CatalogueRow, SavedExtra, UsageReport } from "./catalogue";
 
 type Q = Record<string, string | undefined>;
@@ -159,6 +160,11 @@ export interface Application {
   id: string; company: string; name: string; email: string; size: string; message: string; source: string; language: string; status: string; assignee: string | null;
   notes: { t: string; who: string; text: string }[]; created_at: string; updated_at: string;
   assignee_id: string | null; assignee_name: string | null; country: string;
+}
+/** A visitor who tried the public demo card page and asked for a demo (status new, contacted or closed). */
+export interface DemoRequest {
+  id: string; name: string; email: string; company: string; size: string; country: string; message: string; top: number | null; accent: string;
+  language: string; status: "new" | "contacted" | "closed"; notes: { t: string; who: string; text: string }[]; consent_at: string | null; created_at: string; updated_at: string;
 }
 export interface Assignee { id: string; email: string; full_name: string; staff_role: string }
 export interface Announcement {
@@ -320,6 +326,8 @@ export const sa = {
   dataAction: (id: string, body: { action: string; typed?: string; ack_company?: boolean; note?: string; reason?: string }) => send<DataRequest>("POST", `staff/data-requests/${id}/action`, body),
   // growth
   applications: (q: Q) => get<Paged<Application> & { counts: Record<string, number>; design_requests_open: number; assignees: Assignee[] }>("staff/applications", q),
+  demoRequests: (q: Q) => get<Paged<DemoRequest> & { counts: Record<string, number> }>("staff/demo-requests", q),
+  updateDemoRequest: (id: string, body: { status?: string; note?: string }) => send<DemoRequest>("PATCH", `staff/demo-requests/${id}`, body),
   updateApplication: (id: string, body: { status?: string; assignee?: string | null; note?: string }) => send<Application>("PATCH", `staff/applications/${id}`, body),
   announcements: () => get<AnnouncementLists>("staff/announcements"),
   announcementAudience: (kind: string, values: string[], emailKind: string) => get<{ companies: number; people: number; label: string }>("staff/announcements/audience", { kind, values: values.join(","), email_kind: emailKind }),
@@ -338,6 +346,12 @@ export const sa = {
   systemErrors: (q: Q) => get<ErrorsData>("staff/system/errors", q),
   flags: () => get<{ flags: Flag[]; history: { at: string; who: string; text: string; reason?: string }[] }>("staff/flags"),
   setFlag: (key: string, body: { state?: string; rollout_percent?: number; company_ids?: string[]; reason?: string }) => send<Flag>("PATCH", `staff/flags/${key}`, body),
+  companyPacks: () => get<{ packs: StaffCompanyPack[] }>("staff/company-packs"),
+  updateCompanyPack: (slug: string, b: { enabled?: boolean; domains?: string[]; approval_note?: string; name?: string; name_ar?: string; colors?: Record<string, string>; sort_order?: number }) => send<StaffCompanyPack>("PATCH", `staff/company-packs/${encodeURIComponent(slug)}`, b),
+  updatePackDesign: (slug: string, key: string, b: { enabled?: boolean; ready?: boolean }) => send<StaffPackDesign>("PATCH", `staff/company-packs/${encodeURIComponent(slug)}/designs/${encodeURIComponent(key)}`, b),
+  packGrants: (slug: string) => get<{ grants: PackGrant[] }>(`staff/company-packs/${encodeURIComponent(slug)}/grants`),
+  grantPack: (slug: string, workspace_id: string) => send<PackGrant>("POST", `staff/company-packs/${encodeURIComponent(slug)}/grants`, { workspace_id }),
+  revokePack: (slug: string, workspace_id: string) => send<void>("DELETE", `staff/company-packs/${encodeURIComponent(slug)}/grants/${encodeURIComponent(workspace_id)}`),
   billing: () => get<BillingData>("staff/billing"),
   billingRenewals: (q: Q) => get<Paged<RenewalRow>>("staff/billing/renewals", q),
   billingFailed: (q: Q) => get<Paged<FailedPaymentRow>>("staff/billing/failed-payments", q),

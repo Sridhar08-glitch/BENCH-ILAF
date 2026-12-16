@@ -89,4 +89,8 @@ export const extras = {
   "extras.unitOne.photos": "photo",
   "extras.unitOne.events": "event",
   "extras.unitOne.people": "person",
+  "extras.payLinesHead": "Your price",
+  "extras.payLineOnce": "one time",
+  "extras.payQuoteFailed": "We could not check the price just now. This is our estimate: the final price is shown when you pay.",
+  "extras.payQuoteRetry": "Try again",
 };

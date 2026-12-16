@@ -21,6 +21,7 @@ import { apiErrorText, apiFieldText } from "@/lib/i18n/api-error";
 import { useI18n } from "@/lib/i18n/client";
 import { copyText } from "@/lib/tools/clipboard";
 import { useThrottleWait } from "@/lib/throttle-hook";
+import { SettingsNav } from "@/components/account/SettingsNav";
 
 const EVENT_TEXT: Record<WebhookEvent, { name: MessageKey; text: MessageKey }> = {
   "lead.created": { name: tk("settings.evLeadCreated"), text: tk("settings.evLeadCreatedText") },
@@ -110,6 +111,7 @@ function IntegrationsPageContent() {
   if (!isCompany || !isManager) {
     return (
       <div className="view">
+      <SettingsNav />
         <PageHead title={t("settings.intTitle")} sub={t("settings.intSubShort")} />
         <div className="panel card"><Empty title={isCompany ? t("settings.intOnlyManagers") : t("settings.intCompanyOnly")}>
           {isCompany ? t("settings.intAskOwner") : t("settings.intSwitch")}
@@ -120,6 +122,7 @@ function IntegrationsPageContent() {
 
   return (
     <div className="view">
+      <SettingsNav />
       <PageHead title={t("settings.intTitle")} sub={t("settings.intSub")}>
         <TourButton />
         <Link className="btn ghost sm" href="/app/settings">{t("settings.backToSettings")}</Link>

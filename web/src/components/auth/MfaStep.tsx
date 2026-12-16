@@ -7,6 +7,7 @@ import { twoFactorApi } from "@/lib/security-api";
 import { apiErrorText } from "@/lib/i18n/api-error";
 import { useI18n } from "@/lib/i18n/client";
 import { cleanCode, cleanRecovery } from "@/lib/two-factor";
+import { CodeBoxes } from "./CodeBoxes";
 
 export function MfaStep({ token, onDone, onBack }: { token: string; onDone: (info: { recoveryLeft?: number }) => void; onBack: () => void }) {
   const { t } = useI18n();
@@ -43,21 +44,28 @@ export function MfaStep({ token, onDone, onBack }: { token: string; onDone: (inf
           {recovery ? t("security.stepRecoveryText") : t("security.stepText")}
         </div>
       </div>
-      <label>
-        {recovery ? t("security.recoveryCode") : t("security.authCode")}
-        <input
-          className="ltr"
-          dir="ltr"
-          autoFocus
-          autoComplete="one-time-code"
-          inputMode={recovery ? "text" : "numeric"}
-          maxLength={recovery ? 24 : 9}
-          value={value}
-          placeholder={recovery ? "a1b2c-3d4e5" : "123 456"}
-          onChange={(e) => setValue(e.target.value)}
-          aria-invalid={!!err}
-        />
-      </label>
+      {recovery ? (
+        <label>
+          {t("security.recoveryCode")}
+          <input
+            className="ltr"
+            dir="ltr"
+            autoFocus
+            autoComplete="one-time-code"
+            inputMode="text"
+            maxLength={24}
+            value={value}
+            placeholder="a1b2c-3d4e5"
+            onChange={(e) => setValue(e.target.value)}
+            aria-invalid={!!err}
+          />
+        </label>
+      ) : (
+        <div className="pane" style={{ gap: 8 }}>
+          <span style={{ fontWeight: 700, fontSize: 12, color: "var(--mute)" }}>{t("security.authCode")}</span>
+          <CodeBoxes value={value} onChange={setValue} invalid={!!err} />
+        </div>
+      )}
       <label className="chkrow">
         <input className="chk" type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
         {t("security.rememberDevice")}

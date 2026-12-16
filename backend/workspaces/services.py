@@ -249,6 +249,12 @@ def accept_member(member, user, full_name=""):
             member.full_name = full_name
         member.save()
         member.cards.filter(owner__isnull=True).update(owner=user)
+        try:
+            from operations.templates import apply_to_member_cards
+
+            apply_to_member_cards(member.workspace, member)  # a template made after the invite still starts the card
+        except Exception:  # never stop someone from joining
+            pass
         if not user.email_verified and user.email.lower() == member.email.lower():
             user.email_verified = True
             user.save(update_fields=["email_verified"])

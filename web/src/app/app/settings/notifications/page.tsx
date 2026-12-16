@@ -12,6 +12,7 @@ import s from "@/components/crm/crm.module.css";
 import { crm } from "@/lib/crm/api";
 import { apiErrorText } from "@/lib/i18n/api-error";
 import { useI18n } from "@/lib/i18n/client";
+import { SettingsNav } from "@/components/account/SettingsNav";
 
 export default function NotificationsPage() {
   const { current } = useWs();
@@ -30,6 +31,16 @@ export default function NotificationsPage() {
     },
     onError: (e) => toast(apiErrorText(e, t, "settings.saveFailed")),
   });
+  const alerts = useQuery({ queryKey: ["alert-prefs", current.id], queryFn: () => crm.alertPrefs(current.id) });
+  const saveAlert = useMutation({
+    mutationFn: (b: Partial<{ lead_email: boolean; lead_email_all: boolean; milestone_email: boolean; spike_email: boolean }>) => crm.updateAlertPrefs(current.id, b),
+    onSuccess: (d) => {
+      qc.setQueryData(["alert-prefs", current.id], d);
+      toast(t("common.saved"));
+    },
+    onError: (e) => toast(apiErrorText(e, t, "settings.saveFailed")),
+  });
+  const a = alerts.data;
   const preview = useQuery({
     queryKey: ["report-preview", current.id, kind, week],
     queryFn: () => crm.reportPreview(current.id, kind, week),
@@ -39,6 +50,7 @@ export default function NotificationsPage() {
 
   return (
     <div className="view">
+      <SettingsNav />
       <PageHead title={t("settings.notifTitle")} sub={t("settings.notifSub")}>
         <Link className="btn ghost sm" href="/app/settings">{t("settings.backToSettings")}</Link>
       </PageHead>
@@ -58,6 +70,34 @@ export default function NotificationsPage() {
               </div>
             )}
             <p className="hint">{t("settings.unsubscribeNote")}</p>
+          </div>
+        )}
+      </div>
+
+      <div className="panel card">
+        <div className="head"><h2><span className="chip accent"><Icon name="bell" size="s" /></span>{t("settings.alertsTitle", { name: current.name })}</h2></div>
+        <p className="hint">{t("settings.alertsSub")}</p>
+        {alerts.isLoading ? <SkeletonBlocks rows={3} /> : alerts.error ? <ErrorBox error={alerts.error} onRetry={() => void alerts.refetch()} /> : a && (
+          <div>
+            <div className={s.switchRow}>
+              <div><b>{t("settings.alertLead")}</b><span className="hint">{t("settings.alertLeadHint")}</span></div>
+              <Switch label={t("settings.alertLead")} checked={a.lead_email} disabled={saveAlert.isPending} onChange={(on) => saveAlert.mutate({ lead_email: on })} />
+            </div>
+            {a.can_lead_email_all && (
+              <div className={s.switchRow}>
+                <div><b>{t("settings.alertLeadAll")}</b><span className="hint">{t("settings.alertLeadAllHint")}</span></div>
+                <Switch label={t("settings.alertLeadAll")} checked={!!a.lead_email_all} disabled={saveAlert.isPending || !a.lead_email} onChange={(on) => saveAlert.mutate({ lead_email_all: on })} />
+              </div>
+            )}
+            <div className={s.switchRow}>
+              <div><b>{t("settings.alertMilestone")}</b><span className="hint">{t("settings.alertMilestoneHint")}</span></div>
+              <Switch label={t("settings.alertMilestone")} checked={a.milestone_email} disabled={saveAlert.isPending} onChange={(on) => saveAlert.mutate({ milestone_email: on })} />
+            </div>
+            <div className={s.switchRow}>
+              <div><b>{t("settings.alertSpike")}</b><span className="hint">{t("settings.alertSpikeHint")}</span></div>
+              <Switch label={t("settings.alertSpike")} checked={a.spike_email} disabled={saveAlert.isPending} onChange={(on) => saveAlert.mutate({ spike_email: on })} />
+            </div>
+            <p className="hint">{t("settings.alertUnsub")}</p>
           </div>
         )}
       </div>

@@ -1,0 +1,47 @@
+/* "Where is my order?": a centred card on a calm page. The status line fills as the order moves; a small truck rides it. Tokens only, so it works in dark. */
+.page { min-height: 100dvh; background: var(--surface-2); display: flex; flex-direction: column; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 24px; background: var(--surface); border-block-end: 1px solid var(--line); }
+.main { flex: 1; display: grid; place-items: start center; padding: 32px 16px 56px; }
+.card { width: 100%; max-width: 560px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 16px; box-shadow: var(--float); animation: rise .5s cubic-bezier(.2, .8, .2, 1) both; min-width: 0; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.head { display: flex; flex-direction: column; gap: 6px; }
+.head h1 { font-size: clamp(24px, 4vw, 30px); letter-spacing: -.04em; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sub { color: var(--mute); }
+.error { color: var(--danger); font-size: 13px; font-weight: 600; }
+.badge { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--accent-bg); color: var(--accent-ink); }
+.badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.badge[data-tone="good"] { background: var(--ok-bg); color: var(--ok); }
+.badge[data-tone="bad"] { background: var(--danger-bg); color: var(--danger); }
+
+/* the status line */
+.track { position: relative; margin: 8px 0 4px; padding-block: 22px 4px; }
+/* the rail runs from the centre of the first step to the centre of the last (four equal columns), at the height of the step dots */
+.rail { position: absolute; inset-inline: 12.5%; inset-block-start: 27px; height: 4px; border-radius: 4px; background: var(--line); }
+.fill { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 4px; background: linear-gradient(90deg, var(--dot-orange), var(--dot-blue), var(--dot-green)); width: var(--w, 0%); transition: width 1.1s cubic-bezier(.2, .8, .2, 1); }
+.truck { position: absolute; inset-block-start: -19px; inset-inline-start: var(--w, 0%); width: 34px; height: 22px; margin-inline-start: -17px; color: var(--ink); transition: inset-inline-start 1.1s cubic-bezier(.2, .8, .2, 1); animation: drive 1.2s ease-in-out infinite; }
+.truck svg { width: 100%; height: 100%; display: block; }
+@keyframes drive { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+.steps { list-style: none; margin: 0; padding: 0; position: relative; display: grid; grid-template-columns: repeat(4, 1fr); }
+.steps li { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: 12px; font-weight: 600; color: var(--faint); }
+.steps li::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--surface); border: 3px solid var(--line); position: relative; z-index: 1; transition: background .3s, border-color .3s; }
+.steps li[data-done="true"]::before { background: var(--dot-green); border-color: var(--dot-green); }
+.steps li[data-now="true"] { color: var(--ink); }
+.steps li[data-now="true"]::before { border-color: var(--dot-blue); background: var(--dot-blue); box-shadow: 0 0 0 0 rgba(59, 130, 246, .5); animation: ring 1.8s ease-out infinite; }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, .5); } 100% { box-shadow: 0 0 0 12px rgba(59, 130, 246, 0); } }
+
+.lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.line { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-block-end: 1px solid var(--line-soft); }
+.lineName { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lineName b { overflow-wrap: anywhere; }
+.lineName small { color: var(--mute); }
+.sum { display: flex; justify-content: space-between; align-items: baseline; font-size: 18px; padding-block-start: 4px; }
+.sum b { font-size: 24px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.pay { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); color: var(--mute); font-size: 13px; }
+.form { display: flex; flex-direction: column; gap: 14px; }
+.form input { border-radius: 14px; padding: 13px 15px; min-height: 48px; }
+.form :global(.btn) { min-height: 50px; justify-content: center; }
+@media (max-width: 520px) { .card { padding: 20px; border-radius: 20px; } .top { padding: 14px 16px; } }
+@media (prefers-reduced-motion: reduce) {
+  .card, .truck, .steps li[data-now="true"]::before { animation: none; }
+  .fill, .truck { transition: none; }
+}

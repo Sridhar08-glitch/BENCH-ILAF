@@ -1,8 +1,18 @@
 from django.urls import path
 
 from . import views
+from .starter import views as starter
 
 urlpatterns = [
+    # Starter kits: the sample content of a page style (list, preview, the public sample photos, apply to a card).
+    # The contract writes them with a trailing slash and the rest of the API without one: both work.
+    path("starter", starter.StarterListView.as_view()),
+    path("starter/", starter.StarterListView.as_view()),
+    path("starter/<int:top>", starter.StarterDetailView.as_view()),
+    path("starter/<int:top>/", starter.StarterDetailView.as_view()),
+    path("public/starter/<slug:token>.jpg", starter.StarterAssetView.as_view()),
+    path("cards/<uuid:card_id>/starter", starter.CardStarterView.as_view()),
+    path("cards/<uuid:card_id>/starter/", starter.CardStarterView.as_view()),
     path("workspaces/<uuid:workspace_id>/cards", views.WorkspaceCardsView.as_view()),
     path("workspaces/<uuid:workspace_id>/cards/reorder", views.ReorderCardsView.as_view()),
     path("workspaces/<uuid:workspace_id>/company-card", views.CompanyCardView.as_view()),

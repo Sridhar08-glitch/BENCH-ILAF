@@ -23,9 +23,22 @@ export function Wordmark({ name = APP_NAME }: { name?: string }) {
   );
 }
 
-/** The Bench logo picture. A white-label build with another product name keeps the text wordmark instead. */
-export function BrandMark({ tone = "light", height = 30 }: { tone?: "light" | "dark"; height?: number }) {
+/**
+ * The Bench logo picture. A white-label build with another product name keeps the text wordmark instead.
+ * `adaptive` draws both the dark and the white logo and lets the page show the right one (the dark theme of the app frame, see
+ * `.bm-light` and `.bm-dark` in globals.css), so there is no flash and no script is needed.
+ */
+export function BrandMark({ tone = "light", height = 30, adaptive = false }: { tone?: "light" | "dark"; height?: number; adaptive?: boolean }) {
   if (APP_NAME.trim().toLowerCase() !== "bench") return <Wordmark />;
+  if (adaptive) {
+    const w = Math.round((height * BRAND_WORDMARK.width) / BRAND_WORDMARK.height);
+    return (
+      <>
+        <img className="brandmark bm-light" src={BRAND_WORDMARK.ink} alt={APP_NAME} height={height} width={w} style={{ height }} />
+        <img className="brandmark bm-dark" src={BRAND_WORDMARK.white} alt="" aria-hidden="true" height={height} width={w} style={{ height }} />
+      </>
+    );
+  }
   return (
     <img
       className="brandmark"
@@ -39,11 +52,11 @@ export function BrandMark({ tone = "light", height = 30 }: { tone?: "light" | "d
 }
 
 /** The product logo as a link to the home page. */
-export function Logo({ href = "/", compact = false }: { href?: string; compact?: boolean }) {
+export function Logo({ href = "/", compact = false, adaptive = false }: { href?: string; compact?: boolean; adaptive?: boolean }) {
   const i18n = useOptionalI18n();
   return (
     <Link href={href} className={`logo${compact ? " compact" : ""}`} aria-label={i18n ? i18n.t("common.homeOf", { app: APP_NAME }) : `${APP_NAME} home`}>
-      <BrandMark height={compact ? 22 : 30} />
+      <BrandMark height={compact ? 22 : 30} adaptive={adaptive} />
     </Link>
   );
 }
@@ -66,10 +79,10 @@ export function ByLine({ tone = "light", height = 18 }: { tone?: "light" | "dark
 }
 
 /** The wordmark with "by" and the company logo next to it, for footers. */
-export function Lockup({ tone = "light", height = 18 }: { tone?: "light" | "dark"; height?: number }) {
+export function Lockup({ tone = "light", height = 18, adaptive = false }: { tone?: "light" | "dark"; height?: number; adaptive?: boolean }) {
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-      <BrandMark tone={tone} height={22} />
+      <BrandMark tone={tone} height={22} adaptive={adaptive} />
       <ByLine tone={tone} height={height} />
     </span>
   );

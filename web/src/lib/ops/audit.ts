@@ -13,6 +13,7 @@ export const ACTION_GROUPS: { key: string; label: MessageKey }[] = [
   { key: "card.", label: tk("company.groupCards") },
   { key: "brand.", label: tk("company.groupBrand") },
   { key: "department.", label: tk("company.groupDepartments") },
+  { key: "template.", label: tk("company.groupTemplates") },
   { key: "fields.", label: tk("company.groupFields") },
   { key: "change.", label: tk("company.groupApprovals") },
   { key: "directory.", label: tk("company.groupDirectory") },
@@ -23,6 +24,7 @@ export const ACTION_GROUPS: { key: string; label: MessageKey }[] = [
   { key: "crm.", label: tk("dev.evGroupCrm") },
   { key: "company.", label: tk("company.groupCompany") },
   { key: "support.", label: tk("company.groupSupport") },
+  { key: "pack.", label: tk("company.groupPacks") },
 ];
 
 export interface AuditFilters {
@@ -125,6 +127,10 @@ export function describeEvent(e: Pick<AuditEvent, "action" | "target_label" | "d
       const picture = word(PICTURE, str(d.picture) || "logo");
       return d.removed ? t("company.evLogoRemoved", { picture }) : t("company.evLogoChanged", { picture });
     }
+    case "template.created": return t("company.evTemplateCreated", { who });
+    case "template.updated": return t("company.evTemplateUpdated", { who });
+    case "template.deleted": return t("company.evTemplateDeleted", { who });
+    case "template.applied": return t("company.evTemplateApplied", { who });
     case "department.created": return t("company.evDeptCreated", { who });
     case "department.updated": return t("company.evDeptUpdated", { who });
     case "department.deleted": return t("company.evDeptDeleted", { who });
@@ -168,8 +174,19 @@ export function describeEvent(e: Pick<AuditEvent, "action" | "target_label" | "d
     case "design_request.withdrawn": return t("company.evDesignWithdrawn");
     case "design_face.live": return t("company.evDesignLive");
     case "design_face.disabled": return t("company.evDesignDisabled");
+    case "pack.enabled": return t("company.evPackEnabled", { name: packName(e, d, t) });
+    case "pack.disabled": return t("company.evPackDisabled", { name: packName(e, d, t) });
+    case "pack.granted": return t("company.evPackGranted", { name: packName(e, d, t) });
+    case "pack.updated": return t("company.evPackUpdated", { name: packName(e, d, t) });
+    case "pack.design_changed": return t("company.evPackDesignChanged", { name: packName(e, d, t) });
+    case "pack.revoked": return t("company.evPackRevoked", { name: packName(e, d, t) });
     default: return e.label;
   }
+}
+
+/** The company whose designs a pack entry is about. */
+function packName(e: Pick<AuditEvent, "target_label">, d: Record<string, unknown>, t: TFunction): string {
+  return e.target_label || str(d.name) || str(d.pack) || str(d.slug) || t("company.evPackThis");
 }
 
 /** Name to show for the person who did it. */

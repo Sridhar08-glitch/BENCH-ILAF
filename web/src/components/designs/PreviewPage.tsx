@@ -37,7 +37,7 @@ export function PreviewPage({ data }: { data: PreviewPayload }) {
           <FaceStage key={i} face={data.face} colour={colour} person={p} companyName={data.company.name} brandJson={data.company.brand} items={data.sample_items} />
         ))}
       </div>
-      <p style={{ marginBlockStart: 22 }}><Link className="btn" href="/app/requests">{t("designs.previewApprove")}</Link></p>
+      <p style={{ marginBlockStart: 22 }}><Link className="btn" href="/app/brand?tab=templates">{t("designs.previewApprove")}</Link></p>
     </main>
   );
 }

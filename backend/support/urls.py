@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import alerts
+from .assistant import views as bot
 from . import staff_views as s
 from . import views as v
 
@@ -19,6 +20,9 @@ urlpatterns = [
     path("support/challenge", v.ChallengeView.as_view()),
     path("support/contact", v.ContactView.as_view()),
     path("support/inbound-email/", v.InboundEmailView.as_view()),
+    # the free help assistant behind "Chat with us" (support/assistant/)
+    path("support/bot/ask", bot.BotAskView.as_view()),
+    path("support/bot/<int:bot_id>/feedback", bot.BotFeedbackView.as_view()),
     # live chat for visitors
     path("support/chat/status", v.ChatStatusView.as_view()),
     path("support/chat/start", v.ChatStartView.as_view()),
@@ -52,6 +56,7 @@ urlpatterns = [
     path("staff/support/presence/heartbeat", s.HeartbeatView.as_view()),
     path("staff/support/bans", s.BansView.as_view()),
     path("staff/support/bans/<int:ban_id>", s.BanOneView.as_view()),
+    path("staff/support/bot", bot.BotStatsView.as_view()),
     path("staff/support/metrics", s.MetricsView.as_view()),
     path("staff/support/settings", s.SettingsView.as_view()),
 ]

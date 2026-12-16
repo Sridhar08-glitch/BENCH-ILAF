@@ -7,7 +7,10 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { Icon } from "@/components/Icon";
 import { CardView, type CardViewData } from "@/components/card/CardView";
 import { CardTail } from "@/components/card/CardTail";
+import { PackFrame } from "@/components/packs/PackFrame";
 import { useI18n } from "@/lib/i18n/client";
+import type { BenchCardData } from "@/lib/packs/bridge";
+import type { PackLook } from "@/lib/packs/preview";
 import { previewHref, publishDraft } from "@/lib/preview-bridge";
 import { fitScale } from "@/lib/preview-fit";
 import s from "./preview.module.css";
@@ -45,6 +48,8 @@ interface Props {
   hint?: string;
   /** Drawn under the card inside the same screen (the extras of the card). */
   extra?: ReactNode;
+  /** A company design to draw instead of the normal card, with the card's current data. */
+  pack?: { look: PackLook; data: BenchCardData | null; title: string } | null;
   /** Raise the floating button above a bar that sticks to the bottom of the page (the brand steps). */
   lift?: boolean;
 }
@@ -81,13 +86,14 @@ function Fitted({ fit, children }: { fit: boolean; children: ReactNode }) {
   );
 }
 
-export function PreviewDock({ data, shareKey, href, playKey, onReplay, onSave, overlay, top, hint, lift, extra }: Props) {
+export function PreviewDock({ data, shareKey, href, playKey, onReplay, onSave, overlay, top, hint, lift, extra, pack }: Props) {
   const { t } = useI18n();
   const narrow = useMedia("(max-width: 980px)");
   const [open, setOpen] = useState(false);
   const [shared, setShared] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
   const target = href ?? previewHref(shareKey);
+  const framed = !!pack && !!pack.data;
 
   // Once the preview tab has been opened, every change goes to it as well.
   useEffect(() => {
@@ -119,9 +125,17 @@ export function PreviewDock({ data, shareKey, href, playKey, onReplay, onSave, o
       <Fitted fit={fit}>
         <div className="device" style={{ maxWidth: "none" }}>
           <div className="scr">
-            <CardView data={data} mode="preview" playKey={playKey} onSave={onSave} noTail />
-            {extra}
-            <CardTail data={data} />
+            {framed && pack && pack.data ? (
+              <div style={{ blockSize: 760 }}>
+                <PackFrame key={pack.look.url} url={pack.look.url} data={pack.data} title={pack.title} colors={pack.look.colors} logoUrl={pack.look.logo_url} name={pack.look.name} />
+              </div>
+            ) : (
+              <>
+                <CardView data={data} mode="preview" playKey={playKey} onSave={onSave} noTail />
+                {extra}
+                <CardTail data={data} />
+              </>
+            )}
             {overlay}
           </div>
         </div>
@@ -132,8 +146,8 @@ export function PreviewDock({ data, shareKey, href, playKey, onReplay, onSave, o
   const controls = (
     <div className={s.controls}>
       <div className={s.actions}>
-        <button type="button" className="btn ghost sm" onClick={flip}><Icon name="tap" size="s" />{t("dash.previewFlip")}</button>
-        <button type="button" className="btn ghost sm" onClick={onReplay}><Icon name="eye" size="s" />{t("dash.previewPlay")}</button>
+        {!framed && <button type="button" className="btn ghost sm" onClick={flip}><Icon name="tap" size="s" />{t("dash.previewFlip")}</button>}
+        {!framed && <button type="button" className="btn ghost sm" onClick={onReplay}><Icon name="eye" size="s" />{t("dash.previewPlay")}</button>}
         <button type="button" className="btn ghost sm" onClick={openTab}><Icon name="arrow" size="s" />{t("dash.previewNewTab")}</button>
       </div>
     </div>
@@ -165,8 +179,8 @@ export function PreviewDock({ data, shareKey, href, playKey, onReplay, onSave, o
               <div className={s.sheetbody}>
                 <div className={s.controls}>
                   <div className={s.actions}>
-                    <button type="button" className="btn ghost sm" onClick={flip}><Icon name="tap" size="s" />{t("dash.previewFlip")}</button>
-                    <button type="button" className="btn ghost sm" onClick={onReplay}><Icon name="eye" size="s" />{t("dash.previewPlay")}</button>
+                    {!framed && <button type="button" className="btn ghost sm" onClick={flip}><Icon name="tap" size="s" />{t("dash.previewFlip")}</button>}
+                    {!framed && <button type="button" className="btn ghost sm" onClick={onReplay}><Icon name="eye" size="s" />{t("dash.previewPlay")}</button>}
                   </div>
                 </div>
                 {top}

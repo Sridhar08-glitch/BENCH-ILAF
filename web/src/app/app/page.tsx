@@ -2,75 +2,106 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Icon } from "@/components/Icon";
-import { GettingStarted } from "@/components/guide/GettingStarted";
-import { TeamPrompt } from "@/components/app/TeamPrompt";
-import { announce } from "@/lib/guide/api";
-import { Bars, COLORS, LineChart, Spark, delta } from "@/components/app/charts";
-import { Empty, ErrorBox, PageHead, QrPreview, SkeletonBlocks } from "@/components/app/ui";
+import { BrandDots, DotsLoader } from "@/components/app/BrandDots";
+import { Bars, COLORS, LineChart, delta } from "@/components/app/charts";
+import { Empty, ErrorBox, QrPreview, SkeletonBlocks } from "@/components/app/ui";
 import { useWs } from "@/components/app/WorkspaceContext";
-import { useAnalytics, useCards, useLeads, usePlans } from "@/lib/hooks";
+import { TeamPrompt } from "@/components/app/TeamPrompt";
+import { RoleTourCard } from "@/components/guide/RoleTour";
+import { Icon } from "@/components/Icon";
+import { ActivityStrip } from "@/components/home/ActivityStrip";
+import { EmployeeHome } from "@/components/home/EmployeeHome";
+import { EnterpriseTeaser, PersonalUpsell } from "@/components/home/PlanCards";
+import { KpiCard } from "@/components/home/KpiCard";
+import { NeedsYou } from "@/components/home/NeedsYou";
+import { SetupCard } from "@/components/home/SetupCard";
+import { Welcome } from "@/components/home/Welcome";
+import { waitingTotal } from "@/components/home/inbox";
+import { contactChips, initialsOf } from "@/components/home/kpi";
+import { useQuery } from "@tanstack/react-query";
+import { designsApi } from "@/lib/designs/api";
+import { useFlags } from "@/lib/flags";
+import { announce } from "@/lib/guide/api";
+import { useAnalytics, useCards, useChangeRequests, useLeads, usePlans } from "@/lib/hooks";
 import { platformName } from "@/lib/card/catalogue";
 import { shortAddress } from "@/lib/card-address";
 import { useI18n } from "@/lib/i18n/client";
+import { homeSections, planKind, type PlanKind } from "@/lib/plan";
+import s from "@/components/home/home.module.css";
 
+/**
+ * Home, in four versions of the same design: an employee gets their own card; a personal owner the personal dashboard with the
+ * "Grow with a Company plan" card; a Company plan owner the team dashboard with the Enterprise teaser; an Enterprise owner all of it.
+ * The sections each one shows are listed in lib/plan.ts (homeSections) so they can be tested.
+ */
 export default function OverviewPage() {
-  const { user, current } = useWs();
+  const { isManager, isCompany, has } = useWs();
+  const kind = planKind({ isManager, isCompany, has });
+  return kind === "employee" ? <EmployeeHome /> : <ManagerHome kind={kind} />;
+}
+
+function ManagerHome({ kind }: { kind: Exclude<PlanKind, "employee"> }) {
+  const { user, current, isManager, isCompany } = useWs();
+  const sections = homeSections(kind);
   const { t, number, date } = useI18n();
   const [days, setDays] = useState(30);
   const analytics = useAnalytics(current.id, days);
   const cards = useCards(current.id);
-  const leads = useLeads(current.id, { limit: 5 });
+  const leads = useLeads(current.id, { limit: 8 });
   const plans = usePlans();
+  const flags = useFlags(current.id);
   const a = analytics.data;
   const sub = current.subscription;
   const plan = plans.data?.find((p) => p.code === sub.plan_code);
   const first = user.full_name.split(" ")[0];
+  const manager = isManager && isCompany;
   // The very first contact is worth a nudge; the guide shows it once.
   const leadCount = leads.data?.count;
   useEffect(() => {
     if (leadCount === 1) announce("first_lead");
   }, [leadCount]);
 
+  // How many things wait for a company manager (the same queries the sidebar badge uses, so they are already loaded).
+  const changes = useChangeRequests(current.id, "pending", manager);
+  const design = useQuery({ queryKey: ["design-requests-summary", current.id], queryFn: () => designsApi.summary(current.id), enabled: manager && flags.custom_designs, refetchInterval: 60000 }).data;
+  const waiting = manager ? (changes.data ? waitingTotal(changes.data.pending_count, changes.data.results.length, design) : null) : null;
+
   const kpis = a
     ? [
-        { t: t("dash.kpiViews"), n: a.totals.views, p: a.prev_totals.views, icon: "eye", series: a.series.map((s) => s.views) },
-        { t: t("dash.kpiSaves"), n: a.totals.saves, p: a.prev_totals.saves, icon: "adduser", series: a.series.map((s) => s.saves) },
-        { t: t("dash.kpiTaps"), n: a.totals.link_clicks, p: a.prev_totals.link_clicks, icon: "tap", series: [] as number[] },
-        { t: t("dash.kpiScans"), n: a.totals.scans, p: a.prev_totals.scans, icon: "scan", series: [] as number[] },
+        { t: t("dash.kpiViews"), n: a.totals.views, p: a.prev_totals.views, icon: "eye", series: a.series.map((x) => x.views), color: COLORS.orange },
+        { t: t("dash.kpiSaves"), n: a.totals.saves, p: a.prev_totals.saves, icon: "adduser", series: a.series.map((x) => x.saves), color: COLORS.blue },
+        { t: t("dash.kpiTaps"), n: a.totals.link_clicks, p: a.prev_totals.link_clicks, icon: "tap", series: [] as number[], color: COLORS.green },
+        { t: t("dash.kpiScans"), n: a.totals.scans, p: a.prev_totals.scans, icon: "scan", series: [] as number[], color: COLORS.orange },
       ]
     : [];
   const cardsTotal = plan ? (plan.per_seat ? sub.seats_total : plan.max_cards) : 0;
+  const heroSub = a ? t("dash.heroViews", { views: a.totals.views, period: t("analytics.rangeDays", { days }) }) : t("dash.heroDefault");
 
   return (
-    <div className="view">
-      <PageHead
-        title={t("dash.hello", { name: first })}
-        sub={a ? t("dash.heroViews", { views: a.totals.views, period: t("analytics.rangeDays", { days }) }) : t("dash.heroDefault")}
-      >
-        <Link className="btn ghost" href="/app/share"><Icon name="share" size="s" />{t("common.share")}</Link>
-        <Link className="btn" href="/app/cards"><Icon name="card" size="s" />{t("dash.editCards")}</Link>
-      </PageHead>
+    <div className={`view ${s.page}`}>
+      <Welcome firstName={first} fullName={user.full_name} sub={heroSub} waiting={waiting} cards={cards.data ?? []} isCompany={manager} />
+      <RoleTourCard />
+      <ActivityStrip chips={contactChips(leads.data?.results ?? [])} />
 
-      <GettingStarted />
-      <TeamPrompt />
+      {sections.teamPrompt && <TeamPrompt />}
+
+      <div className={s.hero}>
+        <SetupCard />
+        <NeedsYou />
+      </div>
+
+      {sections.personalUpsell && <PersonalUpsell />}
+      {sections.enterpriseTeaser && <EnterpriseTeaser />}
 
       {analytics.isLoading ? (
-        <SkeletonBlocks rows={2} />
+        <DotsLoader label={t("dash.homeLoading")} />
       ) : analytics.error ? (
         <ErrorBox error={analytics.error} onRetry={() => void analytics.refetch()} />
       ) : (
-        <div className="kpis">
-          {kpis.map((k, i) => {
+        <div className={s.kpis}>
+          {kpis.map((k) => {
             const d = delta(k.n, k.p, { t, number });
-            return (
-              <div className="panel kpi" key={k.t}>
-                <div className="t"><span>{k.t}</span><span className="chip"><Icon name={k.icon} size="s" /></span></div>
-                <b>{number(k.n)}</b>
-                <span className={`d ${d.up ? "up" : "dn"}`}>{d.up ? "▲" : "▼"} {t("dash.vsPrevious", { change: d.text })}</span>
-                {k.series.length > 1 ? <Spark data={k.series.slice(-12)} color={[COLORS.orange, COLORS.blue, COLORS.green, COLORS.orange][i]} /> : <div style={{ height: 30 }} />}
-              </div>
-            );
+            return <KpiCard key={k.t} label={k.t} value={k.n} change={d.text} up={d.up} series={k.series} color={k.color} icon={<Icon name={k.icon} size="s" />} />;
           })}
         </div>
       )}
@@ -78,7 +109,7 @@ export default function OverviewPage() {
       <div className="g2">
         <div className="panel card">
           <div className="head">
-            <h2><span className="chip"><Icon name="chart" size="s" /></span>{t("dash.kpiViews")}</h2>
+            <h2><BrandDots size="s" />{t("dash.kpiViews")}</h2>
             <div className="seg" role="group" aria-label={t("analytics.timeRange")}>
               {[7, 30, 90].map((d) => (
                 <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)}>{t("analytics.rangeDays", { days: d })}</button>
@@ -88,11 +119,11 @@ export default function OverviewPage() {
           {a && a.series.length > 0 ? (
             <LineChart
               label={t("dash.viewsPerDay")}
-              dates={a.series.map((s) => s.date)}
+              dates={a.series.map((x) => x.date)}
               series={[
-                { key: "views", label: t("dash.seriesViews"), color: COLORS.orange, values: a.series.map((s) => s.views) },
-                { key: "saves", label: t("dash.seriesSaves"), color: COLORS.blue, values: a.series.map((s) => s.saves) },
-                { key: "leads", label: t("dash.seriesContacts"), color: COLORS.green, values: a.series.map((s) => s.leads) },
+                { key: "views", label: t("dash.seriesViews"), color: COLORS.orange, values: a.series.map((x) => x.views) },
+                { key: "saves", label: t("dash.seriesSaves"), color: COLORS.blue, values: a.series.map((x) => x.saves) },
+                { key: "leads", label: t("dash.seriesContacts"), color: COLORS.green, values: a.series.map((x) => x.leads) },
               ]}
             />
           ) : (
@@ -101,7 +132,7 @@ export default function OverviewPage() {
         </div>
 
         <div className="panel card">
-          <div className="head"><h2><span className="chip ok"><Icon name="qr" size="s" /></span>{t("dash.yourCards")}</h2></div>
+          <div className="head"><h2><BrandDots size="s" />{t("dash.yourCards")}</h2></div>
           {cards.isLoading ? (
             <SkeletonBlocks rows={2} />
           ) : cards.error ? (
@@ -127,7 +158,7 @@ export default function OverviewPage() {
 
       <div className="g3">
         <div className="panel card">
-          <div className="head"><h2><span className="chip"><Icon name="tap" size="s" /></span>{t("dash.mostTapped")}</h2></div>
+          <div className="head"><h2><BrandDots size="s" />{t("dash.mostTapped")}</h2></div>
           <Bars
             rows={(a?.top_buttons ?? []).slice(0, 5).map((b) => ({ label: platformName(b.kind, t), value: b.count }))}
             empty={t("dash.noTaps")}
@@ -135,16 +166,16 @@ export default function OverviewPage() {
         </div>
         <div className="panel card">
           <div className="head">
-            <h2><span className="chip"><Icon name="adduser" size="s" /></span>{t("dash.newContacts")}</h2>
+            <h2><BrandDots size="s" />{t("dash.newContacts")}</h2>
             <Link className="btn ghost sm" href="/app/contacts">{t("common.all")}</Link>
           </div>
           {leads.isLoading ? (
             <SkeletonBlocks rows={2} />
           ) : leads.data && leads.data.results.length > 0 ? (
             <div className="list">
-              {leads.data.results.map((l) => (
+              {leads.data.results.slice(0, 5).map((l) => (
                 <div className="li" key={l.id}>
-                  <span className="ini">{l.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}</span>
+                  <span className="ini">{initialsOf(l.name)}</span>
                   <div className="t"><b dir="auto">{l.name}</b><small dir="auto">{l.company || l.email || l.phone}</small></div>
                 </div>
               ))}
@@ -155,7 +186,7 @@ export default function OverviewPage() {
         </div>
         <div className="panel card">
           <div className="head">
-            <h2><span className="chip accent"><Icon name="crown" size="s" /></span>{t("dash.plan")}</h2>
+            <h2><BrandDots size="s" />{t("dash.plan")}</h2>
             <span className={`pill ${sub.live ? "accent" : "warn"}`}>{plan?.name ?? (sub.status === "none" ? t("dash.noPlan") : sub.plan_code ?? t("dash.planNone"))}</span>
           </div>
           {plan && (

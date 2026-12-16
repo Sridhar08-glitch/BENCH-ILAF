@@ -6,11 +6,14 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
 import { ErrorBox, UpgradeNotice } from "@/components/app/ui";
+import { AnimatedMoney } from "@/components/billing/AnimatedMoney";
+import bl from "@/components/billing/billing.module.css";
 import { isUpgradeError } from "@/lib/api";
 import { extrasApi, extrasKeys, type Extra } from "@/lib/extras/api";
 import { useCatalogue } from "@/lib/extras/hooks";
 import { buyExtras, extraDescription, extraName, order, packBlocked, toggleExtra, totals } from "@/lib/extras/logic";
 import { keys } from "@/lib/hooks";
+import { useDebounced } from "@/lib/icons-client";
 import { useI18n } from "@/lib/i18n/client";
 import { ExtrasDialog } from "./ExtrasDialog";
 import { limitText, useUnitName } from "./text";
@@ -37,15 +40,19 @@ export function PayScreen({ wsId, card, preselect = [], onClose }: Props) {
   const selected = useMemo(() => order(picked, all), [picked, all]);
   const local = totals(cat.data?.base ?? null, selected, all);
   const body = { ...(card ? { card_id: card.id } : {}), extras: buyExtras(selected) };
-  // The server prices the choice too; its total is the one that is charged.
+  // The server prices the choice too; its total is the one that is charged. Ticking fast sends one call, not one per tick.
+  const bodyKey = useDebounced(JSON.stringify(body), 300);
+  const settled = bodyKey === JSON.stringify(body);
   const quote = useQuery({
-    queryKey: extrasKeys.quote(wsId, JSON.stringify(body)),
-    queryFn: () => extrasApi.quote(wsId, body),
+    queryKey: extrasKeys.quote(wsId, bodyKey),
+    queryFn: () => extrasApi.quote(wsId, JSON.parse(bodyKey) as typeof body),
     enabled: !!cat.data,
     placeholderData: (p) => p,
     retry: false,
   });
-  const total = quote.data && !quote.isFetching ? quote.data.total_minor : local.total;
+  // The server's price is shown once it has answered for the current choice; until then (or when it cannot answer) our own sum is shown.
+  const fresh = !!quote.data && settled && !quote.isFetching && !quote.isError;
+  const total = fresh ? quote.data!.total_minor : local.total;
   const currency = cat.data?.base.currency ?? "QAR";
 
   const pay = useMutation({
@@ -60,6 +67,13 @@ export function PayScreen({ wsId, card, preselect = [], onClose }: Props) {
   });
 
   const base = cat.data?.base;
+  // One line for the card and one for each ticked extra: the server's lines when it has answered, otherwise the catalogue's own prices.
+  const lines = useMemo(() => {
+    if (fresh) return quote.data!.lines.map((l) => ({ code: l.code, name: locale === "ar" ? l.name_ar || l.name_en : l.name_en, quantity: l.quantity, total: l.total_minor, once: l.interval !== "year" }));
+    const own = base ? [{ code: base.code, name: extraName(base, locale), quantity: 1, total: base.price_minor, once: base.interval !== "year" }] : [];
+    for (const e of selected.map((c) => all.find((x) => x.code === c)).filter((e): e is Extra => !!e)) own.push({ code: e.code, name: extraName(e, locale), quantity: 1, total: e.price_minor, once: e.interval !== "year" });
+    return own;
+  }, [fresh, quote.data, base, selected, all, locale]);
   return (
     <ExtrasDialog
       name="pay"
@@ -70,8 +84,13 @@ export function PayScreen({ wsId, card, preselect = [], onClose }: Props) {
         <>
           <div className={x.total}>
             <span>{t("extras.payTotal")}<small> {t("extras.perYear")}</small></span>
-            <b aria-live="polite" data-pay-total>{money(total, currency)}</b>
+            <b aria-live="polite" data-pay-total><AnimatedMoney minor={total} currency={currency} /></b>
           </div>
+          {quote.isError && (
+            <p className={bl.quoteNote} role="status">
+              {t("extras.payQuoteFailed")} <button type="button" className="btn ghost sm" onClick={() => void quote.refetch()}>{t("extras.payQuoteRetry")}</button>
+            </p>
+          )}
           {isUpgradeError(err) ? <UpgradeNotice error={err} /> : err ? <ErrorBox error={err} /> : null}
           <button type="button" className="btn" disabled={pay.isPending || !cat.data} onClick={() => { setErr(null); pay.mutate(); }}>
             {pay.isPending ? t("extras.payOpening") : t("extras.payButton", { total: money(total, currency) })}
@@ -100,6 +119,15 @@ export function PayScreen({ wsId, card, preselect = [], onClose }: Props) {
             {all.map((e) => (
               <ExtraTick key={e.code} extra={e} checked={selected.includes(e.code)} blocked={packBlocked(e, selected, [], all)} parentName={parentName(e, all, locale)}
                 onToggle={() => setPicked(toggleExtra(selected, e.code, all))} />
+            ))}
+          </ul>
+          <p className={x.section}>{t("extras.payLinesHead")}</p>
+          <ul className={bl.lines} data-pay-lines aria-label={t("extras.payLinesHead")}>
+            {lines.map((l) => (
+              <li key={l.code} className={bl.lineIn}>
+                <span dir="auto">{l.name}{l.quantity > 1 ? ` x ${number(l.quantity)}` : ""}</span>
+                <span>{money(l.total, currency)}{l.once ? <small> {t("extras.payLineOnce")}</small> : null}</span>
+              </li>
             ))}
           </ul>
         </>

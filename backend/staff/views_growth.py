@@ -20,12 +20,13 @@ from workspaces.models import Workspace
 
 from . import announce, billing_data, services
 from .common import csv_response, int_param, paged, week_start, weekly_counts
-from .models import Announcement, CompanyLead
+from .models import Announcement, CompanyLead, DemoRequest
 from .perms_map import roles_for
 from .permissions import StaffView
 
 ARABIC = re.compile(r"[؀-ۿ]")
 PIPELINE = ("new", "contacted", "qualified", "won", "lost")
+DEMO_STATUSES = ("new", "contacted", "closed")
 
 
 # ---------------------------------------------------------------- applications
@@ -98,6 +99,58 @@ class ApplicationDetailView(StaffView):
         action = "application.assigned" if set(changed) == {"assignee"} else "application.updated"
         services.log(request, action, "application", c.id, c.company, changed)
         return Response(lead_json(c))
+
+
+# ---------------------------------------------------------------- demo requests (the public "try a demo card" page)
+def demo_json(d):
+    return {
+        "id": str(d.id), "name": d.name, "email": d.email, "company": d.company, "size": d.size, "country": d.country, "message": d.message,
+        "top": d.top, "accent": d.accent, "language": d.language, "status": d.status, "notes": d.notes,
+        "consent_at": iso(d.consent_at), "created_at": iso(d.created_at), "updated_at": iso(d.updated_at),
+    }
+
+
+class DemoRequestsView(StaffView):
+    perm = "view"
+
+    def get(self, request):
+        qs = DemoRequest.objects.all()
+        status = request.query_params.get("status")
+        if status in DEMO_STATUSES:
+            qs = qs.filter(status=status)
+        term = (request.query_params.get("q") or "").strip()[:100]
+        if term:
+            qs = qs.filter(Q(company__icontains=term) | Q(name__icontains=term) | Q(email__icontains=term))
+        body = paged(request, qs.order_by("-created_at", "id"), demo_json)
+        counts = {r["status"]: r["n"] for r in DemoRequest.objects.values("status").annotate(n=Count("id")).order_by()}
+        body["counts"] = {s: counts.get(s, 0) for s in DEMO_STATUSES}
+        return Response(body)
+
+
+class DemoRequestDetailView(StaffView):
+    perm = "view"
+    write_roles = roles_for("notes")
+
+    def patch(self, request, demo_id):
+        d = DemoRequest.objects.filter(pk=demo_id).first()
+        if d is None:
+            raise Http404
+        data = request.data if isinstance(request.data, dict) else {}
+        changed = {}
+        if "status" in data:
+            if data["status"] not in DEMO_STATUSES:
+                raise validation_error({"status": ["Choose a status from the list."]})
+            changed["status"] = [d.status, data["status"]]
+            d.status = data["status"]
+        note = re.sub(r"[<>]", " ", str(data.get("note") or "")).strip()[:500]
+        if note:
+            d.notes = [*d.notes, {"t": iso(timezone.now()), "who": request.user.email, "text": note}][-50:]
+            changed["note"] = True
+        if not changed:
+            raise validation_error({"status": ["Nothing to change."]})
+        d.save()
+        services.log(request, "application.demo_updated", "demo_request", d.id, d.company, changed)
+        return Response(demo_json(d))
 
 
 # ---------------------------------------------------------------- announcements

@@ -13,7 +13,7 @@
 /* phones: a floating button and a full-screen sheet */
 .fab {
   position: fixed; inset-inline-end: 14px; inset-block-end: 88px; z-index: 30; display: inline-flex; align-items: center; gap: 8px; border: 0;
-  background: var(--ink); color: #fff; font: inherit; font-weight: 700; font-size: 14px; padding: 12px 18px; border-radius: 999px; box-shadow: var(--float); cursor: pointer;
+  background: var(--ink); color: var(--on-ink); font: inherit; font-weight: 700; font-size: 14px; padding: 12px 18px; border-radius: 999px; box-shadow: var(--float); cursor: pointer;
 }
 .fab:hover { background: var(--blue); }
 .lift { inset-block-end: 156px; }

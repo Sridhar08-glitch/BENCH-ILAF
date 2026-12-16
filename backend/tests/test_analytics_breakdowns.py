@@ -213,6 +213,6 @@ class OverviewTests(BreakdownCase):
     def test_many_events_stay_cheap(self):
         card = self.cards["eve"]
         Event.objects.bulk_create([Event(card=card, type="view", source="qr") for _ in range(600)])
-        with self.assertNumQueries(19):
+        with self.assertNumQueries(20):
             res = self.owner.client.get(self.url("analytics"), {"days": 30})
         self.assertEqual(res.data["totals"]["views"], 600)

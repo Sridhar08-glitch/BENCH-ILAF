@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/components/app/ui";
+import { initials, tileColour } from "@/lib/staff-admin/console";
 import { sa, type ActivityRow, type BrandInfo, type CardRow, type CompanyDetail as Detail, type LeadRow, type Member, type Note } from "@/lib/staff-admin/api";
 import { countryName } from "@/lib/countries";
 import { fmtDay, fmtNumber, fmtWhen, humanAction } from "@/lib/staff-admin/format";
@@ -33,7 +34,9 @@ export default function CompanyDetail({ id }: { id: string }) {
           sub={`${c.owner ? `Owner ${c.owner.full_name || c.owner.email} (${c.owner.email})` : "No owner"} - joined ${fmtDay(c.created_at)}`}
           actions={<><Link href="/staff/companies" className="btn ghost sm">All companies</Link><RoleButton perm="support" onClick={() => setSupport(true)}>Open support view</RoleButton></>}
         >
-          <div className="row"><Pill tone={toneOf(c.status)}>{STATUS_WORDS[c.status] ?? c.status}</Pill>{c.plan && <Pill tone="accent">{c.plan}</Pill>}{c.country && <Pill>{c.country_guessed ? `Probably ${countryName(c.country, "en")} (guessed from visitors)` : `Country: ${countryName(c.country, "en")}`}</Pill>}</div>
+          <div className="row sc-codetail">
+            <span className="sc-tilebadge big" style={{ ["--c" as string]: tileColour(c.name) }} aria-hidden="true">{initials(c.name)}</span>
+            <Pill tone={toneOf(c.status)}>{STATUS_WORDS[c.status] ?? c.status}</Pill>{c.plan && <Pill tone="accent">{c.plan}</Pill>}{c.country && <Pill>{c.country_guessed ? `Probably ${countryName(c.country, "en")} (guessed from visitors)` : `Country: ${countryName(c.country, "en")}`}</Pill>}</div>
           {c.suspended && <div className="notice bad" role="status"><div className="grow"><b>Suspended {fmtWhen(c.suspended_at)}</b>{c.suspended_reason}</div></div>}
           <Tabs tabs={TABS.map((t) => ({ key: t, label: t }))} value={tab} onChange={setTab} />
           {tab === "Overview" && <OverviewTab c={c} />}
@@ -59,8 +62,8 @@ function SeatsBar({ used, total }: { used: number; total: number }) {
     <section className="panel" aria-label="Seats" style={{ padding: 14, display: "grid", gap: 8, alignContent: "start" }}>
       <h3 style={{ margin: 0, fontSize: 15 }}>Seats</h3>
       <b style={{ fontSize: 22 }}>{used} of {total} used{seats.state !== "none" ? ` (${seats.percent}%)` : ""}</b>
-      <div role="progressbar" aria-label="Seats used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={seats.percent} style={{ height: 10, borderRadius: 999, background: "var(--surface-2)", overflow: "hidden" }}>
-        <div style={{ width: `${seats.percent}%`, height: "100%", background: fill, borderRadius: 999 }} />
+      <div className="sc-meter" role="progressbar" aria-label="Seats used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={seats.percent}>
+        <div className="tr"><div className="fl" style={{ width: `${seats.percent}%`, background: fill }} /></div>
       </div>
       {seats.state === "near" || seats.state === "full"
         ? <div className={`notice ${seats.state === "full" ? "bad" : "warn"}`} role="status"><div className="grow">{seats.note}</div></div>
@@ -90,15 +93,15 @@ function OverviewTab({ c }: { c: Detail }) {
   return (
     <div style={{ display: "grid", gap: 14 }}>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10 }}>
-        <Kpi label="People" value={`${c.seats_used} of ${c.seats_total}`} hint="seats used" />
-        <Kpi label="Live cards" value={fmtNumber(c.counts.cards_published)} hint={`${c.counts.cards_draft} drafts, ${c.counts.cards_suspended} suspended`} />
-        <Kpi label="Leads" value={fmtNumber(c.counts.leads)} />
-        <Kpi label="Views, last 30 days" value={fmtNumber(c.counts.views_30d)} />
-        <Kpi label="Open card reports" value={fmtNumber(c.counts.open_reports)} tone={c.counts.open_reports ? "bad" : undefined} />
-        <Kpi label="Open design requests" value={fmtNumber(c.open_design_requests)} />
-        <Kpi label="Plan runs until" value={c.plan_ends_at ? fmtDay(c.plan_ends_at) : "-"} hint={c.plan ?? "No plan"} />
-        <Kpi label="Owner last signed in" value={c.owner?.last_sign_in ? fmtDay(c.owner.last_sign_in) : "-"} />
-        <Kpi label="Support views" value={fmtNumber(c.counts.support_views)} hint="all time" />
+        <Kpi color="var(--dot-orange)" label="People" value={`${c.seats_used} of ${c.seats_total}`} hint="seats used" />
+        <Kpi color="var(--dot-blue)" label="Live cards" n={c.counts.cards_published} hint={`${c.counts.cards_draft} drafts, ${c.counts.cards_suspended} suspended`} />
+        <Kpi color="var(--dot-green)" label="Leads" n={c.counts.leads} />
+        <Kpi color="var(--dot-orange)" label="Views, last 30 days" n={c.counts.views_30d} />
+        <Kpi color="var(--dot-blue)" label="Open card reports" n={c.counts.open_reports} tone={c.counts.open_reports ? "bad" : undefined} />
+        <Kpi color="var(--dot-green)" label="Open design requests" n={c.open_design_requests} />
+        <Kpi color="var(--dot-orange)" label="Plan runs until" value={c.plan_ends_at ? fmtDay(c.plan_ends_at) : "-"} hint={c.plan ?? "No plan"} />
+        <Kpi color="var(--dot-blue)" label="Owner last signed in" value={c.owner?.last_sign_in ? fmtDay(c.owner.last_sign_in) : "-"} />
+        <Kpi color="var(--dot-green)" label="Support views" n={c.counts.support_views} hint="all time" />
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14 }}>
         <SeatsBar used={c.seats_used} total={c.seats_total} />

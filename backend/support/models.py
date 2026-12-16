@@ -225,3 +225,27 @@ class InboundMail(models.Model):
 
     message_id = models.CharField(max_length=300, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class BotLog(models.Model):
+    """One question put to the help assistant (support/assistant/). The text is trimmed and masked: no e-mail addresses
+    and no long runs of digits. Rows are deleted after 180 days (manage.py prune_assistant_logs)."""
+
+    ROLES = ("", "owner", "admin", "employee", "visitor")
+    PLAN_KINDS = ("", "personal", "company", "enterprise")
+
+    text = models.CharField(max_length=300, blank=True, default="")
+    language = models.CharField(max_length=2, default="en")
+    role = models.CharField(max_length=10, blank=True, default="", choices=_choices(ROLES))
+    plan_kind = models.CharField(max_length=12, blank=True, default="", choices=_choices(PLAN_KINDS))
+    topic = models.CharField(max_length=60, blank=True, default="")
+    matched = models.BooleanField(default=False)
+    handoff = models.BooleanField(default=False)
+    helpful = models.BooleanField(null=True, blank=True)
+    # Who asked, so that only the same person may rate the answer. An anonymous row keeps a short hash of the address instead.
+    session_hash = models.CharField(max_length=32, blank=True, default="")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]

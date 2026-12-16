@@ -4,8 +4,12 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ErrorBox, SkeletonBlocks } from "@/components/app/ui";
-import { SupportTabs } from "@/components/staff-support/parts";
+import { ErrorBox } from "@/components/app/ui";
+import { BrandDots, DotsLoader } from "@/components/app/BrandDots";
+import { Page } from "@/components/staff-admin/ui";
+import { initials, tileColour } from "@/lib/staff-admin/console";
+import k from "@/components/staff-support/console.module.css";
+import { HandoffBlock, HandoffChip, SupportTabs, findHandoff } from "@/components/staff-support/parts";
 import { MessageText } from "@/components/support/shared";
 import { staffApi } from "@/lib/designs/api";
 import { apiErrorText } from "@/lib/i18n/api-error";
@@ -14,7 +18,6 @@ import { staffSupportApi } from "@/lib/support/api";
 import { mergeMessages, nextCursor, pollDelay, shouldSendTyping } from "@/lib/support/poll";
 import { ST } from "@/lib/support/staff-text";
 import type { ChatMessage, StaffChat } from "@/lib/support/types";
-import s from "@/components/support/support.module.css";
 
 const HEARTBEAT_MS = 30_000;
 const PREF = "support:console";
@@ -105,52 +108,58 @@ export default function ChatConsolePage() {
     savePref({ ...pref, notify: on });
   }
 
-  if (list.isLoading) return <div className="view"><SkeletonBlocks rows={3} /></div>;
+  if (list.isLoading) return <div className="view"><DotsLoader label={t("staff.loading")} /></div>;
   if (list.error && !list.data) return <div className="view"><ErrorBox error={list.error} onRetry={() => void list.refetch()} /></div>;
   const d = list.data!;
+  const waiting = d.chats.filter((c) => c.status === "waiting");
+  const active = d.chats.filter((c) => c.status === "active");
   const row = (c: StaffChat) => (
-    <button key={c.id} type="button" className="panel" aria-pressed={pick === c.id} onClick={() => setPick(c.id)} style={{ padding: 10, textAlign: "start", display: "grid", gap: 2, borderColor: pick === c.id ? "var(--ink)" : undefined }}>
-      <b dir="auto">{c.visitor}</b>
-      <span className="hint" dir="auto">{c.last_message || "-"}</span>
-      <span className="hint">{c.status === "waiting" ? ST.waiting : c.staff_name || ST.active} · {dateTime(c.last_activity)}</span>
+    <button key={c.id} type="button" className={`${k.row} ${c.status === "waiting" ? k.waiting : c.status === "active" ? k.active : ""}`} aria-pressed={pick === c.id} onClick={() => setPick(c.id)}>
+      <span className={k.av} style={{ ["--t" as string]: tileColour(c.visitor || "?") }} aria-hidden="true">{initials(c.visitor || "?")}</span>
+      <span className={k.who}>
+        <b dir="auto">{c.visitor}</b>
+        <span dir="auto">{c.last_message || "-"}</span>
+        <small>{c.status === "waiting" ? ST.waiting : c.staff_name || ST.active} · {dateTime(c.last_activity)}</small>
+      </span>
     </button>
   );
 
   return (
-    <div className="view">
-      <h1>{ST.chatTitle}</h1>
+    <Page title={ST.chatTitle}>
       <SupportTabs />
       {problem && <div className="notice bad" role="alert"><div className="grow">{problem}</div></div>}
       {canWrite && (
-        <div className="panel row" style={{ padding: 12, flexWrap: "wrap" }}>
-          <b>{ST.presence}</b>
-          {(["online", "away", "offline"] as const).map((k) => (
-            <button key={k} type="button" aria-pressed={presence?.status === k} className={`btn sm ${presence?.status === k ? "" : "ghost"}`} onClick={() => void setStatus(k)}>{ST[k]}</button>
-          ))}
-          <label className="row" style={{ gap: 6 }}>
+        <div className={`panel ${k.presence}`}>
+          <b className="lab">{ST.presence}</b>
+          <div className={k.seg} role="group" aria-label={ST.presence}>
+            {(["online", "away", "offline"] as const).map((key) => (
+              <button key={key} type="button" className={k[key]} aria-pressed={presence?.status === key} onClick={() => void setStatus(key)}><i aria-hidden="true" />{ST[key]}</button>
+            ))}
+          </div>
+          <label className={k.cap}>
             <span>{ST.capacity}</span>
-            <input type="number" min={1} max={10} value={presence?.capacity ?? 3} style={{ width: 64 }} onChange={(e) => void staffSupportApi.setPresence(presence?.status ?? "offline", Number(e.target.value)).then(() => qc.invalidateQueries({ queryKey: ["staff-chats"] })).catch((x) => setProblem(apiErrorText(x, t)))} />
+            <input type="number" min={1} max={10} value={presence?.capacity ?? 3} onChange={(e) => void staffSupportApi.setPresence(presence?.status ?? "offline", Number(e.target.value)).then(() => qc.invalidateQueries({ queryKey: ["staff-chats"] })).catch((x) => setProblem(apiErrorText(x, t)))} />
           </label>
-          <label className="chkrow"><input type="checkbox" checked={pref.sound} onChange={(e) => { savePref({ ...pref, sound: e.target.checked }); if (e.target.checked) beep(); }} /><span>{ST.sound}</span></label>
-          <label className="chkrow"><input type="checkbox" checked={pref.notify && permission === "granted"} onChange={(e) => void wantNotify(e.target.checked)} /><span>{ST.notify}</span></label>
+          <label className={k.check}><input type="checkbox" checked={pref.sound} onChange={(e) => { savePref({ ...pref, sound: e.target.checked }); if (e.target.checked) beep(); }} /><span>{ST.sound}</span></label>
+          <label className={k.check}><input type="checkbox" checked={pref.notify && permission === "granted"} onChange={(e) => void wantNotify(e.target.checked)} /><span>{ST.notify}</span></label>
           {permission === "denied" && <span className="hint">{ST.notifyBlocked}</span>}
           {presence?.status === "away" && <span className="hint">{ST.awayAuto}</span>}
+          <span className={k.stat}><span>{ST.waiting} <b>{waiting.length}</b></span><span>{ST.active} <b>{active.length}</b></span></span>
         </div>
       )}
-      <div style={{ display: "grid", gap: 16, gridTemplateColumns: "minmax(220px, 300px) minmax(0, 1fr)", alignItems: "start" }} className="cstk">
-        <div className="pane">
-          <h2>{ST.waiting} ({d.chats.filter((c) => c.status === "waiting").length})</h2>
-          {d.chats.filter((c) => c.status === "waiting").map(row)}
-          <h2>{ST.active} ({d.chats.filter((c) => c.status === "active").length})</h2>
-          {d.chats.filter((c) => c.status === "active").map(row)}
-          {d.chats.length === 0 && <span className="hint">{ST.noChats}</span>}
-          <h2>{ST.recent}</h2>
+      <div className={k.panes}>
+        <div className={`panel ${k.list}`}>
+          <h2 className={k.group}>{ST.waiting}<span className={k.n}>{waiting.length}</span></h2>
+          {waiting.map(row)}
+          <h2 className={k.group}>{ST.active}<span className={k.n}>{active.length}</span></h2>
+          {active.map(row)}
+          {d.chats.length === 0 && <div className={k.empty}><BrandDots size="m" /><p>{ST.noChats}</p></div>}
+          <h2 className={k.group}>{ST.recent}</h2>
           {d.recent.map(row)}
         </div>
-        {pick ? <Conversation key={pick} id={pick} canWrite={canWrite} meId={me.data?.id} agents={(agents.data ?? []).map((a) => ({ id: a.id, name: a.name }))} /> : <div className="panel" style={{ padding: 20 }}><span className="hint">{ST.pickChat}</span></div>}
+        {pick ? <Conversation key={pick} id={pick} canWrite={canWrite} meId={me.data?.id} agents={(agents.data ?? []).map((a) => ({ id: a.id, name: a.name }))} /> : <div className={`panel ${k.pickhint}`}><BrandDots size="m" /><span>{ST.pickChat}</span></div>}
       </div>
-      <style>{`@media(max-width:900px){.cstk{grid-template-columns:1fr !important}}`}</style>
-    </div>
+    </Page>
   );
 }
 
@@ -205,43 +214,48 @@ function Conversation({ id, canWrite, meId, agents }: { id: string; canWrite: bo
     }
   }, [qc, t]);
 
-  if (!info) return <SkeletonBlocks rows={2} />;
+  if (!info) return <div className={`panel ${k.pickhint}`}><DotsLoader label={t("staff.loading")} /></div>;
   const live = info.status === "waiting" || info.status === "active";
+  const handoff = findHandoff(messages.filter((m) => m.author === "customer").slice(0, 1).map((m) => m.body));
+  const canSend = canWrite && info.status === "active";
   return (
-    <div className="panel" style={{ display: "grid", gridTemplateRows: "auto 1fr auto", minHeight: 420 }}>
-      <div className="row" style={{ padding: 12, flexWrap: "wrap", borderBottom: "1px solid var(--line)" }}>
-        <div className="grow">
-          <b dir="auto">{info.visitor}</b> <span className="hint" dir="ltr">{info.visitor_email}</span>
-          <div className="hint">{info.signed_in ? ST.signedIn : ST.signedOut}{info.ticket ? " · " : ""}{info.ticket && info.ticket_id ? <Link href={`/staff/support/${info.ticket_id}`}>{ST.ticketLinked(info.ticket)}</Link> : null}{info.context.page_url ? ` · ${info.context.page_url}` : ""}</div>
+    <div className={`panel ${k.conv}`}>
+      <div className={k.convhead}>
+        <span className={k.av} style={{ ["--t" as string]: tileColour(info.visitor || "?"), ["--c" as string]: info.status === "waiting" ? "#FF6B35" : info.status === "active" ? "#10B981" : "var(--faint)" }} aria-hidden="true">{initials(info.visitor || "?")}</span>
+        <div className={k.t}>
+          <span><b dir="auto">{info.visitor}</b> <span className="hint" dir="ltr">{info.visitor_email}</span> {handoff && <HandoffChip />}</span>
+          <div>{info.signed_in ? ST.signedIn : ST.signedOut}{info.ticket ? " · " : ""}{info.ticket && info.ticket_id ? <Link href={`/staff/support/${info.ticket_id}`}>{ST.ticketLinked(info.ticket)}</Link> : null}{info.context.page_url ? ` · ${info.context.page_url}` : ""}</div>
         </div>
-        {canWrite && info.status === "waiting" && <button type="button" className="btn sm" onClick={() => void act(() => staffSupportApi.chatAction(id, "accept"))}>{ST.accept}</button>}
-        {canWrite && live && info.status === "active" && (
-          <select aria-label={ST.transfer} value="" onChange={(e) => { if (e.target.value) void act(() => staffSupportApi.chatTransfer(id, e.target.value)); }}>
-            <option value="">{ST.transfer}</option>{agents.filter((a) => a.id !== meId).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-          </select>
-        )}
-        {canWrite && live && <button type="button" className="btn ghost sm" onClick={() => void act(() => staffSupportApi.chatAction(id, "convert"))}>{ST.convert}</button>}
-        {canWrite && live && <button type="button" className="btn danger sm" onClick={() => void act(() => staffSupportApi.chatAction(id, "end"))}>{ST.endChat}</button>}
+        <div className={k.acts}>
+          {canWrite && info.status === "waiting" && <button type="button" className="btn sm" onClick={() => void act(() => staffSupportApi.chatAction(id, "accept"))}>{ST.accept}</button>}
+          {canWrite && live && info.status === "active" && (
+            <select aria-label={ST.transfer} value="" onChange={(e) => { if (e.target.value) void act(() => staffSupportApi.chatTransfer(id, e.target.value)); }}>
+              <option value="">{ST.transfer}</option>{agents.filter((a) => a.id !== meId).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+            </select>
+          )}
+          {canWrite && live && <button type="button" className="btn ghost sm" onClick={() => void act(() => staffSupportApi.chatAction(id, "convert"))}>{ST.convert}</button>}
+          {canWrite && live && <button type="button" className="btn danger sm" onClick={() => void act(() => staffSupportApi.chatAction(id, "end"))}>{ST.endChat}</button>}
+        </div>
       </div>
-      <div ref={log} className={s.chatbody} role="log" aria-live="polite" style={{ maxHeight: 420 }}>
+      <div ref={log} className={k.log} role="log" aria-live="polite">
+        {handoff && <HandoffBlock handoff={handoff} />}
         {messages.map((m) => m.author === "system" ? (
-          <div key={m.id} className={s.sys}>{ST.sys[m.body as keyof typeof ST.sys] ?? m.body}</div>
+          <div key={m.id} className={k.sys}>{ST.sys[m.body as keyof typeof ST.sys] ?? m.body}</div>
         ) : (
-          <div key={m.id} className={`${s.bubble} ${m.author === "staff" ? s.me : s.them}`}><small>{m.author_name || ST.author[m.author]} · {dateTime(m.created_at)}</small><MessageText text={m.body} /></div>
+          <div key={m.id} className={`${k.bub} ${m.author === "staff" ? k.me : ""}`}><small>{m.author_name || ST.author[m.author]} · {dateTime(m.created_at)}</small><MessageText text={m.body} /></div>
         ))}
-        {!live && <div className={s.sys}>{ST.chatEnded}</div>}
+        {!live && <div className={k.sys}>{ST.chatEnded}</div>}
       </div>
-      {canWrite && info.status === "active" && (
-        <form className={s.chatform} onSubmit={(e) => { e.preventDefault(); if (!draft.trim()) return; const text = draft.trim(); setDraft(""); void act(() => staffSupportApi.chatSend(id, text)); }}>
-          <div className={s.typing} aria-live="polite">{typing ? ST.typingNow : ""}</div>
-          {problem && <span className="err" role="alert">{problem}</span>}
+      {canSend ? (
+        <form className={k.composer} onSubmit={(e) => { e.preventDefault(); if (!draft.trim()) return; const text = draft.trim(); setDraft(""); void act(() => staffSupportApi.chatSend(id, text)); }}>
+          <div className={k.typing} aria-live="polite">{typing && <><i /><i /><i />{ST.typingNow}</>}</div>
+          {problem && <span className={k.err} role="alert">{problem}</span>}
           <textarea rows={2} value={draft} aria-label={ST.send} maxLength={2000} dir="auto"
             onChange={(e) => { setDraft(e.target.value); const now = Date.now(); if (shouldSendTyping(lastTyping.current, now)) { lastTyping.current = now; void staffSupportApi.chatAction(id, "typing").catch(() => undefined); } }}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} />
-          <div><button className="btn sm" disabled={!draft.trim()}>{ST.send}</button></div>
+          <div className={k.bar}><button className="btn sm" disabled={!draft.trim()}>{ST.send}</button></div>
         </form>
-      )}
-      {problem && !(canWrite && info.status === "active") && <div className="notice bad" role="alert"><div className="grow">{problem}</div></div>}
+      ) : problem ? <div className="notice bad" role="alert"><div className="grow">{problem}</div></div> : <span />}
     </div>
   );
 }

@@ -1,0 +1,126 @@
+/* Contacts, Orders and Bookings in the redesigned look: stat strip, kanban board, order pipeline and steppers, agenda and month calendar.
+   Tokens only (light and dark); motion is transform/opacity and stops for people who prefer reduced motion. */
+
+/* ---- stat strip */
+.strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.stat { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; text-align: start; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); transition: transform .25s, box-shadow .25s, border-color .25s; }
+button.stat { cursor: pointer; }
+button.stat:hover { transform: translateY(-3px); box-shadow: var(--float); }
+.stat[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink) inset; }
+.stat small { display: flex; align-items: center; gap: 8px; color: var(--mute); font-weight: 500; font-size: 13px; }
+.stat small i { width: 8px; height: 8px; border-radius: 50%; background: var(--tone, var(--accent)); flex: none; }
+.stat b { font-size: clamp(26px, 3vw, 34px); font-weight: 800; letter-spacing: -.05em; font-variant-numeric: tabular-nums; line-height: 1.05; }
+.share { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-block-start: 2px; }
+.share i { display: block; height: 100%; width: var(--w, 0%); border-radius: 999px; background: var(--tone, var(--accent)); transform-origin: left; animation: grow .9s cubic-bezier(.2, .8, .2, 1) both; }
+[dir="rtl"] .share i { transform-origin: right; }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.tOrange { --tone: var(--dot-orange); } .tBlue { --tone: var(--dot-blue); } .tGreen { --tone: var(--dot-green); } .tRed { --tone: var(--danger); } .tInk { --tone: var(--ink); }
+
+/* ---- toolbar row: view switch next to the page filters */
+.viewRow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+
+/* ---- status pill used in rows and cards */
+.status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: color-mix(in srgb, var(--tone, var(--faint)) 14%, transparent); color: var(--tone, var(--mute)); white-space: nowrap; }
+.status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 12px; font-weight: 800; color: var(--tone, var(--ink)); background: color-mix(in srgb, var(--tone, var(--faint)) 16%, var(--surface)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tone, var(--faint)) 30%, transparent) inset; }
+
+/* ---- kanban board */
+.board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: 12px; overflow-x: auto; padding-block-end: 8px; scroll-snap-type: x proximity; }
+.col { scroll-snap-align: start; display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 10px; border-radius: var(--r); background: var(--surface-2); border: 1px solid transparent; transition: border-color .2s, background .2s; }
+.col.over { border-color: var(--tone, var(--blue)); background: color-mix(in srgb, var(--tone, var(--blue)) 8%, var(--surface-2)); }
+.colHead { display: flex; align-items: center; gap: 8px; font-weight: 700; padding: 2px 4px; }
+.colHead i { width: 9px; height: 9px; border-radius: 50%; background: var(--tone, var(--accent)); }
+.colHead span { margin-inline-start: auto; font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 999px; background: var(--surface); color: var(--mute); }
+.cards { display: flex; flex-direction: column; gap: 8px; min-height: 60px; }
+.kcard { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--line); cursor: grab; transition: transform .2s, box-shadow .2s; animation: rise .45s cubic-bezier(.2, .8, .2, 1) both; }
+.kcard:hover { transform: translateY(-2px); box-shadow: var(--float); }
+.kcard[draggable="true"]:active { cursor: grabbing; }
+.kcard.drag { opacity: .45; transform: rotate(-2deg) scale(.98); }
+.kTop { display: flex; gap: 10px; align-items: center; min-width: 0; }
+.kName { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--ink); text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+.kName:hover { color: var(--blue); }
+.kMeta { color: var(--faint); font-size: 12px; overflow-wrap: anywhere; }
+.kFoot { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.kFoot select { padding: 5px 8px; font-size: 12px; width: auto; max-width: 100%; }
+.drop { display: grid; place-items: center; min-height: 56px; border: 1.5px dashed var(--line); border-radius: var(--r-sm); color: var(--faint); font-size: 12px; text-align: center; padding: 8px; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---- list rows in the new look */
+.rowCard { display: grid; grid-template-columns: var(--cols, 1fr); gap: 12px; align-items: center; padding: 12px 12px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface); transition: transform .2s, box-shadow .2s, border-color .2s; animation: rise .4s both; }
+.rowCard:hover { box-shadow: var(--float); transform: translateY(-1px); }
+.rowStack { display: flex; flex-direction: column; gap: 8px; }
+.rowHead { padding-inline: 12px; }
+
+/* ---- orders: pipeline */
+.pipe { position: relative; padding: 18px 18px 14px; }
+.track { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 6px; }
+.line { position: absolute; inset-inline: 7%; top: 21px; height: 4px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.line i { position: absolute; inset: 0; background: linear-gradient(90deg, var(--dot-orange), var(--dot-blue), var(--dot-green)); transform-origin: left; animation: grow 1.3s cubic-bezier(.2, .8, .2, 1) both; }
+[dir="rtl"] .line i { transform-origin: right; }
+.line b { position: absolute; top: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 2px var(--dot-blue), 0 0 12px var(--dot-blue); animation: run 4.5s ease-in-out infinite; }
+@keyframes run { 0% { inset-inline-start: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { inset-inline-start: calc(100% - 10px); opacity: 0; } }
+.node { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; background: none; border: 0; font: inherit; color: var(--mute); cursor: pointer; padding: 0; }
+.bubble { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 15px; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 2px var(--tone, var(--line)); transition: transform .25s, box-shadow .25s, background .25s; animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: var(--d, 0s); font-variant-numeric: tabular-nums; }
+.node:hover .bubble { transform: scale(1.1); }
+.node[aria-pressed="true"] .bubble { background: var(--tone, var(--ink)); color: #fff; box-shadow: 0 0 0 4px color-mix(in srgb, var(--tone, var(--ink)) 25%, transparent); }
+.node[aria-pressed="true"] { color: var(--ink); }
+.node b { font-size: 12px; font-weight: 700; }
+@keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* order steppers */
+.dots { display: inline-flex; align-items: center; gap: 4px; }
+.dots i { width: 22px; height: 5px; border-radius: 999px; background: var(--surface-2); }
+.dots i.done { background: var(--dot-green); }
+.dots i.now { background: var(--dot-blue); animation: breathe 1.6s ease-in-out infinite; }
+.dots i.off { background: color-mix(in srgb, var(--danger) 35%, var(--surface-2)); }
+@keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+.vsteps { display: flex; flex-direction: column; }
+.vstep { position: relative; display: flex; gap: 12px; align-items: flex-start; padding-block-end: 16px; }
+.vstep::before { content: ""; position: absolute; inset-inline-start: 9px; top: 22px; bottom: 0; width: 2px; background: var(--line); }
+.vstep:last-child { padding-block-end: 0; }
+.vstep:last-child::before { display: none; }
+.vstep i { width: 20px; height: 20px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--surface-2); box-shadow: 0 0 0 2px var(--line) inset; }
+.vstep.done i { background: var(--dot-green); box-shadow: none; }
+.vstep.done::before { background: var(--dot-green); }
+.vstep.now i { background: var(--dot-blue); box-shadow: 0 0 0 4px color-mix(in srgb, var(--dot-blue) 25%, transparent); animation: breathe 1.6s ease-in-out infinite; }
+.vstep.off i { background: color-mix(in srgb, var(--danger) 40%, var(--surface-2)); box-shadow: none; }
+.vstep span { font-weight: 600; font-size: 14px; }
+.vstep.todo span { color: var(--faint); font-weight: 500; }
+
+/* ---- bookings: agenda and month */
+.agenda { display: flex; flex-direction: column; gap: 18px; }
+.day { display: flex; flex-direction: column; gap: 8px; }
+.dayHead { display: flex; align-items: baseline; gap: 10px; }
+.dayHead b { font-size: 15px; letter-spacing: -.02em; }
+.dayHead span { color: var(--faint); font-size: 12px; }
+.dayHead em { font-style: normal; margin-inline-start: auto; font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 999px; background: var(--surface-2); color: var(--mute); }
+.today { color: var(--accent-ink); background: var(--accent-bg); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.slot { display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 150px); gap: 12px; align-items: center; padding: 12px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface); border-inline-start: 4px solid var(--tone, var(--line)); transition: transform .2s, box-shadow .2s; animation: rise .4s both; }
+.slot:hover { transform: translateX(3px); box-shadow: var(--float); }
+[dir="rtl"] .slot:hover { transform: translateX(-3px); }
+.time { font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; direction: ltr; text-align: start; }
+.slot select { padding: 7px 9px; width: 100%; }
+.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.mh { text-align: center; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); font-weight: 700; padding-block: 6px; }
+.md { position: relative; min-height: 54px; padding: 6px; border-radius: 10px; background: var(--surface-2); display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; border: 1px solid transparent; font: inherit; color: var(--ink); text-align: start; }
+button.md { cursor: pointer; transition: transform .2s, border-color .2s; }
+button.md:hover { transform: translateY(-2px); border-color: var(--line); }
+.md.blank { background: transparent; }
+.md.now { box-shadow: 0 0 0 2px var(--accent) inset; }
+.md.sel { background: var(--ink); color: var(--surface); }
+.md span { font-size: 12px; font-weight: 700; }
+.md div { display: flex; gap: 3px; flex-wrap: wrap; }
+.md div i { width: 7px; height: 7px; border-radius: 50%; background: var(--tone, var(--dot-orange)); }
+.md div i:nth-child(3n + 2) { --tone: var(--dot-blue); } .md div i:nth-child(3n) { --tone: var(--dot-green); }
+.monthHead { display: flex; align-items: center; gap: 8px; margin-block-end: 8px; }
+.monthHead b { font-size: 16px; letter-spacing: -.02em; margin-inline-end: auto; }
+
+@media (max-width: 640px) {
+  .slot { grid-template-columns: 56px minmax(0, 1fr); }
+  .slot > :last-child { grid-column: 1 / -1; }
+  .md { min-height: 44px; padding: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .share i, .line i, .line b, .bubble, .kcard, .rowCard, .slot, .dots i.now, .vstep.now i { animation: none !important; }
+  .stat, .kcard, .slot, .node .bubble { transition: none; }
+}

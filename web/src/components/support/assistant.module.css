@@ -1,0 +1,74 @@
+/* The assistant inside the chat panel. Logical properties only (works right to left); colours come from the app tokens, so light and dark both work. */
+.head { gap: 10px; }
+.titles { flex: 1; min-inline-size: 0; display: grid; }
+.titles b { font-size: 15px; }
+.titles small { font-size: 12px; }
+.close { min-inline-size: 44px; min-block-size: 44px; display: inline-grid; place-items: center; }
+.human { display: inline-flex; align-items: center; gap: 6px; min-block-size: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--on-ink) 35%, transparent); background: transparent; color: inherit; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.human:hover { background: color-mix(in srgb, var(--on-ink) 14%, transparent); }
+.human:focus-visible, .close:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.log { overflow-y: auto; padding: 12px; display: grid; gap: 10px; align-content: start; min-block-size: 160px; overscroll-behavior: contain; }
+.bubble { max-inline-size: 92%; padding: 10px 14px; border-radius: 16px; display: grid; gap: 8px; overflow-wrap: anywhere; line-height: 1.5; font-size: 14px; }
+.bubble p { margin: 0; white-space: pre-line; }
+.bot { justify-self: start; background: var(--surface-2); border: 1px solid var(--line); border-end-start-radius: 4px; }
+.me { justify-self: end; background: var(--accent-bg); border: 1px solid transparent; border-end-end-radius: 4px; }
+.hello { font-size: 15px; }
+.title { font-size: 15px; }
+.steps { margin: 0; padding-inline-start: 22px; display: grid; gap: 4px; }
+.steps li::marker { color: var(--accent-ink, var(--accent)); font-weight: 800; }
+
+.links, .actions, .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips { padding-block: 2px; }
+.linkbtn { display: inline-flex; align-items: center; gap: 6px; min-block-size: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; text-decoration: none; }
+.linkbtn:hover { border-color: var(--accent); }
+.chip, .action { min-block-size: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-align: start; transition: background .15s, border-color .15s, transform .15s; }
+.chip:hover:not(:disabled), .action:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-bg); }
+.chip:disabled, .action:disabled { opacity: .55; cursor: default; }
+.action { border-color: color-mix(in srgb, var(--blue) 55%, var(--line)); }
+.linkbtn:focus-visible, .chip:focus-visible, .action:focus-visible, .yes:focus-visible, .no:focus-visible, .thumb:focus-visible, .send:focus-visible, .humanbig:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.locked { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px; border-radius: 12px; background: var(--warn-bg); border: 1px solid rgba(245, 158, 11, .4); font-size: 13px; }
+.locked > span { flex: 1 1 180px; }
+
+.confirm { display: grid; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--blue); background: color-mix(in srgb, var(--blue) 8%, var(--surface)); font-size: 13px; }
+.confirmrow { display: flex; gap: 8px; flex-wrap: wrap; }
+.yes, .no { min-block-size: 44px; padding: 0 16px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.yes { border: 0; background: var(--accent); color: #101114; }
+.no { border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.yes:disabled { opacity: .6; cursor: default; }
+
+.vote { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mute); }
+.thumb { inline-size: 44px; block-size: 44px; margin-block: -8px; display: inline-grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--mute); cursor: pointer; }
+.thumb:hover { background: var(--accent-bg); color: var(--ink); }
+.thanks { color: var(--mute); }
+
+.sys { justify-self: center; max-inline-size: 92%; padding: 4px 12px; border-radius: 999px; font-size: 12px; text-align: center; color: var(--mute); border: 1px dashed var(--line); overflow-wrap: anywhere; }
+.sys.ok { color: var(--ink); border-color: var(--dot-green); }
+.sys.bad { color: var(--ink); border-color: var(--dot-orange); background: var(--accent-bg); }
+
+.typing { display: flex; flex-direction: row; align-items: center; gap: 6px; inline-size: fit-content; padding-block: 14px; }
+.typing i { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--dot-orange); animation: hop 1s ease-in-out infinite; }
+.typing i:nth-child(2) { background: var(--dot-blue); animation-delay: .15s; }
+.typing i:nth-child(3) { background: var(--dot-green); animation-delay: .3s; }
+@keyframes hop { 0%, 60%, 100% { transform: translateY(0); opacity: .6; } 30% { transform: translateY(-5px); opacity: 1; } }
+
+.humancard { display: grid; gap: 8px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--accent); background: var(--accent-bg); font-size: 14px; }
+.humancard p { margin: 0; }
+.humanbig { justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--accent); color: #101114; font: inherit; font-weight: 800; cursor: pointer; }
+
+.form { gap: 6px; }
+.compose { display: flex; gap: 8px; align-items: flex-end; }
+.compose textarea { flex: 1; min-inline-size: 0; min-block-size: 44px; max-block-size: 120px; resize: none; }
+.send { inline-size: 44px; block-size: 44px; flex: none; display: inline-grid; place-items: center; border: 0; border-radius: 50%; background: var(--accent); color: #101114; cursor: pointer; }
+.send:disabled { opacity: .45; cursor: default; }
+.foot { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--mute); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bubble, .sys { animation: pop .18s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translateY(4px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .typing i { animation: none; opacity: 1; }
+  .chip, .action { transition: none; }
+}

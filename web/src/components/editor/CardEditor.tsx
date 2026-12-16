@@ -6,15 +6,17 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { designsApi } from "@/lib/designs/api";
 import { Icon } from "@/components/Icon";
 import { SaveSheet } from "@/components/card/SaveSheet";
+import { usePackData } from "./design/CompanyDesigns";
+import { packPreviewFor } from "@/lib/packs/preview";
+import { useCompanyPacks } from "@/lib/hooks";
 import { PreviewDock } from "@/components/app/PreviewDock";
-import { WalletButton } from "@/components/app/WalletButton";
 import { clearDraft } from "@/lib/preview-bridge";
 import { Empty, ErrorBox, SkeletonBlocks, UpgradeNotice, useToast } from "@/components/app/ui";
 import { CardSwitcher } from "./CardSwitcher";
 import { GuidedFlow } from "./GuidedFlow";
 import { ExtrasPreview } from "./ExtrasPreview";
 import { resolveColours } from "@/lib/library";
-import { TourButton } from "@/components/guide/TourButton";
+import { EditorHeader } from "@/components/cards/EditorHeader";
 import { announce } from "@/lib/guide/api";
 import type { Draft, EditorApi } from "./types";
 import { ApiError, api } from "@/lib/api";
@@ -30,6 +32,7 @@ import { useResolvedIcons } from "@/lib/icons-client";
 import { apiErrorText, apiFieldText } from "@/lib/i18n/api-error";
 import { useI18n } from "@/lib/i18n/client";
 import { cardLocale, type TFunction } from "@/lib/i18n";
+import { lockedByTemplate } from "@/lib/templates/logic";
 import type { Card } from "@/lib/types";
 
 /** A plain sentence for a rejected save: unsafe links, too many buttons, or the API's own message. */
@@ -136,7 +139,8 @@ function Loaded({ card }: { card: Card }) {
   );
 
   const brand = ws.data?.brand;
-  const locked = !!(ws.data && ws.data.kind === "company" && brand?.lock_design);
+  // A locked design template (the card carries `design_lock`) fixes the look like the older company lock does.
+  const locked = !!(ws.data && ws.data.kind === "company" && brand?.lock_design) || lockedByTemplate(card);
 
   const update = useCallback(
     (patch: Partial<Draft>) => {
@@ -217,6 +221,19 @@ function Loaded({ card }: { card: Card }) {
     setIssue(null);
   }, [card.items]);
 
+  // A change made by the API outside the draft (the sample content of a design): show what the card now holds and drop the saves still waiting for it.
+  const applyCard = useCallback(
+    (c: Card) => {
+      for (const f of ["name", "title", "company", "address", "bio", "items"]) delete pending.current[f];
+      window.clearTimeout(timer.current);
+      qc.setQueryData(keys.card(card.id), c);
+      setDraft((d) => ({ ...d, name: c.name, title: c.title, company: c.company, address: c.address, items: c.items.map((i) => ({ ...i })) }));
+      setPhoto(c.photo_url);
+      setCover(c.cover_url ?? null);
+      setStatus(Object.keys(pending.current).length ? "saving" : "saved");
+    },
+    [card.id, qc],
+  );
   const icons = useResolvedIcons(draft.items);
   const companyBrand = useMemo(() => (brand && ws.data?.kind === "company" ? toCompanyBrand(brand) : null), [brand, ws.data?.kind]);
   const design = normalizeDesign(locked && brand ? brand.design : draft.design);
@@ -232,6 +249,7 @@ function Loaded({ card }: { card: Card }) {
     setCover: (url) => setCover(url),
     canCover: true,
     brand: companyBrand,
+    applyCard,
     replay: () => setReplay((n) => n + 1),
     access,
     pending: card.pending_changes ?? [],
@@ -258,6 +276,11 @@ function Loaded({ card }: { card: Card }) {
     }),
     [draft, photo, cover, design, icons, companyBrand, card.public_url, cardLang, customFace],
   );
+
+  // A company design the draft names is drawn through its frame, with the current (unsaved) data.
+  const packList = useCompanyPacks(card.workspace_id, !!design.pack);
+  const look = packPreviewFor(design.pack, packList.data?.packs, card.pack);
+  const packData = usePackData(ed, cardLang, look);
 
   const contact = useMemo(
     () => previewFromCard({ name: draft.name, title: draft.title, company: draft.company, address: draft.address, items: draft.items, vc: draft.vc, cardUrl: card.public_url }),
@@ -286,27 +309,7 @@ function Loaded({ card }: { card: Card }) {
   return (
     <div className="split">
       <div className="formcol">
-        <div className="top">
-          <div>
-            <h1 dir="auto">{draft.name || t("editor.untitled")}</h1>
-            <p className="sub">
-              <Link href="/app/cards" style={{ fontWeight: 700 }}>{t("editor.allCards")}</Link> &middot; <span className="ltr">{shortAddress(card)}</span>
-            </p>
-          </div>
-          <div className="row">
-            <span className={`pill ${live ? "ok" : cardStatus === "suspended" ? "bad" : ""}`}>{live ? t("editor.statusPublished") : cardStatus === "suspended" ? t("editor.statusSuspended") : t("editor.statusDraft")}</span>
-            <span className={`pill ${status === "error" ? "bad" : status === "saving" ? "warn" : "ok"} saved`} role="status" aria-live="polite">
-              <Icon name={status === "saving" ? "clock" : status === "error" ? "alert" : "check"} size="s" />
-              {status === "saving" ? t("editor.saving") : status === "error" ? t("editor.notSaved") : t("editor.allSaved")}
-            </span>
-            <TourButton />
-            <Link className="btn ghost" href={`/app/share?card=${card.id}`} data-guide="editor-qr"><Icon name="qr" size="s" />{t("editor.qrShare")}</Link>
-            <WalletButton cardId={card.id} published={live} />
-            <button type="button" className={live ? "btn ghost" : "btn"} data-guide="editor-publish" disabled={busy || cardStatus === "suspended"} onClick={() => void togglePublish()}>
-              <Icon name="check" size="s" />{live ? t("editor.unpublish") : t("editor.publish")}
-            </button>
-          </div>
-        </div>
+        <EditorHeader card={card} name={draft.name} cardStatus={cardStatus} save={status} live={live} busy={busy} onPublish={() => void togglePublish()} />
 
         {ws.data?.kind === "personal" && <CardSwitcher card={card} onLabel={(label) => schedule({ label })} />}
 
@@ -349,6 +352,7 @@ function Loaded({ card }: { card: Card }) {
         data={view}
         shareKey={card.id}
         playKey={replay}
+        pack={look ? { look, data: packData, title: draft.name } : null}
         onReplay={() => setReplay((n) => n + 1)}
         onSave={() => setSheet(true)}
         overlay={sheet ? <SaveSheet position="absolute" contact={contact} photoUrl={photo} onAdd={() => undefined} onClose={() => setSheet(false)} /> : null}

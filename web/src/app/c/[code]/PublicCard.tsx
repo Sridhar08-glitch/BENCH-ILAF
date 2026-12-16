@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import styles from "./PublicCard.module.css";
 import { CardBehaviour, type TabGroup } from "@/components/card/CardBehaviour";
 import { SaveSheet } from "@/components/card/SaveSheet";
@@ -12,9 +12,26 @@ import type { EventSource, PublicFeatures } from "@/lib/types";
 import { CommerceLayer } from "./CommerceLayer";
 import { ExchangeDialog, MeetingDialog } from "./ExchangeDialogs";
 import { VerifiedBadge } from "@/components/card/VerifiedBadge";
+import { PackFrame, type PackFrameState } from "@/components/packs/PackFrame";
+import { buildBench, type BenchSource } from "@/lib/packs/bridge";
+import type { CardPackInfo } from "@/lib/types";
+import type { Locale } from "@/lib/i18n/config";
+
+/** A company design to draw in place of the normal card (the page decided it is safe to). */
+export interface PackDraw {
+  info: CardPackInfo;
+  source: BenchSource;
+  locale: Locale;
+  /** The default words of each button kind used, in the card's language. */
+  kindLabels: Record<string, string>;
+  saveLabel: string;
+  frameTitle: string;
+}
 
 interface Props {
   code: string;
+  /** Set when the card shows a company design: the design fills the card area, and what is around the card stays. */
+  pack?: PackDraw;
   source: EventSource | null;
   /** The few card fields the buttons around the card need (share, Save contact). */
   contact: { name: string; title: string; company: string; publicUrl: string; vcardUrl: string; photoUrl: string | null };
@@ -34,7 +51,7 @@ interface Props {
   after?: ReactNode;
 }
 
-export function PublicCard({ code, source, contact, pageVars, kinds, tabs, features, verifiedDomain, play, children, sections, after }: Props) {
+export function PublicCard({ code, pack, source, contact, pageVars, kinds, tabs, features, verifiedDomain, play, children, sections, after }: Props) {
   const { t } = useI18n();
   const [sheet, setSheet] = useState<ContactPreview | null>(null);
   const [leadOpen, setLeadOpen] = useState(false);
@@ -43,6 +60,17 @@ export function PublicCard({ code, source, contact, pageVars, kinds, tabs, featu
   const exchangeOn = !features || features.exchange.enabled;
   const [toast, setToast] = useState("");
   const viewed = useRef(false);
+  // A company design runs in a frame. If it cannot be shown, the normal card (the children) is drawn instead.
+  const [packState, setPackState] = useState<PackFrameState>("loading");
+  const [origin, setOrigin] = useState("");
+  useEffect(() => setOrigin(window.location.origin), []);
+  const bench = useMemo(
+    () => pack ? buildBench(pack.source, pack.locale, {
+      origin, vcardUrl: contact.vcardUrl, saveLabel: pack.saveLabel, labelOf: (k) => pack.kindLabels[k] ?? k, logoUrl: pack.info.logo_url, colors: pack.info.colors,
+    }) : null,
+    [pack, origin, contact.vcardUrl],
+  );
+  const framed = !!pack && !!bench && packState !== "failed";
 
   // One view is reported per page load, before anything else, without waiting for the answer.
   useEffect(() => {
@@ -98,9 +126,18 @@ export function PublicCard({ code, source, contact, pageVars, kinds, tabs, featu
   return (
     <div className={styles.wrap} style={{ ...pageVars, "--tools-h": "64px" } as React.CSSProperties}>
       <div className={styles.col}>
-        <CardBehaviour kinds={kinds} tabs={tabs} play={play} onSave={openSave} onMeeting={() => setMeetOpen(true)} onItemClick={(kind) => sendEvent(code, "link_click", source, kind)}>
-          {children}
-        </CardBehaviour>
+        {framed && pack && bench ? (
+          <div className={styles.packFrame}>
+            <PackFrame
+              url={pack.info.url} data={bench.data} actions={bench.actions} title={pack.frameTitle} colors={pack.info.colors} logoUrl={pack.info.logo_url} name={pack.info.name}
+              onState={setPackState} onLinkClick={(kind) => sendEvent(code, "link_click", source, kind)} onSave={openSave} onMeeting={() => setMeetOpen(true)}
+            />
+          </div>
+        ) : (
+          <CardBehaviour kinds={kinds} tabs={tabs} play={play} onSave={openSave} onMeeting={() => setMeetOpen(true)} onItemClick={(kind) => sendEvent(code, "link_click", source, kind)}>
+            {children}
+          </CardBehaviour>
+        )}
         {after ? <>{sections}{toolsEl}{after}</> : <>{toolsEl}{sections}</>}
         {verifiedDomain && <VerifiedBadge domain={verifiedDomain} label={t("cardx.verified")} tip={t("cardx.verifiedTip", { domain: verifiedDomain })} />}
         <div className={styles.legal}>

@@ -14,8 +14,13 @@ from ilaf.throttles import PublicReadThrottle
 from workspaces.access import MANAGER_ROLES, get_workspace_and_member
 from workspaces.models import Workspace
 
+from notify import alerts
+
 from . import weekly
 from .models import ReportPreference
+
+
+ALERT_NAMES = {"lead": "new lead e-mail alert", "milestone": "views milestone e-mail", "spike": "busy day e-mail alert"}
 
 
 def get_pref(user, workspace):
@@ -121,6 +126,9 @@ class UnsubscribeView(APIView):
         workspace = Workspace.objects.filter(pk=workspace_id).first()
         if user is None or workspace is None:
             return None
+        if kind in alerts.KINDS:  # an e-mail alert (lead, milestone, spike) uses the same link and token
+            alerts.set_kind(user, workspace, kind, on)
+            return workspace, kind
         pref = get_pref(user, workspace)
         setattr(pref, "company_report" if kind == "company" else "personal_report", on)
         pref.save()
@@ -132,7 +140,7 @@ class UnsubscribeView(APIView):
         if not done:
             return _page("This link is not valid", "It may be incomplete. You can change your report settings after you sign in.")
         workspace, kind = done
-        what = "company report" if kind == "company" else "weekly report for your own cards"
+        what = ALERT_NAMES.get(kind) or ("company report" if kind == "company" else "weekly report for your own cards")
         return _page("You are unsubscribed", f"You will not get the {what} for {workspace.name} any more.", token, undo=True)
 
     def post(self, request):
@@ -143,5 +151,7 @@ class UnsubscribeView(APIView):
             return _page("This link is not valid", "It may be incomplete. You can change your report settings after you sign in.")
         workspace, kind = done
         if resubscribe:
+            if kind in alerts.KINDS:
+                return _page("Welcome back", f"The {ALERT_NAMES[kind]} for {workspace.name} is on again.")
             return _page("Welcome back", f"The weekly report for {workspace.name} is on again.")
         return HttpResponse("ok", content_type="text/plain")

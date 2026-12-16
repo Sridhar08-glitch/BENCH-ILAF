@@ -487,3 +487,9 @@ from .locale_ar_company import PATTERNS as _COMPANY_PATTERNS, TEXTS as _COMPANY_
 for _key, _value in _COMPANY_TEXTS.items():
     TEXTS.setdefault(_key, _value)
 PATTERNS.extend(_COMPANY_PATTERNS)
+
+from .locale_ar_alerts import PLURALS as _ALERT_PLURALS, TEXTS as _ALERT_TEXTS  # noqa: E402
+
+for _key, _value in _ALERT_TEXTS.items():
+    TEXTS.setdefault(_key, _value)
+PLURALS.update(_ALERT_PLURALS)

@@ -1,10 +1,15 @@
+from datetime import timezone as dt_timezone
+
 from django.db.models import Count, Q
-from django.db.models.functions import ExtractHour
+from django.db.models.functions import ExtractHour, ExtractIsoWeekDay
 from django.http import Http404
+from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ilaf.errors import ApiError
+from ilaf.errors import ApiError, validation_error
+from ilaf.utils import iso
 from leads.models import Lead
 from workspaces.access import MANAGER_ROLES, commerce_cards, get_workspace_and_member, visible_cards
 
@@ -118,6 +123,14 @@ class AnalyticsView(APIView):
         for row in views.annotate(h=ExtractHour("created_at", tzinfo=window.tz)).values("h").annotate(n=event_count()):
             hours[int(row["h"])] = row["n"]  # PostgreSQL may hand the hour back as a Decimal
 
+        # Weekday (Monday first) by hour of the views in the window, in the window's time zone.
+        heatmap = [[0] * 24 for _ in range(7)]
+        if full:
+            for row in views.annotate(
+                d=ExtractIsoWeekDay("created_at", tzinfo=window.tz), h=ExtractHour("created_at", tzinfo=window.tz),
+            ).values("d", "h").annotate(n=event_count()):
+                heatmap[int(row["d"]) - 1][int(row["h"])] = row["n"]
+
         per_card = {
             row["card_id"]: row
             for row in events.values("card_id").annotate(
@@ -148,6 +161,7 @@ class AnalyticsView(APIView):
             ] if full else [],
             "devices": [{"key": key, "count": count} for key, count in device_counts.items()] if full else [],
             "hours": hours if full else [0] * 24,
+            "heatmap": heatmap,
             "top_buttons": [
                 {"kind": r["kind"], "count": r["n"]}
                 for r in events.filter(type="link_click").exclude(kind="").values("kind")
@@ -155,6 +169,38 @@ class AnalyticsView(APIView):
             ] if full else [],
             "cards": card_rows,
         })
+
+
+class LiveView(APIView):
+    """The newest visitor actions on the cards the person may see, newest first (for the event-mode feed).
+
+    `since=` is an ISO time: only newer actions come back, so the page can poll. `limit=` is 1 to 50 (default 30).
+    No visitor identity is returned, only the card, the kind of action, the source and the country."""
+
+    def get(self, request, workspace_id):
+        workspace, _, cards = scoped_cards(request, workspace_id)
+        require_full_analytics(workspace, cards)
+        try:
+            limit = max(1, min(50, int(request.query_params.get("limit", 30))))
+        except ValueError:
+            limit = 30
+        events = Event.objects.filter(card__in=cards).select_related("card").order_by("-created_at", "-id")
+        since = request.query_params.get("since")
+        if since:
+            moment = parse_datetime(since)
+            if moment is None:
+                raise validation_error({"since": ["Use an ISO date and time."]})
+            if timezone.is_naive(moment):
+                moment = timezone.make_aware(moment, dt_timezone.utc)
+            events = events.filter(created_at__gt=moment)
+        rows = [
+            {
+                "id": e.id, "card_id": str(e.card_id), "card_name": e.card.name, "type": e.type, "source": e.source,
+                "kind": e.kind, "country": e.country, "count": e.weight, "at": iso(e.created_at),
+            }
+            for e in events[:limit]
+        ]
+        return Response({"now": iso(timezone.now()), "events": rows})
 
 
 class PeopleView(APIView):

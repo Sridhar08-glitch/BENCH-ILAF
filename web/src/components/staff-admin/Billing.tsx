@@ -9,7 +9,7 @@ import { useToast } from "@/components/app/ui";
 import { Dialog } from "@/components/ops/shared";
 import { sa, type BillingPlan, type BillingSummary } from "@/lib/staff-admin/api";
 import { cleanQuery, daysWord, qar, qarShort, renewalTone, renewalWord, stripeLink } from "@/lib/staff-admin/billing";
-import { fmtDay, fmtNumber, fmtWhen } from "@/lib/staff-admin/format";
+import { fmtDay, fmtWhen } from "@/lib/staff-admin/format";
 import { Catalogue } from "./Catalogue";
 import { Await, Kpi, NoRows, Page, Pager, Pill, RoleButton, Table, Tabs, td, useCan, useDebounced, useFail } from "./ui";
 
@@ -63,23 +63,23 @@ function Tiles({ s }: { s: BillingSummary }) {
   return (
     <div style={{ display: "grid", gap: 10 }} aria-label="Billing summary">
       <div style={grid}>
-        <Kpi label="Active paid subscriptions" value={fmtNumber(s.active_total)} hint={s.active_by_plan.map((p) => `${p.plan} ${p.subscriptions}`).join(", ") || "None yet"} />
-        <Kpi label="Estimated yearly revenue" value={qarShort(s.arr_minor)} hint="An estimate: price x seats of the live paid plans. Enterprise uses its last payment." />
-        <Kpi label="Failed payments now" value={fmtNumber(s.failed_payments)} tone={s.failed_payments ? "bad" : undefined} hint="Renewals Stripe could not charge" />
+        <Kpi color="var(--dot-orange)" label="Active paid subscriptions" n={s.active_total} hint={s.active_by_plan.map((p) => `${p.plan} ${p.subscriptions}`).join(", ") || "None yet"} />
+        <Kpi color="var(--dot-blue)" label="Estimated yearly revenue" value={qarShort(s.arr_minor)} hint="An estimate: price x seats of the live paid plans. Enterprise uses its last payment." />
+        <Kpi color="var(--dot-green)" label="Failed payments now" n={s.failed_payments} tone={s.failed_payments ? "bad" : undefined} hint="Renewals Stripe could not charge" />
         <Link href="/staff/enterprise" style={{ textDecoration: "none", color: "inherit" }} aria-label="Enterprise requests waiting">
-          <Kpi label="Enterprise requests waiting" value={fmtNumber(waiting)} hint={`${s.enterprise_requests.requested} to quote, ${s.enterprise_requests.quoted} quoted. Open the list.`} tone={s.enterprise_requests.requested ? "bad" : undefined} />
+          <Kpi color="var(--dot-orange)" label="Enterprise requests waiting" n={waiting} hint={`${s.enterprise_requests.requested} to quote, ${s.enterprise_requests.quoted} quoted. Open the list.`} tone={s.enterprise_requests.requested ? "bad" : undefined} />
         </Link>
       </div>
       <div style={grid}>
-        <Kpi label="Renewals due in 7 days" value={fmtNumber(r.in_7_days.auto + r.in_7_days.manual)} hint={`${r.in_7_days.auto} auto-renewing, ${r.in_7_days.manual} manual`} />
-        <Kpi label="Renewals due in 30 days" value={fmtNumber(r.in_30_days.auto + r.in_30_days.manual)} hint={`${r.in_30_days.auto} auto-renewing, ${r.in_30_days.manual} manual`} />
-        <Kpi label="In the grace days" value={fmtNumber(r.in_grace)} hint="Period ended, not paid yet" tone={r.in_grace ? "bad" : undefined} />
+        <Kpi color="var(--dot-blue)" label="Renewals due in 7 days" n={r.in_7_days.auto + r.in_7_days.manual} hint={`${r.in_7_days.auto} auto-renewing, ${r.in_7_days.manual} manual`} />
+        <Kpi color="var(--dot-green)" label="Renewals due in 30 days" n={r.in_30_days.auto + r.in_30_days.manual} hint={`${r.in_30_days.auto} auto-renewing, ${r.in_30_days.manual} manual`} />
+        <Kpi color="var(--dot-orange)" label="In the grace days" n={r.in_grace} hint="Period ended, not paid yet" tone={r.in_grace ? "bad" : undefined} />
       </div>
       <div style={grid}>
-        <Kpi label="Free weeks running" value={fmtNumber(f.running)} />
-        <Kpi label="Free weeks ending within 2 days" value={fmtNumber(f.ending_soon)} />
-        <Kpi label="Free weeks ended unpaid" value={fmtNumber(f.ended_unpaid)} />
-        <Kpi label="Personal plans paid" value={fmtNumber(f.converted)} hint="Personal spaces now on a paid plan" />
+        <Kpi color="var(--dot-blue)" label="Free weeks running" n={f.running} />
+        <Kpi color="var(--dot-green)" label="Free weeks ending within 2 days" n={f.ending_soon} />
+        <Kpi color="var(--dot-orange)" label="Free weeks ended unpaid" n={f.ended_unpaid} />
+        <Kpi color="var(--dot-blue)" label="Personal plans paid" n={f.converted} hint="Personal spaces now on a paid plan" />
       </div>
     </div>
   );

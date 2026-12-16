@@ -141,7 +141,11 @@ function Compose({ lists, onSaved }: { lists: AnnouncementLists; onSaved: () => 
         {f.send_email && <label className="row">E-mail at <input type="datetime-local" value={f.email_send_at} onChange={(e) => set("email_send_at", e.target.value)} /></label>}
       </div>
       {f.banner && (
-        <div className={`notice ${f.severity === "critical" ? "bad" : f.severity === "warning" ? "warn" : ""}`} aria-label="Banner preview"><div className="grow"><b>{f.title_en || "Title"}</b>{f.body_en || "Text"}</div></div>
+        <div className="sc-browser" aria-label="Banner preview as customers see it">
+          <div className="bar"><i /><i /><i /><span>app.bench.me</span></div>
+          <div className={`notice ${f.severity === "critical" ? "bad" : f.severity === "warning" ? "warn" : ""}`}><div className="grow"><b>{f.title_en || "Title"}</b>{f.body_en || "Text"}</div></div>
+          <div className="sk"><span /><span /><span /></div>
+        </div>
       )}
       {f.send_email && <EmailPreview f={f} />}
       {err && <span className="err" role="alert">{err}</span>}

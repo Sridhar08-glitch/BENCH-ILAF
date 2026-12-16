@@ -1,0 +1,31 @@
+/* Deadline timers of the staff support screens: a chip per request and a two-step bar on the detail page.
+   The state colour is a dot, a ring and a thin bar; the words stay in ink so contrast holds in light and dark. */
+.chip { --c: var(--faint); display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); background: color-mix(in srgb, var(--c) 14%, var(--surface)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 40%, transparent) inset; }
+[dir="rtl"] .chip { padding: 3px 8px 3px 10px; }
+.chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+.chip svg { flex: none; color: var(--c); }
+.ok { --c: #10B981; }
+.at_risk { --c: #FF6B35; }
+.breached { --c: var(--danger, #C62828); }
+.paused { --c: var(--mute); }
+.done { --c: var(--faint); color: var(--mute); }
+.breached i, .at_risk i { animation: beat 1.8s ease-in-out infinite; }
+@keyframes beat { 50% { transform: scale(1.5); opacity: .6; } }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.filters button { --c: var(--faint); display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.filters button i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.filters button[aria-pressed="true"] { border-color: var(--c); box-shadow: 0 0 0 1px var(--c) inset; background: color-mix(in srgb, var(--c) 12%, var(--surface)); }
+.bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.step { --c: #10B981; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 10px 12px; border-radius: var(--r-sm, 12px); border: 1px solid var(--line); background: var(--surface); }
+.step.at_risk { --c: #FF6B35; }
+.step.breached { --c: var(--danger, #C62828); }
+.step.done { --c: var(--faint); }
+.step.paused { --c: var(--mute); }
+.step b { font-size: 12px; color: var(--mute); }
+.step strong { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 8px; }
+.step small { color: var(--faint); font-size: 12px; }
+.track { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.track i { display: block; height: 100%; width: calc(var(--w, 0) * 100%); border-radius: 999px; background: var(--c); transform-origin: left; transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+[dir="rtl"] .track i { transform-origin: right; }
+@media (max-width: 520px) { .bar { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .chip i { animation: none; } .track i { transition: none; } }

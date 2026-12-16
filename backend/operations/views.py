@@ -245,6 +245,9 @@ class DepartmentDetailView(APIView):
         count = dept.members.count()
         audit.log(request, ws, "department.deleted", "department", dept.id, dept.name, {"members": count})
         dept.delete()
+        from . import templates as templates_logic
+
+        templates_logic.sync_flag(ws)  # a template of that department no longer has an audience
         return Response(status=204)
 
 

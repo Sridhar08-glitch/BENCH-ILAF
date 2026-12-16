@@ -34,6 +34,11 @@ def plan_json(plan):
         "kind": plan.kind,
         "interval": plan.interval,
         "price_minor": plan.price_minor,
+        "monthly_price_minor": plan.monthly_price_minor,
+        # How much cheaper the year is than twelve months, in whole percent (null when there is no monthly price).
+        "yearly_saving_percent": (
+            max(0, round(100 * (1 - plan.price_minor / (plan.monthly_price_minor * 12)))) if plan.monthly_price_minor and plan.interval == "year" else None
+        ),
         "currency": plan.currency,
         "max_cards": plan.max_cards,
         "per_seat": plan.per_seat,
@@ -59,6 +64,7 @@ class PlansView(APIView):
 class CheckoutSerializer(serializers.Serializer):
     plan_code = serializers.CharField()
     seats = serializers.IntegerField(required=False, min_value=1, max_value=10000)
+    interval = serializers.ChoiceField(choices=["year", "month"], required=False, default="year")
 
 
 def has_plan_history(workspace, plan):
@@ -100,18 +106,55 @@ class CheckoutView(APIView):
                 {"seats": [f"You already use {seats_used(workspace)} seats. Choose at least that many."]}
             )
         refuse_if_renewing(workspace)
+        interval = ser.validated_data["interval"]
+        unit_amount = plan.price_minor
+        if interval == "month":
+            if not plan.monthly_price_minor:
+                raise validation_error({"interval": ["This plan is only sold yearly."]})
+            unit_amount = plan.monthly_price_minor
 
         if dev_activation_enabled():
-            activate(workspace, plan, seats, source="dev")
+            activate(workspace, plan, seats, source="dev", amount_minor=unit_amount * (seats if plan.per_seat else 1), interval=interval)
             return Response({"checkout_url": f"{settings.WEB_BASE_URL}/app/billing?paid=1"})
 
-        url = checkout.create_checkout(request.user, workspace, plan, seats, plan.price_minor)
+        url = checkout.create_checkout(request.user, workspace, plan, seats, unit_amount, interval=interval)
         return Response({"checkout_url": url})
 
 
 class SubscriptionView(APIView):
     def get(self, request, workspace_id):
         workspace, _ = get_workspace_and_member(request.user, workspace_id)
+        return Response(subscription_json(workspace))
+
+
+class SubscriptionRenewalView(APIView):
+    """Owner only: POST with {"auto_renew": false} switches the renewal off at the end of the paid period, {"auto_renew": true}
+    turns it back on. What is already paid keeps running either way."""
+
+    def post(self, request, workspace_id):
+        workspace, _ = get_workspace_and_member(request.user, workspace_id, ("owner",))
+        want = request.data.get("auto_renew")
+        if not isinstance(want, bool):
+            raise validation_error({"auto_renew": ["Send true or false."]})
+        sub = get_subscription(workspace)
+        if sub is None or not plan_is_paid(sub.plan) or not is_live(workspace):
+            raise ApiError("no_active_plan", "There is no paid plan to change.", 409)
+        if sub.plan_id == ENTERPRISE_PLAN_CODE:
+            raise ApiError("enterprise_by_contact", "Enterprise renewals are changed by us. Contact support.", 409)
+        if want and sub.payment_failed_at is not None:
+            raise ApiError("payment_failed", "Update your card first, then turn the renewal back on.", 409)
+        cancelling = not want
+        if sub.stripe_subscription_id:
+            checkout.set_cancel_at_period_end(sub.stripe_subscription_id, cancelling)
+        elif want and not sub.auto_renew:
+            raise ApiError("no_billing_account", "This plan was paid once and does not renew by itself. Pay again to extend it.", 409)
+        if sub.cancel_at_period_end != cancelling:
+            sub.cancel_at_period_end = cancelling
+            sub.save(update_fields=["cancel_at_period_end", "updated_at"])
+            audit.log(
+                request, workspace, "subscription.auto_renew_off" if cancelling else "subscription.auto_renew_on",
+                "workspace", workspace.id, workspace.name, {"plan": sub.plan_id},
+            )
         return Response(subscription_json(workspace))
 
 

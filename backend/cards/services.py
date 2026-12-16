@@ -32,8 +32,15 @@ def is_design_locked(workspace):
 def effective_design(card):
     """The design a card renders with. When the company locks its design, the brand design wins,
     except the card keeps its own photo switch."""
+    from operations.templates import locked_template_for_card
+
     own = validate_design(card.design)
-    if is_design_locked(card.workspace):
+    template = locked_template_for_card(card)
+    if template is not None:
+        # A locked design template is the look of this employee's card, whatever the card itself stores (the photo switch stays theirs).
+        own.update({k: v for k, v in template["design"].items() if k in own})
+        own["pack"] = template["design"].get("pack")  # an older template has no pack key: it means none
+    elif is_design_locked(card.workspace):
         locked = validate_design(card.workspace.brand.get("design"))
         if card.workspace.brand.get("lock_allows_departments") and card.member_id:
             department = card.member.department
@@ -47,6 +54,22 @@ def effective_design(card):
         own["colour"] = 0
     # A custom face that was switched off, deleted or never belonged to this company is simply not used.
     return resolve_design(card.workspace, own)
+
+
+def pack_json(design, workspace):
+    """The company pack design this card shows ({slug, key, name, name_ar, url, logo_url, colors}), or None. Non-null only while the
+    pack is live, the design ready and enabled and the card's company still allowed: otherwise the card shows its normal design."""
+    from packs.services import pack_for_design
+
+    return pack_for_design(design, workspace)
+
+
+def design_lock_json(card):
+    """`{template_id, template_name}` when a locked company template controls this card's look (the editor shows it read only), else null."""
+    from operations.templates import locked_template_for_card
+
+    template = locked_template_for_card(card)
+    return {"template_id": template["id"], "template_name": template["name"]} if template else None
 
 
 def public_url(card):
@@ -102,6 +125,7 @@ def card_json(card, request, stats=None):
     if stats is None:
         stats = stats_for([card.id])[card.id]
     owner = card.owner
+    design = effective_design(card)
     return {
         "id": str(card.id),
         "workspace_id": str(card.workspace_id),
@@ -129,7 +153,9 @@ def card_json(card, request, stats=None):
         "seo_indexable": card.seo_indexable,
         "vc": validate_vc(card.vc),
         "features": validate_features(None, base=card.features),
-        "design": effective_design(card),
+        "design": design,
+        "pack": pack_json(design, card.workspace),
+        "design_lock": design_lock_json(card),
         "items": [item_json(i) for i in card.items.all()],
         "created_at": iso(card.created_at),
         "updated_at": iso(card.updated_at),
@@ -280,8 +306,16 @@ def apply_card_data(card, data, role="owner", member=None, enforce=False, creati
     # A locked company design wins everywhere, so design writes are ignored (never an error).
     if "design" in data:
         incoming = data["design"]
+        if role == "employee" and card.workspace.kind == "company":
+            from operations.templates import refuse_locked_change
+
+            incoming = refuse_locked_change(card, incoming)  # 403 design_locked when a locked template is changed
         if is_design_locked(card.workspace) and role != "owner":
             incoming = {k: v for k, v in incoming.items() if k not in LOCKED_KEYS}
+        if incoming.get("pack") and incoming["pack"] != validate_design(card.design)["pack"]:
+            from packs.services import check_pack_write
+
+            check_pack_write(incoming["pack"], member.user if member is not None else None, card.workspace)  # 400 unknown, 403 pack_not_allowed
         require_free_limits(incoming, card.workspace, card)
         require_pack2_face(incoming, card.workspace)
         require_page_styles(incoming, card.workspace, card)

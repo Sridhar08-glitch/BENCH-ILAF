@@ -8,4 +8,7 @@ export const legal = {
   "legal.backHome": "Back to {app}",
   "legal.navLabel": "Legal pages",
   "legal.supportMissing": "[support e-mail address to be set]",
+  "legal.onThisPage": "On this page",
+  "legal.readTime": "About {n} min read",
+  "legal.progress": "Reading progress",
 } satisfies Record<string, string>;

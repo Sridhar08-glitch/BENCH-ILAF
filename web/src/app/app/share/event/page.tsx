@@ -14,6 +14,7 @@ import { CSV_HEADER, TAG_NAMES } from "@/lib/event/labels";
 import { useEventNotes } from "@/lib/event/use-notes";
 import { loadOfflineQrs } from "@/lib/pwa/store";
 import { readStoredStyle, saveBlob } from "@/lib/qr/client";
+import { LiveFeed } from "./LiveFeed";
 import { MeetMode, type MeetCard } from "./MeetMode";
 import { QuickNote } from "./QuickNote";
 import styles from "./event.module.css";
@@ -109,6 +110,12 @@ function EventInner() {
           <p className="hint" style={{ margin: 0 }}>{t("growth.eventNoteText")}</p>
           <QuickNote cardId={noteCard} add={notes.add} eventName={notes.eventName} setEventName={notes.setEventName} />
         </div>
+      </div>
+
+      <div className="panel card" data-guide="event-live">
+        <div className="head"><h2><span className="chip"><Icon name="eye" size="s" /></span>{t("growth.liveHead")}</h2></div>
+        <p className="hint" style={{ margin: 0 }}>{t("growth.liveText")}</p>
+        <LiveFeed ws={current.id} />
       </div>
 
       <div className="panel card">

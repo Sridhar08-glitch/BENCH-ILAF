@@ -4,11 +4,17 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
-import { Empty, ErrorBox, PageHead, SkeletonBlocks, UpgradeNotice, useToast } from "@/components/app/ui";
+import { AccountHero, Fact, UsageRing } from "@/components/account/AccountHero";
+import a from "@/components/account/account.module.css";
+import { Empty, ErrorBox, SkeletonBlocks, UpgradeNotice, useToast } from "@/components/app/ui";
 import { EnterpriseCard } from "@/components/app/EnterpriseCard";
+import { AnimatedMoney } from "@/components/billing/AnimatedMoney";
+import b from "@/components/billing/billing.module.css";
+import { RenewalControls } from "@/components/billing/RenewalControls";
 import { CardPurchases } from "@/components/extras/CardPurchases";
 import { useWs } from "@/components/app/WorkspaceContext";
 import { api, isUpgradeError } from "@/lib/api";
+import { bestSaving, effectiveInterval, hasMonthly, planTotal, renewalAction, unitPrice, type BillingInterval } from "@/lib/billing/plans";
 import { keys, useInvoices, usePlans } from "@/lib/hooks";
 import { tk, type MessageKey } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/client";
@@ -37,6 +43,7 @@ function Billing() {
   const sub = current.subscription;
   const [err, setErr] = useState<unknown>(null);
   const [seats, setSeats] = useState<Record<string, number>>({});
+  const [interval, setIntervalChoice] = useState<BillingInterval>("year");
   const date = (d: string | null) => (d ? formatDate(d, { day: "numeric", month: "short", year: "numeric" }) : "-");
 
   // Back from the payment page: refresh the plan and tell the owner it worked.
@@ -51,7 +58,7 @@ function Billing() {
   }, [paid]);
 
   const checkout = useMutation({
-    mutationFn: (v: { plan: Plan; seats?: number }) => api.checkout(current.id, v.plan.code, v.plan.per_seat ? v.seats : undefined),
+    mutationFn: (v: { plan: Plan; seats?: number }) => api.checkout(current.id, v.plan.code, v.plan.per_seat ? v.seats : undefined, effectiveInterval(v.plan, interval)),
     onSuccess: (r) => window.location.assign(r.checkout_url),
     onError: setErr,
   });
@@ -69,10 +76,30 @@ function Billing() {
   const ended = sub.status === "expired";
   // A plan that renews by itself is changed in Manage billing: paying a second time would start a second subscription.
   const renewing = !!sub.auto_renew && !sub.cancel_at_period_end && sub.live && !ended;
+  const showSwitch = hasMonthly(available);
+  const saving = bestSaving(available);
+  const action = renewalAction(sub, { isOwner, paidPlan: !!active && active.price_minor > 0 && active.code !== "free", byQuote: !!active?.by_quote });
+  const cardsTotal = active ? (active.per_seat ? sub.seats_total : active.max_cards) : 0;
 
   return (
     <div className="view">
-      <PageHead title={t("billing.title")} sub={t("billing.sub")} />
+      <AccountHero
+        title={t("billing.title")}
+        sub={t("billing.sub")}
+        facts={
+          <>
+            <Fact tone={sub.live ? (ended ? "warn" : "ok") : "bad"}>{active?.name ?? t("billing.none")} &middot; {sub.status === "none" ? t("billing.noPlan") : sub.live ? (ended ? t("billing.grace") : t("billing.active")) : t("billing.expired")}</Fact>
+            {sub.ends_at && !ended && <Fact tone="ok">{sub.auto_renew && !sub.cancel_at_period_end ? t("billing.renewsOn") : t("billing.endsOn")} {date(sub.renews_at ?? sub.ends_at)}</Fact>}
+            {sub.payment_failed && <Fact tone="bad">{t("billing.paymentFailed")}</Fact>}
+          </>
+        }
+        side={
+          <>
+            {current.kind === "company" && sub.seats_total > 0 && <UsageRing used={sub.seats_used} total={sub.seats_total} label={t("billing.seats")} on="blue" />}
+            {active && cardsTotal > 0 && cardsTotal <= 5000 && <UsageRing used={current.card_count} total={cardsTotal} label={t("dash.cardsUsed")} on="orange" />}
+          </>
+        }
+      />
 
       {paid && (
         <div className="notice" role="status"><Icon name="check" /><div className="grow"><b>{t("billing.thanks")}</b>{t("billing.thanksText")}</div></div>
@@ -105,8 +132,19 @@ function Billing() {
           {sub.payment_failed && (
             <div className="notice bad" role="alert" data-testid="payment-failed"><Icon name="alert" /><div className="grow"><b>{t("billing.paymentFailed")}</b>{t("billing.paymentFailedText")}</div></div>
           )}
-          {sub.cancel_at_period_end && !ended && <div className="hint">{t("billing.cancelledNote", { date: date(sub.ends_at) })}</div>}
-          {renewing && <div className="hint">{t("billing.renewingNote")}</div>}
+          {sub.cancel_at_period_end && !ended && (
+            <div className="notice" role="status" data-testid="renewal-off">
+              <Icon name="clock" />
+              <div className="grow">
+                <b>{t("billing.offTitle")}</b>{t("billing.offText", { date: date(sub.ends_at) })}
+                {isOwner ? null : <div className="hint">{t("billing.offReadOnly")}</div>}
+              </div>
+            </div>
+          )}
+          {renewing && !action && isOwner && <div className="hint">{t("billing.renewingNote")}</div>}
+          {active?.by_quote && sub.live && !ended && isOwner && <div className="hint">{t("billing.entByContact")}</div>}
+          {action && <RenewalControls wsId={current.id} action={action} endsAt={sub.ends_at} renewsAt={sub.renews_at ?? null} paymentFailed={!!sub.payment_failed} onError={setErr} />}
+          {renewing && !isOwner && <div className="hint">{t("billing.onOwnerOnly")}</div>}
           {isOwner && sub.can_manage_billing && (
             <div>
               <button type="button" className="btn" disabled={portal.isPending} onClick={() => { setErr(null); portal.mutate(); }}>{portal.isPending ? t("billing.oneMoment") : t("billing.manage")}</button>
@@ -127,13 +165,19 @@ function Billing() {
           {invoices.isLoading ? <SkeletonBlocks rows={2} /> : invoices.error ? <ErrorBox error={invoices.error} onRetry={() => void invoices.refetch()} /> : (invoices.data?.length ?? 0) === 0 ? (
             <Empty title={t("billing.noInvoices")}>{t("billing.noInvoicesText")}</Empty>
           ) : (
-            <div className="list">
-              {invoices.data?.map((i) => (
-                <div className="li" key={i.id}>
-                  <div className="t"><b className="ltr">{i.number}</b><small>{date(i.paid_at)} &middot; <span className="ltr">{i.plan_code}</span></small></div>
-                  <b>{money(i.amount_minor, i.currency)}</b>
-                </div>
-              ))}
+            <div className={a.tableWrap}>
+              <table className={a.invoices}>
+                <thead><tr><th scope="col">{t("billing.invoices")}</th><th scope="col">{t("billing.plan")}</th><th scope="col" aria-hidden="true">&nbsp;</th></tr></thead>
+                <tbody>
+                  {invoices.data?.map((i) => (
+                    <tr key={i.id}>
+                      <td><b className="ltr">{i.number}</b><br /><small>{date(i.paid_at)}</small></td>
+                      <td><span className="ltr">{i.plan_code}</span></td>
+                      <td style={{ textAlign: "end" }}><b>{money(i.amount_minor, i.currency)}</b></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </div>
@@ -142,19 +186,35 @@ function Billing() {
       {current.kind === "personal" && (role === "owner" || role === "admin") && <CardPurchases wsId={current.id} canBuy />}
 
       <div className="sechead">{sub.live && !ended ? t("billing.changeOrExtend") : t("billing.choosePlan")}</div>
+      {showSwitch && (
+        <div className={b.switchRow}>
+          <div className={`seg ${b.switch}`} role="group" aria-label={t("billing.intervalAria")} data-testid="interval-switch">
+            <button type="button" aria-pressed={interval === "month"} onClick={() => setIntervalChoice("month")}>{t("billing.monthly")}</button>
+            <button type="button" aria-pressed={interval === "year"} onClick={() => setIntervalChoice("year")}>
+              {t("billing.yearly")}{saving > 0 && <span className={b.save}>{t("billing.savePct", { n: saving })}</span>}
+            </button>
+          </div>
+        </div>
+      )}
       {plans.isLoading ? <SkeletonBlocks rows={2} /> : plans.error ? <ErrorBox error={plans.error} onRetry={() => void plans.refetch()} /> : (
         <div className="plans">
           {available.map((p) => {
             const n = Math.max(p.min_seats, seats[p.code] ?? Math.max(p.min_seats, sub.seats_total || 0));
-            const total = p.per_seat ? p.price_minor * n : p.price_minor;
+            const eff = effectiveInterval(p, interval);
+            const total = planTotal(p, interval, n);
+            const perMonth = eff === "month";
             const isCurrent = sub.plan_code === p.code;
-            const unit = PRICE_UNIT[`${p.per_seat ? "seat:" : ""}${p.interval}`];
+            const unit = PRICE_UNIT[`${p.per_seat ? "seat:" : ""}${eff}`];
             return (
-              <div className={`plan ${isCurrent ? "current" : ""}`} key={p.code}>
+              <div className={`plan ${isCurrent ? "current" : ""} ${a.planCard} ${isCurrent ? a.planCurrent : ""}`} key={p.code}>
                 {isCurrent && <span className="pill dark" style={{ alignSelf: "flex-start" }}>{t("billing.currentPlan")}</span>}
                 <h2 dir="auto">{p.name}</h2>
-                <div className="price">{money(p.price_minor, p.currency)}<small> {unit ? t(unit) : `/ ${p.interval}`}</small></div>
-                <div className="hint">{t("billing.renewsUntilCancel")}</div>
+                <div className={`price ${b.price}`}><AnimatedMoney minor={unitPrice(p, interval)} currency={p.currency} /><small> {unit ? t(unit) : `/ ${eff}`}</small></div>
+                <div className="hint">
+                  {perMonth ? t("billing.renewsUntilCancelMonth") : t("billing.renewsUntilCancel")}
+                  {!perMonth && !!p.yearly_saving_percent && p.yearly_saving_percent > 0 && <> <span className={b.save}>{t("billing.savePct", { n: p.yearly_saving_percent })}</span></>}
+                  {showSwitch && interval === "month" && !perMonth && <> <span className={b.yearlyOnly}>{t("billing.yearlyOnly")}</span></>}
+                </div>
                 <ul>
                   <li><Icon name="check" size="s" />{p.per_seat ? t("billing.oneCardPerSeat") : t("billing.cardsEach", { n: p.max_cards })}</li>
                   {p.features.map((f) => <li key={f}><Icon name="check" size="s" />{f}</li>)}
@@ -166,7 +226,7 @@ function Billing() {
                   </label>
                 )}
                 <button type="button" className="btn" disabled={checkout.isPending || renewing} onClick={() => { setErr(null); checkout.mutate({ plan: p, seats: n }); }}>
-                  {checkout.isPending ? t("billing.oneMoment") : t("billing.subscribeFor", { price: money(total, p.currency) })}
+                  {checkout.isPending ? t("billing.oneMoment") : t(perMonth ? "billing.subscribeForMonth" : "billing.subscribeFor", { price: money(total, p.currency) })}
                 </button>
               </div>
             );

@@ -54,7 +54,7 @@ export function useGuideState(): GuideState {
   const detail = useWorkspaceDetail(isCompany ? current.id : "");
   const members = useMembers(current.id, isCompany && isManager);
   const departments = useDepartments(current.id, isCompany && isManager);
-  const rules = useFieldRules(current.id, isCompany);
+  const rules = useFieldRules(current.id, isCompany && isManager);
   const leads = useLeads(current.id, { limit: 1 });
   const webhooks = useQuery({
     queryKey: ["guide-webhooks", current.id],

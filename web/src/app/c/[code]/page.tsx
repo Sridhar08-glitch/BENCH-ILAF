@@ -10,7 +10,8 @@ import { normalizeDesign } from "@/lib/library";
 import { buildInput, drawPage, renderTab, withoutScriptTabs } from "@/lib/library/render";
 import { toCompanyBrand } from "@/lib/library/company/brand";
 import { withBrandInfo } from "@/lib/server/brand-info";
-import { PublicCard } from "./PublicCard";
+import { PublicCard, type PackDraw } from "./PublicCard";
+import { defaultLabel, packToDraw } from "@/lib/packs/bridge";
 import { StateScreen } from "./StateScreen";
 import type { EventSource } from "@/lib/types";
 import type { CardPageData } from "@/lib/library/types";
@@ -28,7 +29,7 @@ type Props = {
   searchParams: Promise<{ s?: string | string[] }>;
 };
 
-const SOURCES: EventSource[] = ["nfc", "qr", "link", "email"];
+const SOURCES: EventSource[] = ["nfc", "qr", "link", "email", "embed"];
 
 function sourceOf(s: string | string[] | undefined): EventSource | null {
   const v = Array.isArray(s) ? s[0] : s;
@@ -138,7 +139,19 @@ export default async function CardPage({ params, searchParams }: Props) {
   );
   // Layouts with tabs swap their content in the browser; the three tabs are drawn here so no engine is needed for it.
   // With extras under the card, the QR code and the "Powered by" line come after them, not before.
-  const split = hasExtras ? splitTail(html) : null;
+  // A company design takes the card area; the QR code and "Powered by" line stay under it like they do under extras.
+  const packInfo = packToDraw(card.pack) === "pack" ? card.pack ?? null : null;
+  const split = hasExtras || packInfo ? splitTail(html) : null;
+  const pack: PackDraw | undefined = packInfo
+    ? {
+        info: packInfo,
+        source: { name: card.name, title: card.title, company: card.company, photoUrl: card.photo_url, items: card.items },
+        locale,
+        kindLabels: Object.fromEntries(card.items.map((it) => [it.kind, defaultLabel(it.kind, i18n.t)])),
+        saveLabel: i18n.t("card.save"),
+        frameTitle: i18n.t("card.packFrameTitle", { name: card.name }),
+      }
+    : undefined;
   const tabs = html.includes("data-tab=")
     ? { c: renderTab(input, "c"), s: renderTab(input, "s"), w: renderTab(input, "w") }
     : undefined;
@@ -148,6 +161,7 @@ export default async function CardPage({ params, searchParams }: Props) {
     <I18nBoundary areas={["common", "err", "card", "cardx", "content", "commerce"]} locale={locale}>
     <PublicCard
       code={data.canonical}
+      pack={pack}
       source={source}
       contact={{ name: card.name, title: card.title, company: card.company, publicUrl: card.public_url, vcardUrl: card.vcard_url, photoUrl: card.photo_url }}
       pageVars={out.pageVars}

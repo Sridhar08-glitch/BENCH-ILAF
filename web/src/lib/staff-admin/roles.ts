@@ -52,6 +52,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { href: "/staff/system", label: "System health", icon: "settings", group: "Platform" },
   { href: "/staff/flags", label: "Feature switches", icon: "check", group: "Platform" },
   { href: "/staff/billing", label: "Billing", icon: "crown", group: "Platform" },
+  { href: "/staff/company-packs", label: "Company designs", icon: "card", group: "Platform" },
   { href: "/staff/team", label: "Staff and permissions", icon: "user", group: "Staff" },
   { href: "/staff/audit", label: "Audit log", icon: "clock", group: "Staff" },
 ];

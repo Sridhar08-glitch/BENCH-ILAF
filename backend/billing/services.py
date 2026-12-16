@@ -212,6 +212,7 @@ def _existing_payment(session_id, invoice_id):
 
 def activate(
     workspace, plan, seats, *, session_id=None, invoice_id=None, amount_minor=None, currency=None, source="stripe", period=None,
+    interval=None,
 ):
     """Record a payment and grant or extend the workspace's period. Returns (payment, created).
 
@@ -233,10 +234,10 @@ def activate(
                 period_start, period_end = period
                 if running and sub.ends_at - period_start > timedelta(minutes=1):
                     period_start = sub.ends_at  # never overlap a period that is still running
-                    period_end = add_period(period_start, plan.interval)
+                    period_end = add_period(period_start, interval or plan.interval)
             else:
                 period_start = sub.ends_at if running else now  # extend from the old end, even when already in the grace days
-                period_end = add_period(period_start, plan.interval)
+                period_end = add_period(period_start, interval or plan.interval)
             if sub is None:
                 sub = Subscription.objects.create(
                     workspace=workspace, plan=plan, status="active", seats_total=seats,

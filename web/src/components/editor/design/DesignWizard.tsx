@@ -17,19 +17,22 @@ import { COMPANY_COLOUR, FACE_COUNT, INTRO_COUNT, belowInfo, belowOfTop, default
 import type { CardPageData } from "@/lib/library/types";
 import type { Design } from "@/lib/types";
 import { useFlags } from "@/lib/flags";
-import { usePlans, useWorkspaceDetail } from "@/lib/hooks";
+import { useCompanyPacks, usePlans, useWorkspaceDetail } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n/client";
 import { cardLocale, dirOf } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n/config";
 import type { EditorApi } from "../types";
 import {
   PACK1_COUNT, PACK1_INTRO_COUNT, PAGE_SIZE, STEP_TITLES, TAGS, TOP_STYLES, TOP_STYLE_LABELS, backStep, belowForTop, type StepKey, belowItems, filterItems, firstStep, goToStep, introForTop, introItems, isDone,
-  nextStep, offeredBelowCount, offeredFaces, packOf, pad, pageOf, pagesToShow, paletteLabel, randomBetween, tagLabel, topItemsIn, visibleSteps, type Item, type StepState, type TopStyle,
+  nextStep, offeredBelowCount, offeredFaces, packOf, isBrandTop, pad, pageOf, pagesToShow, paletteLabel, randomBetween, tagLabel, topItemsIn, visibleSteps, type Item, type StepState, type TopStyle,
 } from "./logic";
 import { FREE_LIMIT, isFreePlan, richPagesAllowed } from "../ContentTab";
 import { Scaled, Thumb } from "./Preview";
 import { fieldsOf } from "@/lib/library/fieldsUsed";
 import { CoverUpload } from "./CoverUpload";
+import { CompanyDesigns, PackNotice } from "./CompanyDesigns";
 import { TextStep } from "./TextStep";
+import { StarterPanel } from "./StarterPanel";
 import s from "./design.module.css";
 
 /** Narrowest a grid cell may get; the grid then fits as many columns as the panel allows and shares the leftover width. */
@@ -94,6 +97,9 @@ export function DesignWizard({ ed, only, onFinish, onBack }: { ed: EditorApi } &
   const top = useRef<HTMLDivElement>(null);
 
   const set = (patch: Partial<Design>) => update({ design: { ...d, ...patch } });
+  // The company design the card uses, if any (names for the notice come from the pack list).
+  const packList = useCompanyPacks(card.workspace_id, !!d.pack);
+  const backToNormal = () => { set({ pack: null }); toast(t("editor.packsBackDone")); };
 
   // What the cards are drawn with: the owner's own details, without the design.
   const base = useMemo<Omit<CardPageData, "design">>(
@@ -135,8 +141,11 @@ export function DesignWizard({ ed, only, onFinish, onBack }: { ed: EditorApi } &
   const stepKey = steps[Math.min(st.step, steps.length - 1)].key;
   const titles = STEP_TITLES;
 
+  // Without a Top step (page styles are off, or the classic face is chosen) the company designs are offered in a panel of their own.
+  const packsInline = !only && !steps.some((x) => x.key === "top");
   return (
     <div className={s.wiz} ref={top}>
+      <PackNotice packs={packList.data?.packs} current={d.pack} onBack={backToNormal} />
       {kindSwitch && (
         <div className="row" role="group" aria-label={t("editor.gsLookKind")} style={{ marginBlockEnd: 8 }}>
           <button type="button" className={d.top === 0 ? "btn sm" : "btn ghost sm"} aria-pressed={d.top === 0} onClick={() => setKind(false)}>{t("editor.gsLookFace")}</button>
@@ -181,7 +190,7 @@ export function DesignWizard({ ed, only, onFinish, onBack }: { ed: EditorApi } &
       </div>
 
       <div role="group" aria-labelledby={headId}>
-        {stepKey === "top" && <TopStep base={base} d={d} locked={!paid} onPick={(n) => set({ top: n, below: belowForTop(n, d.below), intro: introForTop(n, d.intro) })} />}
+        {stepKey === "top" && <TopStep ed={ed} lang={cardLang} base={base} d={d} locked={!paid} onPack={(pack) => set({ pack })} onPick={(n) => set({ top: n, below: belowForTop(n, d.below), intro: introForTop(n, d.intro) })} />}
         {stepKey === "face" && <FaceStep base={base} d={d} faces={faces} pack2={pack2} free={free} onPick={(face) => set({ face, custom_face: null })} onPickCustom={(id) => set({ custom_face: id, colour: d.colour === 4 ? 4 : d.colour })} />}
         {stepKey === "colour" && <ColourStep base={base} d={d} customFace={customFace} onPick={(colour) => set({ colour })} />}
         {stepKey === "text" && <TextStep base={base} d={d} set={set} />}
@@ -189,6 +198,13 @@ export function DesignWizard({ ed, only, onFinish, onBack }: { ed: EditorApi } &
         {stepKey === "anim" && <AnimStep header={d.top > 0} d={d} free={free} onPick={(intro, replay) => { set({ intro }); if (replay) play(); }} onPlay={play} />}
         {stepKey === "finish" && <FinishStep ed={ed} d={d} set={set} guided={!!only} onReset={() => update({ design: defaultDesign() })} />}
       </div>
+
+      {packsInline && (
+        <details style={{ marginBlockStart: 12 }} open={!!d.pack}>
+          <summary>{t("editor.tabCompanyDesigns")}</summary>
+          <div style={{ paddingBlockStart: 10 }}><CompanyDesigns ed={ed} lang={cardLang} current={d.pack} onApply={(pack) => set({ pack })} /></div>
+        </details>
+      )}
 
       <div className={s.nav}>
         <button type="button" className="btn ghost sm" onClick={shuffle}><Icon name="tap" size="s" />{t("editor.shuffle")}</button>
@@ -273,11 +289,21 @@ function Browser({ items, selected, tags, packs, thumb, label, onPick, locked }:
 }
 
 /** The first step: the card as it always was ("classic"), or one of the page-style headers (app patterns and hand-made design families). */
-function TopStep({ base, d, locked, onPick }: { base: Omit<CardPageData, "design">; d: Design; locked: boolean; onPick: (n: number) => void }) {
+function TopStep({ ed, lang, base, d, locked, onPick, onPack }: { ed: EditorApi; lang: Locale; base: Omit<CardPageData, "design">; d: Design; locked: boolean; onPick: (n: number) => void; onPack: (pack: string | null) => void }) {
   const { t, locale } = useI18n();
-  const items = useMemo(() => topItemsIn(locale), [locale]);
+  const all = useMemo(() => topItemsIn(locale), [locale]);
+  const [tab, setTab] = useState<"styles" | "brand" | "company">(isBrandTop(d.top) ? "brand" : "styles");
+  const brand = tab === "brand";
+  const items = useMemo(() => all.filter((it) => isBrandTop(it.n) === brand), [all, brand]);
   return (
     <>
+      <div className="seg" role="group" aria-label={t("editor.topTabsAria")} style={{ marginBlockEnd: 10, width: "fit-content" }}>
+        <button type="button" aria-pressed={tab === "styles"} onClick={() => setTab("styles")}>{t("editor.tabPageStyles")}</button>
+        <button type="button" aria-pressed={tab === "brand"} onClick={() => setTab("brand")}>{t("editor.tabBrandPages")}</button>
+        <button type="button" aria-pressed={tab === "company"} onClick={() => setTab("company")}>{t("editor.tabCompanyDesigns")}</button>
+      </div>
+      {tab === "company" ? <CompanyDesigns ed={ed} lang={lang} current={d.pack} onApply={onPack} /> : <>
+      {brand && <p className="hint" role="note">{t("editor.brandPagesNote")}</p>}
       <div className={s.list}>
         <div className={s.row} data-on={d.top === 0}>
           <button type="button" className={s.pick} aria-pressed={d.top === 0} onClick={() => onPick(0)}>
@@ -291,9 +317,11 @@ function TopStep({ base, d, locked, onPick }: { base: Omit<CardPageData, "design
         </p>
       )}
       <Browser
-        items={items} selected={d.top} tags={TOP_STYLES} label="headers" locked={() => locked} onPick={onPick}
+        key={brand ? "brand" : "styles"}
+        items={items} selected={d.top} tags={brand ? undefined : TOP_STYLES} label="headers" locked={() => locked} onPick={onPick}
         thumb={(it, w) => <Thumb base={base} face={d.face} colour={d.colour} top={it.n} below={belowForTop(it.n, d.below)} photo={d.photo} brand_colors={d.brand_colors} foot={d.foot} font={d.font} size={d.size} width={w} ratio={1.4} />}
       />
+      </>}
     </>
   );
 }
@@ -430,6 +458,7 @@ function FinishStep({ ed, d, set, onReset, guided }: { ed: EditorApi; d: Design;
       </div>
 
       {ed.canCover && uses.cover && !guided && <CoverUpload ed={ed} />}
+      {d.top > 0 && <StarterPanel ed={ed} top={d.top} />}
 
       <button type="button" className="btn ghost" onClick={onReset}>{t("editor.resetDesign")}</button>
     </div>

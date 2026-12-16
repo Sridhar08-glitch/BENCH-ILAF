@@ -27,6 +27,78 @@ export interface Design {
   brand_colors: boolean;
   /** show "Powered by" */
   foot: boolean;
+  /** A company design pack: "slug/key" of a prebuilt design of a company the card's workspace may use. null or missing means a normal design. */
+  pack?: string | null;
+}
+
+// ---- company design packs
+
+export interface PackColors {
+  primary: string;
+  secondary: string;
+  accent: string;
+  ink: string;
+}
+
+/** Why the server says a person may or may not use a company's designs. */
+export type PackReason = "member" | "granted" | "domain" | "not_member" | "signed_out" | "no_workspace";
+
+export interface CompanyPackDesign {
+  key: string;
+  name: string;
+  name_ar: string;
+  description: string;
+  description_ar: string;
+  /** How the design works (a short word of the designer: "stack", "carousel"...). */
+  mechanic: string;
+  /** A web path such as /company-packs/<slug>/<key>.html */
+  url: string;
+}
+
+export interface CompanyPack {
+  slug: string;
+  name: string;
+  name_ar: string;
+  sector: string;
+  logo_url: string;
+  colors: PackColors;
+  designs: CompanyPackDesign[];
+  /** true: the card's workspace may apply the designs; false: it may not; null: not known (signed out or no workspace asked). */
+  can_use: boolean | null;
+  reason: PackReason;
+}
+
+/** The pack of a card as the card payloads tell it (null when the pack is off or the workspace is not entitled). */
+export interface CardPackInfo {
+  slug: string;
+  key: string;
+  name: string;
+  name_ar: string;
+  url: string;
+  logo_url: string;
+  colors: PackColors;
+}
+
+/** Staff: a pack with its approval state. */
+export interface StaffPackDesign extends CompanyPackDesign {
+  ready: boolean;
+  enabled: boolean;
+}
+export interface StaffCompanyPack extends Omit<CompanyPack, "designs" | "can_use" | "reason"> {
+  enabled: boolean;
+  approval_note: string;
+  approved_at: string | null;
+  approved_by_name: string;
+  domains: string[];
+  grants_count: number;
+  sort_order?: number;
+  designs: StaffPackDesign[];
+}
+export interface PackGrant {
+  workspace_id: string;
+  workspace_name: string;
+  granted_at: string;
+  granted_by_name?: string;
 }
 
 export interface VcardOptions {
@@ -110,6 +182,10 @@ export interface Card {
   /** Feature settings such as the exchange-contact form. */
   features?: CardFeatures;
   design: Design;
+  /** The company design pack the card shows, or null (off, or the workspace is not entitled: the normal design is used). */
+  pack?: CardPackInfo | null;
+  /** Set when a locked company design template controls this card's look (the design above is that template's); null or missing otherwise. */
+  design_lock?: { template_id: string; template_name: string } | null;
   items: CardItem[];
   created_at: string;
   updated_at: string;
@@ -143,7 +219,7 @@ export interface LeadSettings {
   notify_admins: boolean;
 }
 
-export type CardPatch = Partial<Omit<Card, "id" | "workspace_id" | "owner" | "public_code" | "public_url" | "created_at" | "updated_at" | "stats" | "photo_url" | "cover_url" | "field_access" | "pending_changes" | "submitted_for_approval">>;
+export type CardPatch = Partial<Omit<Card, "pack" | "id" | "workspace_id" | "owner" | "public_code" | "public_url" | "created_at" | "updated_at" | "stats" | "photo_url" | "cover_url" | "field_access" | "pending_changes" | "submitted_for_approval">>;
 
 export interface User {
   id: string;
@@ -353,6 +429,10 @@ export interface Plan {
   kind: "personal" | "company";
   interval: "year" | "month";
   price_minor: number;
+  /** The price for one month (per seat for a seat plan); null or absent: the plan is sold yearly only. */
+  monthly_price_minor?: number | null;
+  /** How much cheaper the year is than twelve months, in whole percent; null when there is no monthly price. */
+  yearly_saving_percent?: number | null;
   currency: string;
   max_cards: number;
   per_seat: boolean;
@@ -444,10 +524,12 @@ export interface Analytics {
   prev_totals: Totals;
   series: { date: string; views: number; saves: number; leads: number; link_clicks?: number }[];
   period?: { from: string; to: string; days: number; prev_from: string; tz: string; group?: string };
-  sources: { key: "nfc" | "qr" | "link" | "email" | "other"; count: number }[];
+  sources: { key: "nfc" | "qr" | "link" | "email" | "embed" | "other"; count: number }[];
   locations: { country: string; count: number }[];
   devices: { key: "ios" | "android" | "desktop" | "other"; count: number }[];
   hours: number[];
+  /** Views by weekday (Monday first) and hour: 7 rows of 24. Zeros without full analytics; older answers may leave it out. */
+  heatmap?: number[][];
   top_buttons: { kind: string; count: number }[];
   cards: { card_id: string; name: string; views: number; saves: number; leads: number; leads_visible?: boolean }[];
 }
@@ -470,6 +552,8 @@ export interface PublicCardData {
   /** Search engines may list this page (the card's owner turned it on). */
   seo_indexable?: boolean;
   design: Design;
+  /** The company design pack to draw in place of the normal design, or null. */
+  pack?: CardPackInfo | null;
   /** The company's own face, when the card's design names one (company cards only). */
   custom_face?: import("@/lib/library/custom/types").CustomFaceData | null;
   footer: boolean;
@@ -491,7 +575,7 @@ export type PublicCardResponse =
   | { state: "suspended"; company_name: string | null; website: string | null; message: string };
 
 export type EventType = "view" | "tap" | "save" | "link_click";
-export type EventSource = "nfc" | "qr" | "link" | "email";
+export type EventSource = "nfc" | "qr" | "link" | "email" | "embed";
 
 // ---- company operations
 
@@ -601,6 +685,31 @@ export interface Department {
   mandatory_items: MandatoryButton[];
   member_count: number;
   created_at: string;
+}
+
+/** Who a design template is for: nobody yet (only saved), every member, or the members of one department. */
+export type TemplateAudience = "none" | "company" | "department";
+/** The part of a design a template holds and locks (the photo switch is not part of it). */
+export type TemplateDesign = Pick<Design, "face" | "custom_face" | "colour" | "below" | "intro" | "top" | "font" | "size" | "brand_colors" | "foot">;
+export interface DesignTemplate {
+  id: string;
+  name: string;
+  design: TemplateDesign;
+  audience: TemplateAudience;
+  department: { id: string; name: string } | null;
+  locked: boolean;
+  /** How many cards it is for now (null while it has no audience). */
+  members: number | null;
+  created_at: string;
+  updated_at: string;
+}
+export interface TemplateBody {
+  name?: string;
+  design?: Partial<TemplateDesign>;
+  from_card_id?: string;
+  audience?: TemplateAudience;
+  department_id?: string | null;
+  locked?: boolean;
 }
 
 export interface AuditEvent {

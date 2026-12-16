@@ -6,7 +6,8 @@ import Link from "next/link";
 import { use, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ErrorBox, SkeletonBlocks, useToast } from "@/components/app/ui";
-import { PriorityPill, SlaChip, StaffConversation, StatusPill, SupportTabs, useNow } from "@/components/staff-support/parts";
+import { BrandDots } from "@/components/app/BrandDots";
+import { HandoffBlock, HandoffChip, PriorityPill, SlaBar, SlaChip, StaffConversation, StatusPill, SupportTabs, findHandoff, useNow } from "@/components/staff-support/parts";
 import { staffApi } from "@/lib/designs/api";
 import { apiErrorText } from "@/lib/i18n/api-error";
 import { useI18n } from "@/lib/i18n/client";
@@ -56,32 +57,38 @@ export default function StaffTicketPage({ params }: { params: Promise<{ id: stri
   const patch = (b: Record<string, unknown>) => void run(() => staffSupportApi.update(id, b));
   const customer = r.customer;
   const ctx = contextLines(r.context);
+  const handoff = findHandoff(r.messages.filter((m) => m.author === "customer" || m.kind === "transcript").map((m) => m.body));
 
   return (
     <div className="view">
       <SupportTabs />
       <div className="row" style={{ flexWrap: "wrap" }}>
         <Link className="btn ghost sm" href="/staff/support">{ST.back}</Link>
-        <h1 dir="auto" style={{ margin: 0 }}>{r.label} · {r.subject}</h1>
+        <h1 dir="auto" className="sc-h1" style={{ margin: 0 }}><BrandDots size="m" />{r.label} · {r.subject}</h1>
       </div>
       <div className="row" style={{ flexWrap: "wrap" }}>
         <StatusPill status={r.status} /><PriorityPill priority={r.priority} /><SlaChip ticket={r} now={now} />
         <span className="hint">{ST.categories[r.category]} · {ST.channels[r.channel]} · {r.language.toUpperCase()}</span>
         {r.merged_into && <span className="pill">{`Merged into ${r.merged_into}`}</span>}
         {r.spam && <span className="pill bad">Spam</span>}
+        {handoff && <HandoffChip />}
       </div>
+      <SlaBar ticket={r} now={now} dateTime={dateTime} />
       {!canWrite && <div className="notice" role="note"><div className="grow">{ST.readOnly}</div></div>}
       {problem && <div className="notice bad" role="alert"><div className="grow">{problem}</div></div>}
 
       <div style={{ display: "grid", gap: 16, gridTemplateColumns: "minmax(0, 1fr) minmax(260px, 340px)", alignItems: "start" }} className="stk">
         <div className="pane" style={{ minWidth: 0 }}>
           <h2>{ST.conversation}</h2>
-          <StaffConversation
-            messages={r.messages}
-            fileHref={(f) => `staff/support/tickets/${id}/files/${f}/download`}
-            onOpenFile={(p) => void staffSupportApi.openFile(p).catch((e) => setProblem(apiErrorText(e, t)))}
-            dateTime={dateTime}
-          />
+          {handoff && <HandoffBlock handoff={handoff} />}
+          <div className="sc-thread">
+            <StaffConversation
+              messages={r.messages}
+              fileHref={(f) => `staff/support/tickets/${id}/files/${f}/download`}
+              onOpenFile={(p) => void staffSupportApi.openFile(p).catch((e) => setProblem(apiErrorText(e, t)))}
+              dateTime={dateTime}
+            />
+          </div>
           {canWrite && (
             <form
               className="panel pane"

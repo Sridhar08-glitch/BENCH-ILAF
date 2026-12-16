@@ -14,6 +14,8 @@ import { captureContext } from "@/lib/support/context";
 import { isIdle, mergeMessages, nextCursor, pollDelay, shouldSendTyping } from "@/lib/support/poll";
 import type { ChatMessage, ChatPoll, ChatState, ChatStatus } from "@/lib/support/types";
 import { MAX_CHAT_BODY, checkFiles, chatBodyOk, validEmail, type FileErrorKey } from "@/lib/support/validation";
+import { buildHandoffMessage, type AssistantProfile, type BotMsg } from "@/lib/support/bot";
+import { AssistantView } from "./AssistantView";
 import { MessageText } from "./shared";
 import s from "./support.module.css";
 
@@ -44,8 +46,13 @@ function saveSession(v: Session | null) {
   }
 }
 
-export default function ChatPanel({ open, onClose, joinId, workspaceId }: { open: boolean; onClose: () => void; joinId: string | null; workspaceId?: string }) {
+export default function ChatPanel({ open, onClose, joinId, workspaceId, profile }: { open: boolean; onClose: () => void; joinId: string | null; workspaceId?: string; profile?: AssistantProfile }) {
   const { t, locale } = useI18n();
+  // The assistant comes first. A chat that is already running (this tab's, or one the team started) opens straight on the person.
+  const [view, setView] = useState<"assistant" | "human">(() => (joinId || loadSession() ? "human" : "assistant"));
+  useEffect(() => {
+    if (joinId) setView("human");
+  }, [joinId]);
   const [status, setStatus] = useState<ChatStatus | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [phase, setPhase] = useState<"loading" | "start" | "chat" | "sent">("loading");
@@ -156,7 +163,7 @@ export default function ChatPanel({ open, onClose, joinId, workspaceId }: { open
   // Focus: into the panel when it opens; Escape closes it.
   useEffect(() => {
     if (open) window.setTimeout(() => firstField.current?.focus(), 50);
-  }, [open, phase]);
+  }, [open, phase, view]);
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
   }, [messages.length, typing]);
@@ -167,9 +174,15 @@ export default function ChatPanel({ open, onClose, joinId, workspaceId }: { open
     const signedIn = status?.signed_in ?? false;
     if (!signedIn && (!name.trim() || !validEmail(email))) { setProblem(t("support.err.emailInvalid")); return; }
     if (!online && !first.trim()) { setProblem(t("support.err.bodyRequired")); return; }
+    await begin(first.trim());
+  }
+
+  /** Start the chat (or, when nobody is online, the request) with this first message. */
+  async function begin(message: string) {
     setBusy(true);
+    setProblem("");
     try {
-      const made = await chatApi.start({ name: name.trim(), email: email.trim(), message: first.trim(), context: captureContext({ language: locale, workspaceId }) });
+      const made = await chatApi.start({ name: name.trim(), email: email.trim(), message, context: captureContext({ language: locale, workspaceId }) });
       if (made.status === "offline_converted" || made.converted_to_ticket) {
         setTicket(made.ticket ?? null);
         setPhase("sent");
@@ -192,6 +205,16 @@ export default function ChatPanel({ open, onClose, joinId, workspaceId }: { open
     } finally {
       setBusy(false);
     }
+  }
+
+  /** "Talk to a person" from the assistant: the chat starts with a short summary of what was asked. */
+  function handoff(history: BotMsg[]) {
+    const message = buildHandoffMessage(history);
+    setView("human");
+    if (session) return; // a chat is already running: show it
+    setFirst(message);
+    setPhase("start");
+    if (status?.signed_in) void begin(message);
   }
 
   async function send(e: React.FormEvent, files: File[] = []) {
@@ -242,14 +265,30 @@ export default function ChatPanel({ open, onClose, joinId, workspaceId }: { open
       role="dialog"
       aria-labelledby="support-chat-title"
       hidden={!open}
-      onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") { e.stopPropagation(); onClose(); return; }
+        if (e.key === "Tab" && panel.current) {
+          // keep the focus inside the panel while it is open
+          const items = Array.from(panel.current.querySelectorAll<HTMLElement>("button:not(:disabled), a[href], textarea:not(:disabled), input:not(:disabled):not([hidden]), select:not(:disabled)")).filter((el) => el.offsetParent !== null);
+          if (items.length === 0) return;
+          const first = items[0];
+          const last = items[items.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      }}
     >
+      {view === "assistant" ? (
+        <AssistantView open={open} onClose={onClose} profile={profile} workspaceId={workspaceId} onHandoff={handoff} />
+      ) : (
+      <>
       <div className={s.chathead}>
         <span className={`${s.dot} ${online ? s.on : ""}`} aria-hidden="true" />
         <div className="grow" style={{ flex: 1 }}>
           <b id="support-chat-title">{t("support.chat.title")}</b>
           <small>{status === null ? t("support.chat.checking") : online ? t("support.chat.online") : t("support.chat.offline")}</small>
         </div>
+        <button type="button" className={s.backbtn} onClick={() => setView("assistant")}>{t("support.bot.back")}</button>
         <button type="button" className={s.panelbtn} aria-label={t("support.chat.close")} onClick={onClose}><Icon name="x" size="s" /></button>
       </div>
 
@@ -278,6 +317,7 @@ export default function ChatPanel({ open, onClose, joinId, workspaceId }: { open
             <p style={{ margin: 0 }}>{t("support.chat.sentTicket", { ticket: ticket ?? "" })}</p>
             {signedIn && <Link className="btn ghost sm" href="/app/support">{t("support.backToList")}</Link>}
             <button type="button" className="btn ghost sm" onClick={() => { setPhase("start"); setFirst(""); setTicket(null); }}>{t("support.chat.newChat")}</button>
+            <button type="button" className="btn ghost sm" onClick={() => setView("assistant")}>{t("support.bot.back")}</button>
           </div>
         )}
 
@@ -344,7 +384,10 @@ export default function ChatPanel({ open, onClose, joinId, workspaceId }: { open
       {phase === "chat" && over && (
         <div className={s.chatform}>
           <button type="button" className="btn sm" onClick={() => { setPhase("start"); setSession(null); setMessages([]); cursor.current = 0; etag.current = null; setState("waiting"); setFirst(""); }}>{t("support.chat.newChat")}</button>
+          <button type="button" className="btn ghost sm" onClick={() => setView("assistant")}>{t("support.bot.back")}</button>
         </div>
+      )}
+      </>
       )}
     </div>
   );

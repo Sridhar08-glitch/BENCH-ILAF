@@ -8,11 +8,14 @@ import { useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { Icon } from "@/components/Icon";
 import { DigitsSwitcher, LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { PageHead, useToast } from "@/components/app/ui";
+import { AccountHero, Fact } from "@/components/account/AccountHero";
+import { SettingsNav } from "@/components/account/SettingsNav";
+import { useToast } from "@/components/app/ui";
 import { useWs } from "@/components/app/WorkspaceContext";
 import { LeadSettingsPanel } from "@/components/app/LeadSettingsPanel";
 import { ShareContactsCard } from "@/components/app/ShareContactsCard";
 import { ProductUpdatesSwitch } from "@/components/app/ProductUpdatesSwitch";
+import { RoleTourRestart } from "@/components/guide/RoleTour";
 import { ApiError, api } from "@/lib/api";
 import { keys } from "@/lib/hooks";
 import { apiErrorText, apiFieldText } from "@/lib/i18n/api-error";
@@ -42,7 +45,8 @@ export default function SettingsPage() {
 
   return (
     <div className="view">
-      <PageHead title={t("settings.title")} sub={t("settings.sub")} />
+      <AccountHero title={t("settings.title")} sub={t("settings.sub")} facts={<><Fact>{user.email}</Fact>{isCompanyManager && <Fact tone="warn">{t("security.companyTitle")}</Fact>}</>} />
+      <SettingsNav />
       <div className="g3" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,340px),1fr))" }}>
         <form
           className="panel card"
@@ -80,6 +84,7 @@ export default function SettingsPage() {
             <div className="hint">{t("common.digitsHelp")}</div>
           </div>
           <ProductUpdatesSwitch />
+          <RoleTourRestart />
         </section>
 
         {user.has_password !== false && (

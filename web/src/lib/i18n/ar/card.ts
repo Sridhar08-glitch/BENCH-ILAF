@@ -95,4 +95,5 @@ export const card: Messages<typeof en> = {
   "card.timeAria": "الوقت المفضل {n}",
   "card.sendRequestButton": "إرسال الطلب",
   "card.sendFailed": "تعذّر إرسال بياناتك. يُرجى المحاولة مرة أخرى.",
+  "card.packFrameTitle": "{name}: البطاقة الرقمية",
 };

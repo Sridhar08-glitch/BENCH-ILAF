@@ -44,7 +44,7 @@ export const TOURS: Tour[] = [
   },
   {
     id: "team",
-    route: "/app/team",
+    route: "/app/people",
     title: tk("guide.tour.team.title"),
     tips: [
       { target: at("team-invite"), title: tk("guide.tour.team.invite.title"), text: tk("guide.tour.team.invite.text") },

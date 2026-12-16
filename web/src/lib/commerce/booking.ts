@@ -156,3 +156,66 @@ export function slotLabel(time: string, locale: string): string {
     return time;
   }
 }
+
+/** Monday is 0 and Sunday is 6, the way the weekly hours count the days. */
+export function weekdayOf(date: string): number {
+  const [y, m, d] = date.split("-").map(Number);
+  return (new Date(Date.UTC(y, (m || 1) - 1, d || 1)).getUTCDay() + 6) % 7;
+}
+
+/** Minutes after midnight in a time zone: where "now" sits inside today's hours. */
+export function minutesNowIn(timezone: string, now: Date = new Date()): number {
+  try {
+    const parts = new Intl.DateTimeFormat("en-GB", { timeZone: timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(now);
+    const get = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
+    return get("hour") * 60 + get("minute");
+  } catch {
+    return now.getUTCHours() * 60 + now.getUTCMinutes();
+  }
+}
+
+export function clockText(mm: number): string {
+  return `${String(Math.floor(mm / 60)).padStart(2, "0")}:${String(mm % 60).padStart(2, "0")}`;
+}
+
+/**
+ * The free start times a visitor will see, worked out from the settings alone (bookings already taken are not known
+ * here). Same rules as the server: a slot starts every `slot_minutes` inside a window, must end by the window's end,
+ * must still be ahead of now, and the day must be inside the booking horizon. A broken window is skipped.
+ */
+export function previewSlots(
+  s: Pick<BookingSettings, "timezone" | "slot_minutes" | "days_ahead" | "weekly">,
+  now: Date = new Date(),
+  days = 7,
+): AvailabilityDay[] {
+  const today = todayIn(s.timezone, now);
+  const nowMin = minutesNowIn(s.timezone, now);
+  const slot = Math.max(5, s.slot_minutes);
+  const out: AvailabilityDay[] = [];
+  const count = Math.max(0, Math.min(days, s.days_ahead));
+  for (let i = 0; i < count; i++) {
+    const date = addDays(today, i);
+    const found = new Set<number>();
+    for (const w of windowsOf(s.weekly, weekdayOf(date))) {
+      const a = minutes(w.from);
+      const b = minutes(w.to);
+      if (a === null || b === null || b <= a) continue;
+      for (let at = a; at + slot <= b; at += slot) if (i > 0 || at > nowMin) found.add(at);
+    }
+    out.push({ date, slots: [...found].sort((x, y) => x - y).map(clockText) });
+  }
+  return out;
+}
+
+/** Copy the windows of one day onto other days (their own windows are replaced). */
+export function copyDay(weekly: readonly Window[], from: number, to: readonly number[]): Window[] {
+  const source = windowsOf(weekly, from);
+  const targets = new Set(to.filter((d) => d !== from));
+  return [...weekly.filter((w) => !targets.has(w.d)), ...[...targets].flatMap((d) => source.map((w) => ({ d, from: w.from, to: w.to })))];
+}
+
+/** Set a whole day open or closed in one move: closing removes its windows, opening gives it the usual nine to five. */
+export function setDayOpen(weekly: readonly Window[], d: number, open: boolean): Window[] {
+  const rest = weekly.filter((w) => w.d !== d);
+  return open ? [...rest, { d, from: "09:00", to: "17:00" }] : rest;
+}

@@ -94,4 +94,5 @@ export const card = {
   "card.timeAria": "Preferred time {n}",
   "card.sendRequestButton": "Send request",
   "card.sendFailed": "We could not send your details. Please try again.",
+  "card.packFrameTitle": "{name}: digital card",
 } satisfies Record<string, string>;

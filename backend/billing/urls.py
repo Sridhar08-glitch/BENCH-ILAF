@@ -6,6 +6,7 @@ urlpatterns = [
     path("plans", views.PlansView.as_view()),
     path("workspaces/<uuid:workspace_id>/checkout", views.CheckoutView.as_view()),
     path("workspaces/<uuid:workspace_id>/subscription", views.SubscriptionView.as_view()),
+    path("workspaces/<uuid:workspace_id>/subscription/renewal", views.SubscriptionRenewalView.as_view()),
     path("workspaces/<uuid:workspace_id>/invoices", views.InvoicesView.as_view()),
     path("workspaces/<uuid:workspace_id>/billing-portal", views.BillingPortalView.as_view()),
     path("workspaces/<uuid:workspace_id>/enterprise-request", views.EnterpriseRequestView.as_view()),

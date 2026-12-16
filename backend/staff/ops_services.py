@@ -89,11 +89,12 @@ def email_counts(hours=24, now=None):
 
 
 def prune_back_office(now=None):
-    """Remove bodies of failed mails after two weeks, e-mail log rows after 90 days and old metrics."""
+    """Remove bodies of failed mails after two weeks, e-mail log rows after 90 days, old metrics and old demo requests (180 days)."""
     from .metrics import KEEP_DAYS
-    from .models import RequestMetric
+    from .models import DemoRequest, RequestMetric
 
     now = now or timezone.now()
+    DemoRequest.objects.filter(created_at__lt=now - timedelta(days=settings.DEMO_REQUEST_RETENTION_DAYS)).delete()
     EmailLog.objects.filter(created_at__lt=now - timedelta(days=RETRY_KEEP_DAYS)).update(retry_text="", retry_html="", retry_headers={})
     EmailLog.objects.filter(created_at__lt=now - timedelta(days=90)).delete()
     RequestMetric.objects.filter(minute__lt=now - timedelta(days=KEEP_DAYS)).delete()

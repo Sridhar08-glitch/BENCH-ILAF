@@ -25,7 +25,7 @@
 .opt .ic { flex: none; inline-size: 40px; block-size: 40px; border-radius: 999px; background: var(--accent-bg); color: var(--accent-ink); display: inline-flex; align-items: center; justify-content: center; }
 .plan { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: p; }
 .plan li { display: flex; gap: 12px; align-items: flex-start; counter-increment: p; }
-.plan li::before { content: counter(p); flex: none; inline-size: 24px; block-size: 24px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.plan li::before { content: counter(p); flex: none; inline-size: 24px; block-size: 24px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
 .plan b { display: block; }
 .plan small { color: var(--mute); }
 .foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-block-start: 4px; }
@@ -70,7 +70,7 @@ html[dir="rtl"] .ring svg { transform: rotate(-90deg) scaleY(-1); }
 .err { color: var(--danger); font-size: 13px; }
 
 /* ---- the small prompt after a key action */
-.prompt { position: fixed; inset-block-start: calc(var(--topbar-h, 60px) + 10px); inset-inline-end: 16px; inline-size: min(380px, calc(100vw - 32px)); z-index: 55; background: var(--ink); color: #fff; border-radius: var(--r); padding: 14px; padding-inline-start: 16px; box-shadow: var(--float); display: flex; gap: 12px; align-items: flex-start; animation: rise .22s ease-out; }
+.prompt { position: fixed; inset-block-start: calc(var(--topbar-h, 60px) + 10px); inset-inline-end: 16px; inline-size: min(380px, calc(100vw - 32px)); z-index: 55; background: var(--ink); color: var(--on-ink); border-radius: var(--r); padding: 14px; padding-inline-start: 16px; box-shadow: var(--float); display: flex; gap: 12px; align-items: flex-start; animation: rise .22s ease-out; }
 .prompt .body { flex: 1; min-inline-size: 0; }
 .prompt b { display: block; }
 .prompt p { margin: 2px 0 10px; color: var(--inv-mute); font-size: 13px; }
@@ -90,10 +90,15 @@ html[dir="rtl"] .ring svg { transform: rotate(-90deg) scaleY(-1); }
 
 /* ---- the highlight shown when a checklist step opens a page */
 .glow { position: fixed; z-index: 65; border-radius: 12px; outline: 3px solid var(--orange); outline-offset: 3px; pointer-events: none; animation: pulse 1.2s ease-in-out 3; }
-.glowlabel { position: fixed; z-index: 66; max-inline-size: min(320px, calc(100vw - 24px)); background: var(--ink); color: #fff; border-radius: var(--r-sm); padding: 8px 12px; font-size: 13px; font-weight: 600; pointer-events: none; box-shadow: var(--float); }
+.glowlabel { position: fixed; z-index: 66; max-inline-size: min(320px, calc(100vw - 24px)); background: var(--ink); color: var(--on-ink); border-radius: var(--r-sm); padding: 8px 12px; font-size: 13px; font-weight: 600; pointer-events: none; box-shadow: var(--float); }
 
 /* ---- the Help menu */
 .menuwrap { position: relative; }
+/* on a phone the Help button is just its icon (it keeps its aria-label), so the top bar fits 390 and 320 px */
+@media (max-width: 900px) {
+  .helptxt { display: none; }
+  .menuwrap > button { padding-inline: 10px; }
+}
 .menu { position: absolute; inset-block-start: calc(100% + 6px); inset-inline-end: 0; min-inline-size: 230px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); box-shadow: var(--float); padding: 6px; z-index: 40; display: flex; flex-direction: column; }
 .menu a, .menu button { display: flex; align-items: center; gap: 10px; text-align: start; padding: 10px 12px; border: 0; background: none; border-radius: 10px; font: inherit; color: var(--ink); cursor: pointer; text-decoration: none; }
 .menu a:hover, .menu button:hover { background: var(--surface-2); }
@@ -111,11 +116,13 @@ html[dir="rtl"] .ring svg { transform: rotate(-90deg) scaleY(-1); }
 .hcbar .search { flex: 1 1 260px; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chips button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--ink); }
-.chips button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.chips button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
 .chips button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
 .acard { display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); text-decoration: none; color: var(--ink); }
-.acard:hover { border-color: var(--ink); }
+.acard { transition: transform .25s, box-shadow .25s, border-color .2s; }
+.acard:hover { border-color: var(--ink); transform: translateY(-3px); box-shadow: var(--float); }
+@media (prefers-reduced-motion: reduce) { .acard { transition: none; } .acard:hover { transform: none; } }
 .acard:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .acard b { font-size: 15px; }
 .acard span { color: var(--mute); font-size: 13px; }
@@ -145,3 +152,11 @@ html[dir="rtl"] .ring svg { transform: rotate(-90deg) scaleY(-1); }
   .step { flex-wrap: wrap; }
   .step .acts { inline-size: 100%; justify-content: flex-start; }
 }
+
+/* ---- the "Take the tour" card on Home */
+.tourcard { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 16px 18px; }
+.tourcardic { flex: none; inline-size: 40px; block-size: 40px; border-radius: 999px; background: var(--accent-bg); color: var(--accent-ink); display: inline-flex; align-items: center; justify-content: center; }
+.tourcardtx { flex: 1 1 260px; min-inline-size: 0; }
+.tourcardtx h2 { margin: 0; font-size: 16px; }
+.tourcardtx p { margin: 2px 0 0; color: var(--mute); font-size: 14px; }
+.tourcardact { display: flex; gap: 8px; flex-wrap: wrap; }

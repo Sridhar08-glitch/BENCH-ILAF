@@ -4,6 +4,8 @@ import { EnterpriseGate } from "@/components/app/EnterpriseLock";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { AccountHero, Fact } from "@/components/account/AccountHero";
+import a from "@/components/account/account.module.css";
 import { Empty, ErrorBox, PageHead, SkeletonBlocks } from "@/components/app/ui";
 import { useWs } from "@/components/app/WorkspaceContext";
 import s from "@/components/ops/ops.module.css";
@@ -13,6 +15,14 @@ import { useI18n } from "@/lib/i18n/client";
 import { ACTION_GROUPS, EMPTY_FILTERS, actorName, describeEvent, hasFilters, lastDays, queryOf, rangeProblem, whenText, type AuditFilters } from "@/lib/ops/audit";
 
 const PAGE_SIZE = 25;
+
+/** The colour of an event's dot on the timeline: removals and suspensions red, creations green, changes blue, the rest orange. */
+function toneOf(action: string): "tlRed" | "tlGreen" | "tlBlue" | "tlOrange" {
+  if (/(delete|remove|suspend|revoke|cancel|fail)/i.test(action)) return "tlRed";
+  if (/(create|invite|join|publish|add|verify|enable)/i.test(action)) return "tlGreen";
+  if (/(update|change|edit|set|rename|move)/i.test(action)) return "tlBlue";
+  return "tlOrange";
+}
 
 function ActivityPageContent() {
   const { current, isManager, isCompany } = useWs();
@@ -42,9 +52,12 @@ function ActivityPageContent() {
 
   return (
     <div className="view">
-      <PageHead title={t("company.actTitle")} sub={t("company.actSub")}>
-        <a className="btn ghost" href={csv} download="activity.csv"><Icon name="download" size="s" />{t("company.exportCsv")}</a>
-      </PageHead>
+      <AccountHero
+        title={t("company.actTitle")}
+        sub={t("company.actSub")}
+        facts={data && data.count > 0 ? <Fact>{t("company.pager", { n: data.count, page: data.page, pages: data.pages })}</Fact> : undefined}
+        actions={<a className="btn ghost" href={csv} download="activity.csv"><Icon name="download" size="s" />{t("company.exportCsv")}</a>}
+      />
 
       <div className="panel card">
         <div className={s.filters}>
@@ -83,20 +96,21 @@ function ActivityPageContent() {
             {hasFilters(filters) ? t("company.noMatchText") : t("company.noActivityText")}
           </Empty>
         ) : (
-          <div role="list" aria-label={t("company.activityAria")}>
-            {data.results.map((e) => (
-              <div className={s.ev} key={e.id} role="listitem">
-                <time dateTime={e.created_at}>{whenText(e.created_at, i18n)}</time>
-                <div className={s.what}>
+          <ol className={a.timeline} aria-label={t("company.activityAria")}>
+            {data.results.map((e, i) => (
+              <li className={`${a.tl} ${a[toneOf(e.action)]}`} key={e.id} style={{ animationDelay: `${Math.min(i, 12) * 0.04}s` }}>
+                <i aria-hidden="true" />
+                <div>
                   <b dir="auto">{describeEvent(e, i18n)}</b>
                   <small>
                     <bdi>{t("company.byActor", { name: actorName(e, t) })}</bdi>
                     {e.actor?.email && e.actor.full_name ? <> (<bdi className="ltr">{e.actor.email}</bdi>)</> : null}
                   </small>
                 </div>
-              </div>
+                <time dateTime={e.created_at}>{whenText(e.created_at, i18n)}</time>
+              </li>
             ))}
-          </div>
+          </ol>
         )}
         {data && data.count > 0 && (
           <div className={s.pager}>

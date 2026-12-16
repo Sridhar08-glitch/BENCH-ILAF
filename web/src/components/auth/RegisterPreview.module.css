@@ -1,0 +1,25 @@
+/* The drawn phone beside the sign-up form. The card inside is dark purple to teal in light and dark (like the card designs it previews). */
+.wrap { display: flex; flex-direction: column; align-items: center; gap: 18px; position: relative; width: 100%; max-width: 300px; }
+.label { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+.glow { position: absolute; inset-inline: -10%; inset-block: 12% 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(255, 107, 53, .25), rgba(59, 130, 246, .25), rgba(16, 185, 129, .25), rgba(255, 107, 53, .25)); filter: blur(46px); animation: spin 22s linear infinite; z-index: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.phone { position: relative; z-index: 1; width: 100%; border-radius: 38px; padding: 9px; background: #0F1012; box-shadow: 0 30px 60px rgba(20, 25, 35, .28); animation: bob 7s ease-in-out infinite; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.screen { border-radius: 30px; overflow: hidden; min-height: 520px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding-block-end: 18px; background: linear-gradient(180deg, #5B3CC4 0%, #3B2A8C 38%, #0E7490 100%); color: #fff; }
+.cover { width: 100%; height: 150px; background: linear-gradient(150deg, #FF9A6B, #7C3AED 55%, #3B82F6); position: relative; }
+.cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, #4C33A8); }
+.photo { width: 86px; height: 86px; border-radius: 50%; margin-block-start: -52px; border: 4px solid #fff; background: #E8E9ED; color: #8A8F99; display: grid; place-items: center; overflow: hidden; position: relative; z-index: 1; font-size: 28px; font-weight: 800; }
+.photo[data-has="true"] { background: #FF6B35; color: #fff; }
+.photo svg { width: 100%; height: 100%; padding-block-start: 10px; }
+.photo span { animation: pop .35s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes pop { 0% { transform: scale(.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.name { font-size: 20px; letter-spacing: -.03em; max-width: 90%; text-align: center; overflow-wrap: anywhere; }
+.name[data-empty="true"] { opacity: .75; }
+.job { font-size: 12px; opacity: .8; }
+.save, .row { font-style: normal; width: calc(100% - 32px); border-radius: 999px; padding: 11px 16px; font-weight: 700; font-size: 13px; }
+.save { background: #fff; color: #101114; margin-block-start: 6px; }
+.row { background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .3); }
+.by { margin-block-start: auto; opacity: .9; }
+@media (prefers-reduced-motion: reduce) {
+  .glow, .phone, .photo span { animation: none; }
+}

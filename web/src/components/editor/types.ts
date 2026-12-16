@@ -37,6 +37,8 @@ export interface EditorApi {
   canCover: boolean;
   /** The company the card belongs to (company colours, logo, artwork), or null for a personal card. */
   brand?: CompanyBrand | null;
+  /** Take a card the API sent back after a change made outside the draft (sample content): the draft, photo and cover follow it. */
+  applyCard?: (card: Card) => void;
   /** Play the opening animation again on the preview. */
   replay: () => void;
   /** What the signed-in person may change (company rules). Missing means everything. */

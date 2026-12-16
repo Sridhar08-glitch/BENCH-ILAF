@@ -39,7 +39,7 @@
   font: inherit;
   font-weight: 700;
   cursor: pointer;
-  background: #fff;
+  background: var(--surface);
   color: #101114;
 }
 .btnOrange { background: #FF6B35; color: #101114; }
@@ -54,7 +54,7 @@
   text-align: center;
 }
 .tile {
-  background: #fff;
+  background: var(--surface);
   border-radius: 24px;
   padding: 14px;
   width: min(86vw, 62vh, 520px);
@@ -104,7 +104,7 @@
   max-width: 520px;
   max-height: 92%;
   overflow: auto;
-  background: #fff;
+  background: var(--surface);
   color: #101114;
   border-radius: 24px 24px 0 0;
   padding: 18px 16px;
@@ -115,7 +115,7 @@
 .tags { display: flex; gap: 8px; flex-wrap: wrap; }
 .tag {
   border: 1.5px solid var(--line);
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
   border-radius: 999px;
   padding: 8px 16px;
@@ -141,3 +141,33 @@
 .noteRow > div { min-width: 0; }
 .noteRow b { overflow-wrap: anywhere; }
 .counts { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Live feed: what is happening on your cards right now. */
+.liveHead { display: inline-flex; align-items: center; gap: 8px; }
+.liveDots { display: inline-flex; gap: 3px; }
+.liveDots i { width: 8px; height: 8px; border-radius: 50%; animation: livePulse 1.4s ease-in-out infinite; }
+.liveDots i:nth-child(1) { background: var(--dot-orange); }
+.liveDots i:nth-child(2) { background: var(--dot-blue); animation-delay: 0.2s; }
+.liveDots i:nth-child(3) { background: var(--dot-green); animation-delay: 0.4s; }
+.liveDots.paused i { animation: none; opacity: 0.35; }
+.liveRows { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.liveRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm, 10px);
+  background: var(--surface);
+}
+.liveRow.fresh { animation: liveIn 0.35s ease-out; }
+.liveIcon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent-bg); color: var(--accent-ink); }
+.liveBody { flex: 1; min-width: 0; }
+.liveBody b { overflow-wrap: anywhere; }
+.liveWhen { flex: none; font-size: 12px; color: var(--faint); white-space: nowrap; }
+@keyframes livePulse { 0%, 100% { transform: scale(0.7); opacity: 0.55; } 50% { transform: scale(1.15); opacity: 1; } }
+@keyframes liveIn { from { opacity: 0; transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) {
+  .liveDots i { animation: none; }
+  .liveRow.fresh { animation: none; }
+}

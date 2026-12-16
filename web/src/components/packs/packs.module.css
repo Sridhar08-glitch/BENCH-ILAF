@@ -1,0 +1,155 @@
+/* Company designs: the frame, its loading splash and the thumbnails in the editor. Logical properties throughout. */
+.frameWrap {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  overflow: hidden;
+}
+.frame {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+  display: block;
+  background: transparent;
+}
+.splash {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.splash { background: #fff; color: #111827; box-shadow: inset 0 -8px 0 var(--stripe, #1f2937); }
+.splashLogo {
+  inline-size: min(40%, 140px);
+  max-block-size: 30%;
+  object-fit: contain;
+}
+.splashName { font-weight: 700; font-size: 20px; padding: 16px; text-align: center; overflow-wrap: anywhere; }
+
+/* A phone-shaped thumbnail: the design runs at phone size and is scaled down to the width given by --w. */
+.phone {
+  position: relative;
+  inline-size: var(--w, 150px);
+  aspect-ratio: 390 / 780;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line, rgba(0, 0, 0, 0.12));
+  background: var(--card, #fff);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  direction: ltr;
+}
+.phoneInner {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 390px;
+  block-size: 780px;
+  transform-origin: top left;
+  transform: scale(var(--k, 0.4));
+}
+.phoneFail {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  padding: 10px;
+  text-align: center;
+  font-size: 32px;
+  color: #111827;
+  background: #fff;
+  box-shadow: inset 0 -12px 0 var(--stripe, #1f2937);
+}
+.phoneFail .logoBox { inline-size: 70%; block-size: 120px; border-radius: 12px; }
+
+/* The company grid and detail in the editor. */
+.search {
+  inline-size: 100%;
+  max-inline-size: 360px;
+  margin-block-end: 10px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.tile {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  text-align: start;
+  border: 1px solid var(--line, rgba(0, 0, 0, 0.12));
+  border-radius: 12px;
+  background: var(--card, #fff);
+  color: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  font: inherit;
+}
+.tile:hover { border-color: var(--accent, #c8102e); }
+.tile:focus-visible { outline: 2px solid var(--accent, #c8102e); outline-offset: 2px; }
+.tileLogo { block-size: 90px; }
+.tileBody {
+  display: grid;
+  gap: 4px;
+  padding: 0 12px 12px;
+}
+.tileName { font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--soft, rgba(0, 0, 0, 0.06));
+  color: inherit;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-block-end: 12px;
+}
+.headLogo { inline-size: 84px; block-size: 56px; border-radius: 10px; border: 1px solid var(--line, rgba(0,0,0,.12)); }
+.designs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.design {
+  display: grid;
+  gap: 8px;
+  inline-size: 170px;
+  justify-items: start;
+}
+.design p { margin: 0; font-size: 12px; opacity: 0.75; }
+.using {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line, rgba(0, 0, 0, 0.12));
+  background: var(--soft, rgba(0, 0, 0, 0.04));
+  margin-block-end: 12px;
+}
+.lock { margin-block-end: 12px; }
+
+/* A logo on a white tile with the brand colour as a stripe under it. */
+.logoBox {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  box-shadow: inset 0 -4px 0 var(--stripe, #1f2937);
+  padding: 10px 10px 14px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.logoBox img { max-inline-size: 76%; max-block-size: 100%; object-fit: contain; }
+.logoName { font-weight: 700; font-size: 13px; text-align: center; line-height: 1.2; overflow-wrap: anywhere; }

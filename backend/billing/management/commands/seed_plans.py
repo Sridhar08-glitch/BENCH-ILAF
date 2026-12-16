@@ -25,7 +25,7 @@ PLANS = [
     },
     {
         "code": "company", "name": "Company", "kind": "company", "interval": "year",
-        "price_minor": 3900, "currency": "QAR", "max_cards": 1, "per_seat": True, "min_seats": 5,
+        "price_minor": 3900, "monthly_price_minor": 490, "currency": "QAR", "max_cards": 1, "per_seat": True, "min_seats": 5,
         "features": ["One card per team member", "Locked brand design", "Team management and CSV import",
                      "Company-wide analytics and leads"],
         "sort_order": 3,

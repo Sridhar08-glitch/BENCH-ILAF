@@ -9,4 +9,7 @@ export const legal: Messages<typeof en> = {
   "legal.backHome": "العودة إلى {app}",
   "legal.navLabel": "الصفحات القانونية",
   "legal.supportMissing": "[عنوان البريد الإلكتروني للدعم يُحدَّد لاحقًا]",
+  "legal.onThisPage": "في هذه الصفحة",
+  "legal.readTime": "حوالي {n} دقيقة للقراءة",
+  "legal.progress": "تقدّم القراءة",
 };

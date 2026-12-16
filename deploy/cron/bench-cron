@@ -53,6 +53,10 @@ D=/srv/bench/app/deploy
 55 3 * * *     bench  $J prune_back_office prune_back_office
 0 7 * * *      bench  $J send_renewal_reminders send_renewal_reminders
 
+# --- daily 06:30 UTC: view milestone and busy-day e-mails and the leftover lead alert batches; one mail per card and milestone ever, so running twice sends nothing twice.
+# First time on a live system run `manage.py send_milestone_alerts --baseline` once by hand so old cards do not all get a mail.
+30 6 * * *     bench  $J send_milestone_alerts send_milestone_alerts
+
 # --- weekly (Monday 07:00 UTC): weekly report e-mails for the last full week; running twice sends nothing twice
 0 7 * * 1      bench  $J send_weekly_reports send_weekly_reports
 

@@ -18,6 +18,7 @@ import { ButtonsTab } from "./ButtonsTab";
 import { ContentTab } from "./ContentTab";
 import { DesignWizard } from "./design/DesignWizard";
 import { ProfileTab } from "./ProfileTab";
+import s from "@/components/cards/cards.module.css";
 import { StyleNeeds } from "./StyleNeeds";
 import { DESIGN_STEPS, GUIDED_LABELS, TOUR_NAMES, guidedSteps, nextOf, prevOf, type GuidedKey } from "./guided";
 import type { EditorApi } from "./types";
@@ -63,11 +64,16 @@ export function GuidedFlow({ ed, extras, live, busy, onPublish }: Props) {
 
   return (
     <div className="pane">
-      <ol className="gsteps" data-guide="editor-tabs" aria-label={t("editor.gsStepsAria")} style={{ display: "flex", gap: 6, flexWrap: "wrap", listStyle: "none", margin: 0, padding: 0 }}>
+      <div className={s.progress}>
+        <span>{t("editor.stepProgress", { n: number(steps.indexOf(at) + 1), total: number(steps.length) })}</span>
+        <div className={s.bar} aria-hidden="true"><i style={{ width: `${((steps.indexOf(at) + 1) / steps.length) * 100}%` }} /></div>
+      </div>
+      <ol className={`gsteps ${s.track}`} data-guide="editor-tabs" aria-label={t("editor.gsStepsAria")}>
         {steps.map((k, i) => (
           <li key={k}>
-            <button type="button" className={k === at ? "btn sm" : "btn ghost sm"} aria-current={k === at ? "step" : undefined} data-guide={`editor-tab-${TOUR_NAMES[k]}`} onClick={() => go(k)}>
-              {number(i + 1)}. {t(GUIDED_LABELS[k])}
+            <button type="button" className={`${s.step} ${i < steps.indexOf(at) ? s.done : ""}`} aria-current={k === at ? "step" : undefined} data-guide={`editor-tab-${TOUR_NAMES[k]}`} onClick={() => go(k)}>
+              <span className={s.num}>{i < steps.indexOf(at) ? <Icon name="check" size="s" /> : number(i + 1)}</span>
+              {t(GUIDED_LABELS[k])}
             </button>
           </li>
         ))}

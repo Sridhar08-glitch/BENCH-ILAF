@@ -4,7 +4,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Empty, ErrorBox, PageHead, SkeletonBlocks } from "@/components/app/ui";
+import { Empty, ErrorBox, SkeletonBlocks } from "@/components/app/ui";
+import { AccountHero, Fact } from "@/components/account/AccountHero";
+import a from "@/components/account/account.module.css";
 import { CATEGORY_KEYS, StatusChip } from "@/components/support/shared";
 import { useI18n } from "@/lib/i18n/client";
 import { supportApi } from "@/lib/support/api";
@@ -18,9 +20,12 @@ export default function SupportPage() {
   const tabLabel = { open: t("support.tabOpen"), solved: t("support.tabSolved"), "": t("support.tabAll") };
   return (
     <div className="view">
-      <PageHead title={t("support.title")} sub={t("support.sub")}>
-        <Link className="btn" href="/app/support/new">{t("support.newRequest")}</Link>
-      </PageHead>
+      <AccountHero
+        title={t("support.title")}
+        sub={t("support.sub")}
+        facts={list.data && list.data.some((r) => r.unread > 0) ? <Fact tone="warn">{t("support.unread", { n: list.data.reduce((n, r) => n + r.unread, 0) })}</Fact> : undefined}
+        actions={<Link className="btn" href="/app/support/new">{t("support.newRequest")}</Link>}
+      />
       <div className="row" role="tablist" aria-label={t("support.title")} style={{ flexWrap: "wrap" }}>
         {TABS.map((k) => (
           <button key={k || "all"} type="button" role="tab" aria-selected={tab === k} className={`btn sm ${tab === k ? "" : "ghost"}`} onClick={() => setTab(k)}>{tabLabel[k]}</button>
@@ -33,7 +38,7 @@ export default function SupportPage() {
       )}
       <div className="pane">
         {(list.data ?? []).map((r) => (
-          <Link key={r.id} href={`/app/support/${r.id}`} className="panel" style={{ padding: 14, display: "grid", gap: 6, textDecoration: "none" }}>
+          <Link key={r.id} href={`/app/support/${r.id}`} className={`panel ${a.lift}`} style={{ padding: 14, display: "grid", gap: 6, textDecoration: "none" }}>
             <div className="row" style={{ flexWrap: "wrap" }}>
               <StatusChip status={r.status} />
               {r.unread > 0 && <span className="pill bad">{t("support.unread", { n: r.unread })}</span>}

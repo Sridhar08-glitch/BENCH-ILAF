@@ -16,7 +16,7 @@ from billing.entitlements import card_allows, card_is_live
 from ilaf.branding import normalize_branding
 from cards.features import exchange_settings, public_features
 from cards.sections import public_sections
-from cards.services import effective_design, public_item_json, public_url
+from cards.services import effective_design, pack_json, public_item_json, public_url
 from cards.slugs import resolve_card
 from cards.vcard import build_vcard
 from ilaf.errors import ApiError, validation_error
@@ -27,7 +27,7 @@ from ilaf.utils import (
 )
 from leads import services as lead_services
 
-SOURCES = ("nfc", "qr", "link", "email")
+SOURCES = ("nfc", "qr", "link", "email", "embed")
 
 
 class PublicBase(APIView):
@@ -132,6 +132,7 @@ class PublicCardView(PublicBase):
                 "features": public_features(card),
                 "design": design, "footer": footer, "brand": brand,
                 "custom_face": public_custom_face(ws, design),
+                "pack": pack_json(design, ws),
                 "public_url": public_url(card),
                 "vcard_url": absolute_url(request, f"{api_base}/vcard"),
                 "qr_url": absolute_url(request, f"{api_base}/qr.svg"),

@@ -6,7 +6,7 @@ from django.conf import settings
 from django.db import models
 
 __all__ = [
-    "RequestMetric", "ErrorLogEntry", "EmailLog", "CompanyNote", "SupportViewSession", "AbuseReport", "CompanyLead",
+    "RequestMetric", "ErrorLogEntry", "EmailLog", "CompanyNote", "SupportViewSession", "AbuseReport", "CompanyLead", "DemoRequest",
     "FeatureFlag", "FeatureFlagChange", "Announcement", "AnnouncementDismissal", "AnnouncementDelivery",
 ]
 
@@ -158,6 +158,34 @@ class CompanyLead(models.Model):
     language = models.CharField(max_length=5, blank=True, default="")
     status = models.CharField(max_length=10, choices=STATUSES, default="new", db_index=True)
     assignee = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    notes = models.JSONField(default=list, blank=True)  # [{"t": iso time, "who": email, "text": str}]
+    reporter_hash = models.CharField(max_length=32, blank=True, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class DemoRequest(models.Model):
+    """A visitor who tried a demo card on the public /demo page and asked for a demo. Kept 180 days (see prune_back_office).
+    Only what the visitor typed into the request form is stored, plus the look they chose; the card they previewed is not."""
+
+    STATUSES = [("new", "new"), ("contacted", "contacted"), ("closed", "closed")]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name = models.CharField(max_length=120)
+    email = models.CharField(max_length=254)
+    company = models.CharField(max_length=120)
+    size = models.CharField(max_length=20, blank=True)
+    country = models.CharField(max_length=2, blank=True, default="")
+    message = models.CharField(max_length=1000, blank=True)
+    # The page style (top number, 338-447) and the colour the visitor chose in the demo, for the sales team to talk about.
+    top = models.PositiveSmallIntegerField(null=True, blank=True)
+    accent = models.CharField(max_length=7, blank=True, default="")
+    language = models.CharField(max_length=5, blank=True, default="")
+    consent_at = models.DateTimeField(null=True, blank=True)
+    status = models.CharField(max_length=10, choices=STATUSES, default="new", db_index=True)
     notes = models.JSONField(default=list, blank=True)  # [{"t": iso time, "who": email, "text": str}]
     reporter_hash = models.CharField(max_length=32, blank=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)

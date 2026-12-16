@@ -223,7 +223,7 @@ class FeatureExtraTests(ExtrasCase):
         card2, cid2 = self.bought(["analytics"])
         res = self.person.client.get(base)
         self.assertTrue(res.data["full"])
-        self.assertEqual(len(res.data["sources"]), 5)
+        self.assertEqual(len(res.data["sources"]), 6)  # the embed widget added a sixth source
         self.assertEqual(self.person.client.get(base + "/links").status_code, 200)
         self.assertEqual(self.person.client.get(base + "/sources").status_code, 200)
         # narrowing to the card without the extra hides the detail again

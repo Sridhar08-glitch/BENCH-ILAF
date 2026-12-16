@@ -31,3 +31,58 @@ class NotificationPrefs(models.Model):
     # The local date of the last summary sent, which makes the daily command safe to run any number of times.
     last_summary_date = models.DateField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+
+class AlertPreference(models.Model):
+    """The e-mail alerts one person wants in one workspace. No row means the defaults: lead alerts on for the person's own
+    cards, milestones on, view spikes off, and no company-wide lead alerts."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    workspace = models.ForeignKey("workspaces.Workspace", on_delete=models.CASCADE, related_name="+")
+    lead_email = models.BooleanField(default=True)
+    # Owners and admins of a company: also hear about the other company leads they are allowed to see.
+    lead_email_all = models.BooleanField(default=False)
+    milestone_email = models.BooleanField(default=True)
+    spike_email = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "workspace"], name="one_alert_preference")]
+
+
+class LeadAlertState(models.Model):
+    """Rate limit of the lead alert for one person and one card: one mail per 5 minutes, the leads that arrive in between wait
+    here as a count and go out as "N new leads"."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    card = models.ForeignKey("cards.Card", on_delete=models.CASCADE, related_name="+")
+    last_sent_at = models.DateTimeField(null=True, blank=True)
+    pending = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "card"], name="one_lead_alert_state")]
+
+
+class MilestoneLog(models.Model):
+    """A view milestone a card has reached. The unique key means one e-mail per card and milestone, ever. A milestone passed
+    over (a jump from 90 to 600 views) is logged too with `mailed=False`, so it is never mailed late."""
+
+    card = models.ForeignKey("cards.Card", on_delete=models.CASCADE, related_name="+")
+    milestone = models.PositiveIntegerField()
+    mailed = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["card", "milestone"], name="one_milestone_per_card")]
+
+
+class SpikeLog(models.Model):
+    """A day with a view spike that was already mailed about: at most one per card per day."""
+
+    card = models.ForeignKey("cards.Card", on_delete=models.CASCADE, related_name="+")
+    day = models.DateField()
+    views = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["card", "day"], name="one_spike_per_card_day")]

@@ -51,3 +51,53 @@ describe("the visitor's calendar", () => {
     expect(slotLabel("oops", "en")).toBe("oops");
   });
 });
+
+import { clockText, copyDay, minutesNowIn, previewSlots, setDayOpen, weekdayOf } from "./booking";
+
+describe("the live preview of free slots", () => {
+  // Monday 5 January 2026, 08:00 in Doha (05:00 UTC).
+  const monday = new Date("2026-01-05T05:00:00Z");
+  const base = { timezone: "Asia/Qatar", slot_minutes: 30, days_ahead: 30, weekly: [{ d: 0, from: "09:00", to: "11:00" }, { d: 1, from: "10:00", to: "10:45" }] };
+
+  it("counts Monday as 0", () => {
+    expect(weekdayOf("2026-01-05")).toBe(0);
+    expect(weekdayOf("2026-01-11")).toBe(6);
+    expect(clockText(9 * 60 + 5)).toBe("09:05");
+    expect(minutesNowIn("Asia/Qatar", monday)).toBe(8 * 60);
+  });
+  it("starts a slot every slot length and keeps each one inside its window", () => {
+    const days = previewSlots(base, monday, 3);
+    expect(days[0]).toEqual({ date: "2026-01-05", slots: ["09:00", "09:30", "10:00", "10:30"] });
+    expect(days[1].slots).toEqual(["10:00"]);
+    expect(days[2].slots).toEqual([]);
+  });
+  it("drops slots that already started today", () => {
+    const later = new Date("2026-01-05T06:20:00Z");
+    expect(previewSlots(base, later, 1)[0].slots).toEqual(["09:30", "10:00", "10:30"]);
+  });
+  it("stops at the booking horizon and skips broken windows", () => {
+    expect(previewSlots({ ...base, days_ahead: 1 }, monday, 7)).toHaveLength(1);
+    const broken = previewSlots({ ...base, weekly: [{ d: 0, from: "11:00", to: "09:00" }, { d: 0, from: "x", to: "12:00" }] }, monday, 1);
+    expect(broken[0].slots).toEqual([]);
+  });
+  it("uses the card's time zone for what today is", () => {
+    // 22:00 UTC on Sunday is already Monday morning in Doha.
+    const sunNight = new Date("2026-01-04T22:00:00Z");
+    expect(previewSlots(base, sunNight, 1)[0].date).toBe("2026-01-05");
+  });
+});
+
+describe("copying and closing days", () => {
+  const weekly = [{ d: 0, from: "09:00", to: "12:00" }, { d: 0, from: "13:00", to: "17:00" }, { d: 2, from: "08:00", to: "09:00" }];
+  it("copies one day onto others and replaces what they had", () => {
+    const out = copyDay(weekly, 0, [2, 3, 0]);
+    expect(windowsOf(out, 2)).toEqual([{ d: 2, from: "09:00", to: "12:00" }, { d: 2, from: "13:00", to: "17:00" }]);
+    expect(windowsOf(out, 3)).toHaveLength(2);
+    expect(windowsOf(out, 0)).toHaveLength(2);
+    expect(weeklyProblem(out)).toBeNull();
+  });
+  it("closes and opens a day", () => {
+    expect(windowsOf(setDayOpen(weekly, 0, false), 0)).toEqual([]);
+    expect(windowsOf(setDayOpen(weekly, 4, true), 4)).toEqual([{ d: 4, from: "09:00", to: "17:00" }]);
+  });
+});

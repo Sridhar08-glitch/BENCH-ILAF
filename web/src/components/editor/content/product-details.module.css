@@ -8,7 +8,7 @@
 .pic { position: relative; aspect-ratio: 1 / 1; border-radius: var(--r-sm); overflow: hidden; background: var(--surface-2); border: 2px solid transparent; }
 .pic[data-cover="true"] { border-color: var(--ink); }
 .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.coverTag { position: absolute; inset-block-start: 4px; inset-inline-start: 4px; background: var(--ink); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
+.coverTag { position: absolute; inset-block-start: 4px; inset-inline-start: 4px; background: var(--ink); color: var(--on-ink); font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
 .picBtns { position: absolute; inset-inline: 0; inset-block-end: 0; display: flex; justify-content: center; gap: 2px; padding: 4px; background: linear-gradient(transparent, rgba(0, 0, 0, .55)); }
 .picBtns button { width: 28px; height: 28px; border-radius: 8px; border: 0; background: rgba(255, 255, 255, .92); color: var(--ink); cursor: pointer; display: grid; place-items: center; padding: 0; }
 .picBtns button:disabled { opacity: .35; cursor: not-allowed; }

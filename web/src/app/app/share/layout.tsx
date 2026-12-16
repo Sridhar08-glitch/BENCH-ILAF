@@ -10,6 +10,7 @@ import { useWs } from "@/components/app/WorkspaceContext";
 import { useFlags } from "@/lib/flags";
 import { useI18n } from "@/lib/i18n/client";
 import { activeShareTab, shareTabs } from "@/lib/share/tabs";
+import s from "@/components/cards/cards.module.css";
 
 function Tabs() {
   const { current } = useWs();
@@ -19,15 +20,13 @@ function Tabs() {
   const card = useSearchParams().get("card");
   const active = activeShareTab(pathname);
   return (
-    <nav className="tabs" aria-label={t("tools.shareSections")} data-guide="share-tabs">
+    <nav className={s.sharetabs} aria-label={t("tools.shareSections")} data-guide="share-tabs">
       {shareTabs({ wallet: !!flags.wallet_google }).map((tab) => (
         <Link
           key={tab.id}
           href={card && tab.id !== "event" ? `${tab.href}?card=${encodeURIComponent(card)}` : tab.href}
-          className="tab"
+          className={s.stab}
           aria-current={active === tab.id ? "page" : undefined}
-          aria-selected={active === tab.id}
-          style={{ textDecoration: "none" }}
         >
           <Icon name={tab.icon} size="s" />
           {t(tab.label)}

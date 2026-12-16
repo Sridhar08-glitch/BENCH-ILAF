@@ -89,4 +89,8 @@ export const extras = {
   "extras.unitOne.photos": "صورة",
   "extras.unitOne.events": "فعالية",
   "extras.unitOne.people": "شخص",
+  "extras.payLinesHead": "سعرك",
+  "extras.payLineOnce": "مرة واحدة",
+  "extras.payQuoteFailed": "تعذّر التحقق من السعر الآن. هذا تقدير منا، ويظهر السعر النهائي عند الدفع.",
+  "extras.payQuoteRetry": "حاول مرة أخرى",
 };

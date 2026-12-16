@@ -14,6 +14,9 @@ class Plan(models.Model):
     kind = models.CharField(max_length=10, choices=[("personal", "personal"), ("company", "company")])
     interval = models.CharField(max_length=5, choices=[("year", "year"), ("month", "month")], default="year")
     price_minor = models.PositiveIntegerField(help_text="Price in minor units (dirhams for QAR). Per seat when per_seat.")
+    monthly_price_minor = models.PositiveIntegerField(
+        null=True, blank=True, help_text="Price for one month, same units as price_minor. Empty means the plan is only sold yearly.",
+    )
     currency = models.CharField(max_length=3, default="QAR")
     max_cards = models.PositiveIntegerField(default=1, help_text="Cards allowed (per seat for per-seat plans).")
     per_seat = models.BooleanField(default=False)

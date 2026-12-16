@@ -81,3 +81,34 @@ class ChangeRequest(models.Model):
     class Meta:
         ordering = ["-created_at"]
         indexes = [models.Index(fields=["workspace", "status", "-created_at"])]
+
+
+class DesignTemplate(models.Model):
+    """A saved full design (face, colour, layout below, opening, top of the page, font, size, brand colours, footer) that owners and admins make.
+
+    `audience` says who it is for: "none" (only saved), "company" (every member; the one for new members) or "department" (the members of
+    `department`). A `locked` template cannot be changed by the employees it is for: the card shows the template and the server refuses
+    their design writes (403 design_locked). At most one template per audience."""
+
+    AUDIENCES = [("none", "none"), ("company", "company"), ("department", "department")]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    workspace = models.ForeignKey("workspaces.Workspace", on_delete=models.CASCADE, related_name="design_templates")
+    name = models.CharField(max_length=60)
+    design = models.JSONField(default=dict)
+    audience = models.CharField(max_length=12, choices=AUDIENCES, default="none")
+    department = models.ForeignKey(Department, null=True, blank=True, on_delete=models.SET_NULL, related_name="design_templates")
+    locked = models.BooleanField(default=False)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(fields=["workspace", "name"], name="one_design_template_name"),
+            models.UniqueConstraint(fields=["workspace"], condition=models.Q(audience="company"), name="one_company_design_template"),
+            models.UniqueConstraint(
+                fields=["workspace", "department"], condition=models.Q(audience="department"), name="one_department_design_template"
+            ),
+        ]

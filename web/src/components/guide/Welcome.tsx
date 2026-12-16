@@ -14,6 +14,7 @@ import { GUIDES } from "@/lib/guide/guides";
 import { AUDIENCES, type Audience } from "@/lib/guide/types";
 import type { ProgressChange } from "@/lib/guide/api";
 import { useSaveChanges } from "@/lib/guide/hooks";
+import { startTour } from "@/lib/guide/roletour";
 import { useFocusTrap } from "./useFocusTrap";
 import s from "./guide.module.css";
 
@@ -49,6 +50,11 @@ export function Welcome({ onClose }: { onClose: () => void }) {
     save(changes);
     onClose();
     if (open) router.push(isManager ? "/app" : "/app/cards");
+  }
+  /** Close the welcome, then offer the tour once the dialog is gone (it never runs over another dialog). */
+  function finishWithTour() {
+    finish(false);
+    window.setTimeout(() => startTour(), 400);
   }
   function skip() {
     // Skipping keeps a choice the person already made.
@@ -127,7 +133,10 @@ export function Welcome({ onClose }: { onClose: () => void }) {
           <span className={s.grow} style={{ flex: 1 }} />
           {index > 0 && <button type="button" className="btn ghost" onClick={() => setIndex(index - 1)}>{t("guide.welcome.back")}</button>}
           {screen === "done" ? (
-            <button type="button" className="btn" onClick={() => finish(true)}>{t("guide.welcome.start")}</button>
+            <>
+              <button type="button" className="btn ghost" onClick={finishWithTour}>{t("guide.rt.welcome")}</button>
+              <button type="button" className="btn" onClick={() => finish(true)}>{t("guide.welcome.start")}</button>
+            </>
           ) : (
             <button type="button" className="btn" disabled={screen === "question" && !picked} onClick={() => setIndex(index + 1)}>{t("guide.welcome.next")}</button>
           )}

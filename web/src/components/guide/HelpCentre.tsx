@@ -5,9 +5,12 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { useWs } from "@/components/app/WorkspaceContext";
-import { Empty, PageHead } from "@/components/app/ui";
+import { Empty } from "@/components/app/ui";
+import { AccountHero } from "@/components/account/AccountHero";
 import { useI18n } from "@/lib/i18n/client";
 import { inferAudience } from "@/lib/guide/engine";
+import { startTour } from "@/lib/guide/roletour";
+import { useMyRoleTour } from "./RoleTour";
 import type { Audience } from "@/lib/guide/types";
 import { START_HERE } from "@/lib/help/config";
 import { AUDIENCE_LABEL } from "@/lib/help/pages";
@@ -21,6 +24,7 @@ const FILTERS: Filter[] = ["all", "personal", "company_owner", "company_admin", 
 export function HelpCentre({ articles }: { articles: Searchable[] }) {
   const { t } = useI18n();
   const { current, role } = useWs();
+  const tourId = useMyRoleTour();
   const mine = inferAudience({ kind: current.kind, role }) ?? "personal";
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -33,15 +37,30 @@ export function HelpCentre({ articles }: { articles: Searchable[] }) {
 
   return (
     <div className="view">
-      <PageHead title={t("help.title")} sub={t("help.sub")} />
+      <AccountHero
+        title={t("help.title")}
+        sub={t("help.sub")}
+        actions={
+          <>
+            <label className="search" style={{ flex: "1 1 320px", maxWidth: 520 }}>
+              <Icon name="search" size="s" />
+              <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("help.searchPlaceholder")} aria-label={t("help.searchAria")} dir="auto" />
+            </label>
+            {searching && <button type="button" className="btn ghost sm" onClick={() => setQuery("")}>{t("help.clear")}</button>}
+          </>
+        }
+      />
       <div className={s.hc}>
-        <div className={s.hcbar}>
-          <label className="search">
-            <Icon name="search" size="s" />
-            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("help.searchPlaceholder")} aria-label={t("help.searchAria")} dir="auto" />
-          </label>
-          {searching && <button type="button" className="btn ghost sm" onClick={() => setQuery("")}>{t("help.clear")}</button>}
-        </div>
+        {!searching && filter === "all" && (
+          <section className={`panel card ${s.tourcard}`} aria-labelledby="hc-tour">
+            <span className={s.tourcardic} aria-hidden="true"><Icon name="eye" /></span>
+            <div className={s.tourcardtx}>
+              <h2 id="hc-tour">{t("guide.rt.card.title")}</h2>
+              <p>{t("guide.rt.card.text")}</p>
+            </div>
+            <div className={s.tourcardact}><button type="button" className="btn sm" onClick={() => startTour(tourId)}>{t("guide.rt.card.start")}</button></div>
+          </section>
+        )}
         <div className={s.chips} role="group" aria-label={t("help.filterAria")}>
           {FILTERS.map((f) => (
             <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}>

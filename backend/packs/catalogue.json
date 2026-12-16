@@ -1,0 +1,616 @@
+{
+ "packs": [
+  {
+   "slug": "qatar-airways",
+   "name": "Qatar Airways",
+   "name_ar": "الخطوط الجوية القطرية",
+   "sector": "aviation",
+   "colors": {
+    "primary": "#5C0632",
+    "secondary": "#505967",
+    "accent": "#B39B6D",
+    "ink": "#1A1A1A"
+   },
+   "logo_file": "logo.svg",
+   "designs": [
+    {
+     "key": "route",
+     "name": "The route",
+     "name_ar": "المسار",
+     "description": "Scroll the card and a plane flies a route across the sky. Each stop reveals one contact.",
+     "description_ar": "مرّر البطاقة فتطير طائرة عبر السماء، وكل محطة تكشف جهة اتصال.",
+     "mechanic": "scroll"
+    },
+    {
+     "key": "orbit",
+     "name": "Oryx orbit",
+     "name_ar": "مدار المها",
+     "description": "The oryx sits at the centre of a turning star pattern. Four contacts orbit it.",
+     "description_ar": "يقف المها في مركز نمط نجمي دوّار تدور حوله أربع جهات اتصال.",
+     "mechanic": "tap"
+    },
+    {
+     "key": "postcards",
+     "name": "Postcards",
+     "name_ar": "بطاقات بريدية",
+     "description": "Full-screen postcards, one per contact. The last one books a fare with a slide.",
+     "description_ar": "بطاقات بريدية بملء الشاشة، لكل جهة اتصال بطاقة، والأخيرة تحجز رحلة بالسحب.",
+     "mechanic": "swipe and slide"
+    },
+    {
+     "key": "globe",
+     "name": "The globe",
+     "name_ar": "الكرة الأرضية",
+     "description": "A 3D globe you spin. Tap a button and it turns to that city and draws the flight path from Doha.",
+     "description_ar": "كرة أرضية ثلاثية الأبعاد تدوّرها، واضغط زرًا لتتجه إلى المدينة وتُرسم الرحلة من الدوحة.",
+     "mechanic": "drag"
+    }
+   ]
+  },
+  {
+   "slug": "ooredoo",
+   "name": "Ooredoo",
+   "name_ar": "أوريدو",
+   "sector": "telecom",
+   "colors": {
+    "primary": "#ED1C24",
+    "secondary": "#C4131A",
+    "accent": "#6C757D",
+    "ink": "#16090B"
+   },
+   "logo_file": "logo.svg",
+   "designs": [
+    {
+     "key": "chat",
+     "ready": true,
+     "name": "The card that talks",
+     "name_ar": "البطاقة المتحدثة",
+     "description": "The card is a conversation: your contact greets in English and Arabic and offers quick replies.",
+     "description_ar": "البطاقة محادثة: يرحّب صاحبها بالإنجليزية والعربية ويقدّم ردودًا سريعة.",
+     "mechanic": "tap quick replies"
+    },
+    {
+     "key": "tuner",
+     "ready": true,
+     "name": "The tuner dial",
+     "name_ar": "قرص الضبط",
+     "description": "A radio dial. Turn the knob across the band and the contacts are hidden stations.",
+     "description_ar": "قرص راديو، أدِر المقبض عبر الموجة فتظهر جهات الاتصال كمحطات مخفية.",
+     "mechanic": "turn the knob"
+    },
+    {
+     "key": "network",
+     "ready": true,
+     "name": "The network evolution",
+     "name_ar": "تطور الشبكة",
+     "description": "Drag the handle from 2G to 5G and the city upgrades while the contacts connect one stage at a time.",
+     "description_ar": "اسحب المقبض من 2G إلى 5G فتتطور المدينة وتتصل جهات الاتصال مرحلة بعد مرحلة.",
+     "mechanic": "drag the handle"
+    },
+    {
+     "key": "plug",
+     "ready": true,
+     "name": "Plug in to connect",
+     "name_ar": "وصّل لتتصل",
+     "description": "The contacts are offline until you pull the plug into the socket and the screen switches on.",
+     "description_ar": "جهات الاتصال غير متصلة حتى تسحب القابس إلى المقبس فتضيء الشاشة.",
+     "mechanic": "drag the plug"
+    },
+    {
+     "key": "radar",
+     "ready": true,
+     "name": "The contact radar",
+     "name_ar": "رادار الاتصال",
+     "description": "A radar sweeps the screen and the contacts show as blips. Tap one and the reticle locks on.",
+     "description_ar": "رادار يمسح الشاشة وتظهر جهات الاتصال كنقاط، اضغط واحدة ليثبّت عليها التصويب.",
+     "mechanic": "tap a blip"
+    }
+   ]
+  },
+  {
+   "slug": "qnb",
+   "name": "QNB",
+   "name_ar": "بنك قطر الوطني",
+   "sector": "banking",
+   "colors": {
+    "primary": "#001A57",
+    "secondary": "#870052",
+    "accent": "#B2175D",
+    "ink": "#000F33"
+   },
+   "logo_file": "logo.svg",
+   "designs": [
+    {
+     "key": "vault",
+     "ready": true,
+     "name": "The vault",
+     "name_ar": "الخزنة",
+     "description": "A steel door with a combination dial. Turn it to the right numbers and the contacts sit on the shelves inside.",
+     "description_ar": "باب فولاذي بقرص أرقام، أدِره إلى الأرقام الصحيحة لتظهر جهات الاتصال على الرفوف.",
+     "mechanic": "turn the dial"
+    },
+    {
+     "key": "coin",
+     "ready": true,
+     "name": "The coin toss",
+     "name_ar": "رمي العملة",
+     "description": "A coin spins over the Doha skyline. Heads brings talking contacts, tails brings meeting contacts.",
+     "description_ar": "عملة تدور فوق أفق الدوحة، الصورة تُظهر جهات التواصل والكتابة تُظهر جهات الاجتماعات.",
+     "mechanic": "flick the coin"
+    },
+    {
+     "key": "flip",
+     "ready": true,
+     "name": "The flip card",
+     "name_ar": "البطاقة المقلوبة",
+     "description": "A bank card with a holographic sheen. Turn it over for the stripe, signature and save sticker.",
+     "description_ar": "بطاقة مصرفية ذات بريق هولوغرامي، اقلبها لترى الشريط والتوقيع وملصق الحفظ.",
+     "mechanic": "tap to flip"
+    },
+    {
+     "key": "deposit",
+     "ready": true,
+     "name": "The deposit wall",
+     "name_ar": "جدار الصناديق",
+     "description": "A wall of numbered safe-deposit boxes. Tap a lit box and a key turns and the contact slides out.",
+     "description_ar": "جدار من صناديق الأمانات المرقمة، اضغط صندوقًا مضاءً فيدور المفتاح وتخرج جهة الاتصال.",
+     "mechanic": "tap a box"
+    },
+    {
+     "key": "till",
+     "ready": true,
+     "name": "The till roll",
+     "name_ar": "شريط الإيصال",
+     "description": "A till printer prints your card as a receipt, one line per contact, ending with a barcode.",
+     "description_ar": "طابعة إيصالات تطبع بطاقتك كفاتورة، سطر لكل جهة اتصال وتنتهي برمز شريطي.",
+     "mechanic": "scroll and hold to feed"
+    }
+   ]
+  },
+  {
+   "slug": "qatarenergy",
+   "name": "QatarEnergy",
+   "name_ar": "قطر للطاقة",
+   "sector": "energy",
+   "colors": {
+    "primary": "#13509A",
+    "secondary": "#42B288",
+    "accent": "#0A2A5C",
+    "ink": "#061A3A"
+   },
+   "logo_file": "logo.svg",
+   "designs": [
+    {
+     "key": "pressure",
+     "ready": true,
+     "name": "Pressure and valve",
+     "name_ar": "الضغط والصمام",
+     "description": "Hold to build pressure to the green band, then turn the valve wheel and every contact outlet lights up.",
+     "description_ar": "اضغط مطولًا حتى تصل الإبرة إلى المنطقة الخضراء ثم أدِر عجلة الصمام لتضيء المخارج.",
+     "mechanic": "hold and turn"
+    },
+    {
+     "key": "pipes",
+     "ready": true,
+     "name": "Pipeline puzzle",
+     "name_ar": "لغز خطوط الأنابيب",
+     "description": "A pipe network carries LNG to five outlets. Rotate the wrong pipe and the flow lights the contacts.",
+     "description_ar": "شبكة أنابيب تنقل الغاز المسال إلى خمسة مخارج، أدِر الأنبوب الخاطئ ليضيء التدفق جهات الاتصال.",
+     "mechanic": "tap to rotate"
+    },
+    {
+     "key": "plant",
+     "ready": true,
+     "name": "Night plant",
+     "name_ar": "المصنع في الليل",
+     "description": "An LNG plant at night. Your finger is the floodlight and the contact signs light up where it shines.",
+     "description_ar": "مصنع غاز مسال في الليل، إصبعك هو الكشاف وتضيء اللافتات حيث يسقط الضوء.",
+     "mechanic": "move the light"
+    },
+    {
+     "key": "platform",
+     "ready": true,
+     "name": "Offshore platform",
+     "name_ar": "المنصة البحرية",
+     "description": "A platform at sunrise in drifting layers. Tap the hotspots on the crane, helideck and vessel to open contacts.",
+     "description_ar": "منصة إنتاج عند الشروق بطبقات متحركة، اضغط نقاط الرافعة ومهبط المروحيات والسفينة لفتح جهات الاتصال.",
+     "mechanic": "move and tap"
+    },
+    {
+     "key": "tank",
+     "ready": true,
+     "name": "LNG tank",
+     "name_ar": "خزان الغاز المسال",
+     "description": "A spherical tank fills by itself. Drag the level and a gauge rises at each mark as a contact.",
+     "description_ar": "خزان كروي يمتلئ تلقائيًا، اسحب المستوى فيظهر مقياس عند كل علامة كجهة اتصال.",
+     "mechanic": "drag the level"
+    }
+   ]
+  },
+  {
+   "slug": "katara-hospitality",
+   "name": "Katara Hospitality",
+   "name_ar": "كتارا للضيافة",
+   "sector": "hospitality",
+   "colors": {
+    "primary": "#A28830",
+    "secondary": "#B3955A",
+    "accent": "#D8C274",
+    "ink": "#100D08"
+   },
+   "logo_file": "logo.svg",
+   "designs": [
+    {
+     "key": "lift",
+     "name": "The hotel lift",
+     "name_ar": "مصعد الفندق",
+     "description": "A brass-and-marble lift. Each floor button is a contact and the doors open on a lobby where they wait.",
+     "description_ar": "مصعد من النحاس والرخام، كل زر طابق هو جهة اتصال وتُفتح الأبواب على ردهة تنتظرك.",
+     "mechanic": "press a floor"
+    },
+    {
+     "key": "curtains",
+     "name": "The ballroom curtains",
+     "name_ar": "ستائر قاعة الحفلات",
+     "description": "Velvet curtains part to a chandelier over place cards, one per contact.",
+     "description_ar": "ستائر مخملية تنفتح على ثريا فوق بطاقات الأماكن، بطاقة لكل جهة اتصال.",
+     "mechanic": "tap to part"
+    },
+    {
+     "key": "brochure",
+     "name": "The folding brochure",
+     "name_ar": "الكتيّب المطوي",
+     "description": "A gold-foil brochure unfolds panel by panel in 3D. Each panel holds two contacts.",
+     "description_ar": "كتيّب بغلاف ذهبي ينفتح لوحة بعد لوحة بثلاثة أبعاد، وكل لوحة تحمل جهتي اتصال.",
+     "mechanic": "tap to unfold"
+    },
+    {
+     "key": "keycard",
+     "name": "The key card",
+     "name_ar": "بطاقة المفتاح",
+     "description": "Slide the key card across the reader and the door opens on a room where contacts hang as key fobs.",
+     "description_ar": "مرّر بطاقة المفتاح على القارئ فيُفتح الباب على غرفة تتدلى فيها جهات الاتصال كميداليات مفاتيح.",
+     "mechanic": "slide the card"
+    },
+    {
+     "key": "bell",
+     "name": "The concierge bell",
+     "name_ar": "جرس الاستقبال",
+     "description": "Ring the bell and a tray glides in carrying one contact card on linen. Ring again for the next.",
+     "description_ar": "اقرع الجرس فتنزلق صينية تحمل بطاقة اتصال على قماش كتان، واقرعه ليأتي التالي.",
+     "mechanic": "tap the bell"
+    }
+   ]
+  },
+  {
+   "slug": "al-jazeera",
+   "name": "Al Jazeera",
+   "name_ar": "الجزيرة",
+   "sector": "media",
+   "colors": {
+    "primary": "#FA9000",
+    "secondary": "#FEC300",
+    "accent": "#DBA200",
+    "ink": "#1E1E1E"
+   },
+   "logo_file": "logo.svg",
+   "designs": [
+    {
+     "key": "wall",
+     "name": "The control-room wall",
+     "name_ar": "جدار غرفة التحكم",
+     "description": "A monitor wall as in a news gallery. The big screen shows one contact as a lower-third caption.",
+     "description_ar": "جدار شاشات كما في غرفة الأخبار، والشاشة الكبرى تعرض جهة اتصال كشريط سفلي.",
+     "mechanic": "tap a monitor"
+    },
+    {
+     "key": "viewfinder",
+     "name": "The camera viewfinder",
+     "name_ar": "عدسة الكاميرا",
+     "description": "A camera view of the studio with a REC tally. Contacts are soft until you pull focus.",
+     "description_ar": "منظر كاميرا للاستوديو مع مؤشر التسجيل، وجهات الاتصال ضبابية حتى تضبط البؤرة.",
+     "mechanic": "pull focus"
+    },
+    {
+     "key": "timeline",
+     "name": "The edit timeline",
+     "name_ar": "خط المونتاج",
+     "description": "Every contact is a clip on the timeline and the monitor plays the clip under the playhead.",
+     "description_ar": "كل جهة اتصال مقطع على خط المونتاج والشاشة تعرض المقطع تحت مؤشر التشغيل.",
+     "mechanic": "drag the playhead"
+    },
+    {
+     "key": "frontpage",
+     "name": "The broadsheet front page",
+     "name_ar": "الصفحة الأولى",
+     "description": "A newspaper front page where every contact is a headline in the columns.",
+     "description_ar": "صفحة أولى لصحيفة تظهر فيها كل جهة اتصال كعنوان في الأعمدة.",
+     "mechanic": "scroll and tap"
+    },
+    {
+     "key": "split",
+     "name": "The split screen",
+     "name_ar": "الشاشة المنقسمة",
+     "description": "The newsroom by day on the left and the live studio at night on the right, each with its own contacts.",
+     "description_ar": "غرفة الأخبار نهارًا على اليسار والاستوديو المباشر ليلًا على اليمين، ولكل جانب جهات اتصاله.",
+     "mechanic": "tap a side"
+    }
+   ]
+  },
+  {
+   "slug": "bein-media",
+   "name": "beIN Media Group",
+   "name_ar": "بي إن ميديا غروب",
+   "sector": "media",
+   "colors": {
+    "primary": "#5D2583",
+    "secondary": "#56A3A0",
+    "accent": "#CDB0F2",
+    "ink": "#1A1A1A"
+   },
+   "logo_file": "logo.svg",
+   "designs": [
+    {
+     "key": "tactics",
+     "name": "The tactics board",
+     "name_ar": "لوحة التكتيك",
+     "description": "A pitch from above in brand purple. Each contact is a player token linked by a pass line.",
+     "description_ar": "ملعب من الأعلى بالأرجواني، كل جهة اتصال لاعب تربطه خطوط التمرير.",
+     "mechanic": "tap a player"
+    },
+    {
+     "key": "stadium",
+     "name": "The stadium seating map",
+     "name_ar": "خريطة مدرجات الملعب",
+     "description": "A top-down arena bowl. Every section is a contact and the sections glow like a crowd wave.",
+     "description_ar": "مدرج الملعب من الأعلى، كل قسم جهة اتصال وتتوهج الأقسام كموجة جماهير.",
+     "mechanic": "tap a section"
+    },
+    {
+     "key": "stack",
+     "name": "The player-card stack",
+     "name_ar": "رزمة بطاقات اللاعبين",
+     "description": "Collectible cards in a fan with a foil edge. Every card is one contact.",
+     "description_ar": "بطاقات للجمع مفرودة بحافة لامعة، وكل بطاقة جهة اتصال.",
+     "mechanic": "swipe the cards"
+    },
+    {
+     "key": "stopwatch",
+     "name": "The stopwatch with lap splits",
+     "name_ar": "ساعة التوقيت",
+     "description": "A chronograph runs by itself. Every lap you take writes one contact into the list with its split time.",
+     "description_ar": "ساعة توقيت تعمل وحدها، وكل لفة تسجّل جهة اتصال في القائمة مع زمنها.",
+     "mechanic": "tap lap"
+    },
+    {
+     "key": "console",
+     "name": "The mixing console",
+     "name_ar": "وحدة المزج",
+     "description": "A broadcast audio desk. Each contact is a channel strip and the ON AIR lamp lights when you go live.",
+     "description_ar": "طاولة صوت للبث، كل جهة اتصال قناة ويضيء مصباح البث عند الانطلاق.",
+     "mechanic": "move the faders"
+    }
+   ]
+  },
+  {
+   "slug": "woqod",
+   "name": "Woqod",
+   "name_ar": "وقود",
+   "sector": "fuel and retail",
+   "colors": {
+    "primary": "#00904A",
+    "secondary": "#264A91",
+    "accent": "#D1A755",
+    "ink": "#06291B"
+   },
+   "logo_file": "logo.svg",
+   "designs": [
+    {
+     "key": "pump",
+     "name": "Fuel pump",
+     "name_ar": "مضخة الوقود",
+     "description": "A forecourt pump with rolling digits. Fill the tank and a service tag prints with every contact.",
+     "description_ar": "مضخة وقود بأرقام متحركة، املأ الخزان لتُطبع بطاقة خدمة بجميع جهات الاتصال.",
+     "mechanic": "drag the nozzle"
+    },
+    {
+     "key": "cluster",
+     "name": "Instrument cluster",
+     "name_ar": "لوحة العدادات",
+     "description": "A dark dashboard wakes up. The warning lights are the contacts and the trip computer shows your name.",
+     "description_ar": "لوحة عدادات مظلمة تستيقظ، وأضواء التحذير هي جهات الاتصال وشاشة الرحلة تعرض اسمك.",
+     "mechanic": "tap a light"
+    },
+    {
+     "key": "gantry",
+     "name": "Highway gantry",
+     "name_ar": "لافتات الطريق السريع",
+     "description": "Drive a highway from dawn to dusk. Overhead signs come towards you, one per contact.",
+     "description_ar": "قُد على طريق سريع من الفجر إلى الغروب، وتقترب لافتات علوية لكل جهة اتصال.",
+     "mechanic": "scroll to drive"
+    },
+    {
+     "key": "shutter",
+     "name": "Roller shutter shop",
+     "name_ar": "متجر ذو باب سحاب",
+     "description": "A shop front with its roller shutter down. Pull it up and every contact is a price tag on the shelves.",
+     "description_ar": "واجهة متجر بباب مغلق، ارفعه لتظهر كل جهة اتصال كبطاقة سعر على الرفوف.",
+     "mechanic": "pull the handle"
+    },
+    {
+     "key": "stamps",
+     "name": "Loyalty stamp card",
+     "name_ar": "بطاقة الولاء",
+     "description": "A loyalty card with a grid of stamp slots, one per contact. Press a stamp to unlock it.",
+     "description_ar": "بطاقة ولاء بشبكة أختام، ختم لكل جهة اتصال، اضغط الختم لفتحها.",
+     "mechanic": "press a stamp"
+    }
+   ]
+  },
+  {
+   "slug": "milaha",
+   "name": "Milaha",
+   "name_ar": "ملاحة",
+   "sector": "shipping and logistics",
+   "colors": {
+    "primary": "#3D0A7A",
+    "secondary": "#FF3600",
+    "accent": "#5B2A9E",
+    "ink": "#1D0540"
+   },
+   "logo_file": "logo.svg",
+   "designs": [
+    {
+     "key": "crane",
+     "name": "Quay crane",
+     "name_ar": "رافعة الرصيف",
+     "description": "A container crane at a quay. Load containers onto the ship and each becomes a contact link.",
+     "description_ar": "رافعة حاويات على الرصيف، حمّل الحاويات على السفينة فتصبح كل حاوية رابط اتصال.",
+     "mechanic": "tap to load"
+    },
+    {
+     "key": "flags",
+     "name": "Signal flags",
+     "name_ar": "أعلام الإشارة",
+     "description": "Hoist a flag up the mast and it flies with its contact label underneath.",
+     "description_ar": "ارفع علمًا على الصاري فيرفرف وتحته اسم جهة الاتصال.",
+     "mechanic": "tap a flag"
+    },
+    {
+     "key": "chart",
+     "name": "Nautical chart",
+     "name_ar": "الخريطة البحرية",
+     "description": "A sea chart where each port is a contact. Tap one and a route is charted from Doha.",
+     "description_ar": "خريطة بحرية كل ميناء فيها جهة اتصال، اضغط ميناءً فيُرسم مسار من الدوحة.",
+     "mechanic": "tap a port"
+    },
+    {
+     "key": "telegraph",
+     "name": "Engine order telegraph",
+     "name_ar": "تلغراف أوامر المحرك",
+     "description": "Move the telegraph lever through STOP, SLOW, HALF and FULL and one contact lamp lights.",
+     "description_ar": "حرّك ذراع التلغراف بين توقف وبطيء ونصف وكامل فيضيء مصباح جهة اتصال.",
+     "mechanic": "move the lever"
+    },
+    {
+     "key": "containers",
+     "name": "Container door wall",
+     "name_ar": "جدار أبواب الحاويات",
+     "description": "A wall of containers. Tap one and its doors swing open to show one contact inside.",
+     "description_ar": "جدار من الحاويات، اضغط واحدة فتُفتح أبوابها لتُظهر جهة اتصال.",
+     "mechanic": "tap a container"
+    }
+   ]
+  },
+  {
+   "slug": "barwa",
+   "name": "Barwa",
+   "name_ar": "بروة",
+   "sector": "real estate",
+   "colors": {
+    "primary": "#00417B",
+    "secondary": "#9F692A",
+    "accent": "#C9A84C",
+    "ink": "#001731"
+   },
+   "logo_file": "logo.svg",
+   "designs": [
+    {
+     "key": "tower",
+     "name": "Tower at dusk",
+     "name_ar": "البرج عند الغروب",
+     "description": "A glass tower in elevation. Tap a lit window and a balcony opens with the contact on it.",
+     "description_ar": "برج زجاجي، اضغط نافذة مضاءة فيُفتح شرفة عليها جهة الاتصال.",
+     "mechanic": "tap a window"
+    },
+    {
+     "key": "turning",
+     "name": "Turning tower",
+     "name_ar": "البرج الدوّار",
+     "description": "A glass tower you hold and turn. Each face carries one lit contact sign.",
+     "description_ar": "برج زجاجي تدوّره بيدك، وكل وجه يحمل لافتة جهة اتصال مضاءة.",
+     "mechanic": "drag to turn"
+    },
+    {
+     "key": "plan",
+     "name": "Floor plan walk-through",
+     "name_ar": "جولة المخطط",
+     "description": "An architectural plan of an apartment. Each contact lives in a room that lifts off the drawing.",
+     "description_ar": "مخطط معماري لشقة، كل جهة اتصال في غرفة ترتفع عن الرسم.",
+     "mechanic": "tap a room"
+    },
+    {
+     "key": "masterplan",
+     "name": "Masterplan",
+     "name_ar": "المخطط العام",
+     "description": "A waterfront masterplan. Each contact owns a plot where a small building grows when tapped.",
+     "description_ar": "مخطط عام لحي على الواجهة البحرية، لكل جهة اتصال قطعة ينمو عليها مبنى صغير.",
+     "mechanic": "tap a plot"
+    },
+    {
+     "key": "fan",
+     "name": "Material fan",
+     "name_ar": "مروحة الخامات",
+     "description": "A fan of material samples such as oak, marble and brass. Each swatch is one contact.",
+     "description_ar": "مروحة من عيّنات الخامات كالبلوط والرخام والنحاس، وكل عيّنة جهة اتصال.",
+     "mechanic": "open the fan"
+    }
+   ]
+  },
+  {
+   "slug": "qatar-duty-free",
+   "name": "Qatar Duty Free",
+   "name_ar": "الأسواق الحرة القطرية",
+   "sector": "retail",
+   "colors": {
+    "primary": "#BA9338",
+    "secondary": "#662046",
+    "accent": "#C58D27",
+    "ink": "#14110C"
+   },
+   "logo_file": "logo.svg",
+   "designs": [
+    {
+     "key": "gift",
+     "name": "The gift unwrap",
+     "name_ar": "فتح الهدية",
+     "description": "A gift box in plum paper with a gold ribbon. Pull the ribbon and each contact hangs as a gift tag.",
+     "description_ar": "علبة هدية بورق برقوقي وشريط ذهبي، اسحب الشريط لتتدلى كل جهة اتصال كبطاقة هدية.",
+     "mechanic": "pull the ribbon"
+    },
+    {
+     "key": "perfume",
+     "name": "The perfume atomiser",
+     "name_ar": "بخّاخ العطر",
+     "description": "A glass perfume bottle sends a golden mist up a scent pyramid, each layer revealing a contact.",
+     "description_ar": "زجاجة عطر ترسل رذاذًا ذهبيًا عبر هرم العطر، وكل طبقة تكشف جهة اتصال.",
+     "mechanic": "press the pump"
+    },
+    {
+     "key": "aisle",
+     "name": "The duty-free aisle",
+     "name_ar": "ممر السوق الحرة",
+     "description": "Walk down an aisle where each gondola carries one contact as a shelf-edge price label.",
+     "description_ar": "امشِ في ممر تحمل فيه كل رفوف جهة اتصال كبطاقة سعر.",
+     "mechanic": "scroll to walk"
+    },
+    {
+     "key": "loupe",
+     "name": "The jeweller's loupe",
+     "name_ar": "عدسة الصائغ",
+     "description": "A tray of jewellery on velvet. Drag the loupe over a piece to magnify it and its contact tag.",
+     "description_ar": "صينية مجوهرات على المخمل، حرّك العدسة فوق قطعة لتكبيرها مع بطاقة جهة الاتصال.",
+     "mechanic": "drag the loupe"
+    },
+    {
+     "key": "foil",
+     "name": "The gold-foil concierge card",
+     "name_ar": "بطاقة الكونسيرج الذهبية",
+     "description": "Scratch the gold foil and the dust flakes away to reveal your contacts.",
+     "description_ar": "اخدش الطبقة الذهبية فيتطاير الغبار وتظهر جهات الاتصال.",
+     "mechanic": "scratch"
+    }
+   ]
+  }
+ ]
+}

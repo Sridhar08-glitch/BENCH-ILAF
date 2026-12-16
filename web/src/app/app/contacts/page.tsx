@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
 import { ErrorBox, PageHead, SkeletonBlocks, useToast } from "@/components/app/ui";
 import Link from "next/link";
@@ -10,6 +10,9 @@ import { EmptyState } from "@/components/guide/EmptyState";
 import { TourButton } from "@/components/guide/TourButton";
 import { announce } from "@/lib/guide/api";
 import { LeadDrawer } from "@/components/crm/LeadDrawer";
+import { LEAD_TONE, LeadBoard } from "@/components/leads/LeadBoard";
+import { StatStrip } from "@/components/leads/StatStrip";
+import ls from "@/components/leads/leads.module.css";
 import s from "@/components/crm/crm.module.css";
 import { Check, Dialog } from "@/components/ops/shared";
 import { isolate } from "@/lib/crm/bidi";
@@ -47,6 +50,7 @@ export default function ContactsPage() {
   const [truncated, setTruncated] = useState(false);
   const [exportError, setExportError] = useState("");
   const [pending, setPending] = useState<Pending | null>(null);
+  const [view, setView] = useState<"table" | "board">("table");
   const dq = useDebounced(f.q.trim(), 300);
 
   // Links from e-mails: ?assignee=me, ?assignee=none and ?lead=<id>.
@@ -64,6 +68,13 @@ export default function ContactsPage() {
   const leads = useQuery({ queryKey: ["lead-list", current.id, query], queryFn: () => crm.leads(current.id, query), placeholderData: (p) => p });
   const cards = useCards(current.id);
   const people = useQuery({ queryKey: ["lead-assignees", current.id], queryFn: () => crm.assignees(current.id), enabled: isCompany && isManager, staleTime: 60_000 });
+  // The number on every status tile: contacts with that status for the same tab, card, source, person and dates (the status filter itself is left out).
+  const counts = useQueries({
+    queries: STATUSES.map((st) => {
+      const q = leadQuery({ ...f, q: dq, status: st.k }, tab, 0, 1);
+      return { queryKey: ["lead-list", current.id, "count", st.k, q], queryFn: () => crm.leads(current.id, q), staleTime: 30_000 };
+    }),
+  });
 
   // Only owners and admins can ask for the internal notes; an employee's file never carries them.
   async function downloadCsv() {
@@ -125,6 +136,8 @@ export default function ContactsPage() {
   const emptyTitle = filtered ? t("contacts.emptyFiltered") : t("contacts.emptyNone");
   const peopleList = people.data ?? [];
   const pickedCount = t("contacts.count", { n: picked.length });
+  // The board takes the place of the table rows; loading, errors and the empty state stay in the table panel.
+  const boardOn = view === "board" && !leads.isLoading && !leads.error && rows.length > 0;
 
   return (
     <div className="view">
@@ -135,6 +148,18 @@ export default function ContactsPage() {
       </PageHead>
 
       <ShareHint />
+
+      <StatStrip
+        label={t("contacts.statsAria")}
+        stats={(() => {
+          const n = (i: number) => counts[i]?.data?.count ?? 0;
+          const sum = STATUSES.reduce((a, _, i) => a + n(i), 0);
+          return STATUSES.map((st, i) => ({
+            key: st.k, label: t(st.t), value: n(i), tone: LEAD_TONE[st.k], share: sum > 0 ? (n(i) / sum) * 100 : 0,
+            pressed: f.status === st.k, onClick: () => set("status", f.status === st.k ? "" : st.k),
+          }));
+        })()}
+      />
 
       {isCompany && (
         <div className="seg" role="group" aria-label={t("contacts.view")} style={{ alignSelf: "flex-start" }} data-guide="contacts-tabs">
@@ -202,8 +227,20 @@ export default function ContactsPage() {
         </div>
       )}
 
-      <div className="panel card" data-guide="contacts-list">
-        <div className="trow h" style={{ ["--cols" as string]: COLS }}>
+      <div className={ls.viewRow}>
+        <div className="seg" role="group" aria-label={t("contacts.viewAria")}>
+          <button type="button" aria-pressed={view === "table"} onClick={() => setView("table")}>{t("contacts.viewTable")}</button>
+          <button type="button" aria-pressed={view === "board"} onClick={() => setView("board")}>{t("contacts.viewBoard")}</button>
+        </div>
+        <span className="hint">{t("contacts.count", { n: total })}</span>
+      </div>
+
+      {boardOn && (
+        <LeadBoard rows={rows} onOpen={setOpenId} onStatus={(id, status) => change.mutate({ id, status })} />
+      )}
+
+      <div className="panel card" data-guide="contacts-list" hidden={boardOn && total <= PAGE}>
+        <div className="trow h" style={{ ["--cols" as string]: COLS }} hidden={boardOn}>
           <Check checked={allSelected(picked, ids)} indeterminate={picked.length > 0 && !allSelected(picked, ids)} onChange={(on) => setPicked(selectAll(ids, on))} label={t("contacts.selectAllPage")} />
           <span>{t("contacts.colContact")}</span><span className="hide-sm">{t("contacts.colReachedBy")}</span><span className="hide-sm">{t("contacts.assignedTo")}</span><span>{t("contacts.status")}</span>
         </div>
@@ -217,7 +254,7 @@ export default function ContactsPage() {
             helpSlug={filtered ? undefined : "exchange-contacts-and-leads"}
             action={filtered ? undefined : <Link className="btn sm" href="/app/share">{t("guide.empty.contactsAction")}</Link>}
           >{filtered ? t("contacts.emptyFilteredText") : t("contacts.emptyNoneText")}</EmptyState>
-        ) : (
+        ) : boardOn ? null : (
           rows.map((l) => (
             <LeadRow
               key={l.id}

@@ -2,16 +2,17 @@
 import { tk, type MessageKey } from "@/lib/i18n";
 
 export const PAGE_NAMES: Record<string, MessageKey> = {
-  "/app": tk("shell.navOverview"),
+  "/app": tk("shell.navHome"),
   "/app/cards": tk("shell.navCards"),
   "/app/share": tk("shell.navShare"),
   "/app/contacts": tk("shell.navContacts"),
   "/app/analytics": tk("shell.navAnalytics"),
   "/app/share/signature": tk("shell.navSignature"),
   "/app/contacts/scan": tk("shell.navScan"),
+  "/app/people": tk("shell.navPeople"),
   "/app/team": tk("shell.navTeam"),
   "/app/departments": tk("shell.navDepartments"),
-  "/app/brand": tk("shell.navBrand"),
+  "/app/brand": tk("shell.navBrandCenter"),
   "/app/fields": tk("shell.navFields"),
   "/app/directory": tk("shell.navDirectory"),
   "/app/activity": tk("shell.navActivity"),

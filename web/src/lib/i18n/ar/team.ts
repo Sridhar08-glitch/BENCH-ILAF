@@ -2,9 +2,6 @@ import type { Messages } from "../messages";
 import type { team as en } from "../en/team";
 
 export const team: Messages<typeof en> = {
-  "team.title": "الفريق",
-  "team.sub": "يحصل كل عضو في الفريق على بطاقته الخاصة بتصميم شركتك.",
-  "team.departments": "الأقسام",
   "team.notManagerTitle": "إدارة الفريق متاحة للمالكين والمسؤولين فقط",
   "team.notManagerText": "اطلب من مالك الفريق إذا احتجت إلى إضافة شخص أو تعديل بياناته.",
   "team.goMyCard": "الانتقال إلى بطاقتي",
@@ -95,4 +92,43 @@ export const team: Messages<typeof en> = {
   "team.privateContacts": "خاصة",
   "team.sharesHint": "يشارك هذا الشخص جهات الاتصال التي تصل من الآن فصاعدًا مع الشركة. هو وحده من يستطيع تغيير ذلك.",
   "team.privateHint": "يُبقي هذا الشخص جهات اتصاله خاصة. هو وحده من يستطيع تغيير ذلك.",
+  // People page (team and departments in one place)
+  "team.peopleTitle": "الأشخاص",
+  "team.peopleSub": "فريقك وأقسامك في مكان واحد. ادعُ أشخاصًا وحدّد الأدوار وأبقِ كل بطاقة بهوية شركتك.",
+  "team.viewAria": "العرض",
+  "team.viewList": "الأشخاص",
+  "team.viewDepartments": "الأقسام",
+  "team.loading": "جارٍ تحميل فريقك",
+  "team.filterRoleAria": "التصفية حسب الدور",
+  "team.roleAll": "كل الأدوار",
+  "team.colViews": "المشاهدات",
+  "team.viewsCount": "{n, plural, zero {لا مشاهدات} one {مشاهدة واحدة} two {مشاهدتان} few {# مشاهدات} many {# مشاهدة} other {# مشاهدة}}",
+  "team.floatingAria": "إجراءات للأشخاص المحدّدين",
+  // invite drawer
+  "team.drawerSub": "أضف أشخاصًا بالبريد الإلكتروني أو من ملف CSV. يحصل كل شخص على بطاقة مسودة بتصميم شركتك.",
+  "team.drawerClose": "إغلاق لوحة الدعوة",
+  "team.byEmail": "بالبريد الإلكتروني",
+  "team.orImport": "أو أضف عددًا كبيرًا دفعة واحدة",
+  "team.guideInvite": "دعوة أشخاص",
+  // bulk: resend invites
+  "team.actResend": "إعادة إرسال الدعوات",
+  "team.resendDialogTitle": "إعادة إرسال الدعوات إلى {n, plural, zero {لا أحد} one {شخص واحد} two {شخصين} few {# أشخاص} many {# شخصًا} other {# شخص}}",
+  "team.resendReady": "{n, plural, zero {لن تُرسل أي دعوة.} one {ستُرسل دعوة واحدة مرة أخرى برابط جديد.} two {ستُرسل دعوتان مرة أخرى برابطين جديدين.} few {ستُرسل # دعوات مرة أخرى بروابط جديدة.} many {ستُرسل # دعوة مرة أخرى بروابط جديدة.} other {ستُرسل # دعوة مرة أخرى بروابط جديدة.}}",
+  "team.resendWaiting": "{n, plural, zero {لا أحد ينتظر.} one {يجب أن ينتظر شخص واحد بضع دقائق أولًا وسيُتخطى.} two {يجب أن ينتظر شخصان بضع دقائق أولًا وسيُتخطيان.} few {يجب أن ينتظر # أشخاص بضع دقائق أولًا وسيُتخطون.} many {يجب أن ينتظر # شخصًا بضع دقائق أولًا وسيُتخطون.} other {يجب أن ينتظر # شخص بضع دقائق أولًا وسيُتخطون.}}",
+  "team.resendSkipped": "{n, plural, zero {لم ينضم أحد بعد.} one {انضم شخص واحد بالفعل وسيُتخطى.} two {انضم شخصان بالفعل وسيُتخطيان.} few {انضم # أشخاص بالفعل وسيُتخطون.} many {انضم # شخصًا بالفعل وسيُتخطون.} other {انضم # شخص بالفعل وسيُتخطون.}}",
+  "team.resendNone": "لا يستطيع أحد ممن حدّدتهم الحصول على دعوة الآن.",
+  "team.resendRun": "إرسال {n, plural, zero {لا دعوات} one {دعوة واحدة} two {دعوتين} few {# دعوات} many {# دعوة} other {# دعوة}}",
+  "team.reasonWait": "أُرسلت دعوة قبل لحظات. حاول مرة أخرى بعد بضع دقائق.",
+  "team.reasonNotInvited": "انضم بالفعل، لذا لا توجد دعوة معلّقة.",
+  // departments view
+  "team.orgAria": "أقسام شركتك",
+  "team.orgCompany": "الشركة",
+  "team.deptNobody": "لا أحد بعد",
+  "team.deptSeeAll": "عرض الأشخاص",
+  "team.deptNoDeptTitle": "بلا قسم",
+  "team.deptNoDeptText": "أشخاص ليسوا في أي قسم بعد.",
+  "team.deptMore": "{n} آخرون",
+  "team.deptDeleteTitle": "حذف {name}؟",
+  "team.deptDeleteBody": "{n, plural, zero {لا أحد} one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}} في هذا القسم. يبقون في فريقك ويفقدون القسم فقط. لا يمكن التراجع عن ذلك.",
+  "team.deptDeleteRun": "حذف القسم",
 };

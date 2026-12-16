@@ -4,8 +4,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ErrorBox, SkeletonBlocks, useToast } from "@/components/app/ui";
+import { ErrorBox, useToast } from "@/components/app/ui";
+import { BrandDots, DotsLoader } from "@/components/app/BrandDots";
+import { Kpi } from "@/components/staff-admin/ui";
+import { initials, tileColour } from "@/lib/staff-admin/console";
 import { PriorityPill, SlaChip, StatusPill, SupportTabs, useNow } from "@/components/staff-support/parts";
+import sla from "@/components/staff-support/sla.module.css";
 import { staffApi } from "@/lib/designs/api";
 import { apiErrorText } from "@/lib/i18n/api-error";
 import { useI18n } from "@/lib/i18n/client";
@@ -64,13 +68,25 @@ export default function InboxPage() {
   const d = list.data;
   return (
     <div className="view">
-      <h1>{ST.inbox}</h1>
+      <h1 className="sc-h1"><BrandDots size="m" />{ST.inbox}</h1>
       <SupportTabs />
-      <div className="row" role="tablist" aria-label={ST.inbox} style={{ flexWrap: "wrap" }}>
+      {d && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 12 }}>
+          <Kpi label={ST.tabMine} n={d.counts.mine} color="var(--dot-orange)" />
+          <Kpi label={ST.tabUnassigned} n={d.counts.unassigned} color="var(--dot-blue)" tone={d.counts.unassigned ? "bad" : undefined} />
+          <Kpi label={ST.tabOpen} n={d.counts.open} color="var(--dot-green)" />
+        </div>
+      )}
+      <div className="sc-tabs" role="tablist" aria-label={ST.inbox}>
         {TABS.map((tab) => {
           const n = tab.key === "mine" ? d?.counts.mine : tab.key === "unassigned" ? d?.counts.unassigned : tab.key === "open" ? d?.counts.open : undefined;
-          return <button key={tab.key} type="button" role="tab" aria-selected={q.tab === tab.key} className={`btn sm ${q.tab === tab.key ? "" : "ghost"}`} onClick={() => set({ tab: tab.key })}>{tab.label}{n !== undefined ? ` (${n})` : ""}</button>;
+          return <button key={tab.key} type="button" role="tab" aria-selected={q.tab === tab.key} onClick={() => set({ tab: tab.key })}>{tab.label}{n !== undefined ? ` (${n})` : ""}</button>;
         })}
+      </div>
+      <div className={sla.filters} role="group" aria-label={ST.slaQuick}>
+        {([["", ST.slaAll, "var(--faint)"], ["at_risk", ST.sla_states.at_risk, "#FF6B35"], ["breached", ST.sla_states.breached, "var(--danger)"]] as const).map(([key, label, colour]) => (
+          <button key={key || "all"} type="button" aria-pressed={(q.sla ?? "") === key} style={{ ["--c" as string]: colour }} onClick={() => set({ sla: key })}><i aria-hidden="true" />{label}</button>
+        ))}
       </div>
       <form className="row" style={{ flexWrap: "wrap" }} onSubmit={(e) => { e.preventDefault(); set({ q: text }); }}>
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder={ST.search} aria-label={ST.search} style={{ minWidth: 260 }} />
@@ -102,7 +118,7 @@ export default function InboxPage() {
       </form>
       {problem && <div className="notice bad" role="alert"><div className="grow">{problem}</div></div>}
       {canWrite && picked.length > 0 && (
-        <div className="panel row" style={{ padding: 10, flexWrap: "wrap" }} role="group" aria-label={ST.selected(picked.length)}>
+        <div className="sc-bulk" role="group" aria-label={ST.selected(picked.length)}>
           <b>{ST.selected(picked.length)}</b>
           <select aria-label={ST.assignTo} defaultValue="" onChange={(e) => { if (e.target.value) void bulk("assign", e.target.value === "none" ? "" : e.target.value); e.target.value = ""; }}>
             <option value="">{ST.assignTo}</option><option value="none">{ST.unassigned}</option>
@@ -117,7 +133,7 @@ export default function InboxPage() {
           <button type="button" className="btn ghost sm" disabled={picked.length < 2} title={picked.length < 2 ? ST.mergeNeedTwo : undefined} onClick={() => void bulk("merge")}>{ST.merge}</button>
         </div>
       )}
-      {list.isLoading && <SkeletonBlocks rows={4} />}
+      {list.isLoading && <DotsLoader label={t("staff.loading")} />}
       {list.error && !d && <ErrorBox error={list.error} onRetry={() => void list.refetch()} />}
       {d && (
         <div className="panel" style={{ overflowX: "auto" }}>
@@ -135,8 +151,13 @@ export default function InboxPage() {
                   {canWrite && <td style={{ padding: 10 }}><input type="checkbox" aria-label={r.label} checked={picked.includes(r.id)} onChange={(e) => setPicked((l) => (e.target.checked ? [...l, r.id] : l.filter((x) => x !== r.id)))} /></td>}
                   <td style={{ padding: 10, whiteSpace: "nowrap" }}><Link href={`/staff/support/${r.id}`}>{r.label}</Link></td>
                   <td style={{ padding: 10, maxWidth: 360 }}>
-                    <Link href={`/staff/support/${r.id}`} dir="auto" style={{ fontWeight: 700 }}>{r.subject}</Link>
-                    <div className="hint" dir="auto">{r.requester_name || r.requester_email}{r.workspace_name ? ` · ${r.workspace_name}` : ""}</div>
+                    <div className="sc-co">
+                      <span className="sc-tilebadge" style={{ ["--c" as string]: tileColour(r.requester_name || r.requester_email || "?") }} aria-hidden="true">{initials(r.requester_name || r.requester_email || "?")}</span>
+                      <span style={{ minWidth: 0 }}>
+                        <Link href={`/staff/support/${r.id}`} dir="auto" style={{ fontWeight: 700 }}>{r.subject}</Link>
+                        <div className="hint" dir="auto">{r.requester_name || r.requester_email}{r.workspace_name ? ` · ${r.workspace_name}` : ""}</div>
+                      </span>
+                    </div>
                   </td>
                   <td style={{ padding: 10 }}><StatusPill status={r.status} /></td>
                   <td style={{ padding: 10 }}><PriorityPill priority={r.priority} /></td>

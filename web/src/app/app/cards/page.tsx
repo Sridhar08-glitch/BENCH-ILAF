@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
 import { TeamPrompt } from "@/components/app/TeamPrompt";
-import { ErrorBox, PageHead, QrPreview, SkeletonBlocks, UpgradeNotice, useToast } from "@/components/app/ui";
+import { ErrorBox, PageHead, SkeletonBlocks, UpgradeNotice, useToast } from "@/components/app/ui";
 import { useWs } from "@/components/app/WorkspaceContext";
 import { EmptyState } from "@/components/guide/EmptyState";
 import { GettingStarted } from "@/components/guide/GettingStarted";
@@ -16,20 +16,21 @@ import { BulkActionDialog } from "@/components/ops/BulkActionDialog";
 import { Check, ResultsDialog, SelectionBar } from "@/components/ops/shared";
 import { api, isUpgradeError } from "@/lib/api";
 import { CARD_ACTIONS, allSelected, pruneSelection, selectAll, toggleId, type CardBulkAction } from "@/lib/ops/bulk";
-import { shortAddress } from "@/lib/card-address";
 import { keys, useCards, usePlans, useWorkspaceDetail } from "@/lib/hooks";
 import { VerifiedBadge } from "@/components/card/VerifiedBadge";
 import { ManageExtras } from "@/components/extras/ManageExtras";
 import { PayScreen } from "@/components/extras/PayScreen";
 import { PlanBanner } from "@/components/extras/ExtraLock";
 import { usePurchases } from "@/lib/extras/hooks";
-import { isPaid } from "@/lib/extras/logic";
 import type { Purchase } from "@/lib/extras/api";
-import { cardAllowance, cardListName, moveId } from "@/lib/card-order";
+import { cardAllowance, moveId } from "@/lib/card-order";
 import { cardOrderApi } from "@/lib/security-api";
 import { useI18n } from "@/lib/i18n/client";
-import { tk } from "@/lib/i18n";
-import type { BulkResult, Card } from "@/lib/types";
+import type { BulkResult } from "@/lib/types";
+import { CardTile } from "@/components/cards/CardTile";
+import { CardsHero } from "@/components/cards/CardsHero";
+import { filterCards, type StatusFilter } from "@/components/cards/logic";
+import s from "@/components/cards/cards.module.css";
 
 export default function CardsPage() {
   const { current, isManager, isCompany, user } = useWs();
@@ -139,6 +140,28 @@ export default function CardsPage() {
 
   const list = useMemo(() => cards.data ?? [], [cards.data]);
   const ids = useMemo(() => list.map((c) => c.id), [list]);
+  // Search, status filter and the grid or list layout (the layout is remembered on this device).
+  const [query, setQuery] = useState("");
+  const [only, setOnly] = useState<StatusFilter>("all");
+  const [layout, setLayout] = useState<"grid" | "list">("grid");
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem("bench_cards_layout") === "list") setLayout("list");
+    } catch {
+      /* private mode: keep the grid */
+    }
+  }, []);
+  const pickLayout = (l: "grid" | "list") => {
+    setLayout(l);
+    try {
+      window.localStorage.setItem("bench_cards_layout", l);
+    } catch {
+      /* private mode */
+    }
+  };
+  const shown = useMemo(() => {
+    return filterCards(list, query, only);
+  }, [list, query, only]);
   useEffect(() => {
     setSelected((sel) => {
       const next = pruneSelection(sel, ids);
@@ -195,6 +218,7 @@ export default function CardsPage() {
 
       {isUpgradeError(err) ? <UpgradeNotice error={err} /> : err ? <ErrorBox error={err} /> : null}
 
+      {list.length > 0 && <CardsHero cards={list} mine={!isManager} />}
       {/* An employee has no home page, so their checklist sits here. */}
       {!isManager && <GettingStarted />}
       <TeamPrompt />
@@ -225,11 +249,36 @@ export default function CardsPage() {
             </label>
           )
         )}
-        <div className="strip" data-guide="cards-list">
-          {list.map((c, at) => (
+        <div className={s.toolbar}>
+          <label className={s.searchbox}>
+            <Icon name="search" size="s" />
+            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("cards.searchPlaceholder")} aria-label={t("cards.searchLabel")} />
+          </label>
+          <div className={s.pillseg} role="group" aria-label={t("cards.filterStatus")}>
+            {([["all", t("cards.filterAll")], ["published", t("cards.statusPublished")], ["draft", t("cards.statusDraft")]] as const).map(([k, label]) => (
+              <button key={k} type="button" aria-pressed={only === k} onClick={() => setOnly(k)}>{label}</button>
+            ))}
+          </div>
+          <span className={s.grow} />
+          <div className={s.pillseg} role="group" aria-label={t("cards.viewMode")}>
+            <button type="button" aria-pressed={layout === "grid"} onClick={() => pickLayout("grid")}><Icon name="card" size="s" />{t("cards.viewGrid")}</button>
+            <button type="button" aria-pressed={layout === "list"} onClick={() => pickLayout("list")}><Icon name="menu" size="s" />{t("cards.viewList")}</button>
+          </div>
+        </div>
+        <div className={layout === "grid" ? s.grid : s.list} data-guide="cards-list">
+          {canCreate && layout === "grid" && !query && only === "all" && (
+            <button type="button" className={s.newtile} disabled={create.isPending} onClick={addCard}>
+              <span className={s.plus}><Icon name="plus" /></span>
+              <b>{create.isPending ? t("cards.creating") : perCard && list.length > 0 ? t("extras.addCard") : t("cards.newCard")}</b>
+            </button>
+          )}
+          {shown.map((c) => {
+            const at = list.indexOf(c);
+            return (
             <CardTile
               key={c.id}
               card={c}
+              layout={layout}
               order={orderable ? { first: at === 0, last: at === list.length - 1, up: () => reorder.mutate(moveId(ids, c.id, -1)), down: () => reorder.mutate(moveId(ids, c.id, 1)), makeDefault: () => makeDefault.mutate(c.id) } : null}
               manager={isManager}
               extras={perCard && purchases.isSuccess ? { purchase: purchaseOf(c.id), pay: () => setPay({ id: c.id, name: c.name }), manage: () => setManage({ id: c.id, name: c.name }) } : null}
@@ -242,8 +291,12 @@ export default function CardsPage() {
               onDuplicate={() => { setErr(null); duplicate.mutate(c.id); }}
               onDelete={() => { if (window.confirm(t("cards.confirmDelete", { name: c.name || t("cards.thisCard") }))) remove.mutate(c.id); }}
             />
-          ))}
+            );
+          })}
         </div>
+        {shown.length === 0 && (
+          <div className="panel"><EmptyState title={t("cards.noMatch")}>{t("cards.noMatchText")}</EmptyState></div>
+        )}
         </>
       )}
 
@@ -263,74 +316,6 @@ export default function CardsPage() {
       {bulkResult && <ResultsDialog result={bulkResult} onClose={() => setBulkResult(null)} />}
       {pay && <PayScreen wsId={current.id} card={pay === "new" ? null : pay} onClose={() => setPay(null)} />}
       {manage && <ManageExtras wsId={current.id} card={manage} onClose={() => setManage(null)} />}
-    </div>
-  );
-}
-
-const CARD_STATUS = {
-  published: { t: tk("cards.statusPublished"), c: "ok" },
-  suspended: { t: tk("cards.statusSuspended"), c: "bad" },
-  draft: { t: tk("cards.statusDraft"), c: "" },
-} as const;
-
-function CardTile({ card, order, extras, manager, selectable, checked, onCheck, busy, onCopy, onPublish, onDuplicate, onDelete }: {
-  card: Card;
-  /** Set for a person with several cards: move up or down, and make this the default card. */
-  order: { first: boolean; last: boolean; up: () => void; down: () => void; makeDefault: () => void } | null;
-  /** Per-card purchase of a personal workspace: its renewal and the buttons of the pay screen and Manage extras. Null where extras are not sold. */
-  extras: { purchase: Purchase | undefined; pay: () => void; manage: () => void } | null;
-  manager: boolean;
-  selectable: boolean;
-  checked: boolean;
-  onCheck: () => void;
-  busy: boolean;
-  onCopy: () => void;
-  onPublish: (publish: boolean) => void;
-  onDuplicate: () => void;
-  onDelete: () => void;
-}) {
-  const { t, date } = useI18n();
-  const paidCard = !!extras && isPaid(extras.purchase);
-  const status = CARD_STATUS[card.status === "published" ? "published" : card.status === "suspended" ? "suspended" : "draft"];
-  const name = card.name || t("cards.thisCard");
-  return (
-    <div className="panel card" style={{ gap: 12 }}>
-      <div className="row" style={{ flexWrap: "nowrap", alignItems: "flex-start" }}>
-        {selectable && <Check checked={checked} onChange={onCheck} label={t("cards.selectName", { name })} />}
-        <span className="mq" style={{ width: 64, height: 64 }}><QrPreview text={card.public_url} label={t("dash.uiQrFor", { text: card.name })} /></span>
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <b dir="auto" style={{ display: "block", overflowWrap: "anywhere" }}>{card.label ? cardListName(card, t("cards.untitled")) : card.name || t("cards.untitled")}</b>
-          <small className="mono ltr">{shortAddress(card)}</small>
-          <div className="row" style={{ marginBlockStart: 6 }}>
-            <span className={`pill ${status.c}`}>{t(status.t)}</span>
-            {card.is_company ? <span className="pill dark">{t("cards.companyCardPill")}</span> : card.owner && <span className="pill" dir="auto">{card.owner.full_name}</span>}
-            {order && card.is_default && <span className="pill dark">{t("cardx.default")}</span>}
-            {extras && (paidCard && extras.purchase?.paid_until
-              ? <span className="pill ok" data-card-renewal>{t("extras.tileRenews", { date: date(extras.purchase.paid_until, { day: "numeric", month: "short", year: "numeric" }) })}</span>
-              : <span className="pill" data-card-unpaid>{t("extras.tileNotPaid")}</span>)}
-          </div>
-        </div>
-      </div>
-      <div className="row" style={{ color: "var(--mute)", fontSize: 12 }}>
-        <span>{t("cards.nViews", { n: card.stats.views })}</span>
-        <span>{t("cards.nSaves", { n: card.stats.saves })}</span>
-        {card.stats.leads !== null && <span>{t("cards.nContacts", { n: card.stats.leads })}</span>}
-      </div>
-      <div className="row" data-guide="cards-actions">
-        <Link className="btn sm" href={`/app/cards/${card.id}`}>{t("cards.edit")}</Link>
-        <Link className="btn ghost sm" href={`/app/share?card=${card.id}`}>QR</Link>
-        {extras && manager && (paidCard
-          ? <button type="button" className="btn ghost sm" data-manage-extras onClick={extras.manage}>{t("extras.manageExtras")}</button>
-          : <button type="button" className="btn ghost sm" data-pay-card onClick={extras.pay}>{t("extras.tilePay")}</button>)}
-        {card.status === "published" && <button type="button" className="btn ghost sm" disabled={busy} onClick={() => onPublish(false)}>{t("cards.unpublish")}</button>}
-        {card.status === "draft" && <button type="button" className="btn ghost sm" disabled={busy} onClick={() => onPublish(true)}>{t("cards.publish")}</button>}
-        <button type="button" className="btn ghost sm" onClick={onCopy} aria-label={t("cards.copyLinkFor", { name })}><Icon name="copy" size="s" />{t("cards.copyLink")}</button>
-        {manager && <button type="button" className="btn ghost sm" disabled={busy} onClick={onDuplicate}>{t("cards.duplicate")}</button>}
-        {order && !card.is_default && <button type="button" className="btn ghost sm" onClick={order.makeDefault}>{t("cardx.makeDefault")}</button>}
-        {order && !order.first && <button type="button" className="btn ghost sm" aria-label={t("cardx.moveUp", { name })} onClick={order.up}><Icon name="chev" size="s" style={{ transform: "rotate(-90deg)" }} /></button>}
-        {order && !order.last && <button type="button" className="btn ghost sm" aria-label={t("cardx.moveDown", { name })} onClick={order.down}><Icon name="chev" size="s" style={{ transform: "rotate(90deg)" }} /></button>}
-        {manager && <button type="button" className="btn danger sm" onClick={onDelete}>{t("common.delete")}</button>}
-      </div>
     </div>
   );
 }
