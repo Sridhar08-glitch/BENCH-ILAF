@@ -1,4 +1,6 @@
 """Card design and vCard option validation, shared by cards and company brand settings."""
+import re
+
 from django.conf import settings
 from rest_framework.exceptions import ValidationError
 
@@ -10,13 +12,15 @@ from .utils import clean_multiline
 FACE_COUNT = 500
 PACK1_FACE_COUNT = 400
 # The top of the page: 0 is Classic (the face card), 1 to 27 are the photo headers of the page styles.
-# Layouts 401 to 627 below the card are the button sets of those same 227 pages (27 first styles, then 200 hand-made ones). Both sit behind the
-# "page_styles" switch (see require_page_styles) and belong to the paid plans.
-TOP_COUNT = 227
-BELOW_COUNT = 627
+# Layouts 401 to 847 below the card are the button sets of those same 447 pages (27 first styles, then 200 hand-made ones, then 220 brand-world
+# "Link in bio" ones). Both sit behind the "page_styles" switch (see require_page_styles) and belong to the paid plans.
+TOP_COUNT = 447
+BELOW_COUNT = 847
 PACK1_BELOW_COUNT = 400
 INTRO_COUNT = 406  # 1 to 400 animate the flip card, 401 to 406 are made for the page styles (headers); 0 means no opening animation
 COLOURWAYS = 4
+# A company pack design is written "slug/key", for example "ooredoo/chat" (the packs app checks that it exists and who may use it).
+PACK_REF = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}/[a-z0-9][a-z0-9_-]{0,39}$")
 # Colour 4 means "company colours": the palette of the card's company workspace. It is only accepted when
 # that workspace has a palette, and a card that has it falls back to colourway 0 when the palette is removed.
 COMPANY_COLOUR = 4
@@ -45,12 +49,14 @@ SIZE_MIN = 60
 SIZE_MAX = 150
 SIZE_DEFAULT = 100
 # What a company design lock controls. The card's own photo switch stays free.
-LOCKED_KEYS = ("face", "custom_face", "colour", "below", "intro", "top", "font", "size")
+LOCKED_KEYS = ("face", "custom_face", "pack", "colour", "below", "intro", "top", "font", "size")
 
 DEFAULT_DESIGN = {
     "face": 1,
     # null, or the id of a custom face made for the card's company (see the designs app). It overrides "face".
     "custom_face": None,
+    # null, or "slug/key" of a company design pack (see the packs app). Only people of that company may set it; the normal keys stay stored.
+    "pack": None,
     "colour": 0,
     "below": 1,
     "intro": 1,
@@ -178,6 +184,8 @@ def validate_design(data, base=None, company_colour_ok=None, custom_face_ok=None
             merged["size"] = SIZE_DEFAULT
         if not (_whole(merged["custom_face"]) and merged["custom_face"] > 0):
             merged["custom_face"] = None
+        if not (isinstance(merged["pack"], str) and PACK_REF.match(merged["pack"])):
+            merged["pack"] = None
     errors = {}
     for key in data:
         if key not in DEFAULT_DESIGN:
@@ -201,6 +209,14 @@ def validate_design(data, base=None, company_colour_ok=None, custom_face_ok=None
             errors["custom_face"] = ["This design is not available to your company."]
         else:
             merged["custom_face"] = value
+    if "pack" in data:
+        value = data["pack"]
+        if value is None:
+            merged["pack"] = None
+        elif isinstance(value, str) and PACK_REF.match(value):
+            merged["pack"] = value
+        else:
+            errors["pack"] = ["Choose one of the company designs, or leave it empty."]
     if "font" in data:
         if isinstance(data["font"], str) and data["font"] in FONT_KEYS:
             merged["font"] = data["font"]

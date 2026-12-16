@@ -43,10 +43,10 @@ const empty: CardPageData = { ...sample, name: "", title: "", company: "", addre
 const design = (patch: Partial<Design>): Design => ({ ...defaultDesign(), ...patch });
 
 describe("library size", () => {
-  it("has 500 faces (400 plus Design Pack 2), 227 headers, 627 layouts (400 plus the page styles) and 406 openings (400 plus 6 for the page styles)", () => {
+  it("has 500 faces (400 plus Design Pack 2), 447 headers, 847 layouts (400 plus the page styles) and 406 openings (400 plus 6 for the page styles)", () => {
     expect(FACE_COUNT).toBe(500);
-    expect(BELOW_COUNT).toBe(627);
-    expect(TOP_COUNT).toBe(227);
+    expect(BELOW_COUNT).toBe(847);
+    expect(TOP_COUNT).toBe(447);
     expect(INTRO_COUNT).toBe(406);
     expect(COLOUR_COUNT).toBe(4);
   });
@@ -114,8 +114,8 @@ describe("normalizeDesign", () => {
     expect(normalizeDesign({ ...d, top: 27, below: 427 })).toMatchObject({ top: 27, below: 427 });
     expect(normalizeDesign({ ...d, top: 77, below: 477 })).toMatchObject({ top: 77, below: 477 });
     expect(normalizeDesign({ ...d, top: 127, below: 527 })).toMatchObject({ top: 127, below: 527 });
-    expect(normalizeDesign({ ...d, top: 227, below: 627 })).toMatchObject({ top: 227, below: 627 });
-    expect(normalizeDesign({ ...d, top: 228, below: 628 })).toMatchObject({ top: 0 });
+    expect(normalizeDesign({ ...d, top: 447, below: 847 })).toMatchObject({ top: 447, below: 847 });
+    expect(normalizeDesign({ ...d, top: 448, below: 848 })).toMatchObject({ top: 0 });
   });
   it("converts an old named design to the same positions", () => {
     const d = normalizeDesign({ face: "aurora", bg: "#111111", details: "dock", intro: "curtain", photo: false });
@@ -138,7 +138,7 @@ describe("normalizeDesign", () => {
     expect(normalizeDesign(null)).toEqual(defaultDesign());
     expect(normalizeDesign("x")).toEqual(defaultDesign());
     expect(normalizeDesign({ face: "nope", colour: "2", below: 1.5, intro: -1, photo: "yes" })).toEqual(defaultDesign());
-    expect(normalizeDesign({ face: 0, colour: 5, below: 628, intro: 407, top: 228 })).toEqual(defaultDesign());
+    expect(normalizeDesign({ face: 0, colour: 5, below: 848, intro: 407, top: 448 })).toEqual(defaultDesign());
     expect(normalizeDesign({ top: -1 }).top).toBe(0);
     expect(normalizeDesign({ top: "3" }).top).toBe(0);
     expect(normalizeDesign({ face: 501 })).toEqual(defaultDesign());

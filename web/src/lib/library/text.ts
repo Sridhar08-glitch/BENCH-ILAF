@@ -12,7 +12,7 @@
 // still be laid out for its old size and leave gaps or overlap its neighbour). Where a browser does not know `zoom`
 // the rule is ignored and the text simply stays at 100%.
 //
-// Page styles (the headers 1 to 227 and the button layouts under them) are not faces: their markup comes from scripts/build-pages.mjs,
+// Page styles (the headers 1 to 447 and the button layouts under them) are not faces: their markup comes from scripts/build-pages.mjs,
 // which marks the person's own words (name, title, company, intro text, address, contact values) and the label and value of every button
 // with the attribute `data-fx`. The same two settings reach those elements: the typeface replaces the style's main text face (fixed words, numbers,
 // monograms and other artwork keep the style's own lettering, so the design is not lost), the size scales them with `zoom`, and a block

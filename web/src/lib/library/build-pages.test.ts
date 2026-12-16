@@ -59,7 +59,7 @@ describe("build-pages", () => {
     }
   }, 90_000);
 
-  it("ships the designer pages for all 227 page styles", () => {
+  it("ships the designer pages for all 447 page styles", () => {
     const numbers = new Set<number>();
     for (const f of fs.readdirSync(path.join(WEB, "scripts", "pages", "lab")).filter((f) => f.endsWith(".html"))) {
       const m = /<section class="page" data-no="(\d+)"/.exec(fs.readFileSync(path.join(WEB, "scripts", "pages", "lab", f), "utf8"));
@@ -67,21 +67,23 @@ describe("build-pages", () => {
       expect(f).toMatch(/^\d{2,3}-[a-z0-9-]+\.html$/);
       numbers.add(Number(m![1]));
     }
-    expect(numbers.size, "200 hand-made designs").toBe(200);
+    expect(numbers.size, "420 hand-made designs").toBe(420);
     for (const f of fs.readdirSync(path.join(WEB, "scripts", "pages")).filter((f) => /^pages_.*\.html$/.test(f))) {
       for (const m of fs.readFileSync(path.join(WEB, "scripts", "pages", f), "utf8").matchAll(/<section class="page" data-no="(\d+)"/g)) numbers.add(Number(m[1]));
     }
     for (const n of [1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 22, 23, 25, 28, 29, 30, 31, 32, 33, 34]) expect(numbers.has(n), `page ${n}`).toBe(true);
   });
 
-  it("counts: 227 headers, layouts 401 to 627, names for every one", () => {
-    expect(TOP_COUNT).toBe(227);
-    expect(BELOW_COUNT).toBe(627);
+  it("counts: 447 headers, layouts 401 to 847, names for every one", () => {
+    expect(TOP_COUNT).toBe(447);
+    expect(BELOW_COUNT).toBe(847);
     expect(belowOfTop(1)).toBe(401);
     expect(belowOfTop(27)).toBe(427);
     expect(belowOfTop(77)).toBe(477);
     expect(belowOfTop(127)).toBe(527);
     expect(belowOfTop(227)).toBe(627);
+    expect(belowOfTop(337)).toBe(737);
+    expect(belowOfTop(447)).toBe(847);
     const styles = new Set<string>();
     for (let n = 1; n <= TOP_COUNT; n++) {
       const t = topInfo(n);

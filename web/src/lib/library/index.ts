@@ -121,6 +121,8 @@ export function normalizeDesign(raw: unknown): Design {
     photo: typeof r.photo === "boolean" ? r.photo : d.photo,
     brand_colors: typeof r.brand_colors === "boolean" ? r.brand_colors : d.brand_colors,
     foot: typeof r.foot === "boolean" ? r.foot : d.foot,
+    // A company design pack is kept as it came ("slug/key"); anything else is dropped.
+    ...(typeof r.pack === "string" && /^[a-z0-9-]{1,60}\/[a-z0-9_-]{1,60}$/.test(r.pack) ? { pack: r.pack } : {}),
   };
 }
 

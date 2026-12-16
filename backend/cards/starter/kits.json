@@ -1,0 +1,7885 @@
+{
+ "338": {
+  "top": 338,
+  "name": "Zia Marlo",
+  "title": "Singer-songwriter",
+  "company": "Zia Marlo Music",
+  "address": "Austin, Texas",
+  "bio": "Sunny folk-pop songs about road trips and late summers. New single Summer Song is out now.",
+  "cover": "i4",
+  "photo": "i21",
+  "items": [
+   {
+    "kind": "Spotify",
+    "value": "https://open.spotify.com/artist/ziamarlo",
+    "label": "Listen on Spotify"
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@ziamarlo",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/ziamarlo",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@ziamarlo",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "booking@example.com",
+    "label": "Bookings"
+   },
+   {
+    "kind": "WhatsApp",
+    "value": "+1 555 010 0138",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Tour tee",
+    "description": "Soft cotton tee from the Bloom tour",
+    "price": 28,
+    "currency": "USD",
+    "badge": "New",
+    "image": "i29"
+   },
+   {
+    "title": "Bloom hoodie",
+    "description": "Heavyweight orange hoodie",
+    "price": 54,
+    "currency": "USD",
+    "badge": "",
+    "image": "i42"
+   }
+  ],
+  "gallery": [
+   "i16"
+  ]
+ },
+ "339": {
+  "top": 339,
+  "name": "DJ Orbit",
+  "title": "Club and festival DJ",
+  "company": "Orbit Sound",
+  "address": "Berlin, Germany",
+  "bio": "House and techno sets that keep the floor moving until sunrise. Available for clubs, festivals and private nights.",
+  "cover": "i5",
+  "photo": "i16",
+  "items": [
+   {
+    "kind": "SoundCloud",
+    "value": "https://soundcloud.com/djorbit",
+    "label": "Mixes on SoundCloud"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/djorbit",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@djorbit",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "book@example.com",
+    "label": "Book me for your night"
+   },
+   {
+    "kind": "WhatsApp",
+    "value": "+49 151 555 0139",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Club tee",
+    "description": "Black tee with the Orbit logo",
+    "price": 35,
+    "currency": "USD",
+    "badge": "",
+    "image": "i29"
+   },
+   {
+    "title": "Live set ticket",
+    "description": "Entry to the next Orbit night",
+    "price": 20,
+    "currency": "USD",
+    "badge": "Tonight",
+    "image": "i16"
+   }
+  ],
+  "gallery": [
+   "i23"
+  ]
+ },
+ "340": {
+  "top": 340,
+  "name": "Mateo Reyes",
+  "title": "Guitar teacher",
+  "company": "Reyes Guitar School",
+  "address": "Madrid, Spain",
+  "bio": "Friendly guitar lessons for beginners and returning players. Learn your first songs in four weeks.",
+  "cover": null,
+  "photo": "acoustic-guitar-2",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+34 600 555 0140",
+    "label": "Book a free lesson"
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@mateoreyes",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/mateoreyesguitar",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@mateoreyes",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "lessons@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/mateoreyes",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Free first lesson",
+    "description": "30 minutes, any level",
+    "price": 0,
+    "currency": "USD",
+    "badge": "Free",
+    "image": null
+   },
+   {
+    "title": "Chord cheat sheet",
+    "description": "Printable PDF with 40 chords",
+    "price": 9,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Weekly video lessons",
+    "description": "A new lesson every Friday",
+    "price": 12,
+    "currency": "USD",
+    "badge": "Monthly",
+    "image": null
+   }
+  ],
+  "gallery": []
+ },
+ "341": {
+  "top": 341,
+  "name": "Kai Braxton",
+  "title": "Session drummer",
+  "company": "Braxton Drums",
+  "address": "Nashville, Tennessee",
+  "bio": "Studio and live drummer, 128 BPM and up. I also teach groove and fills one to one.",
+  "cover": "i16",
+  "photo": "i19",
+  "items": [
+   {
+    "kind": "Mobile",
+    "value": "+1 555 010 0141",
+    "label": "Hire me"
+   },
+   {
+    "kind": "Email",
+    "value": "kai@example.com",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@kaibraxton",
+    "label": "Watch the sessions"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/kaibraxton",
+    "label": ""
+   },
+   {
+    "kind": "Spotify",
+    "value": "https://open.spotify.com/artist/kaibraxton",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Drum lessons",
+    "description": "One hour, in person or online",
+    "price": 60,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Studio session",
+    "description": "Per song, your studio or mine",
+    "price": 120,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": []
+ },
+ "342": {
+  "top": 342,
+  "name": "Velvet Room",
+  "title": "Jazz bar",
+  "company": "Velvet Room Jazz Bar",
+  "address": "Dubai Marina, Dubai",
+  "bio": "Live jazz every night since 1994. Cocktails, a small plates menu and a quiet corner for two.",
+  "cover": "i23",
+  "photo": "i6",
+  "items": [
+   {
+    "kind": "Mobile",
+    "value": "+971 50 555 0142",
+    "label": "Reserve a table"
+   },
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0142",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/velvetroomjazz",
+    "label": ""
+   },
+   {
+    "kind": "Facebook",
+    "value": "https://facebook.com/velvetroomjazz",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Dubai Marina, Dubai",
+    "label": ""
+   },
+   {
+    "kind": "Menu",
+    "value": "https://example.com/velvetroom/menu",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Old Fashioned",
+    "description": "Bourbon, bitters, orange peel",
+    "price": 52,
+    "currency": "AED",
+    "badge": "House",
+    "image": "i6"
+   },
+   {
+    "title": "Table for four",
+    "description": "Minimum spend per table",
+    "price": 120,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": []
+ },
+ "343": {
+  "top": 343,
+  "name": "Harbour Voices",
+  "title": "Community choir",
+  "company": "Harbour Voices Choir",
+  "address": "Aberdeen, Scotland",
+  "bio": "A friendly choir of 60 voices. Everyone is welcome, no audition needed. Rehearsals on Tuesday evenings.",
+  "cover": null,
+  "photo": "i26",
+  "items": [
+   {
+    "kind": "Email",
+    "value": "join@example.com",
+    "label": "Come to a rehearsal"
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/harbourvoices",
+    "label": "Concert dates"
+   },
+   {
+    "kind": "Facebook",
+    "value": "https://facebook.com/harbourvoices",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@harbourvoices",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/harbourvoices",
+    "label": ""
+   },
+   {
+    "kind": "Mobile",
+    "value": "+44 1224 555 0143",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Winter concert ticket",
+    "description": "Saturday evening, St Mary's Hall",
+    "price": 18,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Family pass",
+    "description": "Two adults and up to three children",
+    "price": 45,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": []
+ },
+ "344": {
+  "top": 344,
+  "name": "Loud Minds",
+  "title": "The weekly podcast on ideas worth shouting about",
+  "company": "Loud Minds Media",
+  "address": "London, United Kingdom",
+  "bio": "Honest conversations about work, attention and building things. A new episode every Thursday.",
+  "cover": "podcast-microphone-4",
+  "photo": "i26",
+  "items": [
+   {
+    "kind": "Spotify",
+    "value": "https://open.spotify.com/show/loudminds",
+    "label": "Listen on Spotify"
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@loudminds",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/loudminds",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "hello@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/loudminds",
+    "label": ""
+   },
+   {
+    "kind": "WhatsApp",
+    "value": "+44 7700 900144",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Studio hire",
+    "description": "Soundproof room with two mics",
+    "price": 45,
+    "currency": "USD",
+    "badge": "Per hour",
+    "image": "podcast-microphone-5"
+   },
+   {
+    "title": "Sponsor a show",
+    "description": "One mid-roll read in a full episode",
+    "price": 300,
+    "currency": "USD",
+    "badge": "",
+    "image": "i30"
+   }
+  ],
+  "gallery": []
+ },
+ "345": {
+  "top": 345,
+  "name": "Soundwave Live",
+  "title": "Live events and concerts",
+  "company": "Soundwave Live Events",
+  "address": "Manchester, United Kingdom",
+  "bio": "We bring the best new acts to arenas, factories and festival fields. Tickets for this summer are on sale now.",
+  "cover": "i16",
+  "photo": "i15",
+  "items": [
+   {
+    "kind": "Website",
+    "value": "https://example.com/soundwave",
+    "label": "Buy tickets"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/soundwavelive",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@soundwavelive",
+    "label": ""
+   },
+   {
+    "kind": "X",
+    "value": "https://x.com/soundwavelive",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "tickets@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Mobile",
+    "value": "+44 20 7946 0145",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Neon Tide, Skyline Arena",
+    "description": "Doors 7 pm, 14 June",
+    "price": 48,
+    "currency": "USD",
+    "badge": "",
+    "image": "i16"
+   },
+   {
+    "title": "Static Bloom, The Factory",
+    "description": "Doors 8 pm, 2 July",
+    "price": 35,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Harbour Fest",
+    "description": "Three stages, all day, 19 July",
+    "price": 80,
+    "currency": "USD",
+    "badge": "Festival",
+    "image": "i5"
+   }
+  ],
+  "gallery": [
+   "i27"
+  ]
+ },
+ "346": {
+  "top": 346,
+  "name": "Elena Voss",
+  "title": "Piano teacher",
+  "company": "Voss Piano Studio",
+  "address": "Vienna, Austria",
+  "bio": "Classical and modern piano lessons for children and adults. Grade exam preparation and recitals twice a year.",
+  "cover": null,
+  "photo": "i32",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+43 660 555 0146",
+    "label": "Book a lesson"
+   },
+   {
+    "kind": "Email",
+    "value": "elena@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/elenavosspiano",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@elenavosspiano",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/elenavoss",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Beginner lessons",
+    "description": "30 minutes, ages 6 and up",
+    "price": 35,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Grade exam prep",
+    "description": "45 minutes, grades 1 to 8",
+    "price": 50,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Adult learners",
+    "description": "Evenings and weekends",
+    "price": 45,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": []
+ },
+ "347": {
+  "top": 347,
+  "name": "Sofia Laurent",
+  "title": "Wedding singer and string duo",
+  "company": "Laurent Wedding Music",
+  "address": "Dubai, UAE",
+  "bio": "Live vocals and strings for your ceremony, dinner and first dance. I will learn your song and make it yours.",
+  "cover": null,
+  "photo": "i33",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0147",
+    "label": "Check my date"
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@sofialaurent",
+    "label": "Wedding reel"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/sofialaurentmusic",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "sofia@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/sofialaurent",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Ceremony set",
+    "description": "45 minutes, up to six songs",
+    "price": 1500,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Full evening",
+    "description": "Ceremony, dinner and first dance",
+    "price": 3800,
+    "currency": "AED",
+    "badge": "Popular",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "i13",
+   "i27"
+  ]
+ },
+ "348": {
+  "top": 348,
+  "name": "Dax Moreno",
+  "title": "Producer, mixing and mastering",
+  "company": "Studio 9",
+  "address": "Los Angeles, California",
+  "bio": "Radio-ready mixes and masters, and full productions from demo to release. Turnaround in five days.",
+  "cover": "i5",
+  "photo": "i7",
+  "items": [
+   {
+    "kind": "SoundCloud",
+    "value": "https://soundcloud.com/studio9dax",
+    "label": "Hear my work"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/studio9dax",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "studio9@example.com",
+    "label": "Book studio time"
+   },
+   {
+    "kind": "Mobile",
+    "value": "+1 555 010 0148",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/studio9",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Mix and master",
+    "description": "Per song, stems welcome",
+    "price": 120,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Full production",
+    "description": "From demo to finished track",
+    "price": 900,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Studio time",
+    "description": "Per hour, engineer included",
+    "price": 65,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Beat lease",
+    "description": "Non-exclusive licence",
+    "price": 30,
+    "currency": "USD",
+    "badge": "",
+    "image": "i44"
+   }
+  ],
+  "gallery": [
+   "i44"
+  ]
+ },
+ "349": {
+  "top": 349,
+  "name": "Layla Haddad",
+  "title": "Neighbourhood cafe",
+  "company": "Corner Cafe",
+  "address": "Al Wasl Road, Dubai",
+  "bio": "Small-batch coffee and warm pastries since 2016. Order ahead, skip the queue and collect a stamp with every cup.",
+  "cover": "i14",
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0112",
+    "label": "Order ahead"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/cornercafe.dubai",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@cornercafe",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Corner Cafe, Al Wasl Road, Dubai",
+    "label": "Find the cafe"
+   },
+   {
+    "kind": "Email",
+    "value": "hello@cornercafe.example.com",
+    "label": "Office catering"
+   },
+   {
+    "kind": "Website",
+    "value": "https://cornercafe.example.com",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Weekend breakfast",
+    "description": "Eggs, sourdough toast and a flat white.",
+    "price": 45,
+    "currency": "AED",
+    "badge": "Popular",
+    "image": "i12"
+   },
+   {
+    "title": "Desk pass, 4 hours",
+    "description": "A quiet table, power and unlimited filter coffee.",
+    "price": 30,
+    "currency": "AED",
+    "badge": "",
+    "image": "i3"
+   },
+   {
+    "title": "Avocado toast",
+    "description": "Smashed avocado, chilli and a soft egg.",
+    "price": 32,
+    "currency": "AED",
+    "badge": "",
+    "image": "i9"
+   }
+  ],
+  "gallery": [
+   "i12",
+   "i9"
+  ]
+ },
+ "350": {
+  "top": 350,
+  "name": "Sam Okoye",
+  "title": "Weekend brunch spot",
+  "company": "Brunch Club",
+  "address": "Jumeirah 1, Dubai",
+  "bio": "Eggs, toast and long mornings. Open Saturday and Sunday, 9 to 3. Bottomless coffee on Sundays.",
+  "cover": null,
+  "photo": "i9",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0113",
+    "label": "Book a table"
+   },
+   {
+    "kind": "Menu",
+    "value": "https://brunchclub.example.com/menu",
+    "label": "Weekend menu"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/brunchclub.dxb",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@brunchclub",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "hello@brunchclub.example.com",
+    "label": "Birthday brunch"
+   },
+   {
+    "kind": "Location",
+    "value": "Brunch Club, Jumeirah 1, Dubai",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Croissant and juice",
+    "description": "Butter croissant with a glass of fresh juice.",
+    "price": 14,
+    "currency": "USD",
+    "badge": "",
+    "image": "fresh-juice-3"
+   },
+   {
+    "title": "Sharing board",
+    "description": "Eggs, toast, fruit and pastries for two.",
+    "price": 38,
+    "currency": "USD",
+    "badge": "Weekend",
+    "image": "i12"
+   }
+  ],
+  "gallery": [
+   "i12",
+   "i9"
+  ]
+ },
+ "351": {
+  "top": 351,
+  "name": "Marcus Hale",
+  "title": "Dry-aged steakhouse",
+  "company": "Ember and Oak",
+  "address": "DIFC, Dubai",
+  "bio": "Dry-aged cuts over open fire, a whisky bar after nine and a cellar of 240 labels. Reservations recommended.",
+  "cover": "i17",
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0114",
+    "label": "Reserve a table"
+   },
+   {
+    "kind": "Menu",
+    "value": "https://emberandoak.example.com/dinner",
+    "label": "Dinner menu"
+   },
+   {
+    "kind": "Document",
+    "value": "https://emberandoak.example.com/wine-list.pdf",
+    "label": "Wine list"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/emberandoak",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://emberandoak.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "events@emberandoak.example.com",
+    "label": "Private dining"
+   }
+  ],
+  "products": [
+   {
+    "title": "Tasting menu",
+    "description": "Five courses with a wine pairing option.",
+    "price": 395,
+    "currency": "AED",
+    "badge": "Chef",
+    "image": "i0"
+   },
+   {
+    "title": "Whisky flight",
+    "description": "Three single malts at the bar after 9 pm.",
+    "price": 120,
+    "currency": "AED",
+    "badge": "",
+    "image": "i6"
+   }
+  ],
+  "gallery": [
+   "i23",
+   "i6"
+  ]
+ },
+ "352": {
+  "top": 352,
+  "name": "Mo Dawson",
+  "title": "Low and slow BBQ",
+  "company": "Big Mo's BBQ Pit",
+  "address": "Al Quoz, Dubai",
+  "bio": "Brisket, ribs and smoked sausage cooked low and slow since 2009. Pickup in 20 minutes, catering for 20 to 200.",
+  "cover": "i40",
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0115",
+    "label": "Order for pickup"
+   },
+   {
+    "kind": "Menu",
+    "value": "https://bigmos.example.com/cuts",
+    "label": "Today's cuts"
+   },
+   {
+    "kind": "Email",
+    "value": "catering@bigmos.example.com",
+    "label": "Catering"
+   },
+   {
+    "kind": "Location",
+    "value": "Big Mo's BBQ Pit, Al Quoz, Dubai",
+    "label": "Find the pit"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/bigmosbbq",
+    "label": ""
+   },
+   {
+    "kind": "Facebook",
+    "value": "https://facebook.com/bigmosbbq",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Family smoke box",
+    "description": "Brisket, ribs, sausage, two sides and sauce.",
+    "price": 185,
+    "currency": "AED",
+    "badge": "Best seller",
+    "image": "market-stall-spices-3"
+   },
+   {
+    "title": "Sunday dinner plate",
+    "description": "Sliced brisket with slaw and cornbread.",
+    "price": 68,
+    "currency": "AED",
+    "badge": "",
+    "image": "i0"
+   }
+  ],
+  "gallery": [
+   "i17"
+  ]
+ },
+ "353": {
+  "top": 353,
+  "name": "Rosa Bellini",
+  "title": "Wood-fired pizza",
+  "company": "Nonna's Slice",
+  "address": "Marina Walk, Dubai",
+  "bio": "Wood-fired pizza from a family recipe. Two for one every Tuesday. Party trays and gift cards available.",
+  "cover": null,
+  "photo": "i45",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0116",
+    "label": "Order a pie"
+   },
+   {
+    "kind": "Menu",
+    "value": "https://nonnasslice.example.com/menu",
+    "label": "Party trays"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/nonnasslice",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@nonnasslice",
+    "label": ""
+   },
+   {
+    "kind": "Facebook",
+    "value": "https://facebook.com/nonnasslice",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Nonna's Slice, Marina Walk, Dubai",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://nonnasslice.example.com",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Margherita",
+    "description": "Tomato, mozzarella and basil on a wood-fired base.",
+    "price": 42,
+    "currency": "AED",
+    "badge": "Classic",
+    "image": "i45"
+   },
+   {
+    "title": "Pasta of the day",
+    "description": "Fresh pasta, ask for today's sauce.",
+    "price": 46,
+    "currency": "AED",
+    "badge": "",
+    "image": "i28"
+   },
+   {
+    "title": "Antipasti plate",
+    "description": "Olives, cured meats and grilled vegetables.",
+    "price": 38,
+    "currency": "AED",
+    "badge": "",
+    "image": "market-stall-spices-4"
+   },
+   {
+    "title": "House wine, glass",
+    "description": "Red or white, poured at the table.",
+    "price": 30,
+    "currency": "AED",
+    "badge": "",
+    "image": "i27"
+   }
+  ],
+  "gallery": [
+   "i27"
+  ]
+ },
+ "354": {
+  "top": 354,
+  "name": "Nadia Green",
+  "title": "Build-your-own salad bar",
+  "company": "Green and Co",
+  "address": "Business Bay, Dubai",
+  "bio": "Fresh bowls built your way, cold-pressed juices and weekly meal plans. Everything made each morning.",
+  "cover": "i22",
+  "photo": "i35",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0117",
+    "label": "Build your bowl"
+   },
+   {
+    "kind": "Menu",
+    "value": "https://greenandco.example.com/menu",
+    "label": "Weekly meal plan"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/greenandco",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@greenandco",
+    "label": ""
+   },
+   {
+    "kind": "Spotify",
+    "value": "https://open.spotify.com/user/greenandco",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "hello@greenandco.example.com",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Garden bowl",
+    "description": "Seasonal greens, grains and a house dressing.",
+    "price": 38,
+    "currency": "AED",
+    "badge": "Popular",
+    "image": "i22"
+   },
+   {
+    "title": "Crunch salad",
+    "description": "Nuts, seeds and crisp vegetables.",
+    "price": 36,
+    "currency": "AED",
+    "badge": "",
+    "image": "i35"
+   },
+   {
+    "title": "Citrus cooler",
+    "description": "Cold-pressed orange and lemon.",
+    "price": 18,
+    "currency": "AED",
+    "badge": "",
+    "image": "fresh-juice-2"
+   },
+   {
+    "title": "Green juice",
+    "description": "Apple, cucumber and spinach.",
+    "price": 20,
+    "currency": "AED",
+    "badge": "",
+    "image": "fresh-juice-3"
+   }
+  ],
+  "gallery": [
+   "i22",
+   "i35"
+  ]
+ },
+ "355": {
+  "top": 355,
+  "name": "Kenji Mori",
+  "title": "Open until 2 am",
+  "company": "Midnight Ramen",
+  "address": "Al Barsha, Dubai",
+  "bio": "Slow-simmered broth, hand-pulled noodles and a spice level for every mood. Late-night delivery until 2 am.",
+  "cover": "ramen-noodles-2",
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0118",
+    "label": "Order for delivery"
+   },
+   {
+    "kind": "Menu",
+    "value": "https://midnightramen.example.com/bowls",
+    "label": "Tonight's broth"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/midnightramen",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@midnightramen",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Midnight Ramen, Al Barsha, Dubai",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "hello@midnightramen.example.com",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Shoyu ramen",
+    "description": "Soy broth, chashu pork and a soft egg.",
+    "price": 42,
+    "currency": "AED",
+    "badge": "",
+    "image": "ramen-noodles-2"
+   },
+   {
+    "title": "Spicy miso",
+    "description": "Miso broth with chilli oil and corn.",
+    "price": 46,
+    "currency": "AED",
+    "badge": "Hot",
+    "image": null
+   },
+   {
+    "title": "Late-night set",
+    "description": "A bowl, gyoza and a drink after 10 pm.",
+    "price": 55,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": []
+ },
+ "356": {
+  "top": 356,
+  "name": "Ren Takeda",
+  "title": "Counter for twelve",
+  "company": "Sushi Ren",
+  "address": "Jumeirah Beach Road, Dubai",
+  "bio": "An intimate sushi counter with twelve seats. Omakase sets, takeaway boxes and a private room for eight.",
+  "cover": null,
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0119",
+    "label": "Reserve a seat"
+   },
+   {
+    "kind": "Menu",
+    "value": "https://sushiren.example.com/takeaway",
+    "label": "Takeaway boxes"
+   },
+   {
+    "kind": "Email",
+    "value": "private@sushiren.example.com",
+    "label": "Private room"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/sushiren",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@sushiren",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Sushi Ren, Jumeirah Beach Road, Dubai",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Chef's set",
+    "description": "Ten pieces of nigiri and miso soup.",
+    "price": 190,
+    "currency": "AED",
+    "badge": "Omakase",
+    "image": null
+   },
+   {
+    "title": "Sashimi plate",
+    "description": "Five kinds of seasonal fish.",
+    "price": 120,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": []
+ },
+ "357": {
+  "top": 357,
+  "name": "Diego Ruiz",
+  "title": "Street tacos on wheels",
+  "company": "Taco Loco",
+  "address": "JLT, Dubai",
+  "bio": "Al pastor, carnitas and fresh salsa from a bright pink truck. Find us at lunch and after dark.",
+  "cover": null,
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0120",
+    "label": "Pre-order tacos"
+   },
+   {
+    "kind": "Location",
+    "value": "Taco Loco truck, JLT, Dubai",
+    "label": "Where is the truck?"
+   },
+   {
+    "kind": "Email",
+    "value": "events@tacoloco.example.com",
+    "label": "Book for events"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/tacoloco.dxb",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@tacoloco",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Al pastor x3",
+    "description": "Three tacos with pineapple and salsa roja.",
+    "price": 36,
+    "currency": "AED",
+    "badge": "Popular",
+    "image": null
+   },
+   {
+    "title": "Taco night box",
+    "description": "Twelve tacos, chips and two dips.",
+    "price": 90,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": []
+ },
+ "358": {
+  "top": 358,
+  "name": "Giulia Neri",
+  "title": "Small-batch gelato",
+  "company": "Scoop Dreams",
+  "address": "City Walk, Dubai",
+  "bio": "Small-batch gelato made every morning. Take a tub home, hire the party cart or ask for the flavour of the week.",
+  "cover": "ice-cream-2",
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0121",
+    "label": "Order a tub"
+   },
+   {
+    "kind": "Email",
+    "value": "parties@scoopdreams.example.com",
+    "label": "Party cart hire"
+   },
+   {
+    "kind": "Menu",
+    "value": "https://scoopdreams.example.com/flavours",
+    "label": "Flavour of the week"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/scoopdreams",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@scoopdreams",
+    "label": ""
+   },
+   {
+    "kind": "Facebook",
+    "value": "https://facebook.com/scoopdreams",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Sundae bowl",
+    "description": "Three scoops with sauce and sprinkles.",
+    "price": 26,
+    "currency": "AED",
+    "badge": "New",
+    "image": "ice-cream-2"
+   },
+   {
+    "title": "Tutti frutti",
+    "description": "A fruity scoop in a cup or cone.",
+    "price": 14,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Kids scoop",
+    "description": "A small scoop with a mini cone.",
+    "price": 9,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": []
+ },
+ "359": {
+  "top": 359,
+  "name": "Hannah Brooks",
+  "title": "Neighbourhood bakery",
+  "company": "The Village Bakery",
+  "address": "Umm Suqeim, Dubai",
+  "bio": "Sourdough, pies and celebration cakes baked fresh at 6 am. Pre-order for the morning or subscribe to weekly loaves.",
+  "cover": "i9",
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0122",
+    "label": "Pre-order for the morning"
+   },
+   {
+    "kind": "Email",
+    "value": "cakes@villagebakery.example.com",
+    "label": "Custom celebration cakes"
+   },
+   {
+    "kind": "Menu",
+    "value": "https://villagebakery.example.com/subscription",
+    "label": "Sourdough subscription"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/villagebakery.dxb",
+    "label": ""
+   },
+   {
+    "kind": "Facebook",
+    "value": "https://facebook.com/villagebakery",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "The Village Bakery, Umm Suqeim, Dubai",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Country loaf",
+    "description": "Slow-fermented sourdough, baked at dawn.",
+    "price": 22,
+    "currency": "AED",
+    "badge": "Fresh",
+    "image": null
+   },
+   {
+    "title": "Fruit pie",
+    "description": "Seasonal fruit under a golden crust.",
+    "price": 48,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "i9"
+  ]
+ },
+ "360": {
+  "top": 360,
+  "name": "Maison Lune",
+  "title": "Slow fashion boutique",
+  "company": "Maison Lune Atelier",
+  "address": "West Bay, Doha, Qatar",
+  "bio": "Linen, wool and quiet colours, made in small runs. Book a styling hour or drop by the atelier for alterations and repairs.",
+  "cover": "i2",
+  "photo": "i10",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+974 5555 0160",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "atelier@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/maison-lune",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/maisonlune",
+    "label": ""
+   },
+   {
+    "kind": "Pinterest",
+    "value": "https://pinterest.com/maisonlune",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "West Bay, Doha, Qatar",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Linen shirt",
+    "description": "Relaxed fit in washed linen, three colours",
+    "price": 89,
+    "currency": "USD",
+    "badge": "New",
+    "image": "i11"
+   },
+   {
+    "title": "Wool knit",
+    "description": "Soft merino, made in a small run",
+    "price": 140,
+    "currency": "USD",
+    "badge": "",
+    "image": "i42"
+   },
+   {
+    "title": "Styling hour",
+    "description": "One hour with a stylist, tea included",
+    "price": 60,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "i11",
+   "i42"
+  ]
+ },
+ "361": {
+  "top": 361,
+  "name": "Void Studio",
+  "title": "Streetwear, made in small batches",
+  "company": "Void Studio",
+  "address": "Dubai, UAE",
+  "bio": "Limited drops, no restocks. Join the list to hear about the next release before it sells out.",
+  "cover": "i24",
+  "photo": "i26",
+  "items": [
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/voidstudio",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@voidstudio",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/void-studio",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "drops@example.com",
+    "label": ""
+   },
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0161",
+    "label": ""
+   },
+   {
+    "kind": "Discord",
+    "value": "https://discord.gg/example",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Runner 01",
+    "description": "Red mesh runner, unisex sizing",
+    "price": 180,
+    "currency": "USD",
+    "badge": "Limited",
+    "image": "i37"
+   },
+   {
+    "title": "Track set",
+    "description": "Yellow two-piece track set",
+    "price": 120,
+    "currency": "USD",
+    "badge": "Drop 04",
+    "image": "i24"
+   },
+   {
+    "title": "Drop tee",
+    "description": "Heavy cotton tee, oversized fit",
+    "price": 48,
+    "currency": "USD",
+    "badge": "",
+    "image": "i29"
+   }
+  ],
+  "gallery": [
+   "i29",
+   "i37"
+  ]
+ },
+ "362": {
+  "top": 362,
+  "name": "Dew Lab",
+  "title": "Barrier-first skincare",
+  "company": "Dew Lab Skin",
+  "address": "London, UK",
+  "bio": "Gentle routines built around a 5% niacinamide serum and a barrier cream. Fragrance free, vegan and made for skin that reacts to everything.",
+  "cover": "i41",
+  "photo": null,
+  "items": [
+   {
+    "kind": "Website",
+    "value": "https://example.com/dew-lab",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/dewlab",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@dewlab",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@dewlab",
+    "label": ""
+   },
+   {
+    "kind": "WhatsApp",
+    "value": "+44 7700 900162",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "care@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Custom",
+    "value": "https://example.com/dew-lab/quiz",
+    "label": "Skin quiz"
+   }
+  ],
+  "products": [
+   {
+    "title": "Dew serum 30 ml",
+    "description": "Niacinamide 5%, three drops morning and evening",
+    "price": 34,
+    "currency": "USD",
+    "badge": "Best seller",
+    "image": "i41"
+   },
+   {
+    "title": "Barrier cream",
+    "description": "Rich night cream with ceramides",
+    "price": 28,
+    "currency": "USD",
+    "badge": "",
+    "image": "i41"
+   },
+   {
+    "title": "Starter duo",
+    "description": "Serum and cream together, travel sizes",
+    "price": 58,
+    "currency": "USD",
+    "badge": "Save 10%",
+    "image": "i41"
+   }
+  ],
+  "gallery": []
+ },
+ "363": {
+  "top": 363,
+  "name": "Lola Faces",
+  "title": "Makeup artist, bridal and editorial",
+  "company": "Lola Faces Studio",
+  "address": "Dubai, UAE",
+  "bio": "Soft glam, bridal trials and editorial looks. Book a slot and bring a photo of the look you love.",
+  "cover": "i33",
+  "photo": "i38",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0162",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/lolafaces",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@lolafaces",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@lolafaces",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "book@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Calendly",
+    "value": "https://calendly.com/example/lola-faces",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Everyday glam",
+    "description": "A 60 minute soft glam look",
+    "price": 250,
+    "currency": "AED",
+    "badge": "",
+    "image": "i10"
+   },
+   {
+    "title": "Bridal with trial",
+    "description": "Trial session and the wedding day look",
+    "price": 950,
+    "currency": "AED",
+    "badge": "Popular",
+    "image": "i33"
+   },
+   {
+    "title": "Group of four",
+    "description": "Four looks for a party or a bridal group",
+    "price": 800,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Lesson, 2 hours",
+    "description": "Learn your own look step by step",
+    "price": 400,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "i10"
+  ]
+ },
+ "364": {
+  "top": 364,
+  "name": "Salon Noir",
+  "title": "Cut, colour and care",
+  "company": "Salon Noir",
+  "address": "Jumeirah, Dubai, UAE",
+  "bio": "A quiet salon for precise cuts, balayage and bridal hair. Walk-ins welcome on weekdays; reserve a chair for weekends.",
+  "cover": "i32",
+  "photo": "i1",
+  "items": [
+   {
+    "kind": "Mobile",
+    "value": "+971 4 555 0163",
+    "label": ""
+   },
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0163",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/salonnoir",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@salonnoir",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Jumeirah, Dubai, UAE",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "chairs@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Calendly",
+    "value": "https://calendly.com/example/salon-noir",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Signature cut",
+    "description": "Consultation, wash, cut and finish",
+    "price": 180,
+    "currency": "AED",
+    "badge": "",
+    "image": "i1"
+   },
+   {
+    "title": "Balayage",
+    "description": "Hand-painted colour with toner and finish",
+    "price": 650,
+    "currency": "AED",
+    "badge": "Popular",
+    "image": "i38"
+   },
+   {
+    "title": "Keratin smooth",
+    "description": "Frizz-free smoothing treatment",
+    "price": 900,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Bridal hair",
+    "description": "Trial and styling on the day",
+    "price": 700,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "i38"
+  ]
+ },
+ "365": {
+  "top": 365,
+  "name": "Old Bridge",
+  "title": "Barbers, est. 1994",
+  "company": "Old Bridge Barbers",
+  "address": "Amsterdam, Netherlands",
+  "bio": "Classic cuts, beard trims and hot towel shaves since 1994. Three chairs, no appointments needed before noon.",
+  "cover": "i23",
+  "photo": "i7",
+  "items": [
+   {
+    "kind": "Mobile",
+    "value": "+31 20 555 0164",
+    "label": ""
+   },
+   {
+    "kind": "WhatsApp",
+    "value": "+31 6 5555 0164",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/oldbridgebarbers",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Amsterdam, Netherlands",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "chairs@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://oldbridgebarbers.example.com",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Haircut",
+    "description": "Cut, wash and style",
+    "price": 45,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Beard trim",
+    "description": "Shape and line-up with hot towel",
+    "price": 25,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Hot towel shave",
+    "description": "The classic straight razor shave",
+    "price": 40,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Kids cut",
+    "description": "For children under 12",
+    "price": 30,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "i15"
+  ]
+ },
+ "366": {
+  "top": 366,
+  "name": "Polish Pop",
+  "title": "Nail studio and gel bar",
+  "company": "Polish Pop Studio",
+  "address": "Manchester, UK",
+  "bio": "Gel manicures, hand-painted nail art and party bookings for up to six. Bring your inspiration photos.",
+  "cover": "nail-art-manicure-2",
+  "photo": "i13",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+44 7700 900165",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/polishpop",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@polishpop",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/polish-pop",
+    "label": ""
+   },
+   {
+    "kind": "Mobile",
+    "value": "+44 161 555 0165",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Manchester, UK",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Gel manicure",
+    "description": "Shape, cuticle care and gel colour",
+    "price": 35,
+    "currency": "USD",
+    "badge": "",
+    "image": "nail-art-manicure-2"
+   },
+   {
+    "title": "Nail art, per hand",
+    "description": "Hand-painted designs, from simple to bold",
+    "price": 20,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Builder gel extensions",
+    "description": "Full set with your choice of shape",
+    "price": 55,
+    "currency": "USD",
+    "badge": "New",
+    "image": null
+   },
+   {
+    "title": "Party for six",
+    "description": "Two hours, drinks included",
+    "price": 180,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": []
+ },
+ "367": {
+  "top": 367,
+  "name": "Eclat Parfum",
+  "title": "Maison de parfum, No. 5",
+  "company": "Eclat Parfum",
+  "address": "Grasse, France",
+  "bio": "Small-batch perfumes built on rose, oud and amber. Book a scent consultation or try the discovery set before choosing a full bottle.",
+  "cover": "perfume-bottle-5",
+  "photo": null,
+  "items": [
+   {
+    "kind": "Website",
+    "value": "https://example.com/eclat-parfum",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/eclatparfum",
+    "label": ""
+   },
+   {
+    "kind": "Pinterest",
+    "value": "https://pinterest.com/eclatparfum",
+    "label": ""
+   },
+   {
+    "kind": "WhatsApp",
+    "value": "+33 6 12 55 01 66",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "maison@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Grasse, France",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Oud Royal 50 ml",
+    "description": "Oud, saffron and amber",
+    "price": 480,
+    "currency": "AED",
+    "badge": "",
+    "image": "perfume-bottle-5"
+   },
+   {
+    "title": "Rose Blanche 30 ml",
+    "description": "Damask rose with white musk",
+    "price": 320,
+    "currency": "AED",
+    "badge": "New",
+    "image": null
+   },
+   {
+    "title": "Discovery set",
+    "description": "Five 2 ml samples to try at home",
+    "price": 220,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Scent consultation",
+    "description": "A private session with the perfumer",
+    "price": 120,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": []
+ },
+ "368": {
+  "top": 368,
+  "name": "Meridian Time",
+  "title": "Pre-owned watches, certified",
+  "company": "Meridian Watches",
+  "address": "Geneva, Switzerland",
+  "bio": "Authenticated pre-owned watches with box and papers. Request a viewing, or sell or trade yours for a free quote.",
+  "cover": "i31",
+  "photo": "i15",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+41 79 555 01 67",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "viewings@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/meridian-time",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/meridiantime",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@meridiantime",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Geneva, Switzerland",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Steel 40 mm",
+    "description": "Unworn, box and papers, 2021",
+    "price": 9800,
+    "currency": "USD",
+    "badge": "",
+    "image": "i31"
+   },
+   {
+    "title": "Black dial",
+    "description": "Excellent condition, full set",
+    "price": 12400,
+    "currency": "USD",
+    "badge": "",
+    "image": "i31"
+   },
+   {
+    "title": "Service and polish",
+    "description": "Movement service with a 12 month warranty",
+    "price": 250,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": []
+ },
+ "369": {
+  "top": 369,
+  "name": "Ines Verano",
+  "title": "Model, editorial and campaign",
+  "company": "Studio 9 Agency",
+  "address": "Madrid, Spain",
+  "bio": "Editorial, runway and campaign work. Portfolio and comp card on request; bookings through Studio 9.",
+  "cover": "i4",
+  "photo": "i34",
+  "items": [
+   {
+    "kind": "Email",
+    "value": "booking@example.com",
+    "label": ""
+   },
+   {
+    "kind": "WhatsApp",
+    "value": "+34 600 555 168",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/inesverano",
+    "label": ""
+   },
+   {
+    "kind": "Pinterest",
+    "value": "https://pinterest.com/inesverano",
+    "label": ""
+   },
+   {
+    "kind": "LinkedIn",
+    "value": "https://linkedin.com/in/inesverano",
+    "label": ""
+   },
+   {
+    "kind": "Document",
+    "value": "https://example.com/ines-verano/portfolio.pdf",
+    "label": "Portfolio PDF"
+   }
+  ],
+  "products": [
+   {
+    "title": "Test shoot",
+    "description": "Half day, two looks, retouched selects",
+    "price": 300,
+    "currency": "USD",
+    "badge": "",
+    "image": "i10"
+   },
+   {
+    "title": "Campaign day rate",
+    "description": "Full day for brand and e-commerce work",
+    "price": 1500,
+    "currency": "USD",
+    "badge": "",
+    "image": "i4"
+   },
+   {
+    "title": "Comp card",
+    "description": "Print-ready comp card with measurements",
+    "price": 0,
+    "currency": "USD",
+    "badge": "Free",
+    "image": "i32"
+   }
+  ],
+  "gallery": [
+   "i10",
+   "i32"
+  ]
+ },
+ "370": {
+  "top": 370,
+  "name": "Soleplate",
+  "title": "Sneakers, Dubai Mall and online",
+  "company": "Soleplate",
+  "address": "Dubai Mall, UAE",
+  "bio": "New in every Friday. Reserve your pair online and collect in store, with free swaps within 14 days.",
+  "cover": "i37",
+  "photo": "i19",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0170",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/soleplate",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@soleplate",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/soleplate",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Dubai Mall, UAE",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "hello@example.com",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Runner 01",
+    "description": "Red mesh runner, UK sizes 6 to 11",
+    "price": 180,
+    "currency": "USD",
+    "badge": "Low stock",
+    "image": "i37"
+   },
+   {
+    "title": "Court classic",
+    "description": "Leather court shoe in white and gold",
+    "price": 140,
+    "currency": "USD",
+    "badge": "",
+    "image": "i24"
+   },
+   {
+    "title": "Mystery box",
+    "description": "A surprise pair in your size",
+    "price": 99,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Gift card",
+    "description": "Spend it online or in store",
+    "price": 50,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "i24"
+  ]
+ },
+ "371": {
+  "top": 371,
+  "name": "Rico Alvarez",
+  "title": "Strength coach",
+  "company": "Rico Strength Lab",
+  "address": "Al Quoz, Dubai",
+  "bio": "I coach busy people to lift heavier and feel stronger in eight weeks. Small group sessions and online programs.",
+  "cover": "gym-weights-1",
+  "photo": "i19",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0131",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/rico.strength",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@ricostrength",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@ricostrength",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "rico@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/rico-strength",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Strength 8 program",
+    "description": "Eight weeks of training, three sessions a week, with a weekly check-in.",
+    "price": 480,
+    "currency": "AED",
+    "badge": "Popular",
+    "image": "gym-weights-1"
+   },
+   {
+    "title": "Lean Phase program",
+    "description": "Six weeks that mix lifting and conditioning.",
+    "price": 360,
+    "currency": "AED",
+    "badge": "",
+    "image": "gym-weights-2"
+   },
+   {
+    "title": "Barbell kit",
+    "description": "Olympic bar and plates for training at home.",
+    "price": 310,
+    "currency": "AED",
+    "badge": "",
+    "image": "gym-weights-3"
+   },
+   {
+    "title": "Dumbbell pair",
+    "description": "Two adjustable dumbbells, up to 24 kg each.",
+    "price": 160,
+    "currency": "AED",
+    "badge": "",
+    "image": "gym-weights-4"
+   }
+  ],
+  "gallery": [
+   "gym-weights-5",
+   "i25"
+  ]
+ },
+ "372": {
+  "top": 372,
+  "name": "Anaya Rao",
+  "title": "Yoga teacher",
+  "company": "Slow Flow Studio",
+  "address": "Alserkal Avenue, Dubai",
+  "bio": "I teach slow, honest yoga for busy people. Come as you are, leave a little lighter.",
+  "cover": "i39",
+  "photo": "i26",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0132",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/anaya.slowflow",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@anayaslowflow",
+    "label": ""
+   },
+   {
+    "kind": "Spotify",
+    "value": "https://open.spotify.com/user/anayaslowflow",
+    "label": "Class playlists"
+   },
+   {
+    "kind": "Email",
+    "value": "anaya@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/slow-flow",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Sunrise flow",
+    "description": "60 minutes, all levels, mats provided.",
+    "price": 18,
+    "currency": "USD",
+    "badge": "New",
+    "image": "i39"
+   },
+   {
+    "title": "Alpine retreat",
+    "description": "Five days of yoga, hiking and quiet.",
+    "price": 1450,
+    "currency": "USD",
+    "badge": "",
+    "image": "i18"
+   },
+   {
+    "title": "Sunset weekend",
+    "description": "Two days by the sea with two classes a day.",
+    "price": 520,
+    "currency": "USD",
+    "badge": "",
+    "image": "i20"
+   }
+  ],
+  "gallery": [
+   "i18",
+   "i20"
+  ]
+ },
+ "373": {
+  "top": 373,
+  "name": "Nadia Karim",
+  "title": "Reformer pilates instructor",
+  "company": "Core Studio",
+  "address": "JLT, Dubai",
+  "bio": "Small reformer classes that build core strength without the strain. First visit? Say hello and I will set you up.",
+  "cover": "i46",
+  "photo": "i38",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0133",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/corestudio.dxb",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@corestudiodxb",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "hello@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/core-studio",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "JLT Cluster D, Dubai",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Reformer basics class",
+    "description": "45 minutes, limited to six people.",
+    "price": 90,
+    "currency": "AED",
+    "badge": "",
+    "image": "i46"
+   },
+   {
+    "title": "10 class pack",
+    "description": "Valid for three months, any class.",
+    "price": 1190,
+    "currency": "AED",
+    "badge": "Save 15%",
+    "image": "i47"
+   },
+   {
+    "title": "Private coaching",
+    "description": "One to one with Nadia, 55 minutes.",
+    "price": 260,
+    "currency": "AED",
+    "badge": "",
+    "image": "i38"
+   }
+  ],
+  "gallery": [
+   "i47"
+  ]
+ },
+ "374": {
+  "top": 374,
+  "name": "Flexa Activewear",
+  "title": "Athleisure label",
+  "company": "Flexa",
+  "address": "Dubai Design District",
+  "bio": "Everyday athleisure made for moving between the gym, the street and the sofa. Small runs, no restocks.",
+  "cover": "i24",
+  "photo": "i4",
+  "items": [
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/flexa.active",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@flexaactive",
+    "label": ""
+   },
+   {
+    "kind": "Pinterest",
+    "value": "https://pinterest.com/flexaactive",
+    "label": ""
+   },
+   {
+    "kind": "Shopify",
+    "value": "https://example.com/flexa-shop",
+    "label": "Shop the drop"
+   },
+   {
+    "kind": "Email",
+    "value": "studio@example.com",
+    "label": ""
+   },
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0134",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Sprint Pro trainer",
+    "description": "Light running shoe with a breathable knit upper.",
+    "price": 129,
+    "currency": "USD",
+    "badge": "-20%",
+    "image": "i37"
+   },
+   {
+    "title": "Core tee",
+    "description": "Soft cotton blend, relaxed fit.",
+    "price": 38,
+    "currency": "USD",
+    "badge": "",
+    "image": "i29"
+   },
+   {
+    "title": "Knit layer",
+    "description": "A warm mid layer for early sessions.",
+    "price": 72,
+    "currency": "USD",
+    "badge": "",
+    "image": "i42"
+   },
+   {
+    "title": "Track set",
+    "description": "Matching jacket and joggers.",
+    "price": 96,
+    "currency": "USD",
+    "badge": "New",
+    "image": "i24"
+   }
+  ],
+  "gallery": [
+   "i11"
+  ]
+ },
+ "375": {
+  "top": 375,
+  "name": "Harbour Run Club",
+  "title": "Road running club",
+  "company": "Harbour Run Club",
+  "address": "Corniche, Abu Dhabi",
+  "bio": "Easy group runs every Sunday morning along the water, with a coffee after. Every pace is welcome.",
+  "cover": "i20",
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0135",
+    "label": "Join the club chat"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/harbourrunclub",
+    "label": ""
+   },
+   {
+    "kind": "Facebook",
+    "value": "https://facebook.com/harbourrunclub",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "run@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/harbour-run-club",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Corniche Road, Abu Dhabi",
+    "label": "Meeting point"
+   }
+  ],
+  "products": [
+   {
+    "title": "Sunrise 10K entry",
+    "description": "Corniche route, 06:00 start, timing chip included.",
+    "price": 90,
+    "currency": "AED",
+    "badge": "",
+    "image": "i20"
+   },
+   {
+    "title": "Night 5K entry",
+    "description": "City walk and run, 19:00 start.",
+    "price": 60,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Club vest",
+    "description": "Light running vest in club colours.",
+    "price": 120,
+    "currency": "AED",
+    "badge": "",
+    "image": "i29"
+   }
+  ],
+  "gallery": [
+   "i18"
+  ]
+ },
+ "376": {
+  "top": 376,
+  "name": "Velo Society",
+  "title": "Group cycling club",
+  "company": "Velo Society",
+  "address": "Sharjah, UAE",
+  "bio": "Weekend group rides from Sharjah to the east coast. Road bikes, steady pace, nobody gets dropped.",
+  "cover": "i18",
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0136",
+    "label": "Ride chat"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/velosociety",
+    "label": ""
+   },
+   {
+    "kind": "Facebook",
+    "value": "https://facebook.com/velosociety",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "ride@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/velo-society",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Al Majaz Waterfront, Sharjah",
+    "label": "Start point"
+   }
+  ],
+  "products": [
+   {
+    "title": "Rider membership",
+    "description": "Weekly rides, club jersey and ride insurance info.",
+    "price": 12,
+    "currency": "USD",
+    "badge": "Monthly",
+    "image": null
+   },
+   {
+    "title": "Day pass",
+    "description": "One ride on any route.",
+    "price": 9,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Lake loop tour",
+    "description": "Two day guided tour, 120 km, support van included.",
+    "price": 85,
+    "currency": "USD",
+    "badge": "",
+    "image": "i8"
+   }
+  ],
+  "gallery": [
+   "i8"
+  ]
+ },
+ "377": {
+  "top": 377,
+  "name": "Lumen Spa",
+  "title": "Day spa and sauna",
+  "company": "Lumen Spa",
+  "address": "Jumeirah 1, Dubai",
+  "bio": "A quiet place to switch off. Massage, facials and a stone sauna, by appointment.",
+  "cover": "i36",
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0137",
+    "label": "Book a treatment"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/lumenspa",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "book@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/lumen-spa",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Jumeirah 1, Dubai",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Hot stone massage",
+    "description": "60 minutes with warm basalt stones.",
+    "price": 120,
+    "currency": "USD",
+    "badge": "",
+    "image": "i36"
+   },
+   {
+    "title": "Signature facial",
+    "description": "50 minutes, deep cleanse and mask.",
+    "price": 95,
+    "currency": "USD",
+    "badge": "",
+    "image": "i33"
+   },
+   {
+    "title": "Body butter",
+    "description": "Whipped shea and almond oil, 200 ml.",
+    "price": 34,
+    "currency": "USD",
+    "badge": "",
+    "image": "i41"
+   },
+   {
+    "title": "Gift voucher",
+    "description": "Valid for 12 months on any treatment.",
+    "price": 60,
+    "currency": "USD",
+    "badge": "From",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "i41",
+   "i43"
+  ]
+ },
+ "378": {
+  "top": 378,
+  "name": "Sana Malik",
+  "title": "Registered dietitian",
+  "company": "Sana Eats",
+  "address": "Al Barsha, Dubai",
+  "bio": "I help families eat well without counting every calorie. Evidence first, no fads.",
+  "cover": "i22",
+  "photo": "i13",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0138",
+    "label": ""
+   },
+   {
+    "kind": "Calendly",
+    "value": "https://calendly.com/sana-eats",
+    "label": "Book a consult"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/sana.eats",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@sanaeats",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@sanaeats",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "sana@example.com",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Consult, 45 minutes",
+    "description": "A one to one plan built around your family.",
+    "price": 60,
+    "currency": "USD",
+    "badge": "",
+    "image": "i13"
+   },
+   {
+    "title": "Weekly meal plan",
+    "description": "Seven dinners with a shopping list.",
+    "price": 29,
+    "currency": "USD",
+    "badge": "",
+    "image": "i35"
+   },
+   {
+    "title": "Pantry checklist",
+    "description": "A free PDF for a smarter pantry.",
+    "price": 0,
+    "currency": "USD",
+    "badge": "Free",
+    "image": "i22"
+   },
+   {
+    "title": "Green boost box",
+    "description": "Fresh juice and fruit for three days.",
+    "price": 24,
+    "currency": "USD",
+    "badge": "",
+    "image": "fresh-juice-2"
+   }
+  ],
+  "gallery": [
+   "fresh-juice-3",
+   "i12"
+  ]
+ },
+ "379": {
+  "top": 379,
+  "name": "Crux Boulder",
+  "title": "Bouldering gym",
+  "company": "Crux Boulder Club",
+  "address": "Al Quoz, Dubai",
+  "bio": "Walls for every grade, chalk on the house. Come for a day pass or join a beginner session.",
+  "cover": "rock-climbing-1",
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0139",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/cruxboulder",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@cruxboulder",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "climb@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/crux-boulder",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Al Quoz Industrial 3, Dubai",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Day pass",
+    "description": "All walls, all day. Shoes can be rented.",
+    "price": 65,
+    "currency": "AED",
+    "badge": "",
+    "image": "rock-climbing-2"
+   },
+   {
+    "title": "Intro to bouldering",
+    "description": "A 90 minute session with a coach, up to V0.",
+    "price": 120,
+    "currency": "AED",
+    "badge": "Beginners",
+    "image": "rock-climbing-1"
+   },
+   {
+    "title": "Kids club",
+    "description": "Weekly session for ages 7 to 12.",
+    "price": 80,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "10 visit card",
+    "description": "Valid for six months.",
+    "price": 550,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "rock-climbing-2"
+  ]
+ },
+ "380": {
+  "top": 380,
+  "name": "Northside Academy",
+  "title": "Youth football academy",
+  "company": "Northside FC",
+  "address": "Mirdif, Dubai",
+  "bio": "UEFA licensed coaches, small groups, and a pitch that feels like a match day. Ages 6 to 16.",
+  "cover": "football-soccer-2",
+  "photo": "i19",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0140",
+    "label": "Join a trial"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/northsidefc",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@northsidefc",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "academy@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/northside-fc",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Mirdif Sports Ground, Dubai",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Trial week",
+    "description": "Three sessions to see if it fits.",
+    "price": 100,
+    "currency": "AED",
+    "badge": "",
+    "image": "football-soccer-2"
+   },
+   {
+    "title": "One to one coaching",
+    "description": "60 minutes with Coach Khalid.",
+    "price": 220,
+    "currency": "AED",
+    "badge": "",
+    "image": "i19"
+   },
+   {
+    "title": "Holiday camp",
+    "description": "Five days, 9:00 to 14:00, lunch included.",
+    "price": 600,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": []
+ },
+ "381": {
+  "top": 381,
+  "name": "Mia Brandt",
+  "title": "Surf coach",
+  "company": "Salt and Swell Surf School",
+  "address": "Kalba, UAE",
+  "bio": "I have taught more than 2,000 people to stand up on a board. Gentle waves, patient coaching.",
+  "cover": "i20",
+  "photo": "i32",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0141",
+    "label": "Book a lesson"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/saltandswell",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@saltandswell",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "mia@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/salt-and-swell",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Kalba Beach, UAE",
+    "label": "Meet on the beach"
+   }
+  ],
+  "products": [
+   {
+    "title": "First wave lesson",
+    "description": "90 minute group lesson, board and wetsuit included.",
+    "price": 45,
+    "currency": "USD",
+    "badge": "Beginners",
+    "image": "i20"
+   },
+   {
+    "title": "Sunset session",
+    "description": "Private lesson at golden hour.",
+    "price": 95,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Board rental",
+    "description": "Soft board for a full day.",
+    "price": 25,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "i20"
+  ]
+ },
+ "382": {
+  "top": 382,
+  "name": "Adam Hartwell",
+  "title": "Luxury villa specialist",
+  "company": "Hartwell Estates",
+  "address": "Palm Jumeirah, Dubai",
+  "bio": "I find and sell villas that feel like a quiet escape, from Palm Jumeirah to Emirates Hills. Private viewings, honest advice and a calm process.",
+  "cover": "i48",
+  "photo": "i7",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0141",
+    "label": "WhatsApp the agent"
+   },
+   {
+    "kind": "Mobile",
+    "value": "+971 50 555 0141",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "adam@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Calendly",
+    "value": "https://example.com/hartwell/viewing",
+    "label": "Book a private viewing"
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/hartwell",
+    "label": "Off-plan launches"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/hartwell.estates",
+    "label": ""
+   },
+   {
+    "kind": "LinkedIn",
+    "value": "https://linkedin.com/in/adam-hartwell-example",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Marina Penthouse",
+    "description": "3 bedrooms, full marina view, private lift",
+    "price": 8900000,
+    "currency": "AED",
+    "badge": "New",
+    "image": "i43"
+   },
+   {
+    "title": "Downtown Loft",
+    "description": "2 bedrooms, double-height living room",
+    "price": 3200000,
+    "currency": "AED",
+    "badge": "",
+    "image": "i49"
+   },
+   {
+    "title": "Palm Residence",
+    "description": "4 bedrooms, pool and garden",
+    "price": 5400000,
+    "currency": "AED",
+    "badge": "",
+    "image": "i36"
+   }
+  ],
+  "gallery": [
+   "i47",
+   "i43"
+  ]
+ },
+ "383": {
+  "top": 383,
+  "name": "Nadia Farouk",
+  "title": "Penthouse sales lead",
+  "company": "Skyline 44",
+  "address": "Downtown, Dubai",
+  "bio": "Level 44 to 60 of Skyline 44: sky terraces, floor plans and viewings by appointment. Ask me for the residents' lounge tour.",
+  "cover": "i43",
+  "photo": "i34",
+  "items": [
+   {
+    "kind": "Mobile",
+    "value": "+971 50 555 0152",
+    "label": ""
+   },
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0152",
+    "label": "Talk to sales"
+   },
+   {
+    "kind": "Email",
+    "value": "nadia@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Calendly",
+    "value": "https://example.com/skyline44/viewing",
+    "label": "Book a viewing"
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/skyline44",
+    "label": "Floor plans and prices"
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@skyline44example",
+    "label": "Sky terrace tour"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/skyline44",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Sky Loft, 2 BR",
+    "description": "Level 44, corner windows, two terraces",
+    "price": 4100000,
+    "currency": "AED",
+    "badge": "",
+    "image": "i49"
+   },
+   {
+    "title": "Level 52, 3 BR",
+    "description": "Full-floor views over the skyline",
+    "price": 9800000,
+    "currency": "AED",
+    "badge": "New",
+    "image": "modern-architecture-3"
+   },
+   {
+    "title": "Residents lounge",
+    "description": "Included with every residence",
+    "price": 0,
+    "currency": "AED",
+    "badge": "Included",
+    "image": "i36"
+   }
+  ],
+  "gallery": [
+   "modern-architecture-1",
+   "modern-architecture-2"
+  ]
+ },
+ "384": {
+  "top": 384,
+  "name": "Tolu Bakare",
+  "title": "Interior designer",
+  "company": "Maison Olu",
+  "address": "Dubai Design District",
+  "bio": "Warm, calm rooms built around terracotta, linen and good light. I plan the layout, choose the palette and style the finished room with you.",
+  "cover": "i47",
+  "photo": "i32",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0163",
+    "label": "Book a design call"
+   },
+   {
+    "kind": "Email",
+    "value": "hello@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/maison-olu/projects",
+    "label": "See our projects"
+   },
+   {
+    "kind": "Calendly",
+    "value": "https://example.com/maison-olu/call",
+    "label": "Free 20-minute call"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/maison.olu",
+    "label": ""
+   },
+   {
+    "kind": "Pinterest",
+    "value": "https://pinterest.com/maisonolu",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Room consult",
+    "description": "90 minutes, palette and layout notes",
+    "price": 450,
+    "currency": "AED",
+    "badge": "",
+    "image": "i43"
+   },
+   {
+    "title": "Full room design",
+    "description": "Plans, 3D views and a shopping list",
+    "price": 3200,
+    "currency": "AED",
+    "badge": "Popular",
+    "image": "i47"
+   },
+   {
+    "title": "Styling day",
+    "description": "We place everything with you",
+    "price": 900,
+    "currency": "AED",
+    "badge": "",
+    "image": "i49"
+   }
+  ],
+  "gallery": [
+   "i36",
+   "i49"
+  ]
+ },
+ "385": {
+  "top": 385,
+  "name": "The Palm & Pine",
+  "title": "Boutique hotel",
+  "company": "The Palm & Pine",
+  "address": "Ras Al Khaimah, UAE",
+  "bio": "Twelve rooms between the mangroves and the mountains. Slow breakfasts, a quiet spa and dinner at the Pine Room.",
+  "cover": "i36",
+  "photo": null,
+  "items": [
+   {
+    "kind": "Website",
+    "value": "https://example.com/palm-and-pine/book",
+    "label": "Book a stay"
+   },
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0174",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "stay@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Menu",
+    "value": "https://example.com/palm-and-pine/spa",
+    "label": "Spa menu"
+   },
+   {
+    "kind": "TripAdvisor",
+    "value": "https://tripadvisor.com/example-palm-and-pine",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/palmandpine",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Ras Al Khaimah, UAE",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Garden king",
+    "description": "King bed, garden view, breakfast included",
+    "price": 620,
+    "currency": "AED",
+    "badge": "",
+    "image": "i36"
+   },
+   {
+    "title": "Palm suite",
+    "description": "Suite with terrace and bath",
+    "price": 980,
+    "currency": "AED",
+    "badge": "Best view",
+    "image": "i49"
+   },
+   {
+    "title": "Velvet twin",
+    "description": "Two single beds, quiet courtyard side",
+    "price": 540,
+    "currency": "AED",
+    "badge": "",
+    "image": "i47"
+   }
+  ],
+  "gallery": [
+   "i43"
+  ]
+ },
+ "386": {
+  "top": 386,
+  "name": "Marek Lund",
+  "title": "Architect",
+  "company": "Marek + Lund Architects",
+  "address": "Business Bay, Dubai",
+  "bio": "Small buildings with clear plans: villas, offices and civic spaces. Concept, permit drawings and site supervision from one studio, since 2009.",
+  "cover": "modern-architecture-1",
+  "photo": "i15",
+  "items": [
+   {
+    "kind": "Mobile",
+    "value": "+971 50 555 0185",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "studio@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/marek-lund/works",
+    "label": "Selected works"
+   },
+   {
+    "kind": "Calendly",
+    "value": "https://example.com/marek-lund/site-visit",
+    "label": "Book a site visit"
+   },
+   {
+    "kind": "LinkedIn",
+    "value": "https://linkedin.com/company/marek-lund-example",
+    "label": ""
+   },
+   {
+    "kind": "Behance",
+    "value": "https://behance.net/mareklund",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/marek.lund",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Concept design",
+    "description": "Massing, plans and a design report",
+    "price": 12000,
+    "currency": "AED",
+    "badge": "",
+    "image": "modern-architecture-2"
+   },
+   {
+    "title": "Permit drawings",
+    "description": "Full set for municipal approval",
+    "price": 18000,
+    "currency": "AED",
+    "badge": "",
+    "image": "modern-architecture-3"
+   },
+   {
+    "title": "Site supervision",
+    "description": "Per month, weekly site visits",
+    "price": 6500,
+    "currency": "AED",
+    "badge": "Monthly",
+    "image": "modern-architecture-1"
+   }
+  ],
+  "gallery": [
+   "modern-architecture-2",
+   "modern-architecture-3"
+  ]
+ },
+ "387": {
+  "top": 387,
+  "name": "Samir Qasem",
+  "title": "Property investment adviser",
+  "company": "Brickwise",
+  "address": "Dubai, UAE",
+  "bio": "I help first-time investors pick rental-yield properties and track every deal on one board. Studios, flips and off-plan, explained plainly.",
+  "cover": "i48",
+  "photo": "i19",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0196",
+    "label": "Open the deal room"
+   },
+   {
+    "kind": "Email",
+    "value": "samir@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/brickwise/yield",
+    "label": "Yield calculator"
+   },
+   {
+    "kind": "Calendly",
+    "value": "https://example.com/brickwise/call",
+    "label": "Book a strategy call"
+   },
+   {
+    "kind": "LinkedIn",
+    "value": "https://linkedin.com/in/samir-qasem-example",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@brickwiseexample",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/brickwise",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Studio block, JVC",
+    "description": "Rental studios, target net yield 8%",
+    "price": 250000,
+    "currency": "AED",
+    "badge": "New",
+    "image": "i43"
+   },
+   {
+    "title": "2 BR flip, Sharjah",
+    "description": "Refurbish and resell in 9 months",
+    "price": 410000,
+    "currency": "AED",
+    "badge": "",
+    "image": "i49"
+   },
+   {
+    "title": "Off-plan, Dubai South",
+    "description": "Payment plan over 4 years",
+    "price": 600000,
+    "currency": "AED",
+    "badge": "",
+    "image": "construction-site-3"
+   }
+  ],
+  "gallery": [
+   "i44",
+   "construction-site-3"
+  ]
+ },
+ "388": {
+  "top": 388,
+  "name": "Layan Rahim",
+  "title": "Mortgage adviser",
+  "company": "Rahim Mortgages",
+  "address": "DIFC, Dubai",
+  "bio": "I compare 12 lenders so you do not have to. Pre-approval in 24 hours, a clear monthly payment and no surprises at the end.",
+  "cover": "calculator-accounting-1",
+  "photo": "i1",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0107",
+    "label": "Pre-approval in 24 hours"
+   },
+   {
+    "kind": "Mobile",
+    "value": "+971 50 555 0107",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "layan@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/rahim/rates",
+    "label": "Rate calculator"
+   },
+   {
+    "kind": "Calendly",
+    "value": "https://example.com/rahim/call",
+    "label": "Book a free call"
+   },
+   {
+    "kind": "LinkedIn",
+    "value": "https://linkedin.com/in/layan-rahim-example",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/rahim.mortgages",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Pre-approval letter",
+    "description": "Know your budget before you view",
+    "price": 0,
+    "currency": "AED",
+    "badge": "Free",
+    "image": "calculator-accounting-4"
+   },
+   {
+    "title": "Full application",
+    "description": "We handle the paperwork with the lender",
+    "price": 2500,
+    "currency": "AED",
+    "badge": "",
+    "image": "i43"
+   }
+  ],
+  "gallery": [
+   "calculator-accounting-4"
+  ]
+ },
+ "389": {
+  "top": 389,
+  "name": "Hana Al Wahidi",
+  "title": "Garden designer",
+  "company": "Wild & Well",
+  "address": "Sharjah, UAE",
+  "bio": "Gardens that need little water and look generous all year: native plants, shade and a path that invites you outside.",
+  "cover": "garden-landscaping-1",
+  "photo": "i26",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0118",
+    "label": "Book a garden visit"
+   },
+   {
+    "kind": "Email",
+    "value": "hana@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/wild-and-well/plants",
+    "label": "Plant guide for the UAE"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/wild.and.well",
+    "label": "Our latest gardens"
+   },
+   {
+    "kind": "Pinterest",
+    "value": "https://pinterest.com/wildandwell",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Sharjah, UAE",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Meadow plan",
+    "description": "Planting plan for a small garden",
+    "price": 1800,
+    "currency": "AED",
+    "badge": "",
+    "image": "garden-landscaping-2"
+   },
+   {
+    "title": "Courtyard plan",
+    "description": "Plan with shade, seating and irrigation",
+    "price": 2400,
+    "currency": "AED",
+    "badge": "Popular",
+    "image": "garden-landscaping-1"
+   }
+  ],
+  "gallery": [
+   "florist-bouquet-2",
+   "florist-bouquet-4"
+  ]
+ },
+ "390": {
+  "top": 390,
+  "name": "Swift Movers",
+  "title": "Home and office moves",
+  "company": "Swift Movers LLC",
+  "address": "Dubai, UAE",
+  "bio": "Careful crews, fixed prices and a truck that arrives on time. We pack, lift, move and set up, anywhere in the UAE.",
+  "cover": "moving-boxes-2",
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0129",
+    "label": "Free quote in 60 seconds"
+   },
+   {
+    "kind": "Mobile",
+    "value": "+971 50 555 0129",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "moves@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/swift-movers/track",
+    "label": "Track my move"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/swiftmovers",
+    "label": ""
+   },
+   {
+    "kind": "Facebook",
+    "value": "https://facebook.com/swiftmoversexample",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Al Quoz, Dubai",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Studio move",
+    "description": "Up to 2 movers and a van, 4 hours",
+    "price": 1200,
+    "currency": "AED",
+    "badge": "",
+    "image": "moving-boxes-2"
+   },
+   {
+    "title": "2 bedroom move",
+    "description": "3 movers, a truck, packing materials",
+    "price": 2400,
+    "currency": "AED",
+    "badge": "Popular",
+    "image": "i43"
+   },
+   {
+    "title": "Packing kit",
+    "description": "Boxes, tape and wrap delivered to your door",
+    "price": 180,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": []
+ },
+ "391": {
+  "top": 391,
+  "name": "Yousef Haddad",
+  "title": "Licensed contractor",
+  "company": "Forge & Frame Contracting",
+  "address": "Abu Dhabi, UAE",
+  "bio": "Fit-outs, concrete works and small towers, delivered safely and on schedule. Fully licensed, insured and proud of our site record.",
+  "cover": "construction-site-3",
+  "photo": null,
+  "items": [
+   {
+    "kind": "Mobile",
+    "value": "+971 50 555 0130",
+    "label": "Call the site office"
+   },
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0130",
+    "label": "Request a quote"
+   },
+   {
+    "kind": "Email",
+    "value": "projects@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/forge-and-frame/safety",
+    "label": "Site safety record"
+   },
+   {
+    "kind": "LinkedIn",
+    "value": "https://linkedin.com/company/forge-and-frame-example",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/forgeandframe",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Mussafah, Abu Dhabi",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Site survey",
+    "description": "Visit, measurements and a written scope",
+    "price": 800,
+    "currency": "AED",
+    "badge": "",
+    "image": "construction-site-3"
+   },
+   {
+    "title": "Fit-out, per square metre",
+    "description": "Walls, ceilings, floors and finishing",
+    "price": 650,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Concrete works, per cubic metre",
+    "description": "Supply and pour, with testing",
+    "price": 380,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "construction-site-3"
+  ]
+ },
+ "392": {
+  "top": 392,
+  "name": "Ines Duarte",
+  "title": "Home stager",
+  "company": "Staged by Ines",
+  "address": "Dubai Marina, Dubai",
+  "bio": "I style empty and lived-in homes so they photograph well and sell faster. Furniture, art and plants, placed together in a day.",
+  "cover": "i49",
+  "photo": "i33",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0141",
+    "label": "Book a staging visit"
+   },
+   {
+    "kind": "Email",
+    "value": "ines@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/staged/before-after",
+    "label": "See before and after"
+   },
+   {
+    "kind": "Calendly",
+    "value": "https://example.com/staged/visit",
+    "label": "Book a staging visit"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/staged.by.ines",
+    "label": ""
+   },
+   {
+    "kind": "Pinterest",
+    "value": "https://pinterest.com/stagedbyines",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Half home",
+    "description": "Living room and main bedroom, one day",
+    "price": 4500,
+    "currency": "AED",
+    "badge": "",
+    "image": "i47"
+   },
+   {
+    "title": "Full home",
+    "description": "Every room styled, plants and art included",
+    "price": 9500,
+    "currency": "AED",
+    "badge": "Best value",
+    "image": "i36"
+   }
+  ],
+  "gallery": [
+   "i43",
+   "i47"
+  ]
+ },
+ "393": {
+  "top": 393,
+  "name": "Clara Fenwick",
+  "title": "Travel writer and photographer",
+  "company": "Slow Roads Journal",
+  "address": "Lisbon, Portugal",
+  "bio": "I write slow travel guides and keep a postcard from every road. Lake towns, mountain huts and long train rides, with maps you can print.",
+  "cover": "i8",
+  "photo": "i26",
+  "items": [
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/slowroadsjournal",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@slowroadsjournal",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@slowroadsjournal",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/slow-roads",
+    "label": "Read the journal"
+   },
+   {
+    "kind": "Email",
+    "value": "clara@example.com",
+    "label": ""
+   },
+   {
+    "kind": "WhatsApp",
+    "value": "+351 910 000 123",
+    "label": "Plan my trip"
+   }
+  ],
+  "products": [
+   {
+    "title": "Lake guide PDF",
+    "description": "A printable 24 page guide to the Italian lakes, with maps and train times.",
+    "price": 9,
+    "currency": "USD",
+    "badge": "Bestseller",
+    "image": "i8"
+   },
+   {
+    "title": "Alps itinerary",
+    "description": "Seven days of huts, lakes and passes, with a packing checklist.",
+    "price": 12,
+    "currency": "USD",
+    "badge": "",
+    "image": "i18"
+   },
+   {
+    "title": "Packing list kit",
+    "description": "One page packing lists for city, beach and mountain trips.",
+    "price": 6,
+    "currency": "USD",
+    "badge": "New",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "i20",
+   "i18"
+  ]
+ },
+ "394": {
+  "top": 394,
+  "name": "Luc Moreau",
+  "title": "Certified mountain guide",
+  "company": "Nordwand Guides",
+  "address": "Chamonix, France",
+  "bio": "I guide small groups on glacier walks, hut to hut routes and ridge days. Safe, slow and always with a coffee at the summit.",
+  "cover": "i18",
+  "photo": "i19",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+33 6 00 00 00 00",
+    "label": "Book a route"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/nordwandguides",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@nordwandguides",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "luc@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/nordwand",
+    "label": "Route guide"
+   },
+   {
+    "kind": "Location",
+    "value": "Chamonix, France",
+    "label": "Meeting point"
+   }
+  ],
+  "products": [
+   {
+    "title": "Glacier day",
+    "description": "A full day on the glacier with a guide, ropes and crampons included.",
+    "price": 210,
+    "currency": "USD",
+    "badge": "Popular",
+    "image": "ski-snow-1"
+   },
+   {
+    "title": "Summit week",
+    "description": "Five days of hut to hut climbing with a certified guide.",
+    "price": 1100,
+    "currency": "USD",
+    "badge": "",
+    "image": "ski-snow-2"
+   },
+   {
+    "title": "Route planning call",
+    "description": "A 30 minute video call to plan your own trip.",
+    "price": 40,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "ski-snow-1",
+   "ski-snow-2"
+  ]
+ },
+ "395": {
+  "top": 395,
+  "name": "Coral Bay Resort",
+  "title": "Beach resort and spa",
+  "company": "Coral Bay Hospitality",
+  "address": "Ras Al Khaimah, UAE",
+  "bio": "Sea view suites, a quiet spa and breakfast on the sand. Stay a weekend or a week, and book directly with us for the best rate.",
+  "cover": "i20",
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0111",
+    "label": "Book your stay"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/coralbayresort",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@coralbayresort",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/coral-bay",
+    "label": "Spa menu"
+   },
+   {
+    "kind": "Email",
+    "value": "stay@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Ras Al Khaimah, UAE",
+    "label": "Find us"
+   }
+  ],
+  "products": [
+   {
+    "title": "Ocean suite, 3 nights",
+    "description": "Sea view suite for up to three guests, breakfast included.",
+    "price": 890,
+    "currency": "AED",
+    "badge": "Best rate",
+    "image": "i36"
+   },
+   {
+    "title": "Sea breakfast",
+    "description": "Fruit, eggs and fresh bread on the terrace.",
+    "price": 95,
+    "currency": "AED",
+    "badge": "",
+    "image": "i12"
+   },
+   {
+    "title": "Sunrise yoga",
+    "description": "A 60 minute class on the beach, mats provided.",
+    "price": 60,
+    "currency": "AED",
+    "badge": "",
+    "image": "i39"
+   }
+  ],
+  "gallery": [
+   "i36",
+   "i12"
+  ]
+ },
+ "396": {
+  "top": 396,
+  "name": "Skylark Balloons",
+  "title": "Sunrise balloon flights",
+  "company": "Skylark Balloons",
+  "address": "Wadi Rum Road, Jordan",
+  "bio": "Float over the valley at sunrise with a pilot who has flown here for twelve years. Hotel pickup, hot drinks and a flight certificate included.",
+  "cover": "hot-air-balloon-1",
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+962 7 5555 0142",
+    "label": "Book a flight"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/skylarkballoons",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@skylarkballoons",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/skylark",
+    "label": "Flight times"
+   },
+   {
+    "kind": "Email",
+    "value": "fly@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Wadi Rum Road, Jordan",
+    "label": "Launch field"
+   }
+  ],
+  "products": [
+   {
+    "title": "Sunrise flight",
+    "description": "A 60 minute flight at dawn with hotel pickup.",
+    "price": 1100,
+    "currency": "AED",
+    "badge": "Popular",
+    "image": "hot-air-balloon-1"
+   },
+   {
+    "title": "Champagne flight",
+    "description": "Sunrise flight with a toast and a picnic breakfast.",
+    "price": 1650,
+    "currency": "AED",
+    "badge": "",
+    "image": "i27"
+   },
+   {
+    "title": "Private basket",
+    "description": "A basket just for two, on any day of your choice.",
+    "price": 3800,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "hot-air-balloon-1"
+  ]
+ },
+ "397": {
+  "top": 397,
+  "name": "Rimal Safari",
+  "title": "Desert adventures",
+  "company": "Rimal Safari Tours",
+  "address": "Dubai, UAE",
+  "bio": "Evening safaris, falcon mornings and camp dinners under the stars. We collect you from your hotel and bring you back safe and sandy.",
+  "cover": null,
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0120",
+    "label": "Book a safari"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/rimalsafari",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@rimalsafari",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/rimal-safari",
+    "label": "Tour list"
+   },
+   {
+    "kind": "Email",
+    "value": "hello@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Dubai, UAE",
+    "label": "Pickup points"
+   }
+  ],
+  "products": [
+   {
+    "title": "Evening safari",
+    "description": "Dune drive, sunset, camp dinner and stargazing.",
+    "price": 180,
+    "currency": "AED",
+    "badge": "Popular",
+    "image": "i40"
+   },
+   {
+    "title": "Falcon morning",
+    "description": "A private morning with a falconer, breakfast included.",
+    "price": 250,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Camp dinner",
+    "description": "Barbecue dinner at the camp with live music.",
+    "price": 120,
+    "currency": "AED",
+    "badge": "",
+    "image": "i0"
+   }
+  ],
+  "gallery": []
+ },
+ "398": {
+  "top": 398,
+  "name": "Deep Blue Dive",
+  "title": "Dive centre",
+  "company": "Deep Blue Dive Centre",
+  "address": "Hurghada, Egypt",
+  "bio": "Courses for first breaths and first wrecks, with small groups and patient instructors. Gear, boat and lunch are included in every trip.",
+  "cover": "i20",
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+20 100 555 0133",
+    "label": "Book a course"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/deepbluedive",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@deepbluedive",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/deep-blue",
+    "label": "Dive sites"
+   },
+   {
+    "kind": "Email",
+    "value": "dive@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Hurghada, Egypt",
+    "label": "Dive centre"
+   }
+  ],
+  "products": [
+   {
+    "title": "Open Water course",
+    "description": "Three days to your first certification, gear included.",
+    "price": 395,
+    "currency": "USD",
+    "badge": "Popular",
+    "image": null
+   },
+   {
+    "title": "Advanced course",
+    "description": "Two days of deeper dives and night navigation.",
+    "price": 330,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Wreck specialty",
+    "description": "Explore a sunken ship with a guide and a torch.",
+    "price": 245,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "i20"
+  ]
+ },
+ "399": {
+  "top": 399,
+  "name": "Ridge and Root",
+  "title": "Treks and campcraft",
+  "company": "Ridge and Root Outdoors",
+  "address": "Asheville, North Carolina",
+  "bio": "Weekend treks, camp cooking and fire skills for people who want to sleep outside. Small groups, good coffee, no rush.",
+  "cover": "camping-tent-4",
+  "photo": "i19",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+1 555 010 0188",
+    "label": "Book a trek"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/ridgeandroot",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@ridgeandroot",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/ridge-and-root",
+    "label": "Trail guides"
+   },
+   {
+    "kind": "Email",
+    "value": "trek@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Document",
+    "value": "https://example.com/ridge-and-root/gear-checklist.pdf",
+    "label": "Gear checklist"
+   }
+  ],
+  "products": [
+   {
+    "title": "Weekend trek",
+    "description": "Two days, one night out, camp dinner included.",
+    "price": 120,
+    "currency": "USD",
+    "badge": "Popular",
+    "image": "camping-tent-1"
+   },
+   {
+    "title": "Gear hire kit",
+    "description": "Tent, mat and sleeping bag for one person.",
+    "price": 35,
+    "currency": "USD",
+    "badge": "",
+    "image": "camping-tent-2"
+   },
+   {
+    "title": "Fire and skills day",
+    "description": "Learn fire lighting, knots and camp cooking.",
+    "price": 60,
+    "currency": "USD",
+    "badge": "New",
+    "image": "camping-tent-3"
+   }
+  ],
+  "gallery": [
+   "camping-tent-1",
+   "camping-tent-2",
+   "camping-tent-3",
+   "camping-tent-5"
+  ]
+ },
+ "400": {
+  "top": 400,
+  "name": "Leo Brandt",
+  "title": "Ski and snowboard coach",
+  "company": "Snow Squad Ski School",
+  "address": "Innsbruck, Austria",
+  "bio": "Twelve seasons teaching first turns to first jumps. Kids, teens and grown ups are all welcome, and we always finish with hot chocolate.",
+  "cover": "ski-snow-2",
+  "photo": "i19",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+43 660 555 0177",
+    "label": "Book a lesson"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/snowsquadschool",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@snowsquadschool",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@snowsquadschool",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "leo@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/snow-squad",
+    "label": "Lesson times"
+   }
+  ],
+  "products": [
+   {
+    "title": "Kids first turns",
+    "description": "Two hours for ages 4 to 8, helmet included.",
+    "price": 90,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Private lesson",
+    "description": "One to one coaching for any level.",
+    "price": 160,
+    "currency": "USD",
+    "badge": "Popular",
+    "image": null
+   },
+   {
+    "title": "Boot hire",
+    "description": "Boots for one day, fitted by our team.",
+    "price": 25,
+    "currency": "USD",
+    "badge": "",
+    "image": "ski-snow-1"
+   },
+   {
+    "title": "Full kit",
+    "description": "Skis, boots, poles and helmet for one day.",
+    "price": 60,
+    "currency": "USD",
+    "badge": "",
+    "image": "ski-snow-2"
+   }
+  ],
+  "gallery": [
+   "ski-snow-1"
+  ]
+ },
+ "401": {
+  "top": 401,
+  "name": "Meridian Yachts",
+  "title": "Private charters",
+  "company": "Meridian Yachts",
+  "address": "Marina Bay, Dubai",
+  "bio": "Day charters, sunset cruises and quiet swims in the bay. Captain, crew and chef are included, and the playlist is yours.",
+  "cover": "i8",
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0166",
+    "label": "Book a charter"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/meridianyachts",
+    "label": ""
+   },
+   {
+    "kind": "LinkedIn",
+    "value": "https://linkedin.com/company/meridianyachts",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/meridian",
+    "label": "Fleet and prices"
+   },
+   {
+    "kind": "Email",
+    "value": "charter@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Marina Bay, Dubai",
+    "label": "Boarding point"
+   }
+  ],
+  "products": [
+   {
+    "title": "Day charter",
+    "description": "Eight hours on board for up to eight guests.",
+    "price": 4800,
+    "currency": "AED",
+    "badge": "Popular",
+    "image": "i8"
+   },
+   {
+    "title": "Sunset toast",
+    "description": "Two glasses of wine and canapes at golden hour.",
+    "price": 350,
+    "currency": "AED",
+    "badge": "",
+    "image": "i27"
+   },
+   {
+    "title": "Signature cocktail",
+    "description": "Aged rum, orange and a little smoke.",
+    "price": 55,
+    "currency": "AED",
+    "badge": "",
+    "image": "i6"
+   }
+  ],
+  "gallery": [
+   "i27",
+   "i6"
+  ]
+ },
+ "402": {
+  "top": 402,
+  "name": "Omar Hadid",
+  "title": "Flight instructor",
+  "company": "Skyline Aviation",
+  "address": "Sharjah airfield, UAE",
+  "bio": "I teach people to fly. Discovery flights, ground school and simulator sessions with four instructors and nine thousand hours between us.",
+  "cover": "airplane-cockpit-3",
+  "photo": "i15",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0155",
+    "label": "Book a discovery flight"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/skylineaviation",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@skylineaviation",
+    "label": ""
+   },
+   {
+    "kind": "LinkedIn",
+    "value": "https://linkedin.com/in/omarhadid",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "omar@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/skyline-aviation",
+    "label": "Ground school"
+   }
+  ],
+  "products": [
+   {
+    "title": "Discovery flight",
+    "description": "Thirty minutes in the cockpit with an instructor.",
+    "price": 650,
+    "currency": "AED",
+    "badge": "Popular",
+    "image": "airplane-cockpit-2"
+   },
+   {
+    "title": "Jet simulator",
+    "description": "One hour in the full flight simulator.",
+    "price": 400,
+    "currency": "AED",
+    "badge": "",
+    "image": "airplane-cockpit-5"
+   },
+   {
+    "title": "Ground school",
+    "description": "Twelve evening classes towards your licence.",
+    "price": 2400,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "airplane-cockpit-4",
+   "airplane-cockpit-5",
+   "airplane-cockpit-2"
+  ]
+ },
+ "403": {
+  "top": 403,
+  "name": "Jack Hollis",
+  "title": "Fishing guide",
+  "company": "Silver Creek Charters",
+  "address": "Silver Creek, Montana",
+  "bio": "Guiding river and lake trips since 1998. Rods, bait and lunch are included, and every beginner leaves with at least one fish story.",
+  "cover": "fishing-3",
+  "photo": "i7",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+1 555 010 0199",
+    "label": "Book a trip"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/silvercreekcharters",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@silvercreekcharters",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "jack@example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://example.com/silver-creek",
+    "label": "Trips and rates"
+   },
+   {
+    "kind": "Location",
+    "value": "Silver Creek, Montana",
+    "label": "Dock"
+   }
+  ],
+  "products": [
+   {
+    "title": "Half-day river trip",
+    "description": "Four hours on the water, gear included.",
+    "price": 140,
+    "currency": "USD",
+    "badge": "Popular",
+    "image": "fishing-3"
+   },
+   {
+    "title": "Learn to cast",
+    "description": "A one hour beginner lesson on the bank.",
+    "price": 60,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Smoked fish box",
+    "description": "A box of smoked trout from our own smokehouse.",
+    "price": 28,
+    "currency": "USD",
+    "badge": "New",
+    "image": "i28"
+   }
+  ],
+  "gallery": []
+ },
+ "404": {
+  "top": 404,
+  "name": "Dr. Amal Rahman",
+  "title": "Family doctor",
+  "company": "Rahman Family Clinic",
+  "address": "Healthcare City, Dubai",
+  "bio": "Family medicine for adults and children. Same-week visits, clear answers and a clinic that remembers your name.",
+  "cover": null,
+  "photo": "i13",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0101",
+    "label": "WhatsApp the clinic"
+   },
+   {
+    "kind": "Mobile",
+    "value": "+971 4 555 0102",
+    "label": "Call reception"
+   },
+   {
+    "kind": "Email",
+    "value": "hello@rahmanclinic.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://rahmanclinic.example.com",
+    "label": "Book a visit"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/rahmanclinic",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Healthcare City, Building 14, Dubai",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "General check-up",
+    "description": "45 minutes, bloods included",
+    "price": 250,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Family care plan",
+    "description": "4 people, 12 months of visits",
+    "price": 900,
+    "currency": "AED",
+    "badge": "Popular",
+    "image": null
+   },
+   {
+    "title": "Vaccination visit",
+    "description": "Flu, travel and school vaccines",
+    "price": 120,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": []
+ },
+ "405": {
+  "top": 405,
+  "name": "Dr. Sam Okafor",
+  "title": "Dentist, smile design",
+  "company": "Bright Smile Dental",
+  "address": "Jumeirah, Dubai",
+  "bio": "Gentle dentistry and smile design. Free smile scan for new patients, clear aligners and same-day whitening.",
+  "cover": "dentist-5",
+  "photo": "i19",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0111",
+    "label": "Message us on WhatsApp"
+   },
+   {
+    "kind": "Mobile",
+    "value": "+971 4 555 0112",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "smile@brightsmile.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://brightsmile.example.com",
+    "label": "Book a free smile scan"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/brightsmiledental",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@brightsmiledental",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Check and clean",
+    "description": "30 minutes",
+    "price": 220,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Whitening session",
+    "description": "60 minutes, same day",
+    "price": 600,
+    "currency": "AED",
+    "badge": "Offer",
+    "image": null
+   },
+   {
+    "title": "Clear aligners",
+    "description": "Free consultation, plans from",
+    "price": 9500,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": []
+ },
+ "406": {
+  "top": 406,
+  "name": "Karim Nasser",
+  "title": "Advocate, commercial and family law",
+  "company": "Nasser Chambers",
+  "address": "DIFC, Dubai",
+  "bio": "Commercial contracts, company set-up and family matters. First consultation in 30 minutes, documents handled securely.",
+  "cover": "library-books-3",
+  "photo": "i7",
+  "items": [
+   {
+    "kind": "Mobile",
+    "value": "+971 50 555 0121",
+    "label": "Request a consultation"
+   },
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0121",
+    "label": "Send documents securely"
+   },
+   {
+    "kind": "Email",
+    "value": "karim@nasserchambers.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://nasserchambers.example.com",
+    "label": "Publications and press"
+   },
+   {
+    "kind": "LinkedIn",
+    "value": "https://linkedin.com/in/karimnasser",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Gate Village, DIFC, Dubai",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "First consultation",
+    "description": "30 minutes",
+    "price": 400,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Contract review",
+    "description": "Written advice within 3 days",
+    "price": 1800,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Company set-up advice",
+    "description": "Structure, licences and agreements",
+    "price": 3500,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Hourly retainer",
+    "description": "Ongoing advice by the hour",
+    "price": 900,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": []
+ },
+ "407": {
+  "top": 407,
+  "name": "Farid Haddad",
+  "title": "Chartered accountant",
+  "company": "Haddad Accounts",
+  "address": "Business Bay, Dubai",
+  "bio": "Tax, VAT and bookkeeping for small businesses. Monthly books done for you and deadlines handled before they arrive.",
+  "cover": "calculator-accounting-1",
+  "photo": "i15",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0131",
+    "label": "Book a tax check"
+   },
+   {
+    "kind": "Mobile",
+    "value": "+971 4 555 0132",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "farid@haddadaccounts.example.com",
+    "label": "Upload receipts"
+   },
+   {
+    "kind": "Website",
+    "value": "https://haddadaccounts.example.com",
+    "label": "VAT deadline calendar"
+   },
+   {
+    "kind": "LinkedIn",
+    "value": "https://linkedin.com/in/faridhaddad",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/haddadaccounts",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Monthly bookkeeping",
+    "description": "Up to 100 transactions",
+    "price": 650,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "VAT return",
+    "description": "Prepared and filed",
+    "price": 400,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Annual accounts",
+    "description": "Year-end statements",
+    "price": 2400,
+    "currency": "AED",
+    "badge": "",
+    "image": "calculator-accounting-4"
+   }
+  ],
+  "gallery": [
+   "calculator-accounting-4"
+  ]
+ },
+ "408": {
+  "top": 408,
+  "name": "Noor Alvarez",
+  "title": "Strategy consultant, retail and logistics",
+  "company": "Alvarez Advisory",
+  "address": "Madrid, Spain",
+  "bio": "I help retail and logistics teams find the next 20 percent of growth. Short sprints, plain reports, clear next steps.",
+  "cover": "business-meeting-1",
+  "photo": "i34",
+  "items": [
+   {
+    "kind": "Calendly",
+    "value": "https://calendly.com/noor-alvarez/discovery",
+    "label": "Book a 30 min discovery call"
+   },
+   {
+    "kind": "WhatsApp",
+    "value": "+34 600 555 014",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "noor@alvarezadvisory.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://alvarezadvisory.example.com",
+    "label": "Case studies"
+   },
+   {
+    "kind": "LinkedIn",
+    "value": "https://linkedin.com/in/noor-alvarez",
+    "label": ""
+   },
+   {
+    "kind": "X",
+    "value": "https://x.com/noor_alvarez",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Strategy sprint",
+    "description": "2 weeks, one leadership team",
+    "price": 18000,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Operations review",
+    "description": "6 weeks with a full report",
+    "price": 42000,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "i3"
+  ]
+ },
+ "409": {
+  "top": 409,
+  "name": "Dana Whitfield",
+  "title": "Maths and English tutor, grades 4 to 10",
+  "company": "Whitfield Tutoring",
+  "address": "Abu Dhabi",
+  "bio": "Patient, structured tutoring for grades 4 to 10. Small groups, weekly progress notes and exam preparation that works.",
+  "cover": "classroom-teacher-3",
+  "photo": "i10",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0151",
+    "label": "Book a trial lesson"
+   },
+   {
+    "kind": "Mobile",
+    "value": "+971 50 555 0151",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "dana@whitfieldtutoring.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://whitfieldtutoring.example.com",
+    "label": "Free worksheets"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/whitfieldtutoring",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@whitfieldtutoring",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Trial lesson",
+    "description": "45 minutes, any subject",
+    "price": 60,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "4 lesson pack",
+    "description": "Valid for 6 weeks",
+    "price": 320,
+    "currency": "AED",
+    "badge": "Popular",
+    "image": null
+   },
+   {
+    "title": "Exam term",
+    "description": "12 lessons plus a mock paper",
+    "price": 900,
+    "currency": "AED",
+    "badge": "",
+    "image": "library-books-1"
+   }
+  ],
+  "gallery": [
+   "library-books-1"
+  ]
+ },
+ "410": {
+  "top": 410,
+  "name": "Lina Moreau",
+  "title": "Life and career coach",
+  "company": "Moreau Coaching",
+  "address": "Lisbon, Portugal",
+  "bio": "Clarity calls, a free five day reset and one-to-one coaching for people ready to change direction. Breathe, then begin.",
+  "cover": "i39",
+  "photo": "i26",
+  "items": [
+   {
+    "kind": "Calendly",
+    "value": "https://calendly.com/lina-moreau/clarity",
+    "label": "Book a clarity call"
+   },
+   {
+    "kind": "WhatsApp",
+    "value": "+351 910 555 016",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "lina@moreaucoaching.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://moreaucoaching.example.com",
+    "label": "Free 5 day reset"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/linamoreau",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@linamoreau",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Single session",
+    "description": "60 minutes, online",
+    "price": 90,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Six week reset",
+    "description": "Weekly calls and a journal",
+    "price": 480,
+    "currency": "USD",
+    "badge": "Popular",
+    "image": "i39"
+   },
+   {
+    "title": "Career change track",
+    "description": "12 weeks, one to one",
+    "price": 1100,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "i18"
+  ]
+ },
+ "411": {
+  "top": 411,
+  "name": "Ivy Brandt",
+  "title": "Tech recruiter, Dubai and remote",
+  "company": "Brandt Talent",
+  "address": "Dubai",
+  "bio": "I place designers, engineers and sales leads with fast-growing teams. Send your CV and you will hear back within 48 hours.",
+  "cover": "i30",
+  "photo": "i1",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0171",
+    "label": "Send me your CV"
+   },
+   {
+    "kind": "Email",
+    "value": "ivy@brandttalent.example.com",
+    "label": ""
+   },
+   {
+    "kind": "LinkedIn",
+    "value": "https://linkedin.com/in/ivybrandt",
+    "label": "Open roles"
+   },
+   {
+    "kind": "Website",
+    "value": "https://brandttalent.example.com",
+    "label": "Hire with us"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/ivybrandt",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Single hire",
+    "description": "Pay only when they start",
+    "price": 0,
+    "currency": "AED",
+    "badge": "12%",
+    "image": null
+   },
+   {
+    "title": "Team of five",
+    "description": "Shortlist in 10 days",
+    "price": 0,
+    "currency": "AED",
+    "badge": "9%",
+    "image": "i3"
+   }
+  ],
+  "gallery": [
+   "i3"
+  ]
+ },
+ "412": {
+  "top": 412,
+  "name": "Rania Costa",
+  "title": "Insurance advisor, car, home and health",
+  "company": "Costa Cover",
+  "address": "Sharjah",
+  "bio": "Plain-language insurance for car, home and health. A quote in two minutes, a claim handled by someone who picks up the phone.",
+  "cover": "i48",
+  "photo": "i38",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0181",
+    "label": "Get a quote in 2 minutes"
+   },
+   {
+    "kind": "Mobile",
+    "value": "+971 6 555 0182",
+    "label": "Report a claim"
+   },
+   {
+    "kind": "Email",
+    "value": "rania@costacover.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://costacover.example.com",
+    "label": "Renew my policy"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/costacover",
+    "label": ""
+   },
+   {
+    "kind": "LinkedIn",
+    "value": "https://linkedin.com/in/raniacosta",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Car comprehensive",
+    "description": "Roadside help included",
+    "price": 85,
+    "currency": "AED",
+    "badge": "Monthly",
+    "image": null
+   },
+   {
+    "title": "Family health",
+    "description": "Up to 4 people",
+    "price": 310,
+    "currency": "AED",
+    "badge": "Monthly",
+    "image": null
+   },
+   {
+    "title": "Home cover",
+    "description": "Building and contents",
+    "price": 38,
+    "currency": "AED",
+    "badge": "Monthly",
+    "image": "i43"
+   }
+  ],
+  "gallery": [
+   "i43"
+  ]
+ },
+ "413": {
+  "top": 413,
+  "name": "Maya Chen",
+  "title": "Independent financial planner",
+  "company": "Chen Wealth Planning",
+  "address": "Singapore",
+  "bio": "Fee-only planning for families and founders. I turn goals, budgets and property into one plan you can actually follow.",
+  "cover": "i44",
+  "photo": "i32",
+  "items": [
+   {
+    "kind": "Calendly",
+    "value": "https://calendly.com/maya-chen/free-review",
+    "label": "Book a free review"
+   },
+   {
+    "kind": "WhatsApp",
+    "value": "+65 8555 0191",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "maya@chenwealth.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://chenwealth.example.com",
+    "label": "Retirement calculator"
+   },
+   {
+    "kind": "LinkedIn",
+    "value": "https://linkedin.com/in/mayachen",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@mayachenplans",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "First plan",
+    "description": "Goals, budget and 3 meetings",
+    "price": 1500,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Annual review",
+    "description": "Yearly check and rebalance",
+    "price": 900,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Family wealth plan",
+    "description": "Two incomes, children, property",
+    "price": 3800,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": []
+ },
+ "414": {
+  "top": 414,
+  "name": "Sara Idris",
+  "title": "Notary and visa services",
+  "company": "Idris Visa Desk",
+  "address": "Deira, Dubai",
+  "bio": "Notary, visa applications and certified translation under one roof. Walk in for same-day notary, or send documents and track your case online.",
+  "cover": "i20",
+  "photo": "i33",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0201",
+    "label": "Start a visa application"
+   },
+   {
+    "kind": "Mobile",
+    "value": "+971 4 555 0202",
+    "label": "Book a notary slot"
+   },
+   {
+    "kind": "Email",
+    "value": "desk@idrisvisa.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://idrisvisa.example.com",
+    "label": "Track my case"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/idrisvisadesk",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Baniyas Road, Deira, Dubai",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Notarise a document",
+    "description": "ID and witness included",
+    "price": 120,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Visa application help",
+    "description": "Forms, photos and booking",
+    "price": 350,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Certified translation",
+    "description": "Per page",
+    "price": 90,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Rush service",
+    "description": "Ready in 24 hours",
+    "price": 150,
+    "currency": "AED",
+    "badge": "Add-on",
+    "image": null
+   }
+  ],
+  "gallery": []
+ },
+ "415": {
+  "top": 415,
+  "name": "Byte Studio",
+  "title": "Websites, apps and growth for small brands",
+  "company": "Byte Studio Dubai",
+  "address": "Dubai, UAE",
+  "bio": "We design and build fast websites and simple apps for small brands, then help them grow. Booking new projects for next month.",
+  "cover": "i44",
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0110",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "hello@bytestudio.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://bytestudio.example.com",
+    "label": ""
+   },
+   {
+    "kind": "GitHub",
+    "value": "https://github.com/bytestudio",
+    "label": ""
+   },
+   {
+    "kind": "LinkedIn",
+    "value": "https://linkedin.com/company/bytestudio",
+    "label": ""
+   },
+   {
+    "kind": "Behance",
+    "value": "https://behance.net/bytestudio",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Free site audit",
+    "description": "A 20-minute review of your site speed, search and sign-up flow, with a written summary.",
+    "price": 0,
+    "currency": "AED",
+    "badge": "Free",
+    "image": "i44"
+   },
+   {
+    "title": "Launch site",
+    "description": "Five pages, a simple CMS and search setup, ready in two weeks.",
+    "price": 4900,
+    "currency": "AED",
+    "badge": "Popular",
+    "image": "i3"
+   },
+   {
+    "title": "Growth retainer",
+    "description": "Monthly support: fixes, new pages and one improvement test every month.",
+    "price": 2500,
+    "currency": "AED",
+    "badge": "Monthly",
+    "image": "i30"
+   }
+  ],
+  "gallery": [
+   "i30",
+   "i3"
+  ]
+ },
+ "416": {
+  "top": 416,
+  "name": "Hamza Qadir",
+  "title": "Full-stack developer",
+  "company": "Qadir Labs",
+  "address": "Remote, UTC+4",
+  "bio": "TypeScript, Go and too much coffee. I build APIs, dashboards and internal tools for small teams.",
+  "cover": "programmer-laptop-code-1",
+  "photo": "i19",
+  "items": [
+   {
+    "kind": "Email",
+    "value": "hamza@qadirlabs.example.com",
+    "label": ""
+   },
+   {
+    "kind": "GitHub",
+    "value": "https://github.com/hqadir",
+    "label": ""
+   },
+   {
+    "kind": "LinkedIn",
+    "value": "https://linkedin.com/in/hamzaqadir",
+    "label": ""
+   },
+   {
+    "kind": "X",
+    "value": "https://x.com/hqadir",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://qadirlabs.example.com/blog",
+    "label": ""
+   },
+   {
+    "kind": "Mobile",
+    "value": "+971 50 555 0111",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Code review",
+    "description": "A line-by-line review of one pull request or module, with written advice.",
+    "price": 120,
+    "currency": "USD",
+    "badge": "",
+    "image": "programmer-laptop-code-2"
+   },
+   {
+    "title": "Day rate",
+    "description": "A full working day on your product, remote, with a short end-of-day report.",
+    "price": 600,
+    "currency": "USD",
+    "badge": "",
+    "image": "programmer-laptop-code-5"
+   },
+   {
+    "title": "MVP in six weeks",
+    "description": "From idea to a working first version: design review, build, deploy and handover.",
+    "price": 9500,
+    "currency": "USD",
+    "badge": "Best value",
+    "image": "programmer-laptop-code-3"
+   }
+  ],
+  "gallery": [
+   "programmer-laptop-code-4",
+   "programmer-laptop-code-2"
+  ]
+ },
+ "417": {
+  "top": 417,
+  "name": "Elena Marchetti",
+  "title": "Travel and portrait photographer",
+  "company": "Marchetti Photo",
+  "address": "Dubai, UAE",
+  "bio": "I shoot weddings, portraits and travel stories in warm, natural light. Now booking shoots for this autumn.",
+  "cover": "photographer-camera-3",
+  "photo": "i32",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0112",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "elena@marchettiphoto.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/elena.marchetti.photo",
+    "label": ""
+   },
+   {
+    "kind": "Behance",
+    "value": "https://behance.net/elenamarchetti",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@elenamarchetti",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://marchettiphoto.example.com",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Portrait session",
+    "description": "One hour, up to two looks, 15 edited photos in a private online gallery.",
+    "price": 180,
+    "currency": "USD",
+    "badge": "",
+    "image": "photographer-camera-4"
+   },
+   {
+    "title": "Print: Above the Clouds",
+    "description": "A3 fine-art print on cotton paper, signed and numbered.",
+    "price": 85,
+    "currency": "USD",
+    "badge": "Print",
+    "image": "i18"
+   },
+   {
+    "title": "Print: Last Light",
+    "description": "A3 fine-art print of a Maldives sunset, signed and numbered.",
+    "price": 85,
+    "currency": "USD",
+    "badge": "Print",
+    "image": "i20"
+   },
+   {
+    "title": "Golden hour workshop",
+    "description": "Two days, eight seats: light, posing and editing, with a practice shoot.",
+    "price": 1200,
+    "currency": "AED",
+    "badge": "8 seats",
+    "image": "photographer-camera-1"
+   }
+  ],
+  "gallery": [
+   "photographer-camera-5",
+   "photographer-camera-1",
+   "i8"
+  ]
+ },
+ "418": {
+  "top": 418,
+  "name": "Frame Shift",
+  "title": "Wedding and brand films",
+  "company": "Frame Shift Films",
+  "address": "Dubai, UAE",
+  "bio": "Weddings, brand stories and music videos shot like cinema. Two-person crews, fast edits and a film you will watch again.",
+  "cover": "photographer-camera-1",
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0113",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "hello@frameshift.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Vimeo",
+    "value": "https://vimeo.com/frameshift",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/frameshift.films",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@frameshiftfilms",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://frameshift.example.com",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Wedding highlight film",
+    "description": "A six-minute film from two shooters, with music licensed and colour graded.",
+    "price": 6500,
+    "currency": "AED",
+    "badge": "Popular",
+    "image": "photographer-camera-5"
+   },
+   {
+    "title": "Brand story film",
+    "description": "A 60 to 90 second film with script, shoot and edit included.",
+    "price": 4200,
+    "currency": "AED",
+    "badge": "",
+    "image": "i3"
+   },
+   {
+    "title": "Music video",
+    "description": "Treatment, one shoot day and edit. Price is from; larger productions are quoted.",
+    "price": 9000,
+    "currency": "AED",
+    "badge": "From",
+    "image": "i16"
+   },
+   {
+    "title": "Live session reel",
+    "description": "A short vertical reel of your live set, ready for social media within 48 hours.",
+    "price": 1800,
+    "currency": "AED",
+    "badge": "",
+    "image": "i5"
+   }
+  ],
+  "gallery": [
+   "i16",
+   "i5"
+  ]
+ },
+ "419": {
+  "top": 419,
+  "name": "Mika Live",
+  "title": "Chill co-op streams",
+  "company": "Mika.live",
+  "address": "Doha, Qatar",
+  "bio": "Cozy co-op games and good chats, Monday to Friday at 8PM GST. Come hang out and bring a friend.",
+  "cover": "i26",
+  "photo": "i1",
+  "items": [
+   {
+    "kind": "Twitch",
+    "value": "https://twitch.tv/mikalive",
+    "label": ""
+   },
+   {
+    "kind": "Discord",
+    "value": "https://discord.gg/mikalive",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@mikalive",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@mikalive",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "hello@mikalive.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Custom",
+    "value": "https://tips.example.com/mika",
+    "label": "Tip jar"
+   }
+  ],
+  "products": [
+   {
+    "title": "Mika tee",
+    "description": "Soft cotton tee with the Mika.live logo, unisex sizes S to XXL.",
+    "price": 28,
+    "currency": "USD",
+    "badge": "",
+    "image": "i29"
+   },
+   {
+    "title": "Cozy set",
+    "description": "Hoodie and joggers in the Mika.live colours.",
+    "price": 64,
+    "currency": "USD",
+    "badge": "New",
+    "image": "i24"
+   },
+   {
+    "title": "Stream setup preset",
+    "description": "My scene layouts and colour settings, ready to import.",
+    "price": 12,
+    "currency": "USD",
+    "badge": "Digital",
+    "image": "i5"
+   },
+   {
+    "title": "Emote pack",
+    "description": "Twelve purple and pink emotes for your own channel.",
+    "price": 4,
+    "currency": "USD",
+    "badge": "Digital",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "i16"
+  ]
+ },
+ "420": {
+  "top": 420,
+  "name": "Lena Lifestyle",
+  "title": "Lifestyle and creator vlogs",
+  "company": "Lena Studio",
+  "address": "Dubai, UAE",
+  "bio": "I quit my job to make videos full time. New video every Friday about creative work, home and slow living.",
+  "cover": "i4",
+  "photo": "i13",
+  "items": [
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@lenalifestyle",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/lenalifestyle",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@lenalifestyle",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "business@lenalifestyle.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://lenalifestyle.example.com",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Channel tee",
+    "description": "Heavy cotton tee with the channel mark. Unisex sizes.",
+    "price": 26,
+    "currency": "USD",
+    "badge": "",
+    "image": "i29"
+   },
+   {
+    "title": "Cozy set",
+    "description": "Soft two-piece set in sunshine yellow.",
+    "price": 58,
+    "currency": "USD",
+    "badge": "Limited",
+    "image": "i24"
+   },
+   {
+    "title": "Monthly membership",
+    "description": "Early videos, behind-the-scenes posts and a monthly live chat.",
+    "price": 4.99,
+    "currency": "USD",
+    "badge": "Monthly",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "i16",
+   "i21"
+  ]
+ },
+ "421": {
+  "top": 421,
+  "name": "Daniel Reyes",
+  "title": "Founder, invoicing for freelancers",
+  "company": "Loop",
+  "address": "Dubai, UAE",
+  "bio": "I am building Loop, simple invoicing and payment reminders that freelancers actually enjoy using. Try it free for 14 days.",
+  "cover": "i44",
+  "photo": "i15",
+  "items": [
+   {
+    "kind": "Website",
+    "value": "https://loop.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Calendly",
+    "value": "https://calendly.com/daniel-loop/15min",
+    "label": ""
+   },
+   {
+    "kind": "X",
+    "value": "https://x.com/danielreyes",
+    "label": ""
+   },
+   {
+    "kind": "LinkedIn",
+    "value": "https://linkedin.com/in/danielreyes",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@loopapp",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "daniel@loop.example.com",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Starter plan",
+    "description": "Three clients, one user, invoices and a payment link. Free forever.",
+    "price": 0,
+    "currency": "USD",
+    "badge": "Free",
+    "image": null
+   },
+   {
+    "title": "Pro plan",
+    "description": "Unlimited clients, automatic reminders and your own logo. Per month.",
+    "price": 19,
+    "currency": "USD",
+    "badge": "Popular",
+    "image": "i3"
+   },
+   {
+    "title": "Team plan",
+    "description": "Five seats, reports and an API. Per month.",
+    "price": 49,
+    "currency": "USD",
+    "badge": "",
+    "image": "i30"
+   }
+  ],
+  "gallery": [
+   "i3",
+   "i30"
+  ]
+ },
+ "422": {
+  "top": 422,
+  "name": "Nova Labs",
+  "title": "Open reasoning models",
+  "company": "nova.labs",
+  "address": "Dubai, UAE",
+  "bio": "We train reasoning models small enough to run on one GPU. Open weights, open papers and a simple API.",
+  "cover": "i44",
+  "photo": null,
+  "items": [
+   {
+    "kind": "GitHub",
+    "value": "https://github.com/nova-labs",
+    "label": ""
+   },
+   {
+    "kind": "X",
+    "value": "https://x.com/novalabs",
+    "label": ""
+   },
+   {
+    "kind": "Discord",
+    "value": "https://discord.gg/novalabs",
+    "label": ""
+   },
+   {
+    "kind": "Medium",
+    "value": "https://medium.com/@novalabs",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://novalabs.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "team@novalabs.example.com",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Nova-1 Mini API",
+    "description": "A 3B text model with fast answers. Price per one million tokens.",
+    "price": 0.2,
+    "currency": "USD",
+    "badge": "Fast",
+    "image": "programmer-laptop-code-3"
+   },
+   {
+    "title": "Nova-1 API",
+    "description": "A 12B text model for harder reasoning. Price per one million tokens.",
+    "price": 2,
+    "currency": "USD",
+    "badge": "",
+    "image": "i3"
+   },
+   {
+    "title": "Fine-tuning run",
+    "description": "Train Nova-1 Mini on your own data. Price per run.",
+    "price": 49,
+    "currency": "USD",
+    "badge": "",
+    "image": "i44"
+   }
+  ],
+  "gallery": [
+   "programmer-laptop-code-5"
+  ]
+ },
+ "423": {
+  "top": 423,
+  "name": "Sofia Lindqvist",
+  "title": "Product designer",
+  "company": "Lindqvist Design",
+  "address": "Stockholm, Sweden",
+  "bio": "I design systems and mobile apps for fintech and team tools. Available for design sprints from July.",
+  "cover": "i3",
+  "photo": "i34",
+  "items": [
+   {
+    "kind": "Behance",
+    "value": "https://behance.net/sofialindqvist",
+    "label": ""
+   },
+   {
+    "kind": "Dribbble",
+    "value": "https://dribbble.com/sofialindqvist",
+    "label": ""
+   },
+   {
+    "kind": "LinkedIn",
+    "value": "https://linkedin.com/in/sofialindqvist",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/sofia.designs",
+    "label": ""
+   },
+   {
+    "kind": "Calendly",
+    "value": "https://calendly.com/sofia-lindqvist/intro",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "sofia@lindqvist.example.com",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Orbit UI kit",
+    "description": "320 components in four themes, with auto layout and variables.",
+    "price": 39,
+    "currency": "USD",
+    "badge": "Kit",
+    "image": "programmer-laptop-code-4"
+   },
+   {
+    "title": "Portfolio template",
+    "description": "A ready-made portfolio page: swap in your own cases and publish.",
+    "price": 19,
+    "currency": "USD",
+    "badge": "Template",
+    "image": "i3"
+   },
+   {
+    "title": "Five-day design sprint",
+    "description": "From brief to a tested prototype in one week, with a short report.",
+    "price": 4500,
+    "currency": "USD",
+    "badge": "",
+    "image": "i30"
+   }
+  ],
+  "gallery": [
+   "i44",
+   "i30"
+  ]
+ },
+ "424": {
+  "top": 424,
+  "name": "VX Phantom",
+  "title": "Pro player, Team Nightfall",
+  "company": "Team Nightfall",
+  "address": "Berlin, Germany",
+  "bio": "Top 500 in Europe. I stream ranked grinds and scrims, and play for Team Nightfall. Watch live and join the squad.",
+  "cover": "i5",
+  "photo": "i19",
+  "items": [
+   {
+    "kind": "Twitch",
+    "value": "https://twitch.tv/vxphantom",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@vxphantom",
+    "label": ""
+   },
+   {
+    "kind": "Discord",
+    "value": "https://discord.gg/nightfall",
+    "label": ""
+   },
+   {
+    "kind": "X",
+    "value": "https://x.com/vxphantom",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "business@vxphantom.example.com",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Phantom jersey",
+    "description": "Official Team Nightfall jersey with the Phantom number.",
+    "price": 59,
+    "currency": "USD",
+    "badge": "Official",
+    "image": "i29"
+   },
+   {
+    "title": "Team hoodie",
+    "description": "Heavy black hoodie with an embroidered logo.",
+    "price": 74,
+    "currency": "USD",
+    "badge": "",
+    "image": "i26"
+   }
+  ],
+  "gallery": [
+   "i16"
+  ]
+ },
+ "425": {
+  "top": 425,
+  "name": "Mira Okafor",
+  "title": "Illustrator and zine maker",
+  "company": "Okafor Press",
+  "address": "Lagos, Nigeria",
+  "bio": "Risograph prints, zines and illustration commissions. Everything is printed in two colours by hand. Open for commissions in July.",
+  "cover": "i32",
+  "photo": "i10",
+  "items": [
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/mira.okafor.press",
+    "label": ""
+   },
+   {
+    "kind": "Behance",
+    "value": "https://behance.net/miraokafor",
+    "label": ""
+   },
+   {
+    "kind": "Etsy",
+    "value": "https://etsy.com/shop/okaforpress",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "mira@okaforpress.example.com",
+    "label": ""
+   },
+   {
+    "kind": "WhatsApp",
+    "value": "+234 800 555 0114",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://okaforpress.example.com",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Loud Girls zine, no. 4",
+    "description": "A 32-page risograph zine in pink and blue, hand-numbered.",
+    "price": 12,
+    "currency": "USD",
+    "badge": "New",
+    "image": "i4"
+   },
+   {
+    "title": "Soft Things zine, no. 3",
+    "description": "A 24-page zine about quiet objects, printed in two colours.",
+    "price": 10,
+    "currency": "USD",
+    "badge": "",
+    "image": "i42"
+   },
+   {
+    "title": "Riso workshop seat",
+    "description": "A three-hour printing workshop, all materials included.",
+    "price": 45,
+    "currency": "USD",
+    "badge": "Limited",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "i11",
+   "i42"
+  ]
+ },
+ "426": {
+  "top": 426,
+  "name": "Lina Fern",
+  "title": "Florist",
+  "company": "Fleur & Fern Studio",
+  "address": "Al Quoz, Dubai, UAE",
+  "bio": "Seasonal bouquets, wedding flowers and weekly subscriptions, hand tied every morning in our Dubai studio.",
+  "cover": "florist-bouquet-4",
+  "photo": "i33",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0126",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "hello@fleurandfern.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://fleurandfern.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/fleurandfern",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@fleurandfern",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Al Quoz, Dubai, UAE",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Gerbera pot",
+    "description": "Bright gerberas in a reusable pot",
+    "price": 32,
+    "currency": "USD",
+    "badge": "",
+    "image": "florist-bouquet-2"
+   },
+   {
+    "title": "Mixed bloom box",
+    "description": "Seasonal flowers in a gift box",
+    "price": 60,
+    "currency": "USD",
+    "badge": "Best seller",
+    "image": "florist-bouquet-4"
+   },
+   {
+    "title": "Dried pampas",
+    "description": "A long-lasting dried bunch",
+    "price": 45,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Meadow posy",
+    "description": "A small hand-tied posy",
+    "price": 28,
+    "currency": "USD",
+    "badge": "",
+    "image": "florist-bouquet-2"
+   }
+  ],
+  "gallery": [
+   "florist-bouquet-2",
+   "florist-bouquet-4"
+  ]
+ },
+ "427": {
+  "top": 427,
+  "name": "Omar Haddad",
+  "title": "Furniture maker",
+  "company": "Oak & Arrow Workshop",
+  "address": "Industrial Area 4, Sharjah, UAE",
+  "bio": "Handmade oak and walnut furniture, built one piece at a time. Custom orders and apprentice courses open.",
+  "cover": "carpenter-workshop-1",
+  "photo": "i7",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0127",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "studio@oakandarrow.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://oakandarrow.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/oakandarrow",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@oakandarrow",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Industrial Area 4, Sharjah, UAE",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Walnut stool",
+    "description": "Solid walnut, oiled finish",
+    "price": 380,
+    "currency": "AED",
+    "badge": "",
+    "image": "carpenter-workshop-4"
+   },
+   {
+    "title": "Tool rack",
+    "description": "Wall rack for hand tools",
+    "price": 190,
+    "currency": "AED",
+    "badge": "",
+    "image": "carpenter-workshop-5"
+   },
+   {
+    "title": "Spoon set",
+    "description": "Three carved spoons",
+    "price": 85,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Hand plane",
+    "description": "Restored and sharpened",
+    "price": 260,
+    "currency": "AED",
+    "badge": "",
+    "image": "carpenter-workshop-5"
+   }
+  ],
+  "gallery": [
+   "carpenter-workshop-4",
+   "carpenter-workshop-5"
+  ]
+ },
+ "428": {
+  "top": 428,
+  "name": "Sami Karam",
+  "title": "Master mechanic",
+  "company": "Pit Stop Garage",
+  "address": "Industrial Area 11, Sharjah, UAE",
+  "bio": "Service, tyres and diagnostics for every make. Fixed prices, written quotes and a tow truck on call day and night.",
+  "cover": "car-mechanic-garage-4",
+  "photo": "i19",
+  "items": [
+   {
+    "kind": "Mobile",
+    "value": "+971 50 555 0128",
+    "label": ""
+   },
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0128",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "service@pitstopgarage.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://pitstopgarage.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/pitstopgarage",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Industrial Area 11, Sharjah, UAE",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Oil and filter",
+    "description": "Synthetic oil, new filter",
+    "price": 39,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Brake pads, front",
+    "description": "Fitted with a road test",
+    "price": 120,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Full diagnostic",
+    "description": "Computer scan and report",
+    "price": 55,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "AC regas",
+    "description": "Leak check and refill",
+    "price": 70,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "car-mechanic-garage-4"
+  ]
+ },
+ "429": {
+  "top": 429,
+  "name": "Dan Rivers",
+  "title": "Plumber",
+  "company": "Flow Pro Plumbing",
+  "address": "Downtown, Dubai, UAE",
+  "bio": "Leaks, water heaters and bathrooms fixed fast. A licensed plumber at your door within sixty minutes.",
+  "cover": null,
+  "photo": "i19",
+  "items": [
+   {
+    "kind": "Mobile",
+    "value": "+971 50 555 0129",
+    "label": ""
+   },
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0129",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "calls@flowpro.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://flowpro.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Facebook",
+    "value": "https://facebook.com/flowproplumbing",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/flowproplumbing",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Call-out",
+    "description": "At your door within 60 minutes",
+    "price": 49,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Leak repair",
+    "description": "Fixed price, from",
+    "price": 89,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Heater fit",
+    "description": "Supply and install",
+    "price": 310,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": []
+ },
+ "430": {
+  "top": 430,
+  "name": "Joris Vos",
+  "title": "Bike mechanic",
+  "company": "Spoke & Chain",
+  "address": "Jordaan, Amsterdam, Netherlands",
+  "bio": "Bike shop and repair in the heart of Amsterdam. City bikes, commuter kits and a Sunday group ride.",
+  "cover": null,
+  "photo": "i19",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+31 6 5550 0130",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "hello@spokeandchain.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://spokeandchain.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/spokeandchain",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@spokeandchain",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Jordaan, Amsterdam, Netherlands",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Green city bike",
+    "description": "Seven gears, basket included",
+    "price": 690,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Commuter set",
+    "description": "Lights, lock and mudguards",
+    "price": 180,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Repair service",
+    "description": "Full check and tune-up",
+    "price": 45,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": []
+ },
+ "431": {
+  "top": 431,
+  "name": "Rana Haddad",
+  "title": "Spice merchant",
+  "company": "Souq Saffron",
+  "address": "Naif Souq, Dubai, UAE",
+  "bio": "Saffron, spices, nuts and dried fruit from a family stall. Order by WhatsApp or visit us in the souq.",
+  "cover": "market-stall-spices-5",
+  "photo": "i10",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0131",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "orders@souqsaffron.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/souqsaffron",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@souqsaffron",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Naif Souq, Dubai, UAE",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Iranian saffron 1 g",
+    "description": "Deep red threads",
+    "price": 45,
+    "currency": "AED",
+    "badge": "Fresh",
+    "image": "market-stall-spices-5"
+   },
+   {
+    "title": "Mixed nuts 500 g",
+    "description": "Roasted, lightly salted",
+    "price": 38,
+    "currency": "AED",
+    "badge": "",
+    "image": "market-stall-spices-3"
+   },
+   {
+    "title": "Roots and tubers",
+    "description": "For soups and stews",
+    "price": 16,
+    "currency": "AED",
+    "badge": "",
+    "image": "market-stall-spices-4"
+   }
+  ],
+  "gallery": [
+   "market-stall-spices-3",
+   "market-stall-spices-4"
+  ]
+ },
+ "432": {
+  "top": 432,
+  "name": "Mika Ward",
+  "title": "Tattoo artist",
+  "company": "Ink & Iron Studio",
+  "address": "Camden Town, London, UK",
+  "bio": "Custom and flash tattoos in a calm, clean studio. Book a free consultation and bring your ideas.",
+  "cover": "tattoo-artist-3",
+  "photo": "i38",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+44 7700 900132",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "book@inkandiron.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://inkandiron.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/inkandiron",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@inkandiron",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Camden Town, London, UK",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Small flash",
+    "description": "Pick from the flash sheet, from",
+    "price": 80,
+    "currency": "USD",
+    "badge": "",
+    "image": "tattoo-artist-2"
+   },
+   {
+    "title": "Half day",
+    "description": "Up to four hours in the chair",
+    "price": 350,
+    "currency": "USD",
+    "badge": "",
+    "image": "tattoo-artist-4"
+   },
+   {
+    "title": "Consultation",
+    "description": "Free, thirty minutes",
+    "price": 0,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "tattoo-artist-2",
+   "tattoo-artist-4"
+  ]
+ },
+ "433": {
+  "top": 433,
+  "name": "Layla Qasim",
+  "title": "Calligrapher",
+  "company": "Ink & Reed Studio",
+  "address": "Heart of Sharjah, UAE",
+  "bio": "Arabic and Latin calligraphy for names, invitations and framed pieces. Weekend workshops for beginners.",
+  "cover": null,
+  "photo": "i32",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0133",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "hello@inkandreed.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/inkandreed",
+    "label": ""
+   },
+   {
+    "kind": "Behance",
+    "value": "https://behance.net/inkandreed",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Heart of Sharjah, UAE",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Framed piece",
+    "description": "Hand-lettered, ready to hang",
+    "price": 600,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Name card",
+    "description": "Your name in your choice of script",
+    "price": 120,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Workshop seat",
+    "description": "Weekend beginners workshop",
+    "price": 220,
+    "currency": "AED",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": []
+ },
+ "434": {
+  "top": 434,
+  "name": "Nadia Brandt",
+  "title": "Ceramicist",
+  "company": "Kiln & Clay Studio",
+  "address": "Alfama, Lisbon, Portugal",
+  "bio": "Wheel-thrown ceramics and pottery classes in a bright Lisbon studio. Open studio every Saturday.",
+  "cover": "i47",
+  "photo": "i26",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+351 91 555 0134",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "studio@kilnandclay.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://kilnandclay.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/kilnandclay",
+    "label": ""
+   },
+   {
+    "kind": "Pinterest",
+    "value": "https://pinterest.com/kilnandclay",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Alfama, Lisbon, Portugal",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Black figure vase",
+    "description": "Hand painted, one of a kind",
+    "price": 140,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Wine cup",
+    "description": "Stoneware with a matte glaze",
+    "price": 75,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Throw a pot class",
+    "description": "Two hours, all materials",
+    "price": 55,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "i47"
+  ]
+ },
+ "435": {
+  "top": 435,
+  "name": "Tiago Mendes",
+  "title": "Head roaster",
+  "company": "Black Sail Roasters",
+  "address": "Alcântara, Lisbon, Portugal",
+  "bio": "Small batch coffee roasted every Tuesday and Friday. Subscribe to a weekly bag or join a cupping.",
+  "cover": "i14",
+  "photo": "i15",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+351 91 555 0135",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "beans@blacksail.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://blacksail.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/blacksailroasters",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@blacksailroasters",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Alcântara, Lisbon, Portugal",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Morning blend",
+    "description": "250 g, medium roast",
+    "price": 14,
+    "currency": "USD",
+    "badge": "New",
+    "image": "i14"
+   },
+   {
+    "title": "Cafe espresso",
+    "description": "1 kg, dark roast",
+    "price": 38,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   },
+   {
+    "title": "Weekly subscription",
+    "description": "One 250 g bag every week",
+    "price": 12,
+    "currency": "USD",
+    "badge": "",
+    "image": null
+   }
+  ],
+  "gallery": [
+   "i14",
+   "i30"
+  ]
+ },
+ "436": {
+  "top": 436,
+  "name": "Kai Moreno",
+  "title": "Founder",
+  "company": "No Filter Club",
+  "address": "Shoreditch, London, UK",
+  "bio": "Streetwear made in small runs. Drops land first on the list, then in the shop.",
+  "cover": "i29",
+  "photo": "i24",
+  "items": [
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/nofilterclub",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@nofilterclub",
+    "label": ""
+   },
+   {
+    "kind": "Discord",
+    "value": "https://discord.gg/nofilterclub",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://nofilterclub.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "hello@nofilterclub.example.com",
+    "label": ""
+   },
+   {
+    "kind": "WhatsApp",
+    "value": "+44 7700 900136",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Logo tee",
+    "description": "Heavy cotton, boxy fit",
+    "price": 38,
+    "currency": "USD",
+    "badge": "Drop",
+    "image": "i29"
+   },
+   {
+    "title": "Runner",
+    "description": "Limited run trainers",
+    "price": 140,
+    "currency": "USD",
+    "badge": "",
+    "image": "i37"
+   },
+   {
+    "title": "Track set",
+    "description": "Jacket and trousers",
+    "price": 95,
+    "currency": "USD",
+    "badge": "",
+    "image": "i24"
+   },
+   {
+    "title": "Knit hoodie",
+    "description": "Soft knit, oversized",
+    "price": 85,
+    "currency": "USD",
+    "badge": "",
+    "image": "i42"
+   }
+  ],
+  "gallery": [
+   "i11",
+   "i42"
+  ]
+ },
+ "437": {
+  "top": 437,
+  "name": "Amara Hale",
+  "title": "Wedding planner",
+  "company": "Amara & Co.",
+  "address": "Dubai, UAE",
+  "bio": "Calm, beautiful weddings from a two-person elopement to a three-day celebration. One planner, one plan, no surprises on the day.",
+  "cover": "i20",
+  "photo": "i33",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0137",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "hello@amaraandco.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://amaraandco.example.com",
+    "label": "Real weddings"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/amaraandco",
+    "label": ""
+   },
+   {
+    "kind": "Pinterest",
+    "value": "https://pinterest.com/amaraandco",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Dubai, UAE",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Elopement",
+    "description": "Two guests to twenty: venue, florals and photographer.",
+    "price": 2400,
+    "currency": "USD",
+    "badge": "Popular",
+    "image": "i20"
+   },
+   {
+    "title": "Classic day",
+    "description": "Planning and styling for one wedding day.",
+    "price": 6800,
+    "currency": "USD",
+    "badge": "",
+    "image": "i27"
+   },
+   {
+    "title": "Full planning",
+    "description": "Twelve months, one team, every detail handled.",
+    "price": 12500,
+    "currency": "USD",
+    "badge": "",
+    "image": "i13"
+   }
+  ],
+  "gallery": [
+   "i27",
+   "i20",
+   "i13",
+   "i33"
+  ]
+ },
+ "438": {
+  "top": 438,
+  "name": "Hope Meals",
+  "title": "Charity drive",
+  "company": "Hope Meals Foundation",
+  "address": "Amman, Jordan",
+  "bio": "We cook and deliver hot meals to families every week of the year. Every dollar you give goes straight to the kitchen.",
+  "cover": "i30",
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+962 79 555 0101",
+    "label": "Volunteer"
+   },
+   {
+    "kind": "Email",
+    "value": "give@hopemeals.example.org",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://hopemeals.example.org/give",
+    "label": "Give today"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/hopemeals",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@hopemeals",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Amman, Jordan",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "One family",
+    "description": "A week of hot meals for one family.",
+    "price": 25,
+    "currency": "USD",
+    "badge": "",
+    "image": "i26"
+   },
+   {
+    "title": "Volunteer kit",
+    "description": "Gloves, apron and lunch for a volunteer day.",
+    "price": 60,
+    "currency": "USD",
+    "badge": "",
+    "image": "i30"
+   },
+   {
+    "title": "School term",
+    "description": "Daily meals for one class for a full term.",
+    "price": 300,
+    "currency": "USD",
+    "badge": "Impact",
+    "image": "classroom-teacher-3"
+   }
+  ],
+  "gallery": [
+   "i30",
+   "i26",
+   "classroom-teacher-3"
+  ]
+ },
+ "439": {
+  "top": 439,
+  "name": "Al Noor Community",
+  "title": "Community centre and prayer hall",
+  "company": "Al Noor Community Centre",
+  "address": "Sharjah, UAE",
+  "bio": "A welcoming home for prayer, learning and neighbours. Friday khutbah, weekend classes and a monthly community souq.",
+  "cover": "mosque-architecture-3",
+  "photo": null,
+  "items": [
+   {
+    "kind": "Mobile",
+    "value": "+971 6 555 0142",
+    "label": ""
+   },
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0142",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "info@alnoor.example.org",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://alnoor.example.org",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@alnoorcentre",
+    "label": "Friday khutbah, live"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/alnoorcentre",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Al Majaz, Sharjah",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Community souq stall",
+    "description": "Sunday 5 pm, a table for your home-made goods.",
+    "price": 80,
+    "currency": "AED",
+    "badge": "Weekly",
+    "image": "market-stall-spices-4"
+   },
+   {
+    "title": "Quran circle",
+    "description": "Saturday 9 am, all ages, free to join.",
+    "price": 0,
+    "currency": "AED",
+    "badge": "Free",
+    "image": "library-books-2"
+   },
+   {
+    "title": "Youth halaqa",
+    "description": "Wednesday 7:30 pm, ages 12 to 18.",
+    "price": 0,
+    "currency": "AED",
+    "badge": "Free",
+    "image": "library-books-4"
+   }
+  ],
+  "gallery": [
+   "mosque-architecture-3",
+   "market-stall-spices-4",
+   "market-stall-spices-5"
+  ]
+ },
+ "440": {
+  "top": 440,
+  "name": "Night Shift Live",
+  "title": "Event organiser",
+  "company": "Night Shift Events",
+  "address": "Dubai, UAE",
+  "bio": "Club nights, rooftop closings and one-off parties with the best sound in the city. Join the guest list for early entry.",
+  "cover": "i16",
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 55 555 0119",
+    "label": "Guest list"
+   },
+   {
+    "kind": "Email",
+    "value": "bookings@nightshift.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://nightshift.example.com/tickets",
+    "label": "Tickets"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/nightshiftlive",
+    "label": ""
+   },
+   {
+    "kind": "Snapchat",
+    "value": "https://snapchat.com/add/nightshiftlive",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@nightshiftlive",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Level 40, Dubai Marina",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "General entry",
+    "description": "Entry before midnight.",
+    "price": 25,
+    "currency": "USD",
+    "badge": "",
+    "image": "i16"
+   },
+   {
+    "title": "VIP table",
+    "description": "Four guests and a bottle.",
+    "price": 420,
+    "currency": "USD",
+    "badge": "Limited",
+    "image": "i23"
+   },
+   {
+    "title": "After party",
+    "description": "Partner venue, late entry.",
+    "price": 15,
+    "currency": "USD",
+    "badge": "",
+    "image": "i5"
+   }
+  ],
+  "gallery": [
+   "i5",
+   "i16",
+   "i27"
+  ]
+ },
+ "441": {
+  "top": 441,
+  "name": "Dune FC",
+  "title": "Community football club",
+  "company": "Dune Football Club",
+  "address": "Abu Dhabi, UAE",
+  "bio": "A friendly club for players of every age. Weekend fixtures, a junior academy and a club shop for the season.",
+  "cover": "football-soccer-2",
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0164",
+    "label": "Join the academy"
+   },
+   {
+    "kind": "Email",
+    "value": "club@dunefc.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://dunefc.example.com",
+    "label": "Fixtures"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/dunefc",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@dunefc",
+    "label": ""
+   },
+   {
+    "kind": "X",
+    "value": "https://x.com/dunefc",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Zayed Sports City",
+    "label": "Ground"
+   }
+  ],
+  "products": [
+   {
+    "title": "Match scarf",
+    "description": "Knitted club scarf in home colours.",
+    "price": 60,
+    "currency": "AED",
+    "badge": "",
+    "image": "football-soccer-2"
+   },
+   {
+    "title": "Training pack",
+    "description": "Weights and bands for home sessions.",
+    "price": 180,
+    "currency": "AED",
+    "badge": "",
+    "image": "i25"
+   },
+   {
+    "title": "Fitness band",
+    "description": "Resistance band, medium strength.",
+    "price": 45,
+    "currency": "AED",
+    "badge": "",
+    "image": "i46"
+   },
+   {
+    "title": "Season ticket",
+    "description": "Every home match for the season.",
+    "price": 320,
+    "currency": "AED",
+    "badge": "Best value",
+    "image": "football-soccer-2"
+   }
+  ],
+  "gallery": [
+   "football-soccer-2",
+   "i25",
+   "i46"
+  ]
+ },
+ "442": {
+  "top": 442,
+  "name": "Pip & Pop",
+  "title": "Play club for ages 2 to 8",
+  "company": "Pip & Pop Play Club",
+  "address": "Doha, Qatar",
+  "bio": "Messy art, tiny dancers and story time in a warm, safe space. Book a free trial and bring a friend.",
+  "cover": "classroom-teacher-3",
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+974 5555 0188",
+    "label": "Book a free trial"
+   },
+   {
+    "kind": "Email",
+    "value": "hello@pipandpop.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://pipandpop.example.com",
+    "label": "Birthday parties"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/pipandpop",
+    "label": ""
+   },
+   {
+    "kind": "Facebook",
+    "value": "https://facebook.com/pipandpop",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@pipandpop",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "West Bay, Doha",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Messy art",
+    "description": "Tuesdays and Thursdays, 4 pm, paint and glue.",
+    "price": 12,
+    "currency": "USD",
+    "badge": "",
+    "image": "classroom-teacher-3"
+   },
+   {
+    "title": "Tiny dancers",
+    "description": "Mondays, 5 pm, ages 2 to 5.",
+    "price": 10,
+    "currency": "USD",
+    "badge": "",
+    "image": "library-books-4"
+   },
+   {
+    "title": "Story time",
+    "description": "Saturdays, 10 am, with songs.",
+    "price": 8,
+    "currency": "USD",
+    "badge": "Popular",
+    "image": "library-books-3"
+   }
+  ],
+  "gallery": [
+   "classroom-teacher-3",
+   "library-books-3"
+  ]
+ },
+ "443": {
+  "top": 443,
+  "name": "Lingua Doha",
+  "title": "Language school for adults",
+  "company": "Lingua Doha Language School",
+  "address": "Doha, Qatar",
+  "bio": "English, Arabic and French for adults, in small evening and weekend groups. Take the free level test to find your class.",
+  "cover": "i30",
+  "photo": "i10",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+974 5555 0173",
+    "label": "Free level test"
+   },
+   {
+    "kind": "Email",
+    "value": "study@linguadoha.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://linguadoha.example.com",
+    "label": "Courses"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/linguadoha",
+    "label": ""
+   },
+   {
+    "kind": "LinkedIn",
+    "value": "https://linkedin.com/company/linguadoha",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Msheireb, Doha",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Business English",
+    "description": "8 weeks, evenings, small groups.",
+    "price": 1450,
+    "currency": "AED",
+    "badge": "Popular",
+    "image": "i3"
+   },
+   {
+    "title": "Arabic for beginners",
+    "description": "6 weeks, weekends.",
+    "price": 980,
+    "currency": "AED",
+    "badge": "",
+    "image": "library-books-2"
+   },
+   {
+    "title": "French one to one",
+    "description": "Per hour, flexible times.",
+    "price": 180,
+    "currency": "AED",
+    "badge": "",
+    "image": "i10"
+   }
+  ],
+  "gallery": [
+   "i30",
+   "i3",
+   "library-books-2"
+  ]
+ },
+ "444": {
+  "top": 444,
+  "name": "Chapter & Chai",
+  "title": "A book club that meets monthly",
+  "company": "Chapter & Chai Book Club",
+  "address": "Dubai, UAE",
+  "bio": "One book, one evening a month, and plenty of tea. New members are always welcome, whether you read a page a day or a book a week.",
+  "cover": "library-books-2",
+  "photo": "i32",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0126",
+    "label": "Join the next meeting"
+   },
+   {
+    "kind": "Email",
+    "value": "read@chapterandchai.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://chapterandchai.example.com",
+    "label": "Reading list"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/chapterandchai",
+    "label": ""
+   },
+   {
+    "kind": "Custom",
+    "value": "https://chapterandchai.example.com/suggest",
+    "label": "Suggest a book"
+   },
+   {
+    "kind": "Location",
+    "value": "Alserkal Avenue, Dubai",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Monthly membership",
+    "description": "A seat at every meeting and the reading pack.",
+    "price": 35,
+    "currency": "AED",
+    "badge": "",
+    "image": "library-books-3"
+   },
+   {
+    "title": "Reading list pack",
+    "description": "The year's twelve books in a printed list.",
+    "price": 20,
+    "currency": "AED",
+    "badge": "",
+    "image": "library-books-1"
+   }
+  ],
+  "gallery": [
+   "library-books-1",
+   "library-books-3",
+   "library-books-4",
+   "library-books-5"
+  ]
+ },
+ "445": {
+  "top": 445,
+  "name": "Tuesday Table",
+  "title": "Free weekly meetup for remote workers",
+  "company": "Tuesday Table Meetups",
+  "address": "Lisbon, Portugal",
+  "bio": "A different cafe every week, a table of friendly strangers and no laptops at lunch. Come alone, leave with a few new contacts.",
+  "cover": "i14",
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+351 912 555 0147",
+    "label": "Reserve a seat"
+   },
+   {
+    "kind": "Email",
+    "value": "hello@tuesdaytable.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://tuesdaytable.example.com",
+    "label": "Find the venue"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/tuesdaytable",
+    "label": ""
+   },
+   {
+    "kind": "Meeting",
+    "value": "https://tuesdaytable.example.com/host",
+    "label": "Host a table"
+   },
+   {
+    "kind": "Location",
+    "value": "Alfama, Lisbon",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Coffee and co-working",
+    "description": "9:00 am, bring a laptop and a friend.",
+    "price": 0,
+    "currency": "USD",
+    "badge": "Free",
+    "image": "i30"
+   },
+   {
+    "title": "Laptop-free lunch",
+    "description": "1:00 pm, set menu, no screens.",
+    "price": 12,
+    "currency": "USD",
+    "badge": "",
+    "image": "i3"
+   },
+   {
+    "title": "Evening chat",
+    "description": "6:30 pm, drinks and conversation.",
+    "price": 0,
+    "currency": "USD",
+    "badge": "Free",
+    "image": "i14"
+   }
+  ],
+  "gallery": [
+   "i14",
+   "i30"
+  ]
+ },
+ "446": {
+  "top": 446,
+  "name": "Dr. Omar Khalid",
+  "title": "Keynote speaker on the future of work",
+  "company": "Khalid Keynotes",
+  "address": "Dubai, UAE",
+  "bio": "I help leadership teams rethink how they work. Keynotes, workshops and panels that people still talk about the next week.",
+  "cover": "i16",
+  "photo": "i15",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0155",
+    "label": "Book me"
+   },
+   {
+    "kind": "Email",
+    "value": "speaking@omarkhalid.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Website",
+    "value": "https://omarkhalid.example.com",
+    "label": "Talks"
+   },
+   {
+    "kind": "LinkedIn",
+    "value": "https://linkedin.com/in/omarkhalid",
+    "label": ""
+   },
+   {
+    "kind": "YouTube",
+    "value": "https://youtube.com/@omarkhalid",
+    "label": ""
+   },
+   {
+    "kind": "X",
+    "value": "https://x.com/omarkhalid",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Keynote",
+    "description": "45 minutes on stage with Q and A.",
+    "price": 6500,
+    "currency": "USD",
+    "badge": "",
+    "image": "business-meeting-1"
+   },
+   {
+    "title": "Workshop",
+    "description": "Half day, up to 40 guests.",
+    "price": 4200,
+    "currency": "USD",
+    "badge": "",
+    "image": "i3"
+   },
+   {
+    "title": "Panel guest",
+    "description": "30 minutes on your panel.",
+    "price": 1800,
+    "currency": "USD",
+    "badge": "",
+    "image": "i16"
+   }
+  ],
+  "gallery": [
+   "business-meeting-1",
+   "i16",
+   "i3"
+  ]
+ },
+ "447": {
+  "top": 447,
+  "name": "Layali Iftar",
+  "title": "Rooftop iftar and suhoor",
+  "company": "Layali Rooftop Dining",
+  "address": "Dubai, UAE",
+  "bio": "Break your fast under the lanterns with a set iftar menu, live oud and a skyline view. Corporate tables and gift boxes available.",
+  "cover": "i0",
+  "photo": null,
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+971 50 555 0178",
+    "label": "Reserve a table"
+   },
+   {
+    "kind": "Mobile",
+    "value": "+971 4 555 0178",
+    "label": ""
+   },
+   {
+    "kind": "Email",
+    "value": "reserve@layali.example.com",
+    "label": ""
+   },
+   {
+    "kind": "Menu",
+    "value": "https://layali.example.com/menu",
+    "label": "Iftar menu"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/layaliiftar",
+    "label": ""
+   },
+   {
+    "kind": "TikTok",
+    "value": "https://tiktok.com/@layaliiftar",
+    "label": ""
+   },
+   {
+    "kind": "Location",
+    "value": "Downtown Dubai",
+    "label": ""
+   }
+  ],
+  "products": [
+   {
+    "title": "Iftar menu",
+    "description": "Dates, lamb ouzi, grilled salmon and sweets.",
+    "price": 185,
+    "currency": "AED",
+    "badge": "Set menu",
+    "image": "i17"
+   },
+   {
+    "title": "Iftar gift box",
+    "description": "Dates, nuts and sweets in a lantern box.",
+    "price": 120,
+    "currency": "AED",
+    "badge": "Gift",
+    "image": "market-stall-spices-3"
+   },
+   {
+    "title": "Qatayef tray",
+    "description": "Warm, filled, for six people.",
+    "price": 55,
+    "currency": "AED",
+    "badge": "",
+    "image": "market-stall-spices-4"
+   }
+  ],
+  "gallery": [
+   "i28",
+   "i0",
+   "i17"
+  ]
+ }
+}

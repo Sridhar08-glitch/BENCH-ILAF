@@ -25,7 +25,7 @@
 // Class names of the designers are renamed to pg-<class>, so no page rule can meet a rule of the library or of the app.
 // The block sits in front of the Design Pack 2 block in engine.js, so this script and build-pack2.mjs
 // can run in either order and both leave the same bytes (build-pack2.test.ts checks that).
-// Environment: PAGES_TOLERANT=1 leaves a broken lab design empty instead of stopping; PAGES_LAB_ONLY=28,29 builds only those lab designs (the rest empty).
+// Environment: PAGES_LAB_DIR=<folder> reads the hand-made designs from another folder (a private build with a copy of lab plus a few new files); PAGES_TOLERANT=1 leaves a broken lab design empty instead of stopping; PAGES_LAB_ONLY=28,29 builds only those lab designs (the rest empty).
 // Set PAGES_OUT_DIR to write the outputs to another folder instead (used by build-pages.test.ts).
 import fs from "node:fs";
 import path from "node:path";
@@ -47,7 +47,7 @@ export const PACK1_BELOW_COUNT = 400;
 export const PACK1_INTRO_COUNT = 400;
 const ROOT = ".cfl";
 /** Page styles 28 and up are the hand-made designs in scripts/pages/lab (one file each, with its recipe in a comment). */
-const LAB_DIR = path.join(WEB, "scripts", "pages", "lab");
+const LAB_DIR = process.env.PAGES_LAB_DIR ? path.resolve(process.env.PAGES_LAB_DIR) : path.join(WEB, "scripts", "pages", "lab");
 /** Work on a few lab designs only (the rest become empty stubs) and do not stop at a broken one: PAGES_LAB_ONLY=28,29 PAGES_TOLERANT=1. */
 const LAB_ONLY = process.env.PAGES_LAB_ONLY ? new Set(process.env.PAGES_LAB_ONLY.split(",").map(Number)) : null;
 const TOLERANT = !!process.env.PAGES_TOLERANT;
@@ -452,6 +452,8 @@ const SOURCES = {
   social: "c.SO",
   web: "c.WE",
   nonContact: "c.SO.concat(c.WE)",
+  /** Every button except the social ones: for a list that sits above the social row in the markup (where "rest" would still hold them). */
+  nonSocial: "c.LIVE.filter(function(i){return c.SO.indexOf(i)<0})",
   quick: "c.LV([0,1,2,4])",
   nonQuick: "(function(q){return c.LIVE.filter(function(i){return q.indexOf(i)<0})})(c.LV([0,1,2,4]))",
   rest: "c.LIVE.filter(function(i){return !u[i.x]})",

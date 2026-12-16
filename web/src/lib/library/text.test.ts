@@ -40,7 +40,7 @@ describe("font keys", () => {
       expect(hosted.has(f.family), `${f.family} is declared by scripts/copy-card-fonts.mjs`).toBe(true);
       if (f.script === "arabic") expect(hosted.get(f.family), `${f.family} has the Arabic subset`).toContain("arabic");
     }
-    expect(read("src", "app", "layout.tsx")).toContain("IBM_Plex_Sans_Arabic");
+    expect(read("src", "app", "layout.tsx")).toContain("@fontsource/ibm-plex-sans-arabic"); // bundled locally, no request to Google
     expect(HOSTED_FAMILIES.length).toBe(FONTS.length - 1);
   });
 
