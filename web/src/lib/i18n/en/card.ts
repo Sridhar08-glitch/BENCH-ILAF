@@ -110,4 +110,8 @@ export const card = {
   "card.sendRequestButton": "Send request",
   "card.sendFailed": "We could not send your details. Please try again.",
   "card.packFrameTitle": "{name}: digital card",
+  "card.deskMake": "Make your own",
+  "card.deskAside": "Card owner and actions",
+  "card.deskScan": "Scan with your phone to take this card with you",
+  "card.deskQrFor": "QR code for the card of {name}",
 } satisfies Record<string, string>;

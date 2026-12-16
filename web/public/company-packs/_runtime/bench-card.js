@@ -64,10 +64,34 @@
     }
   };
 
+  // The height of the whole page, told to the parent so it can show the full card (it never shrinks the page below its own frame).
+  var sent = 0, sizeTimer = 0;
+  function size() {
+    sizeTimer = 0;
+    var h = Math.max(d.documentElement.scrollHeight, d.body ? d.body.scrollHeight : 0);
+    if (inFrame && h > 0 && h !== sent) { sent = h; post({ type: "bench:size", height: h }); }
+  }
+  function queueSize() { if (!sizeTimer) sizeTimer = w.setTimeout(size, 120); }
+
   w.addEventListener("message", function (e) {
     var m = e.data;
-    if (e.source === w.parent && m && m.type === "bench:data" && m.data && m.data.v === 1) { got = true; apply(m.data); }
+    if (e.source !== w.parent || !m) return;
+    if (m.type === "bench:data" && m.data && m.data.v === 1) { got = true; apply(m.data); queueSize(); w.setTimeout(queueSize, 900); }
+    // The parent asks for the opening again (a thumbnail coming into view): the design draws itself again from the start.
+    else if (m.type === "bench:replay" && data) { w.scrollTo(0, 0); fire(); queueSize(); }
   });
+  if (inFrame) {
+    // Escape pressed inside the design: the parent may be showing it in a dialog and needs to know.
+    d.addEventListener("keydown", function (e) { if (e.key === "Escape") post({ type: "bench:escape" }); });
+    w.addEventListener("load", queueSize);
+    w.addEventListener("resize", queueSize);
+    d.addEventListener("DOMContentLoaded", function () {
+      // The page can grow without its box changing (content that overflows the frame), so changes of the page's own parts are watched too.
+      if (w.MutationObserver) new w.MutationObserver(queueSize).observe(d.body, { childList: true, subtree: true });
+      if (w.ResizeObserver) { var ro = new w.ResizeObserver(queueSize); ro.observe(d.body); ro.observe(d.documentElement); }
+      queueSize();
+    });
+  }
   if (inFrame) {
     post({ type: "bench:ready" });
     // Said again a few times in case the page was not listening yet.

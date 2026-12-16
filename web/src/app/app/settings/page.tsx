@@ -10,6 +10,7 @@ import { Icon } from "@/components/Icon";
 import { DigitsSwitcher, LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { AccountHero, Fact } from "@/components/account/AccountHero";
 import { SettingsNav } from "@/components/account/SettingsNav";
+import { ProfilePhoto } from "@/components/account/ProfilePhoto";
 import { useToast } from "@/components/app/ui";
 import { useWs } from "@/components/app/WorkspaceContext";
 import { LeadSettingsPanel } from "@/components/app/LeadSettingsPanel";
@@ -63,6 +64,7 @@ export default function SettingsPage() {
           })}
         >
           <div className="head"><h2><span className="chip"><Icon name="user" size="s" /></span>{t("settings.profile")}</h2></div>
+          <ProfilePhoto name={user.full_name} url={user.photo_url} />
           <label>{t("settings.fullName")}<input dir="auto" autoComplete="name" aria-invalid={!!profile.formState.errors.full_name} {...profile.register("full_name")} />
             {profile.formState.errors.full_name && <span className="err" role="alert">{profile.formState.errors.full_name.message}</span>}
           </label>

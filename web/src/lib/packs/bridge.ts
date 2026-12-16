@@ -166,23 +166,28 @@ export function buildCardData(card: BenchSource, locale: Locale, links: BenchLin
 
 // ---------------------------------------------------------------- what the design may say back
 
-export type ChildMessage = { type: "ready" } | { type: "open"; id: string } | { type: "save" };
+export type ChildMessage = { type: "ready" } | { type: "open"; id: string } | { type: "save" } | { type: "size"; height: number } | { type: "escape" };
+
+/** The tallest frame a design may ask for. */
+export const MAX_PACK_HEIGHT = 1600;
 
 const ID = /^[A-Za-z0-9_-]{1,40}$/;
 
-/** A message from the design, or null when it is not one of the three the design may send. */
+/** A message from the design, or null when it is not one of the five the design may send. */
 export function parseChildMessage(raw: unknown): ChildMessage | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const m = raw as Record<string, unknown>;
   if (m.type === "bench:ready") return { type: "ready" };
   if (m.type === "bench:save") return { type: "save" };
+  if (m.type === "bench:escape") return { type: "escape" };
+  if (m.type === "bench:size" && typeof m.height === "number" && Number.isFinite(m.height) && m.height > 0) return { type: "size", height: Math.min(MAX_PACK_HEIGHT, Math.round(m.height)) };
   if (m.type === "bench:open" && typeof m.id === "string" && ID.test(m.id)) return { type: "open", id: m.id };
   return null;
 }
 
 /** The action a message asks for, only when the page itself gave it to the design. The design cannot name a link of its own. */
 export function resolveAction(actions: BenchActions, msg: ChildMessage): BenchAction | null {
-  if (msg.type === "ready") return null;
+  if (msg.type === "ready" || msg.type === "size" || msg.type === "escape") return null;
   const id = msg.type === "save" ? SAVE_ID : msg.id;
   if (!Object.prototype.hasOwnProperty.call(actions, id)) return null;
   const a = actions[id];

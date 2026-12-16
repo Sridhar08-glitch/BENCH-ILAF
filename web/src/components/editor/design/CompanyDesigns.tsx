@@ -3,10 +3,11 @@
 // The "Company designs" tab of the Design step: ready-made designs of named companies. Anyone can look; the server only lets
 // employees of that company apply one (the buttons show the lock). Previews are the real designs, fed with this card's data.
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { useToast } from "@/components/app/ui";
-import { PackFrame } from "@/components/packs/PackFrame";
+import { PackFrame, Splash } from "@/components/packs/PackFrame";
+import { PackPreviewDialog, useReducedMotion } from "@/components/packs/PackPreview";
 import { PackLogo } from "@/components/packs/PackLogo";
 import s from "@/components/packs/packs.module.css";
 import { useCompanyPacks } from "@/lib/hooks";
@@ -18,6 +19,7 @@ import type { CompanyPack, CompanyPackDesign } from "@/lib/types";
 import type { EditorApi } from "../types";
 
 const PHONE_W = 390;
+const THUMB_W = 240;
 
 /** The name of a pack or design in the viewer's language (Arabic when there is one). */
 export function nameIn(locale: string, en: string, ar: string): string {
@@ -45,9 +47,42 @@ export function usePackData(ed: EditorApi, lang: Locale, pack: Pick<CompanyPack,
   }, [pack, draft.name, draft.title, draft.company, draft.items, card.photo_url, card.public_url, lang, origin]);
 }
 
-/** A phone-shaped thumbnail of one design, running the real file at phone size and scaled down. */
-export function PackThumb({ design, pack, data, width, label }: { design: CompanyPackDesign; pack: Pick<CompanyPack, "colors" | "logo_url" | "name" | "name_ar">; data: BenchCardData; width: number; label: string }) {
+/** How long a thumbnail that stays in view waits before it plays its opening again. */
+const LOOP_MS = 14000;
+
+/** Calls `on(true)` when the element is within `margin` of the screen (or, with a margin of 0, mostly on it) and `on(false)` when it leaves. */
+function useSeen(ref: React.RefObject<Element | null>, margin: string, threshold: number): boolean {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") { setSeen(true); return; }
+    const io = new IntersectionObserver((list) => { const e = list[list.length - 1]; if (e) setSeen(e.isIntersecting); }, { rootMargin: margin, threshold });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref, margin, threshold]);
+  return seen;
+}
+
+/**
+ * A phone-shaped thumbnail of one design: the real file runs at phone size and is scaled down, so its first screen (name, logo, brand
+ * colours) shows. It only runs while it is on or near the screen (a frame that is far away is not loaded, which also keeps the page
+ * light), plays its opening again when it comes into view, when the person points at it (`replay` changes) and now and then while it
+ * stays in view. With "reduce motion" on, it is drawn once and left alone.
+ */
+export function PackThumb({ design, pack, data, width, label, replay = 0 }: { design: CompanyPackDesign; pack: Pick<CompanyPack, "colors" | "logo_url" | "name" | "name_ar">; data: BenchCardData; width: number; label: string; replay?: number }) {
   const { t, locale } = useI18n();
+  const box = useRef<HTMLDivElement>(null);
+  const near = useSeen(box, "300px", 0);
+  const inView = useSeen(box, "0px", 0.4);
+  const reduced = useReducedMotion();
+  const [again, setAgain] = useState(0);
+  useEffect(() => {
+    if (!inView || reduced) return;
+    setAgain((n) => n + 1);
+    const id = window.setInterval(() => { if (!document.hidden) setAgain((n) => n + 1); }, LOOP_MS);
+    return () => window.clearInterval(id);
+  }, [inView, reduced]);
   const fail = (
     <div className={s.phoneFail} style={{ "--stripe": pack.colors.primary } as React.CSSProperties}>
       <PackLogo logoUrl={pack.logo_url} name={nameIn(locale, pack.name, pack.name_ar)} colors={pack.colors} />
@@ -55,11 +90,41 @@ export function PackThumb({ design, pack, data, width, label }: { design: Compan
     </div>
   );
   return (
-    <div className={s.phone} role="img" aria-label={label} style={{ "--w": `${width}px`, "--k": width / PHONE_W } as React.CSSProperties}>
+    <div ref={box} className={s.phone} role="img" aria-label={label} style={{ "--w": `${width}px`, "--k": width / PHONE_W } as React.CSSProperties}>
       <div className={s.phoneInner} dir="ltr">
         {isPackUrl(design.url) ? (
-          <PackFrame url={design.url} data={data} title={label} colors={pack.colors} logoUrl={pack.logo_url} name={pack.name} preview fallback={fail} />
+          near
+            ? <PackFrame url={design.url} data={data} title={label} colors={pack.colors} logoUrl={pack.logo_url} name={pack.name} preview replayKey={reduced ? 0 : again + replay} fallback={fail} />
+            : <Splash colors={pack.colors} logoUrl={pack.logo_url} name={pack.name} />
         ) : fail}
+      </div>
+    </div>
+  );
+}
+
+/** One design of a company: the moving thumbnail, its name, the Preview button and the button that applies it. */
+function DesignCard({ des, pack, data, usable, on, onPreview, onUse }: { des: CompanyPackDesign; pack: CompanyPack; data: BenchCardData; usable: boolean; on: boolean; onPreview: () => void; onUse: () => void }) {
+  const { t, locale } = useI18n();
+  const [point, setPoint] = useState(0);
+  const name = nameIn(locale, des.name, des.name_ar);
+  const text = nameIn(locale, des.description, des.description_ar);
+  const company = nameIn(locale, pack.name, pack.name_ar);
+  return (
+    <div className={s.design} data-design={des.key} onPointerEnter={() => setPoint((n) => n + 1)} onFocus={() => setPoint((n) => n + 1)}>
+      <div className={s.thumbHit} onClick={onPreview}>
+        <PackThumb design={des} pack={pack} data={data} width={THUMB_W} label={t("editor.packsPhoneAria", { design: name })} replay={point} />
+      </div>
+      <b>{name}</b>
+      {text && <p>{text}</p>}
+      <div className={s.designBtns}>
+        <button type="button" className="btn ghost sm" onClick={onPreview} aria-label={t("editor.packsPreviewOf", { design: name, company })}><Icon name="eye" size="s" />{t("editor.packsPreview")}</button>
+        {on ? (
+          <span className={s.chip} aria-live="polite"><Icon name="check" size="s" /> {t("editor.packsUsingBadge", { design: name })}</span>
+        ) : (
+          <button type="button" className="btn sm" disabled={!usable} title={usable ? undefined : t("editor.packsOnly", { company })} onClick={onUse}>
+            {!usable && <Icon name="lock" size="s" />}{t("editor.packsUse")}
+          </button>
+        )}
       </div>
     </div>
   );
@@ -90,6 +155,7 @@ export function CompanyDesigns({ ed, lang, current, onApply }: { ed: EditorApi; 
   const q = useCompanyPacks(ed.card.workspace_id);
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState<string | null>(() => current?.split("/")[0] ?? null);
+  const [previewKey, setPreviewKey] = useState<string | null>(null);
   const packs = q.data?.packs;
   const pack = packs?.find((p) => p.slug === open) ?? null;
   const data = usePackData(ed, lang, pack);
@@ -118,6 +184,7 @@ export function CompanyDesigns({ ed, lang, current, onApply }: { ed: EditorApi; 
   if (pack && data) {
     const company = nameIn(locale, pack.name, pack.name_ar);
     const usable = pack.can_use === true;
+    const previewing = pack.designs.find((x) => x.key === previewKey) ?? null;
     const why = pack.reason === "signed_out" ? t("editor.packsReasonSignedOut") : pack.reason === "no_workspace" ? t("editor.packsReasonNoWorkspace") : t("editor.packsReasonNotMember", { company });
     return (
       <div>
@@ -143,26 +210,31 @@ export function CompanyDesigns({ ed, lang, current, onApply }: { ed: EditorApi; 
         <div className={s.designs}>
           {pack.designs.map((des) => {
             const value = `${pack.slug}/${des.key}`;
-            const on = current === value;
             const name = nameIn(locale, des.name, des.name_ar);
-            const text = nameIn(locale, des.description, des.description_ar);
             return (
-              <div key={des.key} className={s.design}>
-                <PackThumb design={des} pack={pack} data={data} width={200} label={t("editor.packsPhoneAria", { design: name })} />
-                <b>{name}</b>
-                {text && <p>{text}</p>}
-                {on ? (
-                  <span className={s.chip} aria-live="polite"><Icon name="check" size="s" /> {t("editor.packsUsingBadge", { design: name })}</span>
-                ) : (
-                  <button type="button" className="btn sm" disabled={!usable} title={usable ? undefined : t("editor.packsOnly", { company })} onClick={() => { onApply(value); toast(t("editor.packsApplied", { design: name })); }}>
-                    {!usable && <Icon name="lock" size="s" />}{t("editor.packsUse")}
-                  </button>
-                )}
-              </div>
+              <DesignCard
+                key={des.key} des={des} pack={pack} data={data} usable={usable} on={current === value}
+                onPreview={() => setPreviewKey(des.key)}
+                onUse={() => { onApply(value); toast(t("editor.packsApplied", { design: name })); }}
+              />
             );
           })}
         </div>
         {missing}
+        {previewing && (
+          <PackPreviewDialog
+            title={t("editor.packsPreviewOf", { design: nameIn(locale, previewing.name, previewing.name_ar), company })}
+            url={previewing.url} data={data} colors={pack.colors} logoUrl={pack.logo_url} name={pack.name}
+            onClose={() => setPreviewKey(null)}
+            actions={current !== `${pack.slug}/${previewing.key}` && (
+              <button type="button" className="btn sm" disabled={!usable} title={usable ? undefined : t("editor.packsOnly", { company })} onClick={() => {
+                onApply(`${pack.slug}/${previewing.key}`);
+                toast(t("editor.packsApplied", { design: nameIn(locale, previewing.name, previewing.name_ar) }));
+                setPreviewKey(null);
+              }}>{!usable && <Icon name="lock" size="s" />}{t("editor.packsUse")}</button>
+            )}
+          />
+        )}
       </div>
     );
   }

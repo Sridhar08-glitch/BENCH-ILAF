@@ -48,6 +48,141 @@
      "description": "A 3D globe you spin. Tap a contact and a flight path is drawn from Doha.",
      "description_ar": "كرة أرضية ثلاثية الأبعاد تدوّرها، واضغط زرًا لتتجه إلى المدينة وتُرسم الرحلة من الدوحة.",
      "mechanic": "drag"
+    },
+    {
+     "key": "board",
+     "ready": true,
+     "name": "Departure board",
+     "name_ar": "لوحة المغادرة",
+     "description": "Your name flips into place on a split-flap board. Each contact is a row of the board.",
+     "description_ar": "ينقلب اسمك في مكانه على لوحة المغادرة، وكل جهة اتصال سطر في اللوحة.",
+     "mechanic": "flip"
+    },
+    {
+     "key": "horizon",
+     "ready": true,
+     "name": "Oryx horizon",
+     "name_ar": "أفق المها",
+     "description": "A desert sky and dunes. Slide from dawn to dusk and the sun and the colours follow.",
+     "description_ar": "سماء صحراء وكثبان. حرّك المنزلق من الفجر إلى الغروب فتتبعه الشمس والألوان.",
+     "mechanic": "slide"
+    },
+    {
+     "key": "boardingpass",
+     "ready": true,
+     "name": "Boarding pass",
+     "name_ar": "بطاقة الصعود",
+     "description": "Your card is a boarding pass. Tear off the stub along the dotted line to show your contacts.",
+     "description_ar": "بطاقتك بطاقة صعود. مزّق القسيمة على الخط المنقّط لتظهر جهات الاتصال.",
+     "mechanic": "tear"
+    },
+    {
+     "key": "routemap",
+     "ready": true,
+     "name": "Route map",
+     "name_ar": "خريطة المسارات",
+     "description": "A dotted world map with routes leaving Doha. Each contact is a route, with a row below.",
+     "description_ar": "خريطة عالم منقّطة تخرج منها مسارات من الدوحة. كل جهة اتصال مسار، ولها سطر أسفل الخريطة.",
+     "mechanic": "tap"
+    },
+    {
+     "key": "window",
+     "ready": true,
+     "name": "Cabin window",
+     "name_ar": "نافذة المقصورة",
+     "description": "A plane window with clouds drifting past. Pull the shade up or down. Contacts are seat pockets.",
+     "description_ar": "نافذة طائرة تمرّ من خلفها الغيوم. اسحب الستارة للأعلى أو الأسفل. جهات الاتصال جيوب المقعد.",
+     "mechanic": "pull"
+    },
+    {
+     "key": "tag",
+     "ready": true,
+     "name": "Luggage tag",
+     "name_ar": "بطاقة الحقيبة",
+     "description": "A baggage tag that swings from its strap. Each contact is a round sticker.",
+     "description_ar": "بطاقة حقيبة تتأرجح من رباطها، وكل جهة اتصال ملصق دائري.",
+     "mechanic": "tap"
+    },
+    {
+     "key": "radar",
+     "ready": true,
+     "name": "Flight tracker",
+     "name_ar": "متتبع الرحلات",
+     "description": "A radar sweeps round. Each contact is a blip that lights up as the line passes.",
+     "description_ar": "رادار يدور، وكل جهة اتصال نقطة تضيء عندما يمرّ بها الخط.",
+     "mechanic": "tap blips"
+    },
+    {
+     "key": "foil",
+     "ready": true,
+     "name": "Foil card",
+     "name_ar": "البطاقة الذهبية",
+     "description": "A foil card that catches the light as you move your finger across it.",
+     "description_ar": "بطاقة بلمعة ذهبية تلتقط الضوء عندما تحرّك إصبعك فوقها.",
+     "mechanic": "touch"
+    },
+    {
+     "key": "cockpit",
+     "ready": true,
+     "name": "Cockpit panel",
+     "name_ar": "لوحة قمرة القيادة",
+     "description": "A cockpit dial and a panel of switches. Each contact is a switch that flicks on.",
+     "description_ar": "ميناء من قمرة القيادة ولوحة مفاتيح، وكل جهة اتصال مفتاح يُضاء.",
+     "mechanic": "tap switches"
+    },
+    {
+     "key": "passport",
+     "ready": true,
+     "name": "Passport stamps",
+     "name_ar": "أختام الجواز",
+     "description": "A passport page where stamps land one by one. Each stamp is a contact.",
+     "description_ar": "صفحة جواز تقع عليها الأختام واحدًا تلو الآخر، وكل ختم جهة اتصال.",
+     "mechanic": "tap stamps"
+    },
+    {
+     "key": "signs",
+     "ready": true,
+     "name": "Wayfinding signs",
+     "name_ar": "لوحات الإرشاد",
+     "description": "Airport signs hang and sway. Your name is the first sign and each contact is a sign with an arrow.",
+     "description_ar": "لوحات مطار معلّقة تتأرجح. اسمك أول لوحة، وكل جهة اتصال لوحة بسهم.",
+     "mechanic": "tap signs"
+    },
+    {
+     "key": "aerial",
+     "ready": true,
+     "name": "Sky writing",
+     "name_ar": "الكتابة في السماء",
+     "description": "Seen from above the clouds, a plane writes your name in the sky.",
+     "description_ar": "من فوق الغيوم، تكتب طائرة اسمك في السماء.",
+     "mechanic": "watch and tap"
+    },
+    {
+     "key": "cabin",
+     "ready": true,
+     "name": "Starlight cabin",
+     "name_ar": "مقصورة النجوم",
+     "description": "A dark cabin ceiling of stars. Your name lights up on the sign and the call buttons glow.",
+     "description_ar": "سقف مقصورة مظلم بالنجوم. يضيء اسمك على اللوحة وتتوهج أزرار الاستدعاء.",
+     "mechanic": "tap buttons"
+    },
+    {
+     "key": "worldclock",
+     "ready": true,
+     "name": "World clock wall",
+     "name_ar": "جدار الساعات",
+     "description": "Six clocks show the local time in Doha, London, New York, Dubai, Singapore and Sydney.",
+     "description_ar": "ست ساعات تُظهر الوقت المحلي في الدوحة ولندن ونيويورك ودبي وسنغافورة وسيدني.",
+     "mechanic": "watch"
+    },
+    {
+     "key": "carousel",
+     "ready": true,
+     "name": "Baggage carousel",
+     "name_ar": "سير الحقائب",
+     "description": "A baggage claim board shows your name in amber lights. Suitcases ride the belt, one for each contact.",
+     "description_ar": "لوحة استلام أمتعة تعرض اسمك بأضواء كهرمانية، وتدور الحقائب على السير، حقيبة لكل جهة اتصال.",
+     "mechanic": "tap suitcases"
     }
    ]
   },

@@ -34,6 +34,12 @@ export interface PackFrameProps {
   /** How long the design may take to say it is ready, from the moment the file has loaded. */
   readyTimeoutMs?: number;
   onState?: (s: PackFrameState) => void;
+  /** The design said how tall its whole page is (so the caller can show the full card). */
+  onSize?: (height: number) => void;
+  /** Escape was pressed inside the design (a dialog showing it can close). */
+  onEscape?: () => void;
+  /** Change this number to make the design start its opening again. */
+  replayKey?: number;
   /** A link was followed: count it (the kind is the card button's kind, like "Mobile"). */
   onLinkClick?: (kind: string) => void;
   /** The visitor asked to save the contact. Without it the contact file is downloaded. */
@@ -48,7 +54,7 @@ export const READY_TIMEOUT_MS = 4000;
 /** An absolute limit from the start, for a frame that never even loads. */
 const LOAD_LIMIT_MS = 15000;
 
-export function PackFrame({ url, data, actions, title, colors, logoUrl, name, fallback, preview, readyTimeoutMs = READY_TIMEOUT_MS, onState, onLinkClick, onSave, onMeeting, className, style }: PackFrameProps) {
+export function PackFrame({ url, data, actions, title, colors, logoUrl, name, fallback, preview, readyTimeoutMs = READY_TIMEOUT_MS, onState, onSize, onEscape, replayKey, onLinkClick, onSave, onMeeting, className, style }: PackFrameProps) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [state, setState] = useState<PackFrameState>(isPackUrl(url) ? "loading" : "failed");
   const [loaded, setLoaded] = useState(false);
@@ -58,10 +64,10 @@ export function PackFrame({ url, data, actions, title, colors, logoUrl, name, fa
   const dataRef = useRef(data);
   const actionsRef = useRef(actions);
   const last = useRef(0);
-  const cb = useRef({ onLinkClick, onSave, onMeeting, onState });
+  const cb = useRef({ onLinkClick, onSave, onMeeting, onState, onSize, onEscape });
   // Keep the latest values where the message listener can read them (declared first: it runs before the effects below).
   useEffect(() => {
-    cb.current = { onLinkClick, onSave, onMeeting, onState };
+    cb.current = { onLinkClick, onSave, onMeeting, onState, onSize, onEscape };
     dataRef.current = data;
     actionsRef.current = actions;
   });
@@ -114,6 +120,14 @@ export function PackFrame({ url, data, actions, title, colors, logoUrl, name, fa
     if (state === "ready") post();
   }, [data, state, post]);
 
+  // The opening again (a thumbnail comes into view, the visitor points at it, the preview's "play again" button).
+  const firstReplay = useRef(replayKey);
+  useEffect(() => {
+    if (replayKey === firstReplay.current || state !== "ready") return;
+    frame.current?.contentWindow?.postMessage({ type: "bench:replay" }, "*");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [replayKey]);
+
   useEffect(() => {
     function onMessage(e: MessageEvent) {
       const win = frame.current?.contentWindow;
@@ -123,6 +137,14 @@ export function PackFrame({ url, data, actions, title, colors, logoUrl, name, fa
       if (msg.type === "ready") {
         change("ready");
         post();
+        return;
+      }
+      if (msg.type === "escape") {
+        cb.current.onEscape?.();
+        return;
+      }
+      if (msg.type === "size") {
+        cb.current.onSize?.(msg.height);
         return;
       }
       if (preview) return;
@@ -160,7 +182,6 @@ export function PackFrame({ url, data, actions, title, colors, logoUrl, name, fa
         title={title}
         sandbox={PACK_SANDBOX}
         referrerPolicy="no-referrer"
-        loading="lazy"
         allow=""
         tabIndex={preview ? -1 : undefined}
         aria-hidden={preview ? true : undefined}

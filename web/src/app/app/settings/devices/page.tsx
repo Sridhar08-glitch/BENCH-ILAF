@@ -14,7 +14,7 @@ export default function DevicesPage() {
       <PageHead title={t("security.devicesTitle")} sub={t("security.devicesSub")}>
         <Link className="btn ghost sm" href="/app/settings">{t("settings.backToSettings")}</Link>
       </PageHead>
-      <div className="g3" style={{ gridTemplateColumns: "minmax(0,720px)" }}>
+      <div className="g3" style={{ gridTemplateColumns: "minmax(0,720px)", justifyContent: "center" }}>
         <DevicesPanel />
       </div>
     </div>

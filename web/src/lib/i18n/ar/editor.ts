@@ -518,4 +518,9 @@ export const editor: Messages<typeof en> = {
   "editor.packsPhoneAria": "معاينة التصميم {design}",
   "editor.packsLockedShows": "تستخدم هذه البطاقة تصميمًا من {company}.",
   "editor.packsDesignsOf": "تصاميم {company}",
+  "editor.packsPreview": "معاينة",
+  "editor.packsPreviewOf": "معاينة: {design} من {company}",
+  "editor.packsPreviewHint": "هذه بطاقتك أنت بهذا التصميم. مرّر داخل الهاتف وجرّبها. لا يتغير شيء حتى تختار استخدامها.",
+  "editor.packsPreviewAria": "معاينة حية. {design}",
+  "editor.packsReplay": "شغّل من جديد",
 };

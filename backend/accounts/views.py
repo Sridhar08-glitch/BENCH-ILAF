@@ -4,6 +4,7 @@ from datetime import timedelta
 from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.files.storage import default_storage
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework import serializers
@@ -17,6 +18,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from ilaf.emails import send_brand_email
 from ilaf.errors import ApiError, validation_error
+from ilaf.images import process_avatar
 from ilaf.i18n import SUPPORTED_LANGUAGES, from_accept_language, language_or_default, normalise_language, request_language, tr
 from ilaf.throttles import ForgotThrottle, LoginThrottle, RegisterThrottle, ResetThrottle
 from ilaf.utils import clean_line, file_url, iso, run_after_response
@@ -162,6 +164,30 @@ class MeView(APIView):
             request.user.product_updates = data["product_updates"]
             request.user.save(update_fields=["product_updates"])
         return Response(user_json(request.user, request))
+
+
+class MePhotoView(APIView):
+    """The signed-in person's own profile photo. POST a multipart `file` (PNG, JPG or WebP) to set or replace it,
+    DELETE to remove it. The stored picture is a 512 px square JPEG with no metadata; the old file is deleted."""
+
+    def post(self, request):
+        content = process_avatar(request.FILES.get("file"), 512, f"u{request.user.id.hex[:8]}")
+        user = request.user
+        old_name = user.photo.name if user.photo else ""
+        user.photo.save(content.name, content, save=False)
+        user.save(update_fields=["photo"])
+        if old_name and old_name != user.photo.name:
+            user.photo.storage.delete(old_name)
+        return Response(user_json(user, request))
+
+    def delete(self, request):
+        user = request.user
+        old_name = user.photo.name if user.photo else ""
+        if old_name:
+            user.photo = None
+            user.save(update_fields=["photo"])
+            default_storage.delete(old_name)
+        return Response(user_json(user, request))
 
 
 class ForgotPasswordView(APIView):

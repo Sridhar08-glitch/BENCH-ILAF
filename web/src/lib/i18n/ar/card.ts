@@ -111,4 +111,8 @@ export const card: Messages<typeof en> = {
   "card.sendRequestButton": "إرسال الطلب",
   "card.sendFailed": "تعذّر إرسال بياناتك. يُرجى المحاولة مرة أخرى.",
   "card.packFrameTitle": "{name}: البطاقة الرقمية",
+  "card.deskMake": "أنشئ بطاقتك",
+  "card.deskAside": "صاحب البطاقة والإجراءات",
+  "card.deskScan": "امسح الرمز بهاتفك لتأخذ هذه البطاقة معك",
+  "card.deskQrFor": "رمز QR لبطاقة {name}",
 };

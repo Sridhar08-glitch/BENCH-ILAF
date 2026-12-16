@@ -104,9 +104,9 @@ export function PageHead({ title, sub, children }: { title: string; sub?: string
   );
 }
 
-export function Avatar({ name, url }: { name: string; url?: string | null }) {
+export function Avatar({ name, url, size }: { name: string; url?: string | null; size?: "lg" }) {
   const ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
-  return <div className="av">{url ? <img src={url} alt="" /> : ini}</div>;
+  return <div className={size === "lg" ? "av lg" : "av"}>{url ? <img src={url} alt="" loading="lazy" decoding="async" /> : ini}</div>;
 }
 
 // ---- toasts

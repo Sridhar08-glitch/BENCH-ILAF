@@ -29,6 +29,9 @@ or the API. It can run scripts, load Google Fonts and images, and ask the parent
 2. The parent posts `{type: 'bench:data', data}` (the object below). It posts again when the owner edits the card.
 3. A click is sent back as `{type: 'bench:open', id}` (a contact id, or `'cta'`) or `{type: 'bench:save'}`.
 4. The parent only follows ids it gave out. A link the design invents is ignored. The parent counts the click, then opens it.
+   Also sent by the runtime: `{type: 'bench:size', height}` (the page's full height, so the editor can show the whole card).
+   The parent may send `{type: 'bench:replay'}` (a thumbnail coming into view): the runtime scrolls to the top and calls your
+   `BenchCard.ready` callbacks again with the same data, so the design starts its opening from the beginning.
 5. If the file is missing or no `bench:ready` comes within about 4 seconds, the app shows the normal card instead.
 
 Opened directly (not in the app) or when no parent answers within 1.5 seconds, `bench-card.js` uses built-in sample data

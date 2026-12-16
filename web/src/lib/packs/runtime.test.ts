@@ -37,7 +37,7 @@ const DATA = {
 
 describe("bench-card.js", () => {
   it("is small", () => {
-    expect(Buffer.byteLength(SRC)).toBeLessThan(4500);
+    expect(Buffer.byteLength(SRC)).toBeLessThan(6000);
   });
 
   it("uses the sample data when opened on its own", () => {

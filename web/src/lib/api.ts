@@ -228,6 +228,12 @@ export const api = {
   logout: () => session<{ ok: true }>("logout"),
   me: () => request<User>("auth/me"),
   updateMe: (b: { full_name?: string; language?: string | null; product_updates?: boolean }) => request<User>("auth/me", { method: "PATCH", body: b }),
+  uploadMyPhoto: (file: File) => {
+    const f = new FormData();
+    f.append("file", file);
+    return request<User>("auth/me/photo", { method: "POST", form: f });
+  },
+  removeMyPhoto: () => request<User>("auth/me/photo", { method: "DELETE" }),
   forgot: (email: string) => request<void>("auth/forgot", { method: "POST", body: { email } }),
   /** Asks for a new confirmation e-mail for the signed-in address. */
   resendVerification: () => request<void>("auth/resend-verification", { method: "POST", body: {} }),

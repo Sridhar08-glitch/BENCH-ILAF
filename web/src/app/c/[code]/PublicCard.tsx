@@ -9,6 +9,7 @@ import { useI18n } from "@/lib/i18n/client";
 import { parseVcard, type ContactPreview } from "@/lib/card/vcard";
 import { fetchVcardText, sendEvent } from "@/lib/public-api";
 import type { EventSource, PublicFeatures } from "@/lib/types";
+import { DesktopSide, DesktopTop, lightText } from "./DesktopChrome";
 import { CommerceLayer } from "./CommerceLayer";
 import { ExchangeDialog, MeetingDialog } from "./ExchangeDialogs";
 import { VerifiedBadge } from "@/components/card/VerifiedBadge";
@@ -123,8 +124,18 @@ export function PublicCard({ code, pack, source, contact, pageVars, kinds, tabs,
     </div>
   );
 
+  // On a wide window the normal card gets a top bar and a side panel around it. A company design keeps the whole window.
+  const desk = !pack;
   return (
-    <div className={styles.wrap} style={{ ...pageVars, "--tools-h": "64px" } as React.CSSProperties}>
+    <div className={`${styles.wrap}${desk ? ` ${styles.desk}` : ""}`} style={{ ...pageVars, "--tools-h": "64px" } as React.CSSProperties}>
+      {desk && <DesktopTop light={lightText(pageVars["--pgfg"])} />}
+      <div className={desk ? styles.deskBody : undefined}>
+      {desk && (
+        <DesktopSide
+          name={contact.name} title={contact.title} company={contact.company} photoUrl={contact.photoUrl} publicUrl={contact.publicUrl} vcardUrl={contact.vcardUrl}
+          exchangeOn={exchangeOn && !!exchange} onSave={openSave} onShare={share} onExchange={() => setLeadOpen(true)}
+        />
+      )}
       <div className={styles.col}>
         {framed && pack && bench ? (
           <div className={styles.packFrame}>
@@ -143,6 +154,7 @@ export function PublicCard({ code, pack, source, contact, pageVars, kinds, tabs,
         <div className={styles.legal}>
           <a href="/privacy" target="_blank" rel="noopener noreferrer">{t("common.privacy")}</a>
         </div>
+      </div>
       </div>
 
       {sheet && (

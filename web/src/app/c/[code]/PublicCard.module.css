@@ -33,3 +33,57 @@
 .state { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; background: var(--bg); }
 .stateBox { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
 .stateIcon { width: 48px; height: 48px; border-radius: 8px; background: var(--surface-2); display: grid; place-items: center; color: var(--accent); }
+
+/* WIDE WINDOWS (laptops): a top bar and a side panel with the person, the actions and a QR code stand around the card column,
+   all in the colours of the card itself. Below 900px none of this shows and the page is the single column above. */
+.deskTop, .deskSide { display: none; }
+.deskBody { display: contents; }
+@media (min-width: 900px) {
+  .desk { position: relative; isolation: isolate; }
+  .desk::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(60% 50% at 12% 0%, color-mix(in srgb, var(--pacc) 30%, transparent), transparent 70%), radial-gradient(50% 40% at 100% 100%, color-mix(in srgb, var(--pacc) 16%, transparent), transparent 70%);
+  }
+  .desk::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
+    background-image: radial-gradient(color-mix(in srgb, var(--pgfg) 22%, transparent) 1.2px, transparent 1.4px); background-size: 26px 26px;
+    mask-image: linear-gradient(180deg, #000, transparent 65%);
+  }
+  .deskTop { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-inline-size: 996px; margin-inline: auto; padding: 22px 24px 8px; }
+  .deskMake {
+    font-weight: 700; font-size: 13px; color: var(--pgfg); text-decoration: none; padding: 8px 14px; border-radius: 10px;
+    border: 1.5px solid color-mix(in srgb, var(--pgfg) 28%, transparent);
+  }
+  .deskMake:hover { background: color-mix(in srgb, var(--pgfg) 8%, transparent); }
+  .deskMake:focus-visible { outline: 2px solid var(--pacc); outline-offset: 2px; }
+  .deskBody { display: grid; grid-template-columns: 340px minmax(0, 560px); gap: 48px; justify-content: center; align-items: start; padding-inline: 24px; }
+  .deskSide {
+    display: flex; flex-direction: column; gap: 20px; position: sticky; inset-block-start: 16px; margin-block: 24px;
+    background: color-mix(in srgb, var(--pgfg) 6%, transparent); border: 1px solid color-mix(in srgb, var(--pgfg) 16%, transparent); border-radius: 24px; padding: 26px;
+  }
+  .deskId { display: flex; align-items: center; gap: 14px; }
+  .deskAv {
+    inline-size: 64px; block-size: 64px; border-radius: 50%; flex: none; object-fit: cover; display: grid; place-items: center;
+    background: var(--pacc); color: var(--pon); font-weight: 800; font-size: 22px;
+  }
+  .deskWho { min-inline-size: 0; }
+  .deskName { margin: 0; font-weight: 800; font-size: 20px; line-height: 1.2; overflow-wrap: anywhere; }
+  .deskRole { margin: 4px 0 0; font-size: 13.5px; opacity: .75; overflow-wrap: anywhere; }
+  .deskActs { display: flex; flex-direction: column; gap: 10px; }
+  .deskActs .tool { flex: none; }
+  .deskPrimary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 16px; font-weight: 700; font-size: 14px; text-decoration: none;
+    background: var(--pacc); color: var(--pon); border-radius: 12px;
+  }
+  .deskPrimary:hover { filter: brightness(1.06); }
+  .deskPrimary:focus-visible { outline: 2px solid var(--pgfg); outline-offset: 2px; }
+  .deskScan { display: flex; align-items: center; gap: 16px; border-block-start: 1px solid color-mix(in srgb, var(--pgfg) 16%, transparent); padding-block-start: 20px; }
+  .deskScan p { margin: 0; font-size: 13px; opacity: .8; }
+  .deskQr { display: block; inline-size: 112px; block-size: 112px; flex: none; background: #fff; border-radius: 12px; padding: 6px; }
+  .deskQr svg { inline-size: 100%; block-size: 100%; display: block; }
+  /* the card column lets the glow and dots show through */
+  .desk .col, .desk .col :global(.cfl) { background: transparent; }
+  /* the card needs no full-window height here: the buttons follow it directly */
+  .desk .col :global(.cfl.full) { flex: none; min-block-size: 0; }
+  .desk .col { max-inline-size: 560px; min-block-size: 0; margin-inline: 0; padding-block-start: 8px; }
+}

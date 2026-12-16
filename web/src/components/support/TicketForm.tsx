@@ -102,7 +102,7 @@ export function TicketForm({ visitor, prefill, workspaceId, onSent }: { visitor:
   }
 
   return (
-    <form className="pane" onSubmit={(e) => void submit(e)} noValidate style={{ gap: 14, maxWidth: 680, position: "relative" }}>
+    <form className="pane" onSubmit={(e) => void submit(e)} noValidate style={{ gap: 14, maxWidth: 680, width: "100%", marginInline: "auto", position: "relative" }}>
       {prefill?.report && <div className="notice" role="note"><Icon name="alert" /><div className="grow">{t("support.reportHint", { page: prefill.from || "/app" })}</div></div>}
       {visitor && (
         <div className="g2">

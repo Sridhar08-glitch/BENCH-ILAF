@@ -118,7 +118,12 @@ h2:where(:not(.cfl *)) { font-size: 15px; font-weight: 700; display: flex; align
   width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px;
   color: #fff; background: var(--ink); flex: none; overflow: hidden;
 }
-.av img:where(:not(.cfl *)) { width: 100%; height: 100%; object-fit: cover; }
+.av img:where(:not(.cfl *)) { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.av.lg:where(:not(.cfl *)) { width: 96px; height: 96px; font-size: 32px; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--orange); }
+.pphoto { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding-block-end: 4px; border-block-end: 1px solid var(--line); margin-block-end: 4px; }
+.pphoto .acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.pphoto .hint:where(:not(.cfl *)) { max-width: 36ch; }
+.pphoto input[type="file"] { display: none; }
 .main { min-width: 0; display: flex; flex-direction: column; gap: 18px; padding: 0 0 40px; width: 100%; }
 .main > :not(.topbar) { margin-inline: var(--pad); }
 .topbar { position: sticky; inset-block-start: 0; z-index: 15; display: flex; align-items: center; gap: 10px; height: var(--topbar-h); padding-inline: var(--pad); background: var(--surface); border-block-end: 1px solid var(--line); }
@@ -425,7 +430,11 @@ input[type=file] { padding: 8px; }
 .skeleton { background: linear-gradient(90deg, #EEEFF2, #F8F8FA, #EEEFF2); background-size: 200% 100%; animation: sk 1.3s linear infinite; border-radius: var(--r-sm); min-height: 16px; }
 @keyframes sk { to { background-position: -200% 0; } }
 .toast { position: fixed; inset-inline: 0; inset-block-end: 92px; display: flex; justify-content: center; z-index: 60; pointer-events: none; }
-.toast span { background: var(--ink); color: #fff; padding: 10px 16px; border-radius: var(--r-sm); font-weight: 600; box-shadow: var(--float); max-width: calc(100% - 24px); }
+.toast span { display: inline-flex; align-items: center; gap: 10px; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: var(--r-sm); border-inline-start: 4px solid var(--orange); font-weight: 600; box-shadow: var(--float); max-width: calc(100% - 24px); animation: toastin .28s ease-out; }
+.toast span::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); animation: toastdot 1.1s ease-out 2; }
+@keyframes toastin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes toastdot { 0% { box-shadow: 0 0 0 0 rgba(255, 107, 53, .7); } 100% { box-shadow: 0 0 0 9px rgba(255, 107, 53, 0); } }
+@media (prefers-reduced-motion: reduce) { .toast span, .toast span::before { animation: none; } }
 @media (min-width: 901px) { .toast { inset-block-end: 24px; } }
 .saved { display: inline-flex; align-items: center; gap: 6px; }
 

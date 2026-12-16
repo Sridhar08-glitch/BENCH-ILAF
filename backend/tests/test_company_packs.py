@@ -77,7 +77,7 @@ class PackCase(BackOfficeCase):
 class SeedTests(PackCase):
     def test_the_seed_makes_eleven_companies_switched_off_with_designs_not_ready(self):
         self.assertEqual(CompanyPack.objects.count(), 11)
-        self.assertEqual(PackDesign.objects.count(), 54)
+        self.assertEqual(PackDesign.objects.count(), 69)
         self.assertFalse(CompanyPack.objects.filter(enabled=True).exists())
         self.assertFalse(PackDesign.objects.filter(ready=True).exists())  # reset in setUp
         # A fresh seed takes readiness from the catalogue (designs whose files were delivered).
@@ -90,9 +90,13 @@ class SeedTests(PackCase):
         CompanyPack.objects.all().delete()
         call_command("seed_company_packs", verbosity=0)
         self.assertEqual({(d.pack.slug, d.key) for d in PackDesign.objects.filter(ready=True).select_related("pack")}, expected)
-        self.assertEqual(PackDesign.objects.filter(pack__slug="qatar-airways").count(), 4)
+        self.assertEqual(PackDesign.objects.filter(pack__slug="qatar-airways").count(), 19)
         self.assertEqual(
-            set(PackDesign.objects.filter(pack__slug="qatar-airways").values_list("key", flat=True)), {"route", "orbit", "postcards", "globe"}
+            set(PackDesign.objects.filter(pack__slug="qatar-airways").values_list("key", flat=True)),
+            {
+                "route", "orbit", "postcards", "globe", "board", "horizon", "boardingpass", "routemap", "window", "tag", "radar", "foil",
+                "cockpit", "passport", "signs", "aerial", "cabin", "worldclock", "carousel",
+            },
         )
         for pack in CompanyPack.objects.exclude(slug="qatar-airways"):
             self.assertEqual(pack.designs.count(), 5, pack.slug)
@@ -120,7 +124,7 @@ class SeedTests(PackCase):
         PackDesign.objects.filter(pack__slug="ooredoo", key="tuner").update(enabled=False)
         CompanyPack.objects.filter(slug="ooredoo").update(name="Ooredoo Q.P.S.C.")
         call_command("seed_company_packs", verbosity=0)
-        self.assertEqual((CompanyPack.objects.count(), PackDesign.objects.count()), (11, 54))
+        self.assertEqual((CompanyPack.objects.count(), PackDesign.objects.count()), (11, 69))
         pack = CompanyPack.objects.get(slug="ooredoo")
         self.assertTrue(pack.enabled)
         self.assertEqual((pack.domains, pack.approval_note, pack.name), (["ooredoo.qa"], APPROVAL, "Ooredoo Q.P.S.C."))

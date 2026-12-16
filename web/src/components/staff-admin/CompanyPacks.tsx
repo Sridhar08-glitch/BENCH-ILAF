@@ -7,12 +7,11 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/components/app/ui";
 import { Dialog } from "@/components/ops/shared";
-import { PackFrame } from "@/components/packs/PackFrame";
+import { PackPreviewDialog } from "@/components/packs/PackPreview";
 import { PackLogo } from "@/components/packs/PackLogo";
 import { sa } from "@/lib/staff-admin/api";
 import { fmtWhen } from "@/lib/staff-admin/format";
 import { addDomains, enableProblem, readyCount, sampleBench, statusWord } from "@/lib/staff-admin/packs";
-import { isPackUrl } from "@/lib/packs/bridge";
 import type { StaffCompanyPack, StaffPackDesign } from "@/lib/types";
 import { CompanyPicker, type PickChip } from "./pickers";
 import { Await, NoRows, Page, Pill, RoleButton, Table, td, useCan, useFail } from "./ui";
@@ -36,21 +35,16 @@ function PreviewDialog({ pack, design, onClose }: { pack: StaffCompanyPack; desi
     </div>
   );
   return (
-    <Dialog title={`${pack.name}: ${design.name}`} onClose={onClose} wide footer={<button type="button" className="btn" onClick={onClose}>Close</button>}>
-      <div style={{ display: "grid", gap: 10, justifyItems: "start" }}>
-        <div className="row" style={{ flexWrap: "wrap", gap: 14 }}>
+    <PackPreviewDialog
+      title={`${pack.name}: ${design.name}`} url={design.url} data={bench.data} colors={pack.colors} logoUrl={pack.logo_url} name={pack.name} onClose={onClose}
+      hint="Opens with sample data. Scroll inside the phone and try it. The test page for designers is /company-packs/_runtime/harness.html."
+      top={
+        <div className="row" style={{ flexWrap: "wrap", gap: 14, justifyContent: "center" }}>
           {pick(n, setN, [2, 6, 10] as const, (v) => `${v} contacts`, "Number of contacts")}
           {pick(lang, setLang, ["en", "ar"] as const, (v) => (v === "en" ? "English" : "Arabic (right to left)"), "Language")}
         </div>
-        <div style={{ inlineSize: 390, maxInlineSize: "100%", blockSize: 700, border: "1px solid var(--line)", borderRadius: 18, overflow: "hidden", direction: "ltr" }}>
-          {isPackUrl(design.url) ? (
-            <PackFrame key={design.url} url={design.url} data={bench.data} actions={bench.actions} title={`${pack.name}: ${design.name}`} colors={pack.colors} logoUrl={pack.logo_url} name={pack.name} preview
-              fallback={<div style={{ display: "grid", placeItems: "center", blockSize: "100%", padding: 20, textAlign: "center", background: pack.colors.primary, color: "#fff" }}>This design file is not there yet, or it did not start. Check the file at {design.url}.</div>} />
-          ) : <p className="err" style={{ padding: 16 }}>The address of this design is not allowed: {design.url}</p>}
-        </div>
-        <span className="hint">Opens with sample data. The test page for designers is /company-packs/_runtime/harness.html.</span>
-      </div>
-    </Dialog>
+      }
+    />
   );
 }
 

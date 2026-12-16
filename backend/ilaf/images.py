@@ -113,6 +113,15 @@ def process_jpeg(upload, max_px, name_prefix):
     return ContentFile(buffer.getvalue(), name=f"{name_prefix}-{uuid.uuid4().hex}.jpg")
 
 
+def process_avatar(upload, size, name_prefix):
+    """Profile photo: PNG, JPG or WebP, centre-cropped to a size x size square JPEG (metadata is dropped)."""
+    img = _flatten_alpha(_open(upload, settings.MAX_UPLOAD_BYTES, ("PNG", "JPEG", "WEBP")))
+    img = ImageOps.fit(img, (size, size), Image.LANCZOS)
+    buffer = io.BytesIO()
+    img.save(buffer, format="JPEG", quality=86, optimize=True)
+    return ContentFile(buffer.getvalue(), name=f"{name_prefix}-{uuid.uuid4().hex}.jpg")
+
+
 def process_logo_png(upload, max_px, name_prefix):
     """Resize a logo and keep transparency by re-encoding as PNG."""
     img = _open(upload, settings.MAX_UPLOAD_BYTES)

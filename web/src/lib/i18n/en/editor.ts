@@ -516,4 +516,9 @@ export const editor = {
   "editor.packsPhoneAria": "Preview of the design {design}",
   "editor.packsLockedShows": "This card uses a design of {company}.",
   "editor.packsDesignsOf": "Designs of {company}",
+  "editor.packsPreview": "Preview",
+  "editor.packsPreviewOf": "Preview: {design} by {company}",
+  "editor.packsPreviewHint": "This is your own card in this design. Scroll inside the phone and try it. Nothing changes until you choose to use it.",
+  "editor.packsPreviewAria": "Live preview. {design}",
+  "editor.packsReplay": "Play again",
 } satisfies Record<string, string>;

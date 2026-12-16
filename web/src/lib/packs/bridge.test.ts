@@ -156,3 +156,18 @@ describe("pack or normal design", () => {
     expect(packToDraw({ url: "https://evil.test/a.html" })).toBe("normal");
   });
 });
+
+describe("size and escape messages", () => {
+  it("accepts a sane height, caps it and refuses the rest", () => {
+    expect(parseChildMessage({ type: "bench:size", height: 910 })).toEqual({ type: "size", height: 910 });
+    expect(parseChildMessage({ type: "bench:size", height: 99999 })).toEqual({ type: "size", height: 1600 });
+    expect(parseChildMessage({ type: "bench:size", height: -5 })).toBeNull();
+    expect(parseChildMessage({ type: "bench:size", height: "900" })).toBeNull();
+    expect(parseChildMessage({ type: "bench:size", height: Number.NaN })).toBeNull();
+  });
+  it("knows escape and never turns either into an action", () => {
+    expect(parseChildMessage({ type: "bench:escape" })).toEqual({ type: "escape" });
+    expect(resolveAction({}, { type: "size", height: 800 })).toBeNull();
+    expect(resolveAction({}, { type: "escape" })).toBeNull();
+  });
+});

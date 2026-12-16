@@ -127,6 +127,7 @@ _ROUTE_SCOPES = [
     ("POST", r"auth/(change-password|set-password|logout-all|google/link|google/unlink)$", "user_sensitive"),
     ("POST", r"staff/(verify|totp/confirm|totp/enrol|recovery-codes)$", "user_sensitive"),
     ("POST", r"cards/[^/]+/file$", "user_heavy"),
+    ("POST", r"auth/me/photo$", "user_heavy"),  # decodes and re-encodes a picture
     ("POST", r"cards/[^/]+/starter$", "user_heavy"),  # decodes and re-encodes up to a dozen pictures
     ("POST", r"auth/(2fa/(setup|confirm|recovery-codes|disable)|devices/sign-out-others)$", "user_sensitive"),
     ("POST", r"workspaces/[^/]+/domains(/[^/]+/verify)?$", "user_sensitive"),

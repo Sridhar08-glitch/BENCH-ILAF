@@ -119,6 +119,8 @@ export const guide = {
   "guide.card.markDone": "Mark as done",
   "guide.card.skip": "Skip",
   "guide.card.undoStep": "Undo",
+  "guide.card.showSteps": "Show all steps",
+  "guide.card.hideSteps": "Hide steps",
   "guide.card.todo": "To do",
   "guide.card.allDoneTitle": "Everything is set up",
   "guide.card.allDoneText": "Nice work. Here is what people do next.",

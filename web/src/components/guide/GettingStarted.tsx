@@ -31,6 +31,7 @@ export function GettingStarted() {
   const save = (guide: string, step: string, state: ProgressState | "reset") => saveChanges([{ guide_id: guide, step_id: step, state }]);
   const [collapsed, setCollapsed] = useState(false);
   const [justHidden, setJustHidden] = useState(false);
+  const [showSteps, setShowSteps] = useState(false);
   useEffect(() => setCollapsed(readCollapsed()), []);
 
   if (loading) return null;
@@ -82,7 +83,7 @@ export function GettingStarted() {
 
         {!collapsed && (
           <>
-            <div className={s.bar} aria-hidden="true"><i style={{ inlineSize: `${view.percent}%` }} /></div>
+            {!view.complete && <div className={s.bar} aria-hidden="true"><i style={{ inlineSize: `${view.percent}%` }} /></div>}
 
             {wantsCompany && (
               <div className={s.sug}>
@@ -109,6 +110,10 @@ export function GettingStarted() {
             )}
 
             {failed && <span className={s.err} role="alert">{t("guide.card.errorSaving")}</span>}
+            {view.complete && (
+              <button type="button" className={s.link} aria-expanded={showSteps} onClick={() => setShowSteps(!showSteps)}>{showSteps ? t("guide.card.hideSteps") : t("guide.card.showSteps")}</button>
+            )}
+            {(!view.complete || showSteps) && (
             <ol className={s.steps}>
               {view.steps.map((sv) => {
                 const isNext = view.next?.step.id === sv.step.id;
@@ -131,6 +136,7 @@ export function GettingStarted() {
                 );
               })}
             </ol>
+            )}
           </>
         )}
       </div>

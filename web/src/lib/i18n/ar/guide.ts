@@ -115,6 +115,8 @@ export const guide: Messages<typeof en> = {
   "guide.card.markDone": "تحديد كمكتمل",
   "guide.card.skip": "تخطَّ",
   "guide.card.undoStep": "تراجع",
+  "guide.card.showSteps": "عرض كل الخطوات",
+  "guide.card.hideSteps": "إخفاء الخطوات",
   "guide.card.todo": "قيد التنفيذ",
   "guide.card.allDoneTitle": "كل شيء جاهز",
   "guide.card.allDoneText": "أحسنت. هذا ما يفعله الناس بعد ذلك.",

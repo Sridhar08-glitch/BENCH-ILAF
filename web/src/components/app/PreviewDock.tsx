@@ -54,6 +54,24 @@ interface Props {
   lift?: boolean;
 }
 
+/** The least and the most a company design is drawn tall: a phone screen, up to the full page of a long design (the page is then shown whole, scaled to fit). */
+const PACK_MIN_H = 760;
+const PACK_MAX_H = 1400;
+
+/** A company design at its full height: the frame grows to the height the design reports, so none of the card is cut off. */
+function DockPack({ pack }: { pack: NonNullable<Props["pack"]> }) {
+  const [h, setH] = useState(PACK_MIN_H);
+  if (!pack.data) return null;
+  return (
+    <div style={{ blockSize: h }}>
+      <PackFrame
+        url={pack.look.url} data={pack.data} title={pack.title} colors={pack.look.colors} logoUrl={pack.look.logo_url} name={pack.look.name}
+        onSize={(x) => setH((cur) => Math.min(PACK_MAX_H, Math.max(PACK_MIN_H, x === cur ? cur : x)))}
+      />
+    </div>
+  );
+}
+
 /** The card inside its frame, scaled so the whole page fits the panel without an inner scrollbar. */
 function Fitted({ fit, children }: { fit: boolean; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
@@ -126,9 +144,7 @@ export function PreviewDock({ data, shareKey, href, playKey, onReplay, onSave, o
         <div className="device" style={{ maxWidth: "none" }}>
           <div className="scr">
             {framed && pack && pack.data ? (
-              <div style={{ blockSize: 760 }}>
-                <PackFrame key={pack.look.url} url={pack.look.url} data={pack.data} title={pack.title} colors={pack.look.colors} logoUrl={pack.look.logo_url} name={pack.look.name} />
-              </div>
+              <DockPack key={pack.look.url} pack={pack} />
             ) : (
               <>
                 <CardView data={data} mode="preview" playKey={playKey} onSave={onSave} noTail extras />
