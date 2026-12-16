@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/components/app/ui";
+import { useAlive } from "@/lib/alive";
 import { initials, tileColour } from "@/lib/staff-admin/console";
 import { sa, type ActivityRow, type BrandInfo, type CardRow, type CompanyDetail as Detail, type LeadRow, type Member, type Note } from "@/lib/staff-admin/api";
 import { countryName } from "@/lib/countries";
@@ -56,14 +57,15 @@ export default function CompanyDetail({ id }: { id: string }) {
 }
 
 function SeatsBar({ used, total }: { used: number; total: number }) {
+  const alive = useAlive<HTMLElement>();
   const seats = seatsInfo(used, total);
   const fill = seats.state === "full" ? "var(--danger)" : seats.state === "near" ? "var(--warn)" : "var(--accent)";
   return (
-    <section className="panel" aria-label="Seats" style={{ padding: 14, display: "grid", gap: 8, alignContent: "start" }}>
+    <section ref={alive} className="panel" aria-label="Seats" style={{ padding: 14, display: "grid", gap: 8, alignContent: "start" }}>
       <h3 style={{ margin: 0, fontSize: 15 }}>Seats</h3>
       <b style={{ fontSize: 22 }}>{used} of {total} used{seats.state !== "none" ? ` (${seats.percent}%)` : ""}</b>
       <div className="sc-meter" role="progressbar" aria-label="Seats used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={seats.percent}>
-        <div className="tr"><div className="fl" style={{ width: `${seats.percent}%`, background: fill }} /></div>
+        <div className="tr"><div className="fl alive-shim" style={{ width: `${seats.percent}%`, background: fill }} /></div>
       </div>
       {seats.state === "near" || seats.state === "full"
         ? <div className={`notice ${seats.state === "full" ? "bad" : "warn"}`} role="status"><div className="grow">{seats.note}</div></div>

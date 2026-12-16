@@ -493,3 +493,9 @@ from .locale_ar_alerts import PLURALS as _ALERT_PLURALS, TEXTS as _ALERT_TEXTS  
 for _key, _value in _ALERT_TEXTS.items():
     TEXTS.setdefault(_key, _value)
 PLURALS.update(_ALERT_PLURALS)
+
+from .locale_ar_network import PATTERNS as _NETWORK_PATTERNS, TEXTS as _NETWORK_TEXTS  # noqa: E402
+
+for _key, _value in _NETWORK_TEXTS.items():
+    TEXTS.setdefault(_key, _value)
+PATTERNS.extend(_NETWORK_PATTERNS)

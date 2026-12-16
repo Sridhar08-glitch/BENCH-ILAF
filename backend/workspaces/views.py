@@ -146,6 +146,8 @@ class WorkspacePatchSerializer(serializers.Serializer):
     brand = BrandSerializer(required=False)
     custom_domain = serializers.CharField(required=False, allow_null=True, allow_blank=True)
     country = serializers.CharField(required=False, allow_null=True, allow_blank=True)
+    # The people network: let employees list their own card in Discover (owner and admin only; needs the `network` switch).
+    network_discover = serializers.BooleanField(required=False)
 
     def validate_country(self, value):
         return check_country(value)
@@ -221,6 +223,8 @@ class WorkspaceDetailView(APIView):
                 except ValidationError as exc:
                     raise validation_error({f"brand.design.{k}": [str(m) for m in v] for k, v in exc.detail.items()})
             ws.brand = brand
+        if "network_discover" in data:
+            self._apply_network_discover(request, ws, member, data["network_discover"])
         if "security" in data:
             if ws.kind != "company":
                 raise validation_error({"security": ["Sign-in rules are only available on company workspaces."]})
@@ -256,6 +260,25 @@ class WorkspaceDetailView(APIView):
                 {"allowed_email_domains": ws.allowed_email_domains, "require_google_signin": ws.require_google_signin},
             )
         return Response(workspace_json(ws, member, request))
+
+    @staticmethod
+    def _apply_network_discover(request, ws, member, wanted):
+        """The company switch of the network's Discover list. Switching it off takes every card of the company out of Discover at once."""
+        from django.http import Http404
+
+        from network import services as network_services
+
+        if not network_services.enabled_for(request.user):
+            raise Http404
+        if ws.kind != "company":
+            raise validation_error({"network_discover": ["This is only available on company workspaces."]})
+        if wanted == ws.network_discover:
+            return
+        ws.network_discover = bool(wanted)
+        ws.save(update_fields=["network_discover"])
+        if not wanted:
+            network_services.unlist_company(ws)
+        audit.log(request, ws, "workspace.network_discover", "workspace", ws.id, ws.name, {"enabled": bool(wanted)})
 
     @staticmethod
     def _apply_directory(ws, member, incoming):

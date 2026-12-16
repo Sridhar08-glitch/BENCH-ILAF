@@ -8,6 +8,7 @@ import { createExtras } from "./mock-extras.mjs";
 import { createPacks } from "./mock-packs.mjs";
 import { createStarter, KITS as STARTER_KITS } from "./mock-starter.mjs";
 import { createGrowth } from "./mock-growth.mjs";
+import { createNetwork } from "./mock-network.mjs";
 
 const require = createRequire(import.meta.url);
 const QRCode = require("qrcode");
@@ -81,6 +82,7 @@ function seed() {
 seed();
 const packs = createPacks({ db, id, now, E: (s, c, m, f) => new HttpError(s, c, m, f), send: (...a) => send(...a), roleOf: (w, u) => roleOf(w, u) });
 const extras = createExtras({ db, id, now, days, BASE, E: (s, c, m, f) => new HttpError(s, c, m, f), send: (...a) => send(...a), storeMedia: (p) => storeMedia(p), parseMultipart: (b, t) => parseMultipart(b, t), DESIGN, DEFAULT_VC, code, WEB, subOf: (w) => subOf(w), roleOf: (w, u) => roleOf(w, u), cardPublic: (x) => cardPublic(x), PLANS });
+const network = createNetwork({ db, send: (...a) => send(...a), BASE, E: (s, c, m, f, d) => new HttpError(s, c, m, f, d) });
 const growth = createGrowth({ db, send: (...a) => send(...a), BASE, E: (s, c, m, f) => new HttpError(s, c, m, f) });
 const starter = createStarter({ db, id, now, E: (s, c, m, f) => new HttpError(s, c, m, f), send: (...a) => send(...a), BASE, storeMedia: (p) => storeMedia(p), cardPublic: (x) => cardPublic(x) }, extras);
 
@@ -114,8 +116,8 @@ function badLink(it) {
   if (m && !ALLOWED.includes(m[1].toLowerCase())) return true;
   return false;
 }
-class HttpError extends Error { constructor(status, code, message, fields) { super(message); this.status = status; this.code = code; this.fields = fields; } }
-const E = (s, c, m, f) => new HttpError(s, c, m, f);
+class HttpError extends Error { constructor(status, code, message, fields, data) { super(message); this.status = status; this.code = code; this.fields = fields; this.data = data; } }
+const E = (s, c, m, f, d) => new HttpError(s, c, m, f, d);
 
 // ---- multipart
 function parseMultipart(buf, ct) {
@@ -209,6 +211,25 @@ function liveFor(ws, sinceIso, limit) {
   return { now: new Date(t).toISOString(), events: out };
 }
 
+// Countries for the map: a long tail with all six Gulf states, with numbers shaped like the API's rows.
+const GEO_SHARES = [["AE", 22], ["QA", 15], ["SA", 11], ["GB", 8], ["KW", 5.5], ["BH", 3], ["OM", 3.4], ["US", 6], ["IN", 5], ["EG", 3.2], ["JO", 2.1], ["DE", 2.4], ["FR", 2], ["PK", 2.6], ["TR", 1.8], ["CA", 1.5], ["AU", 1.2], ["BR", 1.1], ["NG", 1], ["ZA", 0.9], ["JP", 0.8], ["SG", 0.8], ["IT", 0.7], ["ES", 0.6], ["MX", 0.5], ["unknown", 3]];
+function mockLocations(views, totals, r) {
+  const total = GEO_SHARES.reduce((a, [, w]) => a + w, 0);
+  const pick = (parts) => parts.map(([key, w]) => [key, w]);
+  return GEO_SHARES.map(([code, w]) => {
+    const n = Math.max(1, Math.round((views * w) / total));
+    const part = (x) => Math.round(n * x * (0.8 + r() * 0.4));
+    const nfc = part(0.4), qr = part(0.3), email = part(0.06), other = part(0.02), link = Math.max(0, n - nfc - qr - email - other);
+    const ios = part(0.55), android = part(0.33), desktop = part(0.1);
+    return {
+      country: code, count: n, unique_visitors: Math.max(1, Math.round(n * 0.74)), scans: qr, taps: nfc + Math.round(n * 0.04), saves: Math.round(n * 0.09),
+      link_clicks: Math.round(n * 0.4), prev_count: code === "BH" ? null : Math.max(1, Math.round(n * (0.7 + r() * 0.6))),
+      sources: pick([["nfc", nfc], ["qr", qr], ["link", link], ["email", email], ["other", other]]).map(([key, count]) => ({ key, count })).filter((x) => x.count > 0),
+      devices: [["ios", ios], ["android", android], ["desktop", desktop], ["other", Math.max(0, n - ios - android - desktop)]].map(([key, count]) => ({ key, count })).filter((x) => x.count > 0),
+    };
+  }).sort((a, b) => b.count - a.count);
+}
+
 function analytics(ws, daysN, cardId) {
   const cards = db.cards.filter((c) => c.workspace_id === ws.id && (!cardId || c.id === cardId));
   const r = rng(daysN * 7 + cards.length);
@@ -222,9 +243,10 @@ function analytics(ws, daysN, cardId) {
   const totals = { views, unique_visitors: Math.round(views * 0.74), scans: Math.round(views * 0.31), taps: Math.round(views * 0.46), saves: sum("saves"), leads: sum("leads"), link_clicks: Math.round(views * 0.41) };
   const prev = Object.fromEntries(Object.entries(totals).map(([k, v]) => [k, Math.max(0, Math.round(v * (0.8 + r() * 0.35)))]));
   return {
-    totals, prev_totals: prev, series,
+    full: true, totals, prev_totals: prev, series,
     sources: [{ key: "nfc", count: Math.round(views * 0.42) }, { key: "qr", count: Math.round(views * 0.31) }, { key: "link", count: Math.round(views * 0.17) }, { key: "email", count: Math.round(views * 0.07) }, { key: "other", count: Math.round(views * 0.03) }],
-    locations: [{ country: "United Arab Emirates", count: Math.round(views * 0.5) }, { country: "Qatar", count: Math.round(views * 0.2) }, { country: "Saudi Arabia", count: Math.round(views * 0.12) }, { country: "United Kingdom", count: Math.round(views * 0.08) }, { country: "unknown", count: Math.round(views * 0.05) }],
+    locations: mockLocations(views, totals, r),
+    locations_unknown: { count: Math.round(views * 0.03), unique_visitors: Math.round(views * 0.02), scans: Math.round(views * 0.01), taps: Math.round(views * 0.01), saves: 1, link_clicks: 2 },
     devices: [{ key: "ios", count: Math.round(views * 0.6) }, { key: "android", count: Math.round(views * 0.33) }, { key: "desktop", count: Math.round(views * 0.06) }, { key: "other", count: Math.round(views * 0.01) }],
     hours: [2, 1, 1, 0, 1, 3, 8, 16, 22, 26, 24, 20, 18, 19, 21, 23, 22, 19, 15, 11, 8, 6, 4, 3].map((v) => Math.round(v * views / 300)),
     heatmap: heatmap(views, r),
@@ -251,7 +273,7 @@ const issue = (user) => {
 };
 const userOut = (u) => ({ id: u.id, email: u.email, full_name: u.full_name, photo_url: u.photo_url, created_at: u.created_at });
 function wsOut(ws, user) {
-  return { id: ws.id, kind: ws.kind, name: ws.name, role: roleOf(ws, user), brand: ws.brand ?? { company_name: ws.name, logo_url: null, website: "", design: DESIGN(), lock_design: false, show_footer: true }, custom_domain: ws.custom_domain, subscription: subOf(ws) };
+  return { id: ws.id, kind: ws.kind, name: ws.name, role: roleOf(ws, user), brand: ws.brand ?? { company_name: ws.name, logo_url: null, website: "", design: DESIGN(), lock_design: false, show_footer: true }, custom_domain: ws.custom_domain, subscription: subOf(ws), ...(ws.kind === "company" ? { network_discover: !!ws.network_discover } : {}) };
 }
 function memberOut(m) {
   const u = m.user ? db.users.find((x) => x.id === m.user) : null;
@@ -291,6 +313,7 @@ async function route(req, res, url, raw) {
   if (await extras.route({ p, m, body, res, ct, raw, q, user, need, wsFor, cardFor })) return;
   if (await starter.route({ p, m, body, res, user, need, cardFor })) return;
   if (await growth.route({ p, m, body, res, q, starterKits: STARTER_KITS })) return;
+  if (await network.route({ p, m, body, res, q, user, need })) return;
 
   // ---- auth
   if (p === "auth/register" && m === "POST") {
@@ -378,6 +401,7 @@ async function route(req, res, url, raw) {
       if (body.name) ws.name = body.name;
       if (body.brand && ws.brand) ws.brand = { ...ws.brand, ...body.brand };
       if ("custom_domain" in body) ws.custom_domain = body.custom_domain;
+      if (typeof body.network_discover === "boolean") ws.network_discover = body.network_discover;
     }
     return send(res, 200, wsOut(ws, user));
   }

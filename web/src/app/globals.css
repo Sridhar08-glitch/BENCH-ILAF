@@ -101,9 +101,11 @@ h2:where(:not(.cfl *)) { font-size: 15px; font-weight: 700; display: flex; align
   position: relative; display: flex; align-items: center; gap: 12px; color: var(--mute); padding: 10px 12px; border-radius: var(--r-sm);
   font-weight: 500; text-decoration: none; font-size: 14px;
 }
-.nav a:hover { background: var(--surface-2); color: var(--ink); }
-.nav a[aria-current="page"] { color: var(--ink); background: var(--surface-2); font-weight: 700; }
-.nav a[aria-current="page"]::before { content: ""; position: absolute; inset-inline-start: 0; inset-block: 10px; width: 3px; background: var(--accent); border-radius: 3px; }
+.nav a:hover { background: var(--accent-bg); color: var(--ink); }
+/* The page you are on is filled with the Bench orange, the same look as the staff console. */
+.nav a[aria-current="page"] { color: #fff; background: var(--orange); font-weight: 700; box-shadow: 0 6px 14px -8px rgba(255, 107, 53, .8); }
+.nav a[aria-current="page"]::before { display: none; }
+.nav a[aria-current="page"] .count { background: #fff; color: var(--accent-ink); }
 .nav .count { margin-inline-start: auto; font-size: 11px; font-weight: 700; background: var(--ink); color: #fff; border-radius: var(--pill); padding: 1px 8px; }
 .upsell { margin-block-start: auto; border: 1px solid var(--line); border-radius: var(--r); padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--surface-2); }
 .upsell b { display: flex; align-items: center; gap: 8px; }
@@ -140,7 +142,7 @@ h2:where(:not(.cfl *)) { font-size: 15px; font-weight: 700; display: flex; align
     background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--faint); font: inherit;
     font-size: 10.5px; font-weight: 700; padding: 8px 0; border-radius: var(--r-sm); cursor: pointer; min-width: 0; text-decoration: none; position: relative;
   }
-  .bar a[aria-current="page"] { color: var(--ink); background: var(--surface-2); }
+  .bar a[aria-current="page"] { color: var(--accent-ink); background: var(--accent-bg); font-weight: 700; }
   .bar a[aria-current="page"]::after { content: ""; position: absolute; inset-block-start: 0; width: 18px; height: 3px; background: var(--accent); border-radius: 3px; }
 }
 .morepanel { max-block-size: calc(100dvh - 110px); overflow-y: auto; position: fixed; inset-inline: 10px; inset-block-end: 82px; z-index: 21; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--float); padding: 8px; display: flex; flex-direction: column; }

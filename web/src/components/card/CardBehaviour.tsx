@@ -6,6 +6,7 @@
 // It never imports the engine, so the public page does not ship it.
 import { useCallback, useEffect, useLayoutEffect, useRef, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { enhance, FLIP_MS, OPENING_MS, replay, settle, settleStage } from "@/lib/library/enhance";
+import { activate, onTabKey, setupPageTabs, tabFromTarget } from "@/lib/library/pagetabs";
 import { MEETING_FORM_HREF } from "@/lib/card/meeting";
 
 export type TabGroup = "c" | "s" | "w";
@@ -32,9 +33,11 @@ interface Props {
   contentKey?: string;
   /** Thumbnails are not interactive. */
   inert?: boolean;
+  /** The extra sections (video, products, hours...) are drawn under the card in this page: the Brand page pill becomes a tab control, or is hidden when there are none. */
+  pageTabs?: boolean;
 }
 
-export function CardBehaviour({ children, kinds, tabs, getTab, onSave, onMeeting, onItemClick, play, playKey = 0, flipped, contentKey = "", inert }: Props) {
+export function CardBehaviour({ children, kinds, tabs, getTab, onSave, onMeeting, onItemClick, play, playKey = 0, flipped, contentKey = "", inert, pageTabs }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const flipRef = useRef(!!flipped);
 
@@ -49,6 +52,13 @@ export function CardBehaviour({ children, kinds, tabs, getTab, onSave, onMeeting
     root.querySelector(".card")?.classList.toggle("flipped", flipRef.current);
     enhance(root, { measure: !inert });
   }, [contentKey, inert]);
+
+  // The two-tab pill of the Brand page styles: links (top of the card) and the extra sections under it.
+  useEffect(() => {
+    const root = ref.current;
+    if (!root || inert || !pageTabs) return;
+    return setupPageTabs(root);
+  }, [contentKey, inert, pageTabs]);
 
   useEffect(() => {
     const root = ref.current;
@@ -78,6 +88,11 @@ export function CardBehaviour({ children, kinds, tabs, getTab, onSave, onMeeting
 
   const onClick = (e: MouseEvent<HTMLDivElement>) => {
     const t = e.target as HTMLElement;
+    const pt = tabFromTarget(t);
+    if (pt && ref.current) {
+      activate(ref.current, pt.pill, pt.index);
+      return;
+    }
     const tab = t.closest<HTMLElement>("[data-tab]");
     if (tab) {
       const group = tab.dataset.tab as TabGroup;
@@ -113,6 +128,7 @@ export function CardBehaviour({ children, kinds, tabs, getTab, onSave, onMeeting
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (ref.current && onTabKey(ref.current, e)) return;
     const card = (e.target as HTMLElement).closest(".card");
     if (card && (e.key === "Enter" || e.key === " ")) {
       e.preventDefault();

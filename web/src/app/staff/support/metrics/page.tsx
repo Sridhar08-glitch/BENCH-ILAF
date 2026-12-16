@@ -1,6 +1,7 @@
 "use client";
 
 // Support metrics, computed by the server with database aggregates: reply and resolution times, volume, satisfaction, chats.
+import { useAlive } from "@/lib/alive";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ErrorBox } from "@/components/app/ui";
@@ -18,15 +19,16 @@ const RANGES = [7, 30, 90] as const;
 const DOTS = ["var(--dot-orange)", "var(--dot-blue)", "var(--dot-green)"];
 
 function Bars({ rows, label, color = DOTS[0], bare }: { rows: { name: string; count: number }[]; label: string; color?: string; bare?: boolean }) {
+  const alive = useAlive<HTMLDivElement>();
   const max = Math.max(1, ...rows.map((r) => r.count));
   return (
-    <div style={{ display: "grid", gap: 10 }} role="group" aria-label={label}>
+    <div ref={alive} style={{ display: "grid", gap: 10 }} role="group" aria-label={label}>
       {!bare && <h2 style={{ margin: 0, fontSize: 17, display: "flex", alignItems: "center", gap: 10 }}><i aria-hidden="true" style={{ inlineSize: 10, blockSize: 10, borderRadius: "50%", background: color }} />{label}</h2>}
       {rows.length === 0 && <span className="hint">{ST.none}</span>}
-      {rows.map((r) => (
+      {rows.map((r, i) => (
         <div key={r.name} className={k.hbar}>
           <span>{r.name}</span>
-          <div className={k.tr}><i style={{ ["--w" as string]: (r.count / max) * 100, ["--c" as string]: color }} /></div>
+          <div className={k.tr}><i className="alive-shim" style={{ ["--w" as string]: (r.count / max) * 100, ["--c" as string]: color, ["--i" as string]: i }} /></div>
           <b>{r.count}</b>
         </div>
       ))}

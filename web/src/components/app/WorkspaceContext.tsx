@@ -6,7 +6,8 @@ import { isClosedForDeletion, isSuspendedCompany } from "@/lib/api";
 import { hasFeature } from "@/lib/enterprise";
 import { useWorkspaces, useMe, useWorkspaceDetail } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n/client";
-import { Loading, ErrorBox } from "./ui";
+import { ErrorBox } from "./ui";
+import { BenchLoading } from "@/components/brand/BenchLoading";
 import type { EnterpriseFeature, Role, User, WorkspaceSummary } from "@/lib/types";
 
 interface Ctx {
@@ -72,7 +73,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   // the owner gets the deletion date.
   const detail = useWorkspaceDetail(current?.kind === "company" ? current.id : "");
 
-  if (me.isLoading || wsq.isLoading) return <Loading full label={t("dash.wsLoading")} />;
+  if (me.isLoading || wsq.isLoading) return <BenchLoading variant="screen" label={t("dash.wsLoading")} instant />;
   if (me.error || wsq.error || !me.data || !list || !current) {
     return (
       <div style={{ padding: 24 }}>

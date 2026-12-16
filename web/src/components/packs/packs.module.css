@@ -66,22 +66,27 @@
 }
 .phoneFail .logoBox { inline-size: 70%; block-size: 120px; border-radius: 12px; }
 
-/* The company grid and detail in the editor. */
+/* The company grid and detail in the editor: everything is centred and stretches to the width of the panel. */
 .search {
+  display: block;
   inline-size: 100%;
   max-inline-size: 360px;
-  margin-block-end: 10px;
+  margin-block-end: 14px;
+  margin-inline: auto;
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 14px;
+  align-items: stretch;
 }
 .tile {
   display: grid;
-  gap: 8px;
+  grid-template-rows: auto 1fr;
+  gap: 10px;
+  min-inline-size: 0;
   padding: 0;
-  text-align: start;
+  text-align: center;
   border: 1px solid var(--line, rgba(0, 0, 0, 0.12));
   border-radius: 12px;
   background: var(--card, #fff);
@@ -92,15 +97,20 @@
 }
 .tile:hover { border-color: var(--accent, #c8102e); }
 .tile:focus-visible { outline: 2px solid var(--accent, #c8102e); outline-offset: 2px; }
-.tileLogo { block-size: 90px; }
+.tileLogo { block-size: 96px; inline-size: 100%; }
 .tileBody {
   display: grid;
-  gap: 4px;
-  padding: 0 12px 12px;
+  gap: 6px;
+  justify-items: center;
+  align-content: start;
+  padding: 0 12px 14px;
 }
-.tileName { font-weight: 700; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tileName { font-weight: 700; overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
 .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 11px;
   padding: 2px 8px;
   border-radius: 999px;
@@ -111,45 +121,44 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin-block-end: 12px;
+  justify-content: center;
+  gap: 12px 16px;
+  margin-block: 4px 16px;
+  text-align: center;
 }
-.headLogo { inline-size: 84px; block-size: 56px; border-radius: 10px; border: 1px solid var(--line, rgba(0,0,0,.12)); }
+.headText { display: grid; gap: 6px; justify-items: center; }
+.headLogo { inline-size: 96px; block-size: 64px; border-radius: 10px; border: 1px solid var(--line, rgba(0,0,0,.12)); }
+.back { display: flex; justify-content: center; margin-block-end: 10px; }
 .designs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 22px 18px;
+  align-items: stretch;
 }
 .design {
   display: grid;
+  grid-template-rows: auto auto 1fr auto;
   gap: 8px;
-  inline-size: 170px;
-  justify-items: start;
+  justify-items: center;
+  align-items: start;
+  min-inline-size: 0;
+  text-align: center;
 }
+.design .phone { margin-inline: auto; }
 .design p { margin: 0; font-size: 12px; opacity: 0.75; }
+.design .btn { inline-size: 100%; max-inline-size: 220px; justify-content: center; align-self: end; }
 .using {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 8px 12px;
   padding: 10px 12px;
   border-radius: 12px;
   border: 1px solid var(--line, rgba(0, 0, 0, 0.12));
   background: var(--soft, rgba(0, 0, 0, 0.04));
   margin-block-end: 12px;
+  text-align: center;
 }
-.lock { margin-block-end: 12px; }
-
-/* A logo on a white tile with the brand colour as a stripe under it. */
-.logoBox {
-  position: relative;
-  display: grid;
-  place-items: center;
-  background: #fff;
-  box-shadow: inset 0 -4px 0 var(--stripe, #1f2937);
-  padding: 10px 10px 14px;
-  overflow: hidden;
-  box-sizing: border-box;
-}
-.logoBox img { max-inline-size: 76%; max-block-size: 100%; object-fit: contain; }
-.logoName { font-weight: 700; font-size: 13px; text-align: center; line-height: 1.2; overflow-wrap: anywhere; }
+.lock { margin-block-end: 14px; text-align: center; justify-content: center; }
+.note { text-align: center; }

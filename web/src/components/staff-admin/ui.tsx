@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Dialog } from "@/components/ops/shared";
 import { ErrorBox } from "@/components/app/ui";
 import { BrandDots, DotsLoader } from "@/components/app/BrandDots";
+import { useAlive } from "@/lib/alive";
 import { useCountUp } from "@/lib/useCountUp";
 import { fmtNumber } from "@/lib/staff-admin/format";
 import { apiErrorText } from "@/lib/i18n/api-error";
@@ -98,8 +99,9 @@ export function SparkLine({ data, color }: { data: number[]; color: string }) {
   const d = `M${pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L")}`;
   return (
     <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true" style={{ ["--c" as string]: color }}>
-      <path className="fl" d={`${d} L${w} ${h} L0 ${h}Z`} />
+      <path className="fl alive-breathe" d={`${d} L${w} ${h} L0 ${h}Z`} />
       <path className="ln" pathLength={1} d={d} />
+      <path className="alive-glint" pathLength={1} d={d} />
     </svg>
   );
 }
@@ -111,9 +113,10 @@ export function SparkLine({ data, color }: { data: number[]; color: string }) {
 export function Kpi({ label, value, hint, tone, n, spark, color }: { label: string; value?: React.ReactNode; hint?: string; tone?: Tone; n?: number | null; spark?: number[]; color?: string }) {
   const counted = useCountUp(n ?? 0);
   const c = color ?? "var(--dot-orange)";
+  const alive = useAlive<HTMLDivElement>();
   return (
-    <div className="panel sc-kpi" style={{ ["--c" as string]: c }}>
-      <small><i />{label}</small>
+    <div ref={alive} className="panel sc-kpi" style={{ ["--c" as string]: c, ["--i" as string]: label.length % 5 }}>
+      <small><i className="alive-live" />{label}</small>
       <b className={`n${tone === "bad" ? " bad" : ""}`}>{n != null ? fmtNumber(counted) : value}</b>
       {hint && <span className="d">{hint}</span>}
       {spark && spark.length > 1 && <SparkLine data={spark} color={c} />}

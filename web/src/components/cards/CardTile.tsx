@@ -9,6 +9,7 @@ import { shortAddress } from "@/lib/card-address";
 import { cardListName } from "@/lib/card-order";
 import { isPaid } from "@/lib/extras/logic";
 import type { Purchase } from "@/lib/extras/api";
+import { useAlive } from "@/lib/alive";
 import { useI18n } from "@/lib/i18n/client";
 import { tk } from "@/lib/i18n";
 import type { Card } from "@/lib/types";
@@ -40,6 +41,7 @@ export function CardTile({ card, layout, order, extras, manager, selectable, che
   onDelete: () => void;
 }) {
   const { t, date } = useI18n();
+  const alive = useAlive<HTMLElement>();
   const paidCard = !!extras && isPaid(extras.purchase);
   const status = CARD_STATUS[card.status === "published" ? "published" : card.status === "suspended" ? "suspended" : "draft"];
   const name = card.name || t("cards.thisCard");
@@ -51,7 +53,7 @@ export function CardTile({ card, layout, order, extras, manager, selectable, che
     e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
   };
   return (
-    <article className={`${s.tile} ${layout === "list" ? s.rowtile : ""}`} onPointerMove={spot}>
+    <article ref={alive} className={`${s.tile} ${layout === "list" ? s.rowtile : ""}`} onPointerMove={spot}>
       <div className={`${s.cover} ${cover ? "" : s[`c${coverTone(card.id)}` as "c0"]}`} style={cover ? { backgroundImage: `url(${cover})` } : undefined} aria-hidden="true" />
       {selectable && <span className={s.check}><Check checked={checked} onChange={onCheck} label={t("cards.selectName", { name })} /></span>}
       <span className={s.avatar} style={card.photo_url ? { backgroundImage: `url(${card.photo_url})` } : undefined} aria-hidden="true">{card.photo_url ? null : initialsOf(card.name)}</span>
@@ -71,8 +73,8 @@ export function CardTile({ card, layout, order, extras, manager, selectable, che
             : <span className="pill" data-card-unpaid>{t("extras.tileNotPaid")}</span>)}
         </div>
         <div className={s.numbers}>
-          <span><Icon name="eye" size="s" />{t("cards.nViews", { n: card.stats.views })}</span>
-          <span><Icon name="adduser" size="s" />{t("cards.nSaves", { n: card.stats.saves })}</span>
+          <span><span className="alive-icon" style={{ ["--i" as string]: coverTone(card.id) }}><Icon name="eye" size="s" /></span>{t("cards.nViews", { n: card.stats.views })}</span>
+          <span><span className="alive-icon" style={{ ["--i" as string]: coverTone(card.id) + 3 }}><Icon name="adduser" size="s" /></span>{t("cards.nSaves", { n: card.stats.saves })}</span>
           {card.stats.leads !== null && <span><Icon name="users" size="s" />{t("cards.nContacts", { n: card.stats.leads })}</span>}
         </div>
         <div className={s.actions} data-guide="cards-actions">
@@ -83,7 +85,7 @@ export function CardTile({ card, layout, order, extras, manager, selectable, che
             : <button type="button" className="btn ghost sm" data-pay-card onClick={extras.pay}>{t("extras.tilePay")}</button>)}
           {card.status === "published" && <button type="button" className="btn ghost sm" disabled={busy} onClick={() => onPublish(false)}>{t("cards.unpublish")}</button>}
           {card.status === "draft" && <button type="button" className="btn ghost sm" disabled={busy} onClick={() => onPublish(true)}>{t("cards.publish")}</button>}
-          <button type="button" className="btn ghost sm" onClick={onCopy} aria-label={t("cards.copyLinkFor", { name })}><Icon name="copy" size="s" />{t("cards.copyLink")}</button>
+          <button type="button" className="btn ghost sm" onClick={onCopy} aria-label={t("cards.copyLinkFor", { name })} title={card.status === "draft" ? t("card.draftNote") : undefined}><Icon name="copy" size="s" />{t("cards.copyLink")}</button>
           {manager && <button type="button" className="btn ghost sm" disabled={busy} onClick={onDuplicate}>{t("cards.duplicate")}</button>}
           {order && !card.is_default && <button type="button" className="btn ghost sm" onClick={order.makeDefault}>{t("cardx.makeDefault")}</button>}
           {order && !order.first && <button type="button" className="btn ghost sm" aria-label={t("cardx.moveUp", { name })} onClick={order.up}><Icon name="chev" size="s" style={{ transform: "rotate(-90deg)" }} /></button>}

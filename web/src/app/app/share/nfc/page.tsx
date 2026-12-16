@@ -126,7 +126,7 @@ function NfcWriter({ card }: { card: Card }) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(url);
-      toast(t("growth.nfcCopied"));
+      toast(published ? t("growth.nfcCopied") : t("card.draftCopied"));
     } catch {
       toast(t("tools.qrCopyFailed"));
     }

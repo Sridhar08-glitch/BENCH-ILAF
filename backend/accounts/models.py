@@ -51,6 +51,11 @@ class User(AbstractBaseUser, PermissionsMixin):
     staff_role = models.CharField(max_length=10, choices=STAFF_ROLES, default="none")
     # Consent to product-update e-mails (announcements). Transactional e-mails never depend on it.
     product_updates = models.BooleanField(default=False)
+    # The people network (see the network app): set by our team, it shuts the person out of every network endpoint.
+    network_banned = models.BooleanField(default=False)
+    # Who may message this person ("connections": only accepted connections) and who may send them a connection request.
+    network_messages = models.CharField(max_length=12, default="connections")
+    network_requests = models.CharField(max_length=10, default="everyone")
 
     objects = UserManager()
     USERNAME_FIELD = "email"

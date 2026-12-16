@@ -16,6 +16,7 @@ urlpatterns = [
     path("workspaces/<uuid:workspace_id>/cards", views.WorkspaceCardsView.as_view()),
     path("workspaces/<uuid:workspace_id>/cards/reorder", views.ReorderCardsView.as_view()),
     path("workspaces/<uuid:workspace_id>/company-card", views.CompanyCardView.as_view()),
+    path("cards/lookup", views.CardLookupView.as_view()),
     path("cards/<uuid:card_id>/make-default", views.MakeDefaultView.as_view()),
     path("cards/<uuid:card_id>", views.CardDetailView.as_view()),
     path("cards/<uuid:card_id>/photo", views.CardPhotoView.as_view()),

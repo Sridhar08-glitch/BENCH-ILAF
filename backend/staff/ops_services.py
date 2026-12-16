@@ -35,6 +35,7 @@ JOBS = [
     ("send_renewal_reminders", "E-mail renewal and free-week reminders", "Every day", 1560),
     ("check_custom_domains", "Check the DNS records of custom web addresses", "Every hour", 150),
     ("send_daily_summary", "Daily summary e-mails", "Every hour", 150),
+    ("refresh_trending", "Rebuild the network's Trending table", "Every hour", 150),
     ("prune_security", "Clear old security records", "Every day", 1560),
     ("send_weekly_reports", "Weekly report e-mails", "Every week", 10200),
     ("clearsessions", "Remove expired admin sessions", "Every week", 10200),
@@ -98,6 +99,9 @@ def prune_back_office(now=None):
     EmailLog.objects.filter(created_at__lt=now - timedelta(days=RETRY_KEEP_DAYS)).update(retry_text="", retry_html="", retry_headers={})
     EmailLog.objects.filter(created_at__lt=now - timedelta(days=90)).delete()
     RequestMetric.objects.filter(minute__lt=now - timedelta(days=KEEP_DAYS)).delete()
+    from network import services as network_services
+
+    network_services.prune_events(now)
 
 
 def resend_all_failed(limit=100):

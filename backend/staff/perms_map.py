@@ -14,6 +14,7 @@ PERMISSIONS = {
     "support": ("Open a support view (read-only mirror of a company)", "Support", ("admin", "support")),
     "suspendCard": ("Suspend or restore a single card", "Safety", ("admin", "support")),
     "triage": ("Handle abuse reports: dismiss, warn the owner, add notes", "Safety", ("admin", "support")),
+    "network": ("Moderate the people network: reports, listings, bans", "Safety", ("admin", "support")),
     "data": ("Handle data requests: start export, confirm delete, mark done", "Safety", ("admin", "support")),
     "notes": ("Write internal notes, assign applications and requests", "Work", ("admin", "support")),
     "resend": ("Resend failed emails", "Work", ("admin", "support")),

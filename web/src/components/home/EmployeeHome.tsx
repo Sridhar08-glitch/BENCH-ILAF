@@ -9,6 +9,7 @@ import { Empty, ErrorBox, QrPreview } from "@/components/app/ui";
 import { useWs } from "@/components/app/WorkspaceContext";
 import { Icon } from "@/components/Icon";
 import { RoleTourCard } from "@/components/guide/RoleTour";
+import { useAlive } from "@/lib/alive";
 import { useCountUp } from "@/lib/useCountUp";
 import { useCards } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n/client";
@@ -20,9 +21,10 @@ const url = (u: string) => `url("${u.replace(/"/g, "%22")}")`;
 function Stat({ label, value, tone }: { label: string; value: number; tone: "o" | "b" | "g" }) {
   const { number } = useI18n();
   const n = useCountUp(value);
+  const alive = useAlive<HTMLDivElement>();
   return (
-    <div className={`${s.empStat} ${s[`tone_${tone}`]}`}>
-      <small>{label}</small>
+    <div ref={alive} className={`${s.empStat} ${s[`tone_${tone}`]}`}>
+      <small><i className={`${s.empDot} alive-live`} aria-hidden="true" />{label}</small>
       <b>{number(n)}</b>
     </div>
   );

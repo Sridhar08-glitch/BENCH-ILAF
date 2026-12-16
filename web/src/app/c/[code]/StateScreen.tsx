@@ -1,6 +1,6 @@
 import Link from "next/link";
-import styles from "./PublicCard.module.css";
-import { Logo } from "@/components/Logo";
+import styles from "./state.module.css";
+import { BrandMark } from "@/components/Logo";
 import { Icon } from "@/components/Icon";
 import { COMPANY_NAME } from "@/lib/config";
 import { dirOf, type Locale } from "@/lib/i18n/config";
@@ -28,20 +28,24 @@ export async function StateScreen({ kind, companyName, message, website, locale 
     else if (!/^[a-z][a-z0-9+.-]*:/i.test(w)) siteHref = `https://${w}`;
   }
   return (
-    <main className={styles.state} lang={use} dir={dirOf(use)}>
-      <div className={styles.stateBox}>
-        <Logo />
-        <span className={styles.stateIcon}><Icon name={kind === "paused" ? "clock" : "alert"} size="l" /></span>
-        {companyName && <p className="eyebrow" dir="auto">{companyName}</p>}
+    <main className={styles.root} lang={use} dir={dirOf(use)} data-state-screen={kind}>
+      <div className={styles.box}>
+        <BrandMark adaptive height={30} />
+        <span className={styles.dots} aria-hidden="true"><i /><i /><i /></span>
+        <span className={styles.icon}><Icon name={kind === "paused" ? "clock" : "alert"} size="l" /></span>
+        {companyName && <p className={styles.eyebrow} dir="auto">{companyName}</p>}
         <h1>{title}</h1>
-        <p className="sub">{body}</p>
-        {siteHref && (
-          <a className="btn" href={siteHref} target="_blank" rel="noopener noreferrer">
-            {companyName ? t("card.visitSite", { name: companyName }) : t("card.visitTheirSite")}
-          </a>
-        )}
-        <Link className="btn ghost" href="/">{t("card.whatIsThis")}</Link>
-        <p className="hint">&copy; {COMPANY_NAME}</p>
+        <p>{body}</p>
+        <div className={styles.actions}>
+          {siteHref && (
+            <a className="btn" href={siteHref} target="_blank" rel="noopener noreferrer">
+              {companyName ? t("card.visitSite", { name: companyName }) : t("card.visitTheirSite")}
+            </a>
+          )}
+          {kind === "missing" && <Link className="btn" href="/register">{t("card.createYourOwn")}</Link>}
+          <Link className="btn ghost" href="/">{t("card.whatIsThis")}</Link>
+        </div>
+        <p className={styles.hint}>&copy; {COMPANY_NAME}</p>
       </div>
     </main>
   );

@@ -29,9 +29,11 @@ interface Props {
   flipped?: boolean;
   /** Leave out the end of the page (QR code, "Powered by"): the caller draws it after the extras, with CardTail. */
   noTail?: boolean;
+  /** The caller draws the extra sections under the card (data-card-sections): the Brand page pill works as tabs, or hides when there are none. */
+  extras?: boolean;
 }
 
-export function CardView({ data, mode = "preview", onSave, onItemClick, fullHeight, playKey = 0, autoplay, flipped, noTail }: Props) {
+export function CardView({ data, mode = "preview", onSave, onItemClick, fullHeight, playKey = 0, autoplay, flipped, noTail, extras }: Props) {
   const thumb = mode === "thumb";
   const brand = useBrandInfo(data.brand);
   const full = useMemo(() => (brand === data.brand ? data : { ...data, brand }), [data, brand]);
@@ -54,6 +56,7 @@ export function CardView({ data, mode = "preview", onSave, onItemClick, fullHeig
       flipped={flipped}
       contentKey={`${out.wrapClass}|${out.pageVars["--tsr"] ?? ""}|${out.pageVars["--tf"] ?? ""}|${html}`}
       inert={thumb}
+      pageTabs={extras}
     >
       <CardMarkup html={html} pageVars={out.pageVars} fullHeight={fullHeight} thumb={thumb} wrapClass={out.wrapClass} />
     </CardBehaviour>

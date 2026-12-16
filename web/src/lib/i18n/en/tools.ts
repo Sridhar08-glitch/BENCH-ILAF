@@ -108,7 +108,6 @@ export const tools = {
   "tools.qrCard": "Card",
   "tools.qrUntitled": "Untitled card",
   "tools.qrNotPublished": "This card is not published yet",
-  "tools.qrNotPublishedText": "People who scan the code will not see it until you publish it.",
   "tools.qrOpenEditor": "Open the editor",
   "tools.qrShorten": "Shorten your details to make a code.",
   "tools.qrContactAlt": "QR code that saves {name} as a contact",

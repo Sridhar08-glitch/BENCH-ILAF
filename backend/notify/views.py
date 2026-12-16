@@ -27,7 +27,7 @@ class PrefsView(APIView):
     def patch(self, request):
         data = _body(request)
         prefs = services.prefs_for(request.user)
-        for key in ("push_leads", "push_support", "daily_summary"):
+        for key in ("push_leads", "push_support", "daily_summary", "network_email"):
             if key in data:
                 if not isinstance(data[key], bool):
                     raise validation_error({key: ["Choose yes or no."]})

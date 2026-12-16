@@ -109,7 +109,6 @@ export const tools: Messages<typeof en> = {
   "tools.qrCard": "البطاقة",
   "tools.qrUntitled": "بطاقة بدون عنوان",
   "tools.qrNotPublished": "لم يتم نشر هذه البطاقة بعد",
-  "tools.qrNotPublishedText": "لن يرى من يمسح الرمز البطاقة إلى أن تنشرها.",
   "tools.qrOpenEditor": "فتح المحرر",
   "tools.qrShorten": "اختصر بياناتك لإنشاء الرمز.",
   "tools.qrContactAlt": "رمز QR يحفظ {name} كجهة اتصال",

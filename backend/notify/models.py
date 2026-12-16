@@ -26,6 +26,8 @@ class NotificationPrefs(models.Model):
     push_leads = models.BooleanField(default=True)
     push_support = models.BooleanField(default=True)
     daily_summary = models.BooleanField(default=False)
+    # An e-mail for a new connection request in the people network (off until asked for).
+    network_email = models.BooleanField(default=False)
     # IANA name such as "Asia/Qatar"; empty means Asia/Qatar. Set from the browser when the summary is switched on.
     timezone = models.CharField(max_length=40, blank=True, default="")
     # The local date of the last summary sent, which makes the daily command safe to run any number of times.
@@ -86,3 +88,18 @@ class SpikeLog(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["card", "day"], name="one_spike_per_card_day")]
+
+
+class InAppNotice(models.Model):
+    """A short in-app notification (the bell): no text is stored, the app words it from `kind` and `data` in the person's language."""
+
+    KINDS = [("network_request", "network_request"), ("network_message", "network_message"), ("network_accepted", "network_accepted")]
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="in_app_notices")
+    kind = models.CharField(max_length=20, choices=KINDS)
+    data = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    read_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["user", "-id"]), models.Index(fields=["user", "kind", "created_at"])]

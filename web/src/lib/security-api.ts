@@ -109,13 +109,15 @@ export interface NotifyPrefs {
   push_leads: boolean;
   push_support: boolean;
   daily_summary: boolean;
+  /** E-mail when someone asks to connect (Network). Off by default. */
+  network_email?: boolean;
   timezone: string;
   subscriptions: number;
 }
 
 export const notifyApi = {
   prefs: () => call<NotifyPrefs>("GET", "notifications/prefs"),
-  update: (b: Partial<Pick<NotifyPrefs, "push_leads" | "push_support" | "daily_summary" | "timezone">>) => call<NotifyPrefs>("PATCH", "notifications/prefs", b),
+  update: (b: Partial<Pick<NotifyPrefs, "push_leads" | "push_support" | "daily_summary" | "network_email" | "timezone">>) => call<NotifyPrefs>("PATCH", "notifications/prefs", b),
   subscribe: (sub: PushSubscriptionJSON) => call<NotifyPrefs>("POST", "notifications/push/subscribe", sub),
   unsubscribe: (endpoint: string) => call<NotifyPrefs>("POST", "notifications/push/unsubscribe", { endpoint }),
   test: () => call<{ sent: number }>("POST", "notifications/push/test", {}),

@@ -158,4 +158,7 @@ export const apiError: Messages<typeof en> = {
   "apiError.no_active_plan": "لا توجد باقة مدفوعة لتغييرها حاليًا.",
   "apiError.enterprise_by_contact": "يتولّى فريقنا تغيير تجديد باقة المؤسسات (Enterprise). يُرجى التواصل مع الدعم.",
   "apiError.payment_failed": "لم تنجح دفعتك الأخيرة. حدّث بطاقتك أولًا، ثم أعد تشغيل التجديد.",
+  "apiError.network_not_allowed": "لا يمكنك تنفيذ هذا في الشبكة حاليًا.",
+  "apiError.network_banned": "تم إيقاف وصول هذا الحساب إلى الشبكة. يُرجى التواصل مع الدعم.",
+  "apiError.rate_limited": "أنت تقوم بهذا بسرعة كبيرة. انتظر قليلًا ثم حاول مرة أخرى.",
 };

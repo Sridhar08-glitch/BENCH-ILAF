@@ -3,6 +3,7 @@
 // Charts drawn in SVG, to scale, with a hover read-out. No chart library. In a right-to-left language the time
 // axis runs from right to left and the value scale moves to the right edge.
 import { useState } from "react";
+import { useAlive } from "@/lib/alive";
 import { bucketLabel, niceMax } from "@/lib/crm/analytics";
 import { useI18n } from "@/lib/i18n/client";
 import s from "./crm.module.css";
@@ -82,6 +83,7 @@ export function TimeChart({ dates, group, series, label }: { dates: string[]; gr
   const rtl = dir === "rtl";
   const mx = (v: number) => (rtl ? W - v : v);
   const [hover, setHover] = useState<number | null>(null);
+  const alive = useAlive<HTMLDivElement>();
   const n = dates.length;
   const top = niceMax(Math.max(1, ...series.flatMap((x) => x.values)));
   const x = (i: number) => mx(L + (n <= 1 ? PW / 2 : (PW * i) / (n - 1)));
@@ -93,7 +95,7 @@ export function TimeChart({ dates, group, series, label }: { dates: string[]; gr
     setHover(Math.max(0, Math.min(n - 1, Math.round(((px - L) / PW) * (n - 1)))));
   }
   return (
-    <div>
+    <div ref={alive}>
       <div style={{ position: "relative" }} onMouseMove={move} onMouseLeave={() => setHover(null)}>
         <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} style={{ display: "block", width: "100%" }}>
           <Axes top={top} />
@@ -101,8 +103,10 @@ export function TimeChart({ dates, group, series, label }: { dates: string[]; gr
             const line = sr.values.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
             return (
               <g key={sr.key}>
-                {si === 0 && n > 1 && <path d={`${line} L${x(n - 1).toFixed(1)} ${T + PH} L${mx(L)} ${T + PH} Z`} fill={sr.color} opacity={0.1} />}
+                {si === 0 && n > 1 && <path className="alive-breathe" style={{ ["--alive-lo" as string]: 0.1, ["--alive-hi" as string]: 0.17 }} d={`${line} L${x(n - 1).toFixed(1)} ${T + PH} L${mx(L)} ${T + PH} Z`} fill={sr.color} opacity={0.1} />}
                 <path d={line} fill="none" stroke={sr.color} strokeWidth={si === 0 ? 2.6 : 2} strokeLinejoin="round" strokeLinecap="round" />
+                {n > 1 && <path className="alive-glint" pathLength={1} d={line} style={{ animationDelay: `${1.8 + si * 1.3}s`, ["--c" as string]: sr.color }} />}
+                {n > 1 && <circle className="alive-svgdot" cx={x(n - 1)} cy={y(sr.values[n - 1] ?? 0)} r={4} fill={sr.color} stroke="var(--surface)" strokeWidth={1.5} />}
                 {n <= 40 && sr.values.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={2.5} fill={sr.color} />)}
               </g>
             );
@@ -172,14 +176,15 @@ export interface RankItem {
 /** Horizontal bars to one shared scale (the longest bar is the largest value). */
 export function RankBars({ rows, empty, color }: { rows: RankItem[]; empty?: string; color?: string }) {
   const { t, number } = useI18n();
+  const alive = useAlive<HTMLDivElement>();
   const mx = Math.max(1, ...rows.map((r) => r.value));
   if (rows.length === 0 || rows.every((r) => r.value === 0)) return <p className="hint">{empty ?? t("analytics.nothingYet")}</p>;
   return (
-    <div className={s.rankList}>
-      {rows.map((r) => (
+    <div ref={alive} className={s.rankList}>
+      {rows.map((r, i) => (
         <div className={s.rank} key={r.label}>
           <span dir="auto" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={r.label}>{r.label}</span>
-          <span className={s.t} aria-hidden="true"><i style={{ width: `${(100 * r.value) / mx}%`, background: color }} /></span>
+          <span className={s.t} aria-hidden="true"><i className="alive-shim" style={{ width: `${(100 * r.value) / mx}%`, background: color, ["--i" as string]: i }} /></span>
           <b style={{ textAlign: "end", fontVariantNumeric: "tabular-nums" }}>{number(r.value)}</b>
         </div>
       ))}

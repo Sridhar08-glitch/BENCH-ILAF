@@ -3,6 +3,7 @@
 // New charts of the redesigned Analytics: a KPI tile with a counting number and a drawn sparkline, a donut, a funnel and the
 // world map of countries. Pure SVG/CSS (no chart library), theme tokens only, motion stops for reduced motion. Geometry is in lib/leads/view.ts.
 import { useState } from "react";
+import { useAlive } from "@/lib/alive";
 import { WorldMap, type MapPin } from "@/components/app/WorldMap";
 import { useI18n } from "@/lib/i18n/client";
 import { donutArcs, funnel, seriesPoints, smoothPath, type FunnelStep } from "@/lib/leads/view";
@@ -16,16 +17,23 @@ export function KpiTile({ label, icon, value, change, up, series, color }: { lab
   const W = 120, H = 34;
   const pts = seriesPoints(dir === "rtl" ? [...series].reverse() : series, W, H - 4, Math.max(1, ...series));
   const d = smoothPath(pts.map((p) => ({ x: p.x, y: p.y + 2 })));
+  // The newest day is the last point; in right-to-left the series is drawn reversed, so it is the first one.
+  const latest = pts.length ? pts[dir === "rtl" ? 0 : pts.length - 1] : null;
+  const alive = useAlive<HTMLDivElement>();
   return (
-    <div className={`panel ${s.kpi}`} style={{ ["--c" as string]: color }}>
-      <div className={s.kHead}><span>{label}</span><span className="chip">{icon}</span></div>
+    <div ref={alive} className={`panel ${s.kpi}`} style={{ ["--c" as string]: color, ["--i" as string]: label.length % 5 }}>
+      <div className={s.kHead}><span><i className={`${s.liveDot} alive-live`} aria-hidden="true" />{label}</span><span className="chip">{icon}</span></div>
       <b>{number(n)}</b>
       <span className={`${s.kDelta} ${up ? s.up : s.dn}`}>{up ? "▲" : "▼"} {change}</span>
       {series.length > 1 ? (
-        <svg className={s.spark} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
-          <path className={s.sparkFill} d={`${d} L${W} ${H} L0 ${H} Z`} />
-          <path className={s.sparkLine} pathLength={1} d={d} />
-        </svg>
+        <div className={s.sparkWrap} aria-hidden="true">
+          <svg className={s.spark} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+            <path className={`${s.sparkFill} alive-breathe`} d={`${d} L${W} ${H} L0 ${H} Z`} />
+            <path className={s.sparkLine} pathLength={1} d={d} />
+            <path className="alive-glint" pathLength={1} d={d} data-rev={dir === "rtl" ? "" : undefined} />
+          </svg>
+          {latest && <i className={`${s.sparkEnd} alive-end`} style={{ left: `${(latest.x / W) * 100}%`, top: `${((latest.y + 2) / H) * 100}%` }} />}
+        </div>
       ) : <div style={{ height: 34 }} />}
     </div>
   );
@@ -41,6 +49,7 @@ export interface Slice {
 /** A donut with the total in the middle and a legend; hover or focus a legend row to lift its arc. */
 export function Donut({ slices, label, totalLabel }: { slices: Slice[]; label: string; totalLabel: string }) {
   const { number, t } = useI18n();
+  const alive = useAlive<HTMLDivElement>();
   const [hot, setHot] = useState<string | null>(null);
   const R = 54;
   const total = slices.reduce((a, x) => a + x.value, 0);
@@ -48,7 +57,7 @@ export function Donut({ slices, label, totalLabel }: { slices: Slice[]; label: s
   const n = useCountUp(total);
   if (total === 0) return <p className="hint">{t("analytics.nothingYet")}</p>;
   return (
-    <div className={s.donutWrap}>
+    <div ref={alive} className={s.donutWrap}>
       <div className={s.donut}>
         <svg viewBox="0 0 160 160" role="img" aria-label={label}>
           <g transform="rotate(-90 80 80)">
@@ -59,8 +68,10 @@ export function Donut({ slices, label, totalLabel }: { slices: Slice[]; label: s
               />
             ))}
           </g>
+          {/* a slow highlight travelling round the ring (the ring is 22 wide, 100 long in path units) */}
+          <circle className="alive-orbit" cx="80" cy="80" r={R} strokeWidth={22} pathLength={100} strokeDasharray="7 93" />
         </svg>
-        <div className={s.donutMid}><b>{number(n)}</b><small>{totalLabel}</small></div>
+        <div className={s.donutMid}><b className="alive-number">{number(n)}</b><small>{totalLabel}</small></div>
       </div>
       <ul className={s.legend}>
         {slices.map((x) => (
@@ -77,13 +88,14 @@ export function Donut({ slices, label, totalLabel }: { slices: Slice[]; label: s
 export function Funnel({ steps, colors }: { steps: { key: string; label: string; value: number }[]; colors: string[] }) {
   const { number, t } = useI18n();
   const f: FunnelStep[] = funnel(steps);
+  const alive = useAlive<HTMLOListElement>();
   if (!f.length || f[0].value === 0) return <p className="hint">{t("analytics.nothingYet")}</p>;
   return (
-    <ol className={s.funnel}>
+    <ol ref={alive} className={s.funnel}>
       {f.map((x, i) => (
         <li key={x.key}>
           <div className={s.fRow}><span>{steps[i].label}</span><b>{number(x.value)}</b></div>
-          <div className={s.fBar} aria-hidden="true"><i style={{ width: `${Math.max(2, x.pct)}%`, background: colors[i % colors.length], animationDelay: `${i * 0.12}s` }} /></div>
+          <div className={s.fBar} aria-hidden="true"><i className="alive-shim" style={{ width: `${Math.max(2, x.pct)}%`, background: colors[i % colors.length], animationDelay: `${i * 0.12}s`, ["--i" as string]: i }} /></div>
           {i > 0 && <small>{t("analytics.funnelOfPrev", { pct: `${number(x.ofPrev)}%` })}</small>}
         </li>
       ))}

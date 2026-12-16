@@ -143,9 +143,7 @@
 .sparkWrap .end { position: absolute; inline-size: 8px; block-size: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px var(--surface); }
 .spark .area { fill: var(--c); opacity: .13; }
 .spark .line { fill: none; stroke: var(--c); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s .15s ease-out forwards; vector-effect: non-scaling-stroke; }
-.sparkWrap .end { animation: endpulse 2.4s ease-in-out 1.4s infinite; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
-@keyframes endpulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.5); } }
 .sparkSpace { block-size: 44px; }
 
 /* ---------- section cards ---------- */
@@ -167,7 +165,7 @@
 
 /* ---------- reduced motion: nothing moves ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .blob, .mini, .ping, .track, .setup::after, .celebrate i, .sparkWrap .end { animation: none; }
+  .blob, .mini, .ping, .track, .setup::after, .celebrate i { animation: none; }
   .spark .line { animation: none; stroke-dashoffset: 0; }
   .ring circle, .step, .req, .kpi { transition: none; }
   .track { transform: none; }
@@ -217,7 +215,8 @@
 .empStats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-content: start; }
 .empStat { border: 1px solid var(--line); border-radius: 18px; padding: 16px; background: var(--surface); display: grid; gap: 4px; position: relative; overflow: hidden; }
 .empStat::after { content: ""; position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 4px; background: var(--c, var(--dot-orange)); }
-.empStat small { color: var(--mute); font-weight: 500; }
+.empStat small { color: var(--mute); font-weight: 500; display: flex; align-items: center; gap: 8px; }
+.empDot { inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--c, var(--dot-orange)); flex: none; }
 .empStat b { font-size: 30px; font-weight: 700; letter-spacing: -.05em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .tone_o { --c: var(--dot-orange); } .tone_b { --c: var(--dot-blue); } .tone_g { --c: var(--dot-green); }
 .empLocked { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
@@ -231,3 +230,19 @@
 @media (prefers-reduced-motion: reduce) {
   .teamCard, .teamRing, .empCard { animation: none; }
 }
+/* Demo cards of the upsell: three real sample cards in a fan that floats slowly (stops for reduced motion). */
+.demo { position: relative; min-block-size: 250px; display: grid; place-items: center; isolation: isolate; }
+.demo::before { content: ""; position: absolute; inset-inline: 8%; inset-block: 10% 18%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--dot-orange) 24%, transparent), transparent 72%); filter: blur(6px); z-index: -1; animation: demoGlow 6s ease-in-out infinite; }
+.demoCard { position: absolute; inset-block-start: 6px; inline-size: 132px; border-radius: 14px; overflow: hidden; background: var(--surface); box-shadow: 0 18px 30px -14px rgba(20, 10, 30, .55), 0 0 0 1px var(--line); animation: demoBob 6.5s ease-in-out infinite; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.demoLeft { inset-inline-start: 2%; transform: rotate(-9deg) translateY(10px); animation-delay: -2.2s; }
+.demoMid { inset-inline-start: 50%; margin-inline-start: -66px; z-index: 2; transform: rotate(0deg); }
+.demoRight { inset-inline-end: 2%; transform: rotate(9deg) translateY(10px); animation-delay: -4.2s; }
+.plan:hover .demoLeft { transform: rotate(-13deg) translate(-8px, 12px); }
+.plan:hover .demoRight { transform: rotate(13deg) translate(8px, 12px); }
+.plan:hover .demoMid { transform: translateY(-6px) scale(1.03); }
+.demoChip { position: absolute; inset-block-start: 0; inset-inline-end: 4%; z-index: 3; padding: 3px 10px; border-radius: 999px; background: var(--ink, #111); color: var(--surface, #fff); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.demoCaption { position: absolute; inset-block-end: 0; inset-inline: 0; text-align: center; color: var(--mute); font-size: 12px; font-weight: 600; }
+@keyframes demoBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+@keyframes demoGlow { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
+@media (max-width: 720px) { .demo { order: -1; min-block-size: 230px; } }
+@media (prefers-reduced-motion: reduce) { .demoCard, .demo::before { animation: none; } .demoCard { transition: none; } }

@@ -214,6 +214,10 @@ def build_user_export(user):
         ],
     }, "When visitors agreed to share their details, and your earlier data requests")
 
+    from network import services as network_services
+
+    writer.json("network.json", network_services.export_for_user(user), "Your network listings, connections, messages you sent and received, and blocks")
+
     writer.media(user.photo, "profile", "Your profile photo")
     for ws in {m.workspace_id: m.workspace for m in members if m.workspace.kind == "personal"}.values():
         for field in (ws.logo, ws.symbol):
@@ -240,6 +244,7 @@ def build_workspace_export(workspace):
         "id": str(workspace.id), "name": workspace.name, "created_at": workspace.created_at.isoformat(),
         "brand": workspace.brand, "custom_domain": _domain_dump(workspace)[0], "custom_domain_status": _domain_dump(workspace)[1],
         "directory_enabled": workspace.directory_enabled, "directory_slug": workspace.directory_slug,
+        "network_discover": workspace.network_discover,
         "allowed_email_domains": workspace.allowed_email_domains,
         "require_google_signin": workspace.require_google_signin,
         "field_rules": workspace.field_rules, "lead_settings": workspace.lead_settings,

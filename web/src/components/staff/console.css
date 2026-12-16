@@ -17,7 +17,11 @@
 .staffapp .side .grp::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--dot-orange); }
 .staffapp .side .who b { color: #F1F2F5; }
 .staffapp .side .sidefoot img, .staffapp .side .logo img { filter: none; }
-.staffapp .side .themeseg { background: #1A1D24; }
+.staffapp .side .themeseg { background: #1A1D24; flex: none; }
+/* The sidebar is dark in both themes, so its language box must be dark too (the app-wide one is white with the sidebar's light text: invisible in the light theme). */
+.staffapp .side .langpick, .staffapp .side .side-lang, .staffapp .side .who, .staffapp .side .sidefoot { flex: none; }
+.staffapp .side .langpick select, .staffapp .side .side-lang select { background-color: #1A1D24; color: #F1F2F5; border-color: #2A2E37; }
+.staffapp .side .langpick select option, .staffapp .side .side-lang select option { background: #1A1D24; color: #F1F2F5; }
 .staffapp .side .themeseg button { color: #A9AEB8; }
 .staffapp .side .themeseg button[aria-pressed="true"] { background: #2A2E37; color: #fff; }
 

@@ -55,6 +55,7 @@ def prefs_json(user):
         "push_leads": row.push_leads,
         "push_support": row.push_support,
         "daily_summary": row.daily_summary,
+        "network_email": row.network_email,
         "timezone": row.timezone or DEFAULT_TIMEZONE,
         "subscriptions": user.push_subscriptions.count(),
     }

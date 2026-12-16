@@ -14,7 +14,6 @@ export function PackLogo({ logoUrl, name, colors, className, style }: { logoUrl?
   return (
     <span className={`${styles.logoBox} ${className ?? ""}`} style={{ "--stripe": c.primary, color: c.ink, ...style } as CSSProperties}>
       {logoUrl && !broken
-        // eslint-disable-next-line @next/next/no-img-element
         ? <img src={logoUrl} alt="" onError={() => setBroken(true)} />
         : <span className={styles.logoName}>{name}</span>}
     </span>

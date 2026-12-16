@@ -41,6 +41,7 @@ ACTIONS = {
     "change.approved": "Approved a change",
     "change.rejected": "Rejected a change",
     "directory.updated": "Changed the company directory",
+    "workspace.network_discover": "Allowed or stopped employees listing their cards in Discover",
     "bulk.run": "Ran a bulk action",
     "lead.assigned": "Assigned a lead",
     "lead.status_changed": "Changed a lead's status",

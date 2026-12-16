@@ -1,6 +1,7 @@
 "use client";
 
 // Charts of the staff dashboard drawn as plain SVG, to scale from zero, with the values written on them.
+import { useAlive } from "@/lib/alive";
 import { DEFAULT_PLOT, barBox, barHeight, innerSize, linePath, niceTop, ticks, xOfPoint, yOfValue, type Plot } from "@/lib/staff-admin/charts";
 
 const COLORS = ["#3B82F6", "#FF6B35", "#10B981", "#8B5CF6", "#E11D48"];
@@ -13,8 +14,9 @@ export function LineChart({ series, labels, height = 220, format = (v: number) =
   const top = niceTop(max);
   const n = labels.length;
   const every = Math.max(1, Math.ceil(n / 8));
+  const alive = useAlive<HTMLElement>();
   return (
-    <figure style={{ margin: 0 }}>
+    <figure ref={alive} style={{ margin: 0 }}>
       <svg viewBox={`0 0 ${p.width} ${p.height}`} role="img" aria-label={label} style={{ width: "100%", height: "auto", display: "block" }}>
         {ticks(top).map((v) => (
           <g key={v}>
@@ -30,7 +32,8 @@ export function LineChart({ series, labels, height = 220, format = (v: number) =
           return (
             <g key={s.name}>
               <path d={linePath(s.values, top, p)} fill="none" stroke={color} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-              {s.values.map((v, i) => v != null && <circle key={i} cx={xOfPoint(i, n, p)} cy={yOfValue(v, top, p)} r={i === last ? 4 : 2.5} fill={color}><title>{`${s.name}: ${labels[i]} ${format(v)}`}</title></circle>)}
+              {s.values.length > 1 && <path className="alive-glint" pathLength={1} d={linePath(s.values, top, p)} style={{ animationDelay: `${1.8 + si * 1.3}s`, ["--c" as string]: color }} />}
+              {s.values.map((v, i) => v != null && <circle key={i} cx={xOfPoint(i, n, p)} cy={yOfValue(v, top, p)} r={i === last ? 4 : 2.5} fill={color} className={i === last ? "alive-svgdot" : undefined}><title>{`${s.name}: ${labels[i]} ${format(v)}`}</title></circle>)}
               {lastValue != null && <text x={xOfPoint(last, n, p) - 6} y={yOfValue(lastValue, top, p) - 8} textAnchor="end" fontSize="12" fontWeight="700" fill={color}>{format(lastValue)}</text>}
             </g>
           );

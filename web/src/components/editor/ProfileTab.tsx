@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BioField } from "./BioField";
+import { DiscoverPanel } from "./DiscoverPanel";
 import { ExchangePanel } from "./ExchangePanel";
 import { Icon } from "@/components/Icon";
 import { ContactBody } from "@/components/card/SaveSheet";
@@ -136,6 +137,8 @@ export function ProfileTab({ ed, guided, rest }: { ed: EditorApi; guided?: Desig
       />
 
       <ExchangePanel ed={ed} />
+
+      {ed.canCover && <DiscoverPanel card={card} />}
 
       {vcLocked && <div className={`${s.fieldHint} ${s.lock}`} role="status">{t("editor.settingLocked")}</div>}
       <ToggleRow first title={t("editor.showSaveTitle")} hint={t("editor.showSaveHint")} checked={draft.save_contact} disabled={vcLocked} onChange={(on) => update({ save_contact: on })} />

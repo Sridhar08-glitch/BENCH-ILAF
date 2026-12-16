@@ -157,4 +157,7 @@ export const apiError = {
   "apiError.no_active_plan": "There is no paid plan to change right now.",
   "apiError.enterprise_by_contact": "Enterprise renewals are changed by our team. Please contact support.",
   "apiError.payment_failed": "Your last payment did not go through. Update your card first, then turn the renewal back on.",
+  "apiError.network_not_allowed": "You cannot do this in Network right now.",
+  "apiError.network_banned": "Network access was turned off for this account. Please contact support.",
+  "apiError.rate_limited": "You are doing this too fast. Please wait a moment and try again.",
 } satisfies Record<string, string>;

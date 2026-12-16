@@ -40,6 +40,8 @@ class Workspace(models.Model):
     field_rules = models.JSONField(default=dict, blank=True)
     # The public company directory at /d/<directory_slug>. Off until the owner switches it on.
     directory_enabled = models.BooleanField(default=False)
+    # The people network: employees of this company may list their own card in Discover (each one opts in for themselves).
+    network_discover = models.BooleanField(default=False)
     # Lead handling: the privacy page linked from the exchange form and who is e-mailed about leads.
     lead_settings = models.JSONField(default=default_lead_settings, blank=True)
     directory_slug = models.SlugField(max_length=40, unique=True, null=True, blank=True)

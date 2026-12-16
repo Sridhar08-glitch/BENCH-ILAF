@@ -453,6 +453,10 @@ def purge_workspace(workspace):
     with transaction.atomic():
         cards = list(Card.objects.filter(workspace=workspace).prefetch_related("items"))
         files += _card_files(cards)
+        from network import services as network_services
+
+        network_services.erase_workspace(workspace)
+        workspace.network_discover = False
         Lead.objects.filter(Q(workspace=workspace) | Q(card__workspace=workspace)).delete()
         Card.objects.filter(workspace=workspace).delete()
         workspace.departments.all().delete()
@@ -501,6 +505,9 @@ def purge_user(user):
     with transaction.atomic():
         cards = list(Card.objects.filter(Q(owner=user) | Q(member__user=user)).prefetch_related("items"))
         files += _card_files(cards)
+        from network import services as network_services
+
+        network_services.erase_user(user)
         # The company keeps these leads; only the link to the person's card is cut.
         Lead.objects.filter(card__in=cards).exclude(workspace_id__in=owned_ids).update(card_name="Deleted card")
         Card.objects.filter(pk__in=[c.pk for c in cards]).delete()

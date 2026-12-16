@@ -8,7 +8,7 @@ button.stat { cursor: pointer; }
 button.stat:hover { transform: translateY(-3px); box-shadow: var(--float); }
 .stat[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink) inset; }
 .stat small { display: flex; align-items: center; gap: 8px; color: var(--mute); font-weight: 500; font-size: 13px; }
-.stat small i { width: 8px; height: 8px; border-radius: 50%; background: var(--tone, var(--accent)); flex: none; }
+.stat small i { width: 8px; height: 8px; border-radius: 50%; background: var(--tone, var(--accent)); --c: var(--tone, var(--accent)); flex: none; }
 .stat b { font-size: clamp(26px, 3vw, 34px); font-weight: 800; letter-spacing: -.05em; font-variant-numeric: tabular-nums; line-height: 1.05; }
 .share { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-block-start: 2px; }
 .share i { display: block; height: 100%; width: var(--w, 0%); border-radius: 999px; background: var(--tone, var(--accent)); transform-origin: left; animation: grow .9s cubic-bezier(.2, .8, .2, 1) both; }

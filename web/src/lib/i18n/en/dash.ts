@@ -116,6 +116,8 @@ export const dash = {
   "dash.planPersonal2": "One brand, design and colours for all",
   "dash.planPersonal3": "Shared contacts and one bill",
   "dash.planPersonalCta": "See company plans",
+  "dash.planDemoChip": "Demo",
+  "dash.planDemoCaption": "Sample team cards in one brand",
   "dash.planTeaserTitle": "Unlock more with Enterprise",
   "dash.planTeaserText": "{n, plural, one {# Enterprise feature is not on your plan yet.} other {# Enterprise features are not on your plan yet.}}",
   "dash.planTeaserCta": "Ask about Enterprise",

@@ -1,5 +1,6 @@
 "use client";
 
+import { useAlive } from "@/lib/alive";
 import { useI18n } from "@/lib/i18n/client";
 import { useCountUp } from "@/lib/useCountUp";
 import s from "./leads.module.css";
@@ -21,14 +22,14 @@ export interface Stat {
   pressed?: boolean;
 }
 
-function Tile({ stat }: { stat: Stat }) {
+function Tile({ stat, index }: { stat: Stat; index: number }) {
   const { number } = useI18n();
   const n = useCountUp(stat.value);
   const inner = (
     <>
-      <small><i aria-hidden="true" />{stat.label}</small>
+      <small><i className="alive-live" style={{ ["--i" as string]: index }} aria-hidden="true" />{stat.label}</small>
       <b>{number(n)}</b>
-      {stat.share !== undefined && <span className={s.share} aria-hidden="true"><i style={{ ["--w" as string]: `${Math.max(0, Math.min(100, stat.share))}%` }} /></span>}
+      {stat.share !== undefined && <span className={s.share} aria-hidden="true"><i className="alive-shim" style={{ ["--i" as string]: index, ["--w" as string]: `${Math.max(0, Math.min(100, stat.share))}%` }} /></span>}
     </>
   );
   return stat.onClick ? (
@@ -40,9 +41,10 @@ function Tile({ stat }: { stat: Stat }) {
 
 /** A row of count tiles with a count-up number and a share bar. Tiles with `onClick` filter the list below. */
 export function StatStrip({ stats, label }: { stats: Stat[]; label: string }) {
+  const alive = useAlive<HTMLDivElement>();
   return (
-    <div className={s.strip} role="group" aria-label={label}>
-      {stats.map((x) => <Tile key={x.key} stat={x} />)}
+    <div ref={alive} className={s.strip} role="group" aria-label={label}>
+      {stats.map((x, i) => <Tile key={x.key} stat={x} index={i} />)}
     </div>
   );
 }

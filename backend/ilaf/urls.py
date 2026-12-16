@@ -37,6 +37,7 @@ urlpatterns = [
     path("api/v1/", include("public.urls_commerce")),
     path("api/v1/", include("orders.urls")),
     path("api/v1/", include("packs.urls")),
+    path("api/v1/", include("network.urls")),
 ]
 
 if settings.DEBUG or settings.SERVE_MEDIA:

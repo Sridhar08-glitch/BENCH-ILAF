@@ -1,0 +1,50 @@
+/* The screens of a card that cannot be shown: "not available" for visitors, "not published yet" for the owner. Centred, light and dark. */
+.root {
+  --st-bg: #F6F7F9; --st-surface: #FFFFFF; --st-ink: #101114; --st-mute: #5F6570; --st-line: #E4E6EB;
+  --st-amber-bg: #FFF6E0; --st-amber-line: rgba(245, 158, 11, .55); --st-amber-ink: #6B4500;
+  --st-orange: #FF6B35; --st-blue: #3B82F6; --st-green: #10B981;
+  min-block-size: 100dvh; display: grid; place-items: center; padding: 24px 16px; box-sizing: border-box;
+  background: var(--st-bg); color: var(--st-ink); text-align: center;
+  font-family: var(--font-poppins), var(--font-plex-ar), system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  .root {
+    --st-bg: #0D0E11; --st-surface: #16181D; --st-ink: #F3F4F6; --st-mute: #A4A9B3; --st-line: #2B2E36;
+    --st-amber-bg: #2A2110; --st-amber-line: rgba(245, 158, 11, .4); --st-amber-ink: #F5D38A;
+  }
+}
+.box { inline-size: 100%; max-inline-size: 440px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.root :global(.brandmark.bm-dark) { display: none; }
+@media (prefers-color-scheme: dark) {
+  .root :global(.brandmark.bm-light) { display: none; }
+  .root :global(.brandmark.bm-dark) { display: block; }
+}
+.dots { display: inline-flex; gap: 9px; direction: ltr; }
+.dots i { display: block; inline-size: 13px; block-size: 13px; border-radius: 50%; }
+.dots i:nth-child(1) { background: var(--st-orange); }
+.dots i:nth-child(2) { background: var(--st-blue); }
+.dots i:nth-child(3) { background: var(--st-green); }
+.box h1 { margin: 0; font-size: clamp(22px, 5vw, 28px); line-height: 1.2; font-weight: 700; letter-spacing: -.01em; }
+.box p { margin: 0; color: var(--st-mute); line-height: 1.55; font-size: 15px; max-inline-size: 38ch; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--st-mute); }
+.icon { inline-size: 52px; block-size: 52px; border-radius: 14px; background: var(--st-surface); border: 1px solid var(--st-line); display: grid; place-items: center; color: var(--st-orange); }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; inline-size: 100%; margin-block-start: 4px; }
+.actions :global(.btn) { min-block-size: 44px; }
+.hint { font-size: 12px; color: var(--st-mute); }
+
+/* the card-shaped picture of the draft */
+.thumb {
+  inline-size: 168px; aspect-ratio: 1.586; border-radius: 14px; background: var(--st-surface); border: 1px solid var(--st-line);
+  box-shadow: 0 14px 34px rgba(16, 17, 20, .12); display: flex; flex-direction: column; justify-content: space-between;
+  padding: 14px; box-sizing: border-box; text-align: start; position: relative; overflow: hidden;
+}
+.thumb::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, transparent 0 9px, rgba(245, 158, 11, .09) 9px 18px); pointer-events: none; }
+.thumbName { font-weight: 700; font-size: 15px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.thumbTag { align-self: flex-start; font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: var(--st-amber-bg); color: var(--st-amber-ink); border: 1px solid var(--st-amber-line); }
+.note {
+  inline-size: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5;
+  background: var(--st-amber-bg); border: 1px solid var(--st-amber-line); color: var(--st-amber-ink); text-align: center;
+}
+.note a { color: inherit; font-weight: 700; text-decoration: underline; }
+.error { color: #C62828; font-size: 14px; font-weight: 600; }
+@media (prefers-color-scheme: dark) { .error { color: #FF8A80; } }

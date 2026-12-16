@@ -23,6 +23,7 @@ export interface PaletteInput {
   customDesigns: boolean;
   orders?: boolean;
   bookings?: boolean;
+  network?: boolean;
 }
 
 const d = (id: string, href: string, label: MessageKey, where: MessageKey | null, words: MessageKey, icon: string, lock?: EnterpriseFeature): Destination => ({ id, href, label, where, words, icon, lock });
@@ -46,6 +47,11 @@ export function destinations(input: PaletteInput): Destination[] {
     if (input.directory) out.push(d("directory", "/app/directory", tk("shell.navDirectory"), null, tk("shell.kwDirectory"), "globe", "directory"));
   }
   out.push(d("share", "/app/share", tk("shell.navShare"), null, tk("shell.kwShare"), "share"));
+  if (input.network === true) {
+    out.push(d("network", "/app/network", tk("shell.navNetwork"), null, tk("shell.kwNetwork"), "users"));
+    out.push(d("discover", "/app/discover", tk("network.palDiscover"), tk("shell.navNetwork"), tk("network.kwDiscover"), "search"));
+    out.push(d("messages", "/app/network?tab=messages", tk("network.palMessages"), tk("shell.navNetwork"), tk("network.kwMessages"), "chat"));
+  }
   out.push(d("signature", "/app/share/signature", tk("shell.navSignature"), tk("shell.navShare"), tk("shell.kwSignature"), "mail"));
   out.push(d("contacts", "/app/contacts", isManager ? tk("shell.navContacts") : tk("shell.navMyContacts"), null, tk("shell.kwContacts"), "adduser"));
   out.push(d("scan", "/app/contacts/scan", tk("shell.navScan"), tk("shell.navContacts"), tk("shell.kwScan"), "scan"));

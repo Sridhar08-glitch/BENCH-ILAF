@@ -178,7 +178,6 @@ export function Splash({ colors, logoUrl, name, className, style }: { colors?: P
   return (
     <div className={`${styles.splash} ${className ?? ""}`} style={{ "--stripe": c.primary, ...style } as CSSProperties} aria-hidden="true">
       {logoUrl && !broken
-        // eslint-disable-next-line @next/next/no-img-element
         ? <img src={logoUrl} alt="" className={styles.splashLogo} onError={() => setBroken(true)} />
         : name ? <span className={styles.splashName}>{name}</span> : null}
     </div>

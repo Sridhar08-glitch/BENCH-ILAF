@@ -17,9 +17,9 @@ export interface NavItem {
   /** An Enterprise feature: the item stays in the menu with a lock when the plan lacks it, and its page explains. */
   lock?: EnterpriseFeature;
   /** Switched off by the product team (a flag) or shown only once the person sells or takes bookings. */
-  hiddenBy?: "directory" | "orders" | "bookings";
+  hiddenBy?: "directory" | "orders" | "bookings" | "network";
   /** The Brand center badge counts approvals and custom-design requests that wait for the owner. */
-  badge?: "brand";
+  badge?: "brand" | "network";
   /** Other paths that belong to this item: it stays highlighted there (old routes and detail pages). */
   alsoActive?: string[];
 }
@@ -32,6 +32,8 @@ export interface NavInput {
   /** undefined while unknown: the item shows until the app learns the person has no shop or no booking page. */
   orders?: boolean;
   bookings?: boolean;
+  /** The "network" flag (Discover, Connect, Chat): off unless the product team switched it on. */
+  network?: boolean;
 }
 
 const GROUP_LABEL: Record<NavGroupId, MessageKey> = {
@@ -56,6 +58,7 @@ export function navItems(input: NavInput): NavItem[] {
         { href: "/app/cards", label: tk("shell.navCards"), bar: tk("shell.barCards"), icon: "card", group: "work" },
         ...(isCompany ? [{ href: "/app/people", label: tk("shell.navPeople"), bar: tk("shell.barPeople"), icon: "users", group: "work" as const, alsoActive: ["/app/team", "/app/departments"] }] : []),
         { href: "/app/share", label: tk("shell.navShare"), bar: tk("shell.barShare"), icon: "share", group: "work" },
+        { href: "/app/network", label: tk("shell.navNetwork"), bar: tk("shell.barNetwork"), icon: "users", group: "work", hiddenBy: "network", badge: "network", alsoActive: ["/app/discover"] },
         { href: "/app/contacts", label: tk("shell.navContacts"), bar: tk("shell.barContacts"), icon: "adduser", group: "sales" },
         { href: "/app/orders", label: tk("commerce.navOrders"), bar: tk("commerce.barOrders"), icon: "gem", group: "sales", hiddenBy: "orders" },
         { href: "/app/bookings", label: tk("commerce.navBookings"), bar: tk("commerce.barBookings"), icon: "clock", group: "sales", hiddenBy: "bookings" },
@@ -63,6 +66,7 @@ export function navItems(input: NavInput): NavItem[] {
     : [
         { href: "/app/cards", label: tk("shell.navMyCard"), bar: tk("shell.barCard"), icon: "card", group: null },
         { href: "/app/share", label: tk("shell.navShare"), bar: tk("shell.barShare"), icon: "share", group: null },
+        { href: "/app/network", label: tk("shell.navNetwork"), bar: tk("shell.barNetwork"), icon: "users", group: null, hiddenBy: "network", badge: "network", alsoActive: ["/app/discover"] },
         { href: "/app/contacts", label: tk("shell.navMyContacts"), bar: tk("shell.barContacts"), icon: "adduser", group: null },
         { href: "/app/orders", label: tk("commerce.navOrders"), bar: tk("commerce.barOrders"), icon: "gem", group: null, hiddenBy: "orders" },
         { href: "/app/bookings", label: tk("commerce.navBookings"), bar: tk("commerce.barBookings"), icon: "clock", group: null, hiddenBy: "bookings" },
@@ -77,7 +81,7 @@ export function navItems(input: NavInput): NavItem[] {
   if (isManager && isCompany) items.push({ href: "/app/activity", label: tk("shell.navActivity"), bar: tk("shell.barActivity"), icon: "clock", group: "insights", lock: "activity_log" });
   if (isManager) items.push({ href: "/app/billing", label: tk("shell.navBilling"), bar: tk("shell.barPlan"), icon: "crown", group: "account" });
   items.push({ href: "/app/settings", label: tk("shell.navSettings"), bar: tk("shell.barSettings"), icon: "settings", group: "account" });
-  return items.filter((n) => (n.hiddenBy === "directory" ? input.directory : n.hiddenBy === "orders" ? input.orders !== false : n.hiddenBy === "bookings" ? input.bookings !== false : true));
+  return items.filter((n) => (n.hiddenBy === "directory" ? input.directory : n.hiddenBy === "orders" ? input.orders !== false : n.hiddenBy === "bookings" ? input.bookings !== false : n.hiddenBy === "network" ? input.network === true : true));
 }
 
 export interface NavSection {

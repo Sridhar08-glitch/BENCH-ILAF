@@ -105,6 +105,8 @@ export const dash: Messages<typeof en> = {
   "dash.planPersonal1": "بطاقة لكل شخص في فريقك",
   "dash.planPersonal2": "هوية وتصميم وألوان موحّدة للجميع",
   "dash.planPersonal3": "جهات اتصال مشتركة وفاتورة واحدة",
+  "dash.planDemoChip": "تجريبي",
+  "dash.planDemoCaption": "بطاقات فريق نموذجية بهوية واحدة",
   "dash.planPersonalCta": "عرض باقات الشركات",
   "dash.planTeaserTitle": "افتح المزيد مع Enterprise",
   "dash.planTeaserText": "{n, plural, one {ميزة واحدة من Enterprise غير متوفرة في باقتك بعد.} two {ميزتان من Enterprise غير متوفرتين في باقتك بعد.} few {# ميزات من Enterprise غير متوفرة في باقتك بعد.} many {# ميزة من Enterprise غير متوفرة في باقتك بعد.} other {# ميزة من Enterprise غير متوفرة في باقتك بعد.}}",

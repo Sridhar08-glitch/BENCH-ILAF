@@ -74,7 +74,7 @@ function Fitted({ fit, children }: { fit: boolean; children: ReactNode }) {
   }, [fit]);
 
   return (
-    <div ref={box} className={fit ? s.fitbox : s.freebox}>
+    <div ref={box} className={fit ? s.fitbox : s.freebox} data-no-scroll={fit ? "" : undefined}>
       <div
         ref={inner}
         className={fit ? s.fitinner : s.freeinner}
@@ -131,7 +131,7 @@ export function PreviewDock({ data, shareKey, href, playKey, onReplay, onSave, o
               </div>
             ) : (
               <>
-                <CardView data={data} mode="preview" playKey={playKey} onSave={onSave} noTail />
+                <CardView data={data} mode="preview" playKey={playKey} onSave={onSave} noTail extras />
                 {extra}
                 <CardTail data={data} />
               </>

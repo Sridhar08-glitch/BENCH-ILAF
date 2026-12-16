@@ -111,7 +111,7 @@ export function CompanyDesigns({ ed, lang, current, onApply }: { ed: EditorApi; 
   }
 
   const missing = (
-    <p className="hint">{t("editor.packsMissing")} <Link href="/contact">{t("editor.packsContact")}</Link></p>
+    <p className={`hint ${s.note}`}>{t("editor.packsMissing")} <Link href="/contact">{t("editor.packsContact")}</Link></p>
   );
 
   // One company: its designs.
@@ -121,12 +121,12 @@ export function CompanyDesigns({ ed, lang, current, onApply }: { ed: EditorApi; 
     const why = pack.reason === "signed_out" ? t("editor.packsReasonSignedOut") : pack.reason === "no_workspace" ? t("editor.packsReasonNoWorkspace") : t("editor.packsReasonNotMember", { company });
     return (
       <div>
-        <button type="button" className="btn ghost sm" onClick={() => setOpen(null)} style={{ marginBlockEnd: 10 }}>
+        <div className={s.back}><button type="button" className="btn ghost sm" onClick={() => setOpen(null)}>
           {t("editor.packsBack")}
-        </button>
+        </button></div>
         <div className={s.head}>
           <PackLogo className={s.headLogo} logoUrl={pack.logo_url} name={company} colors={pack.colors} />
-          <div>
+          <div className={s.headText}>
             <h4 style={{ margin: 0 }}>{t("editor.packsDesignsOf", { company })}</h4>
             <div className={s.chips}>
               {pack.sector && <span className={s.chip}>{pack.sector}</span>}
@@ -148,7 +148,7 @@ export function CompanyDesigns({ ed, lang, current, onApply }: { ed: EditorApi; 
             const text = nameIn(locale, des.description, des.description_ar);
             return (
               <div key={des.key} className={s.design}>
-                <PackThumb design={des} pack={pack} data={data} width={150} label={t("editor.packsPhoneAria", { design: name })} />
+                <PackThumb design={des} pack={pack} data={data} width={200} label={t("editor.packsPhoneAria", { design: name })} />
                 <b>{name}</b>
                 {text && <p>{text}</p>}
                 {on ? (
@@ -170,7 +170,7 @@ export function CompanyDesigns({ ed, lang, current, onApply }: { ed: EditorApi; 
   if (packs.length === 0) {
     return (
       <div>
-        <p className="hint" role="note">{t("editor.packsNone")}</p>
+        <p className={`hint ${s.note}`} role="note">{t("editor.packsNone")}</p>
         {missing}
       </div>
     );
@@ -179,7 +179,7 @@ export function CompanyDesigns({ ed, lang, current, onApply }: { ed: EditorApi; 
   // All companies.
   return (
     <div>
-      <p className="hint" role="note">{t("editor.packsNote")}</p>
+      <p className={`hint ${s.note}`} role="note">{t("editor.packsNote")}</p>
       <input
         type="search" className={s.search} value={search} onChange={(e) => setSearch(e.target.value)}
         placeholder={t("editor.packsSearch")} aria-label={t("editor.packsSearch")}

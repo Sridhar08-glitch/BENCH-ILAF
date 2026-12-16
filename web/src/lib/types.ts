@@ -421,6 +421,8 @@ export interface WorkspaceDetail {
   /** The company's proven e-mail domain (the "Verified company" badge), or null. */
   verified_domain?: string | null;
   deletion_due_at?: string | null;
+  /** Company only: employees may list their cards in Discover (Network). Off until an owner or admin switches it on. */
+  network_discover?: boolean;
 }
 
 export interface Plan {
@@ -519,13 +521,32 @@ export interface Totals {
   link_clicks: number;
 }
 
+/** One country of the analytics overview. Only `country` and `count` (views) are certain; an older API leaves the rest out. */
+export interface CountryRow {
+  country: string;
+  count: number;
+  unique_visitors?: number;
+  scans?: number;
+  taps?: number;
+  saves?: number;
+  link_clicks?: number;
+  /** Views of the previous window; null when it had none. */
+  prev_count?: number | null;
+  sources?: { key: string; count: number }[];
+  devices?: { key: string; count: number }[];
+}
+
 export interface Analytics {
+  /** False for a personal card without the Full analytics extra: the detail lists are empty. Older answers leave it out. */
+  full?: boolean;
   totals: Totals;
   prev_totals: Totals;
   series: { date: string; views: number; saves: number; leads: number; link_clicks?: number }[];
   period?: { from: string; to: string; days: number; prev_from: string; tz: string; group?: string };
   sources: { key: "nfc" | "qr" | "link" | "email" | "embed" | "other"; count: number }[];
-  locations: { country: string; count: number }[];
+  locations: CountryRow[];
+  /** Visits without a known country (older answers leave it out). */
+  locations_unknown?: { count: number; unique_visitors: number; scans: number; taps: number; saves: number; link_clicks: number };
   devices: { key: "ios" | "android" | "desktop" | "other"; count: number }[];
   hours: number[];
   /** Views by weekday (Monday first) and hour: 7 rows of 24. Zeros without full analytics; older answers may leave it out. */

@@ -1,7 +1,7 @@
 .wrap { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .line { margin: 0; font-weight: 600; }
 .scroll { overflow-x: auto; padding-block-end: 4px; }
-.grid { display: grid; gap: 3px; min-width: 520px; grid-template-columns: 44px repeat(24, minmax(0, 1fr)); }
+.grid { position: relative; display: grid; gap: 3px; min-width: 520px; grid-template-columns: 44px repeat(24, minmax(0, 1fr)); }
 .row { display: contents; }
 .corner { grid-column: 1; }
 .hourHead, .dayHead { font-size: 11px; color: var(--faint); line-height: 1.2; white-space: nowrap; }
@@ -16,3 +16,5 @@
 .legend .cell { width: 14px; min-height: 0; aspect-ratio: 1 / 1; }
 .legend span:first-child { margin-inline-end: 4px; }
 .legend span:last-child { margin-inline-start: 4px; }
+.waveBox { position: absolute; inset: 0; overflow: hidden; pointer-events: none; border-radius: 6px; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .waveBox { display: none; } }

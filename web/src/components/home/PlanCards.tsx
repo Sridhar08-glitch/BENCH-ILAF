@@ -7,6 +7,7 @@ import { BrandDots } from "@/components/app/BrandDots";
 import { LOCKED_FEATURES } from "@/components/app/lockedFeatures";
 import { useWs } from "@/components/app/WorkspaceContext";
 import { Icon } from "@/components/Icon";
+import { DemoCards } from "./DemoCards";
 import { ENTERPRISE_FORM_HREF } from "@/lib/enterprise";
 import { useI18n } from "@/lib/i18n/client";
 import { missingFeatures } from "@/lib/plan";
@@ -27,12 +28,7 @@ export function PersonalUpsell() {
         </ul>
         <Link className="btn" href="/app/billing">{t("dash.planPersonalCta")}</Link>
       </div>
-      <div className={s.team} aria-hidden="true">
-        <span className={s.teamCard}><i /><b /><b /></span>
-        <span className={`${s.teamCard} ${s.teamCard2}`}><i /><b /><b /></span>
-        <span className={`${s.teamCard} ${s.teamCard3}`}><i /><b /><b /></span>
-        <span className={s.teamRing} />
-      </div>
+      <DemoCards />
     </section>
   );
 }

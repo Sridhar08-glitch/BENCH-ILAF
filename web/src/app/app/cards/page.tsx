@@ -129,10 +129,10 @@ export default function CardsPage() {
     onError: setBulkErr,
   });
 
-  async function copyLink(url: string) {
+  async function copyLink(url: string, draft = false) {
     try {
       await navigator.clipboard.writeText(url);
-      toast(t("cards.linkCopied"));
+      toast(draft ? t("card.draftCopied") : t("cards.linkCopied"));
     } catch {
       toast(t("cards.copyFailed"));
     }
@@ -286,7 +286,7 @@ export default function CardsPage() {
               checked={selected.includes(c.id)}
               onCheck={() => setSelected((sel) => toggleId(sel, c.id))}
               busy={setPublished.isPending || duplicate.isPending}
-              onCopy={() => void copyLink(c.public_url)}
+              onCopy={() => void copyLink(c.public_url, c.status === "draft")}
               onPublish={(publish) => { setErr(null); setPublished.mutate({ id: c.id, publish }); }}
               onDuplicate={() => { setErr(null); duplicate.mutate(c.id); }}
               onDelete={() => { if (window.confirm(t("cards.confirmDelete", { name: c.name || t("cards.thisCard") }))) remove.mutate(c.id); }}

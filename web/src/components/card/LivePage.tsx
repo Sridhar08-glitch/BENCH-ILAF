@@ -54,7 +54,7 @@ export function LivePage({ data, extra }: { data: CardViewData; /** The extras u
   return (
     <div className={styles.wrap} lang={data.locale ?? "en"} dir={dirOf(data.locale ?? "en")} style={{ ...vars, "--tools-h": "64px" } as CSSProperties}>
       <div className={styles.col}>
-        <CardView data={data} mode="live" fullHeight onSave={() => setSheet(true)} noTail />
+        <CardView data={data} mode="live" fullHeight extras onSave={() => setSheet(true)} noTail />
         {extra}
         <div className={styles.tools}>
           <button type="button" className={styles.tool} onClick={() => say(t("card.previewShare"))}><Icon name="share" size="s" /> {ct("card.share")}</button>

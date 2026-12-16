@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { BrandDots } from "@/components/app/BrandDots";
+import { useAlive } from "@/lib/alive";
 import { useCountUp } from "@/lib/useCountUp";
 import s from "./account.module.css";
 
@@ -44,6 +45,7 @@ export function Fact({ tone = "ok", children }: { tone?: "ok" | "warn" | "bad"; 
  */
 export function UsageRing({ used, total, label, on = "orange", light = false }: { used: number; total: number; label: string; on?: "orange" | "blue" | "green"; light?: boolean }) {
   const shown = useCountUp(used, 1000);
+  const alive = useAlive<HTMLDivElement>();
   const r = 44;
   const c = 2 * Math.PI * r;
   const frac = total > 0 ? Math.min(1, used / total) : 0;
@@ -55,13 +57,13 @@ export function UsageRing({ used, total, label, on = "orange", light = false }: 
   const len = on1 ? c * frac : 0;
   const tone = on === "orange" ? s.ringOrange : on === "blue" ? s.ringBlue : s.ringGreen;
   return (
-    <div className={`${s.ring} ${tone}${light ? ` ${s.ringLight}` : ""}`} role="img" aria-label={`${label}: ${used} / ${total}`}>
+    <div ref={alive} className={`${s.ring} ${tone}${light ? ` ${s.ringLight}` : ""}`} role="img" aria-label={`${label}: ${used} / ${total}`}>
       <svg viewBox="0 0 112 112" aria-hidden="true">
         <circle className={s.track} cx="56" cy="56" r={r} />
-        <circle className={s.fill} cx="56" cy="56" r={r} strokeDasharray={`${len} ${c - len}`} />
+        <circle className={`${s.fill} alive-fade`} cx="56" cy="56" r={r} strokeDasharray={`${len} ${c - len}`} />
       </svg>
       <div className={s.ringBody}>
-        <b>{shown}</b>
+        <b className="alive-number">{shown}</b>
         <small>{label}</small>
       </div>
     </div>

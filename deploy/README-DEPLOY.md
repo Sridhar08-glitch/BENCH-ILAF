@@ -235,6 +235,7 @@ asks it a few questions, prints `DRILL OK` and deletes the scratch copy. Repeat 
 | send_renewal_reminders | daily 07:00 | e-mails owners 7 days and 1 day before a plan ends |
 | send_weekly_reports | Monday 07:00 | weekly report e-mails (sending twice is impossible) |
 | send_milestone_alerts | daily 06:30 | e-mails when a card reaches 100, 500, 1,000, 5,000 or 10,000 views (once per card and milestone), the optional busy-day e-mail, and the batched "N new leads" alerts. Run it once with `--baseline` when switching the feature on, so old cards get no mail for old milestones |
+| refresh_trending | hourly (at :10) | the people network's Trending table (scores of the last 7 and 30 days), the plan-live flag and search text of listed cards, and the removal of network events older than 3 days; does nothing while the `network` feature switch is off or nobody is listed |
 | send_daily_summary | hourly (at :05) | the daily summary e-mail, sent to each person who switched it on during their own morning (7 to 11 local time, `Asia/Qatar` when they set no time zone); one per person per day, so running it often is harmless |
 | prune_security | daily 03:55 | deletes sign-in device rows idle for 31 days, expired "remember this device" entries, old security events, dead push subscriptions, expired domain confirmations |
 | clearsessions | Sunday 04:00 | cleans old admin sessions |
@@ -247,6 +248,24 @@ A missed run is harmless (the next run catches up). Jobs never overlap (`flock`)
 
 **Copy backups off the server.** A backup on the same disk is lost with the server. Create a bucket (for example Cloudflare R2), set it up with `rclone config`,
 then put one line into `/etc/bench-backup.env`: `BACKUP_REMOTE=myremote:bench-backups`.
+
+## The people network: long-polling needs threads
+
+The network's real-time part (`GET /api/v1/network/events?cursor=..&wait=20`) is a long request: while a person's app waits for news, the request
+holds one server thread for up to 20 seconds (`NETWORK_LONGPOLL_MAX_SECONDS`, default 20; the loop asks the database about once a second,
+`NETWORK_LONGPOLL_INTERVAL`) and one cheap indexed query per second. It is not a WebSocket, so it works through the web app's server proxy and
+a tunnel. What this means for the server:
+
+* Use the **gthread** worker class with more threads than a plain API needs: `--worker-class gthread --threads 8` (the unit file
+  `deploy/systemd/bench-api.service` has it: 3 workers x 8 threads = 24 requests at once). A person with the network open holds one thread
+  most of the time, so plan for about one thread per person online in the network at the same moment; with more people raise `--workers`
+  or `--threads` (threads are cheap, each is about 8 MB at most) and keep `--timeout` above 30.
+* Only one long-poll per person is served: a newer one answers the older with 204.
+* The "already waiting" marker and the "last polled" time live in the Django cache, so the cache must be **shared** between the workers
+  (set `REDIS_URL`, the same rule as for the rate limits). With a per-process cache the 204 take-over and the offline notice still work
+  inside one worker only.
+* The nginx proxies use `proxy_read_timeout 60s`, which is above the 20 seconds a poll can wait.
+* The feature is off until staff switch the `network` feature switch on (Staff area > Feature switches), so none of this costs anything before.
 
 ## Support mailbox (ticket e-mail replies) and live chat
 

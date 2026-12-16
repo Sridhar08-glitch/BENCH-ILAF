@@ -111,7 +111,7 @@ def flag_json(key, row, changes):
     names = dict(Workspace.objects.filter(id__in=ids).values_list("id", "name")) if ids else {}
     return {
         "key": key, "description": flags.KNOWN.get(key) or (row.description if row else ""), "known": key in flags.KNOWN,
-        "state": row.state if row else "everyone", "rollout_percent": row.rollout_percent if row else 100,
+        "state": row.state if row else ("everyone" if flags.default_for(key) else "off"), "rollout_percent": row.rollout_percent if row else 100,
         "companies": [{"id": i, "name": next((n for k, n in names.items() if str(k) == i), i)} for i in ids],
         "history": [{"at": iso(c.created_at), "who": c.actor_email, "text": c.summary, "reason": c.reason} for c in changes],
     }
@@ -137,7 +137,7 @@ class FlagDetailView(StaffView):
         if key not in flags.KNOWN and not FeatureFlag.objects.filter(pk=key).exists():
             raise Http404
         data = request.data if isinstance(request.data, dict) else {}
-        row, _ = FeatureFlag.objects.get_or_create(key=key, defaults={"description": flags.KNOWN.get(key, ""), "state": "everyone", "rollout_percent": 100})
+        row, _ = FeatureFlag.objects.get_or_create(key=key, defaults={"description": flags.KNOWN.get(key, ""), "state": "everyone" if flags.default_for(key) else "off", "rollout_percent": 100})
         before = (row.state, row.rollout_percent, list(row.company_ids))
         state = data.get("state", row.state)
         if state not in ("off", "selected", "everyone"):

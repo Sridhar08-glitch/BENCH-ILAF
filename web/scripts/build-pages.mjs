@@ -754,6 +754,9 @@ ${ROOT} .stg.go.in-pg-glow .pg-top{animation:pgGlow 1.3s ease-out both}
 ${ROOT} .stg .pg-top a,${ROOT} .pg-bt a{color:inherit;text-decoration:none}
 ${ROOT} .pg-bt .pg-in>:first-child{margin-top:0}
 ${ROOT} .pg-top svg,${ROOT} .pg-bt svg{flex:none}
+${ROOT} .pg-tb[hidden]{display:none!important}
+${ROOT} .pg-tb[role=tablist] [role=tab]{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+${ROOT} .pg-tb[role=tablist] [role=tab]:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 `;
 
 // ---- build every page

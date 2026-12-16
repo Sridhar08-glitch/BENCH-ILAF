@@ -180,6 +180,10 @@ export function describeEvent(e: Pick<AuditEvent, "action" | "target_label" | "d
     case "pack.updated": return t("company.evPackUpdated", { name: packName(e, d, t) });
     case "pack.design_changed": return t("company.evPackDesignChanged", { name: packName(e, d, t) });
     case "pack.revoked": return t("company.evPackRevoked", { name: packName(e, d, t) });
+    case "workspace.network_discover": {
+      const on = [d.network_discover, d.enabled, d.on].find((v) => typeof v === "boolean");
+      return on === undefined ? t("company.evNetworkChanged", { who }) : on ? t("company.evNetworkOn", { who }) : t("company.evNetworkOff", { who });
+    }
     default: return e.label;
   }
 }

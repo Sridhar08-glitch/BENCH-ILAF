@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { CardView } from "@/components/card/CardView";
@@ -12,7 +13,9 @@ import { APP_NAME } from "@/lib/config";
 import { shortAddress } from "@/lib/card-address";
 import { QrStylePanel, useQrStudio } from "@/components/app/QrStudio";
 import { saveOfflineQr } from "@/lib/pwa/store";
-import { useCards, useWorkspaceDetail } from "@/lib/hooks";
+import { api } from "@/lib/api";
+import { keys, useCards, useWorkspaceDetail } from "@/lib/hooks";
+import { useApiErrorText } from "@/lib/i18n/use-api-error";
 import { defaultFirst } from "@/lib/card-order";
 import { useResolvedIcons } from "@/lib/icons-client";
 import { useI18n } from "@/lib/i18n/client";
@@ -80,6 +83,16 @@ function QrView({ card, cards, onPick }: { card: Card; cards: Card[]; onPick: (i
 
   const nfcUrl = `${card.public_url}${card.public_url.includes("?") ? "&" : "?"}s=nfc`;
   const published = card.status === "published";
+  const qc = useQueryClient();
+  const errorText = useApiErrorText();
+  const publish = useMutation({
+    mutationFn: () => api.publishCard(card.id),
+    onSuccess: () => {
+      toast(t("cards.published"));
+      void qc.invalidateQueries({ queryKey: keys.cards(card.workspace_id) });
+    },
+    onError: (e) => toast(errorText(e)),
+  });
 
   useEffect(() => {
     if (!scan) return;
@@ -119,7 +132,7 @@ function QrView({ card, cards, onPick }: { card: Card; cards: Card[]; onPick: (i
   return (
     <div className="view">
       <PageHead title={t("tools.qrTitle")} sub={t("tools.qrSub", { name: card.name })}>
-        <button type="button" className="btn ghost" onClick={() => void copy(card.public_url, t("tools.qrLinkCopied"))}><Icon name="copy" size="s" />{t("tools.qrCopyLink")}</button>
+        <button type="button" className="btn ghost" onClick={() => void copy(card.public_url, published ? t("tools.qrLinkCopied") : t("card.draftCopied"))}><Icon name="copy" size="s" />{t("tools.qrCopyLink")}</button>
         <button type="button" className="btn" disabled={!studio.dataUrl} onClick={() => void download("png")}><Icon name="download" size="s" />{t("tools.qrDownloadPng")}</button>
         <button type="button" className="btn ghost" disabled={!studio.dataUrl} onClick={() => void download("svg")}><Icon name="download" size="s" />{t("tools.qrDownloadSvg")}</button>
       </PageHead>
@@ -158,8 +171,11 @@ function QrView({ card, cards, onPick }: { card: Card; cards: Card[]; onPick: (i
           <Icon name="alert" />
           <div className="grow">
             <b>{t("tools.qrNotPublished")}</b>
-            {t("tools.qrNotPublishedText")}
-            <div style={{ marginBlockStart: 8 }}><Link className="btn sm" href={`/app/cards/${card.id}`}>{t("tools.qrOpenEditor")}</Link></div>
+            {t("card.draftNote")}
+            <div className="row" style={{ marginBlockStart: 8, gap: 8 }}>
+              {card.status === "draft" && <button type="button" className="btn sm" disabled={publish.isPending} onClick={() => publish.mutate()}>{t("cards.publish")}</button>}
+              <Link className="btn ghost sm" href={`/app/cards/${card.id}`}>{t("tools.qrOpenEditor")}</Link>
+            </div>
           </div>
         </div>
       )}

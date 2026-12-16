@@ -196,7 +196,9 @@ class FlagTests(BackOfficeCase):
     def test_everything_that_exists_is_on_by_default(self):
         got = self.ask()
         self.assertEqual(set(got), set(flags.KNOWN))
-        self.assertTrue(all(got.values()))
+        # The people network ships switched off until staff turn it on; every other feature starts on.
+        self.assertFalse(got["network"])
+        self.assertTrue(all(v for k, v in got.items() if k != "network"))
         self.assertTrue(flags.flag_enabled("never_heard_of_it"))
         self.assertFalse(flags.flag_enabled("never_heard_of_it", default=False))
 

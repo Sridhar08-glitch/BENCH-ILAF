@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/components/app/ui";
+import { AliveScope } from "@/components/analytics/Alive";
 import { sa } from "@/lib/staff-admin/api";
 import { fmtBytes, fmtMs, fmtNumber, fmtWhen } from "@/lib/staff-admin/format";
 import { errorRateTone, fmtPercent, storageShares } from "@/lib/staff-admin/health";
@@ -58,15 +59,15 @@ function HealthTab() {
                 <Kpi color="var(--dot-blue)" label="Database" value={fmtBytes(d.storage.database_bytes)} />
               </div>
               <h3 style={{ fontSize: 14 }}>By kind of file</h3>
-              <div style={{ display: "grid", gap: 8 }}>
+              <AliveScope style={{ display: "grid", gap: 8 }}>
                 {storageShares(d.storage.categories).map((c) => (
                   <div key={c.key} style={{ display: "grid", gridTemplateColumns: "minmax(120px, 190px) 1fr auto", gap: 8, alignItems: "center" }}>
                     <span>{c.label}</span>
-                    <span className="sc-meter"><span className="tr"><span className="fl" style={{ display: "block", width: `${c.share}%`, background: "var(--accent, #FF6B35)" }} /></span></span>
+                    <span className="sc-meter"><span className="tr"><span className="fl alive-shim" style={{ display: "block", width: `${c.share}%`, background: "var(--accent, #FF6B35)" }} /></span></span>
                     <b>{fmtBytes(c.bytes)}</b>
                   </div>
                 ))}
-              </div>
+              </AliveScope>
               <p className="hint" style={{ margin: 0 }}>Sizes are counted from the folders and refreshed every five minutes. Backups are kept outside the application and are not counted here.</p>
             </section>
           </>

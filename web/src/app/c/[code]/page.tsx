@@ -13,6 +13,9 @@ import { withBrandInfo } from "@/lib/server/brand-info";
 import { PublicCard, type PackDraw } from "./PublicCard";
 import { defaultLabel, packToDraw } from "@/lib/packs/bridge";
 import { StateScreen } from "./StateScreen";
+import { OwnerNotice } from "./OwnerNotice";
+import { screenFor } from "@/lib/card-lookup";
+import { lookupOwnCard } from "@/lib/server/card-lookup";
 import type { EventSource } from "@/lib/types";
 import type { CardPageData } from "@/lib/library/types";
 import { I18nBoundary } from "@/lib/i18n/Boundary";
@@ -41,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { host } = await getCustomHost();
   const data = await fetchPublicCard(code, host).catch(() => null);
   const { t } = await getI18n();
-  if (!data) return { title: t("card.metaNotFound"), robots: { index: false } };
+  if (!data) return { title: t("card.metaNotFound"), robots: { index: false, follow: false } };
   if (data.state !== "live") return { title: data.state === "paused" ? t("card.metaUnavailable") : t("card.metaRemoved"), robots: { index: false } };
   const { og, canonical, card } = data;
   // The API builds the main address: the company's own domain once it is verified, else <web>/c/<code>. It is the canonical one
@@ -79,7 +82,13 @@ export default async function CardPage({ params, searchParams }: Props) {
   const sp = await searchParams;
   const { host, root } = await getCustomHost();
   const data = await fetchPublicCard(code, host);
-  if (!data) notFound();
+  if (!data) {
+    // A card the public cannot see. The person who may edit it (they just made a link for their own draft) is told why;
+    // everyone else gets the plain "not available" screen. The extra call is made only when a sign-in cookie exists.
+    const screen = screenFor(host ? null : await lookupOwnCard(code));
+    if (screen.kind === "ownerDraft") return <OwnerNotice id={screen.id} name={screen.name} block={screen.block} />;
+    notFound();
+  }
   const visitor = await getRequestLanguage();
 
   if (data.state === "paused") return <StateScreen kind="paused" companyName={data.company_name} message={data.message} />;

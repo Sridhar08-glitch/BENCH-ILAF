@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
-import { DailySummaryPanel, PushPanel } from "@/components/account/NotifyPanels";
+import { DailySummaryPanel, NetworkEmailPanel, PushPanel } from "@/components/account/NotifyPanels";
 import { Switch } from "@/components/app/Switch";
 import { ErrorBox, PageHead, SkeletonBlocks, useToast } from "@/components/app/ui";
 import { useWs } from "@/components/app/WorkspaceContext";
 import s from "@/components/crm/crm.module.css";
 import { crm } from "@/lib/crm/api";
+import { useFlags } from "@/lib/flags";
 import { apiErrorText } from "@/lib/i18n/api-error";
 import { useI18n } from "@/lib/i18n/client";
 import { SettingsNav } from "@/components/account/SettingsNav";
@@ -19,6 +20,7 @@ export default function NotificationsPage() {
   const { t } = useI18n();
   const toast = useToast();
   const qc = useQueryClient();
+  const networkOn = useFlags(current.id).network;
   const [kind, setKind] = useState<"personal" | "company">("personal");
   const [week, setWeek] = useState<"last" | "current">("last");
   const [show, setShow] = useState(false);
@@ -103,6 +105,7 @@ export default function NotificationsPage() {
       </div>
 
       <DailySummaryPanel />
+      {networkOn && <NetworkEmailPanel />}
       <PushPanel />
 
       <div className="panel card">

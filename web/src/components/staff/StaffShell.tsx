@@ -2,6 +2,7 @@
 
 // The staff area's frame: the same sidebar, top bar and phone bar as the customer workspace, with the two-step gate in front of every screen.
 // Nothing in the customer app links here; a person without a staff role sees a plain "not found".
+import { BenchLoading } from "@/components/brand/BenchLoading";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useState } from "react";
@@ -78,7 +79,7 @@ function Frame({ children, theme: savedTheme }: { children: React.ReactNode; the
   const counts = useStaffCounts(!!me.data?.verified);
   const support = (href: string) => (href === "/staff/support" ? alerts?.total : undefined);
   const open = (href: string) => countFor(href, counts);
-  if (me.isLoading) return <div className="panel" style={{ margin: 40, padding: 24 }} role="status">{t("staff.loading")}</div>;
+  if (me.isLoading) return <BenchLoading variant="staff" label={t("staff.loading")} instant />;
   // not signed in is handled by the middleware; any other refusal means "this is not for you"
   if (me.error || !me.data) {
     const notStaff = me.error instanceof ApiError && me.error.status === 404;

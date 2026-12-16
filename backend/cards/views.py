@@ -20,17 +20,18 @@ from ilaf.utils import absolute_url, clean_line, file_url
 from workspaces.access import MANAGER_ROLES, card_for_user, commerce_cards, get_workspace_and_member, visible_cards
 
 from operations import audit, changes, rules
-from operations.actions import check_can_manage_card, restore_card, suspend_card
+from operations.actions import check_can_manage_card, publish_blocker, restore_card, suspend_card
 
 from . import extras, linktools, sections
 from .features import require_rich_card, require_rich_pages
 from .models import Card, CardGalleryImage, CardItem, CardSection
 from .serializers import CardWriteSerializer
 from .services import (
+    public_url,
     apply_card_data, card_json, check_can_create, check_video_upload, copy_card_files, delete_card, make_default, new_card,
     stats_for,
 )
-from .slugs import generate_public_code, normalise_slug, slug_problem, suggest_slug
+from .slugs import resolve_card, generate_public_code, normalise_slug, slug_problem, suggest_slug
 
 
 def _card_response(card, request, status=200, submitted=None):
@@ -223,6 +224,36 @@ class PublishView(APIView):
         card.save(update_fields=["status", "updated_at"])
         audit.log(request, card.workspace, "card.published", "card", card.id, card.name, {"actor_role": member.role})
         return _card_response(card, request)
+
+
+class CardLookupView(APIView):
+    """GET cards/lookup?key=<public code or address>: what the person who may edit that card needs to know when the public page
+    says "not found" (a draft). Anyone else (signed out, another account, a stranger) gets the same 404 as for an unknown card,
+    so this never tells whether a card exists."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [SlugCheckThrottle, UserApiThrottle]
+
+    def get(self, request):
+        from public.views import card_state
+
+        user = request.user
+        if user is None or not getattr(user, "is_authenticated", False):
+            raise Http404
+        card = resolve_card(request.query_params.get("key"))
+        if card is None:
+            raise Http404
+        try:
+            card, member = card_for_user(user, card.id)
+        except (Http404, ApiError):
+            raise Http404
+        blocker = publish_blocker(card, member) if card.status == "draft" else None
+        return Response({
+            "id": str(card.id), "workspace_id": str(card.workspace_id), "name": card.name, "status": card.status,
+            "state": card_state(card), "can_publish": card.status == "draft" and blocker is None,
+            "publish_blocker": blocker, "public_url": public_url(card), "workspace_kind": card.workspace.kind,
+            "role": member.role,
+        })
 
 
 class UnpublishView(APIView):

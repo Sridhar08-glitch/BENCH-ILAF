@@ -21,6 +21,7 @@ export function EditorHeader({ card, name, cardStatus, save, live, busy, onPubli
 }) {
   const { t } = useI18n();
   return (
+    <>
     <div className={s.edhead}>
       <div className={s.edtitle}>
         <h1 dir="auto">{name || t("editor.untitled")}</h1>
@@ -42,5 +43,13 @@ export function EditorHeader({ card, name, cardStatus, save, live, busy, onPubli
         </button>
       </div>
     </div>
+    {cardStatus === "draft" && (
+      <div className="notice warn" role="status" data-draft-note>
+        <Icon name="alert" />
+        <div className="grow">{t("card.draftNote")}</div>
+        <button type="button" className="btn sm" disabled={busy} onClick={onPublish}>{t("cards.publish")}</button>
+      </div>
+    )}
+    </>
   );
 }

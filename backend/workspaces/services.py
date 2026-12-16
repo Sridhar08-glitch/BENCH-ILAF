@@ -121,6 +121,8 @@ def workspace_json(workspace, member, request):
         "subscription": subscription_for_member(workspace, member),
         "security": security_json(workspace) if workspace.kind == "company" and member.role in ("owner", "admin") else None,
         "deletion_due_at": iso(workspace.deletion_due_at),
+        # The people network: may employees list their own card in Discover (the company switch; each person still opts in).
+        "network_discover": bool(workspace.network_discover),
     }
 
 

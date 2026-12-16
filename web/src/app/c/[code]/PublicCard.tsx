@@ -134,7 +134,7 @@ export function PublicCard({ code, pack, source, contact, pageVars, kinds, tabs,
             />
           </div>
         ) : (
-          <CardBehaviour kinds={kinds} tabs={tabs} play={play} onSave={openSave} onMeeting={() => setMeetOpen(true)} onItemClick={(kind) => sendEvent(code, "link_click", source, kind)}>
+          <CardBehaviour kinds={kinds} tabs={tabs} pageTabs play={play} onSave={openSave} onMeeting={() => setMeetOpen(true)} onItemClick={(kind) => sendEvent(code, "link_click", source, kind)}>
             {children}
           </CardBehaviour>
         )}

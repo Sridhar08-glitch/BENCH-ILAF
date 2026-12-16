@@ -213,6 +213,8 @@ class OverviewTests(BreakdownCase):
     def test_many_events_stay_cheap(self):
         card = self.cards["eve"]
         Event.objects.bulk_create([Event(card=card, type="view", source="qr") for _ in range(600)])
-        with self.assertNumQueries(20):
+        # 20 before the countries got their own numbers; the top countries now take 4 queries (numbers, sources, devices, previous window)
+        # instead of 1, and the visits without a country one more.
+        with self.assertNumQueries(24):
             res = self.owner.client.get(self.url("analytics"), {"days": 30})
         self.assertEqual(res.data["totals"]["views"], 600)

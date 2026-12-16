@@ -103,6 +103,7 @@ INSTALLED_APPS = [
     "notify",
     "orders",
     "packs",
+    "network",
 ]
 
 MIDDLEWARE = [
@@ -258,6 +259,9 @@ ILAF_THROTTLE_RATES = {
     "user_heavy": "12/min",
     "user_sensitive": "10/min",
     "user_create": "60/hour",
+    # The people network (signed-in, per person): the long-poll answers, typing pings and the connection requests.
+    "network_events": "90/min",
+    "network_typing": "60/min",
 }
 # Optional override, for example THROTTLE_RATES_JSON='{"auth_login": "60/min"}' (only the named scopes change).
 if env("THROTTLE_RATES_JSON"):
@@ -369,6 +373,11 @@ ABUSE_SLA_HOURS = int(env("ABUSE_SLA_HOURS", "48"))
 SUPPORT_VIEW_MINUTES = int(env("SUPPORT_VIEW_MINUTES", "30"))
 # Addresses told about new design requests and new "Talk to us" applications (staff admins and support are told anyway for requests).
 STAFF_NOTIFY_EMAILS = env_list("STAFF_NOTIFY_EMAILS")
+# The people network: the longest a GET network/events may wait (seconds; every waiting request holds one server thread, see
+# deploy/README-DEPLOY.md) and how often a waiting request looks at the database (seconds).
+NETWORK_LONGPOLL_MAX_SECONDS = int(env("NETWORK_LONGPOLL_MAX_SECONDS", "20"))
+NETWORK_LONGPOLL_INTERVAL = float(env("NETWORK_LONGPOLL_INTERVAL", "1"))
+
 # Demo requests (the public /demo page) are deleted after this many days by `prune_back_office`.
 DEMO_REQUEST_RETENTION_DAYS = int(env("DEMO_REQUEST_RETENTION_DAYS", "180"))
 # Tests turn this on: a staff write that leaves no audit event is then recorded as "staff.unlabelled_write".

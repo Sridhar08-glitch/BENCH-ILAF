@@ -13,6 +13,8 @@ import { ClosedBanner, ClosedPage, SuspendedPage } from "./ClosedCompany";
 import { Announcements } from "./Announcements";
 import { TwoFactorGate, TwoFactorNotice } from "./TwoFactor";
 import { useFlags } from "@/lib/flags";
+import { badgeCount } from "@/lib/network/events";
+import { useCounters, useNetworkEvents } from "@/lib/network/hooks";
 import { useThrottleWait } from "@/lib/throttle-hook";
 import { useWs } from "./WorkspaceContext";
 import { api } from "@/lib/api";
@@ -67,10 +69,13 @@ function ShellInner({ children, theme: savedTheme }: { children: React.ReactNode
   const [creating, setCreating] = useState<{ name: string } | null>(null);
   const { guard, dialog: signOutDialog } = useSignOutGuard();
   const flags = useFlags(current.id);
+  // Network (Discover, Connect, Chat) stays hidden until the product team switches it on; while on, one live loop keeps its badge fresh.
+  useNetworkEvents(flags.network);
+  const netBadge = badgeCount(useCounters());
   // The Orders and Bookings pages show once the person has a shop or a booking page (and may have one), or already has orders or bookings.
   const commerce = useQuery({ queryKey: ["commerce-access", current.id], queryFn: () => api.commerceAccess(current.id), staleTime: 60000 }).data;
   // A feature the product team switched off for this company has no menu entry.
-  const items = navItems({ isManager, isCompany, directory: flags.directory, orders: commerce?.orders, bookings: commerce?.bookings });
+  const items = navItems({ isManager, isCompany, directory: flags.directory, orders: commerce?.orders, bookings: commerce?.bookings, network: flags.network });
   const sections = navSections(items);
   const { bar: barItems, more: moreItems } = barSplit(items, { isManager, isCompany });
   const waiting = useChangeRequests(current.id, "pending", isManager && isCompany).data?.pending_count ?? 0;
@@ -109,8 +114,8 @@ function ShellInner({ children, theme: savedTheme }: { children: React.ReactNode
   // ---- the "jump to" search
   const [palette, setPalette] = useState(false);
   const jumpTo = useMemo(
-    () => paletteDestinations({ isManager, isCompany, directory: flags.directory, customDesigns: flags.custom_designs, orders: commerce?.orders, bookings: commerce?.bookings }),
-    [isManager, isCompany, flags.directory, flags.custom_designs, commerce?.orders, commerce?.bookings],
+    () => paletteDestinations({ isManager, isCompany, directory: flags.directory, customDesigns: flags.custom_designs, orders: commerce?.orders, bookings: commerce?.bookings, network: flags.network }),
+    [isManager, isCompany, flags.directory, flags.custom_designs, commerce?.orders, commerce?.bookings, flags.network],
   );
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -188,7 +193,8 @@ function ShellInner({ children, theme: savedTheme }: { children: React.ReactNode
   const sub = current.subscription;
   // The preview tab is a card page on its own, without the sidebar.
   if (pathname.startsWith("/app/preview/")) return <>{children}</>;
-  const badgeOf = (n: NavItem) => (n.badge === "brand" && brandBadge > 0 ? brandBadge : 0);
+  const badgeOf = (n: NavItem) => (n.badge === "brand" && brandBadge > 0 ? brandBadge : n.badge === "network" && netBadge > 0 ? netBadge : 0);
+  const badgeText = (n: NavItem) => (n.badge === "network" ? t("network.badgeLabel", { n: badgeOf(n) }) : t("shell.brandWaiting", { n: badgeOf(n) }));
 
   return (
     <div className="app" data-theme={theme}>
@@ -214,7 +220,7 @@ function ShellInner({ children, theme: savedTheme }: { children: React.ReactNode
                         <Icon name={n.icon} />
                         {t(n.label)}
                         {locked(n) && <span className="count" title={t("billing.entLockedNav")} aria-label={t("billing.entLockedNav")}><Icon name="lock" size="s" /></span>}
-                        {badgeOf(n) > 0 && <span className="count" title={brandBadgeTitle} aria-label={t("shell.brandWaiting", { n: badgeOf(n) })}>{badgeOf(n)}</span>}
+                        {badgeOf(n) > 0 && <span className="count" title={n.badge === "network" ? badgeText(n) : brandBadgeTitle} aria-label={badgeText(n)}>{badgeOf(n)}</span>}
                       </Link>
                     ))}
                 </div>
@@ -303,7 +309,7 @@ function ShellInner({ children, theme: savedTheme }: { children: React.ReactNode
           <Link key={n.href} href={n.href} data-guide={navGuide(n.href)} aria-current={isNavActive(pathname, n) ? "page" : undefined}>
             <Icon name={n.icon} />
             {t(n.bar)}
-            {badgeOf(n) > 0 && <span className="dot" aria-label={t("shell.brandWaiting", { n: badgeOf(n) })} />}
+            {badgeOf(n) > 0 && <span className="dot" aria-label={badgeText(n)} />}
           </Link>
         ))}
         {moreItems.length > 0 && (
@@ -322,7 +328,7 @@ function ShellInner({ children, theme: savedTheme }: { children: React.ReactNode
       {more && (
         <div className="morepanel" ref={moreRef}>
           {moreItems.map((n) => (
-            <Link key={n.href} href={n.href} data-guide={navGuide(n.href)}><Icon name={n.icon} />{t(n.label)}{locked(n) && <Icon name="lock" size="s" />}{badgeOf(n) > 0 && <span className="count" aria-label={t("shell.brandWaiting", { n: badgeOf(n) })}>{badgeOf(n)}</span>}</Link>
+            <Link key={n.href} href={n.href} data-guide={navGuide(n.href)}><Icon name={n.icon} />{t(n.label)}{locked(n) && <Icon name="lock" size="s" />}{badgeOf(n) > 0 && <span className="count" aria-label={badgeText(n)}>{badgeOf(n)}</span>}</Link>
           ))}
           {staff && <Link href={staff.href} data-testid="staff-link-more"><Icon name="shield" />{t("shell.staffLink")} · {t(staff.roleKey)}</Link>}
           <button type="button" onClick={signOut}><Icon name="logout" className="flip-rtl" />{t("shell.signOut")}</button>

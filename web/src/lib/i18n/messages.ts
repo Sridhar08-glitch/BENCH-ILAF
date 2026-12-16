@@ -34,6 +34,7 @@ import { content as en_content } from "./en/content";
 import { commerce as en_commerce } from "./en/commerce";
 import { extras as en_extras } from "./en/extras";
 import { demo as en_demo } from "./en/demo";
+import { network as en_network } from "./en/network";
 import { common as ar_common } from "./ar/common";
 import { err as ar_err } from "./ar/err";
 import { apiError as ar_apiError } from "./ar/apiError";
@@ -67,12 +68,13 @@ import { content as ar_content } from "./ar/content";
 import { commerce as ar_commerce } from "./ar/commerce";
 import { extras as ar_extras } from "./ar/extras";
 import { demo as ar_demo } from "./ar/demo";
+import { network as ar_network } from "./ar/network";
 
 /** The shape of a language file: the same keys as the English file, every value a string. */
 export type Messages<T> = { [K in keyof T]: string };
 
 /** The areas, in the order the files are merged. A key starts with its area name and a dot. */
-export const AREAS = ["common", "err", "apiError", "auth", "shell", "card", "editor", "cards", "team", "contacts", "analytics", "brand", "company", "tools", "settings", "billing", "dash", "legal", "guide", "help", "dev", "designs", "staff", "growth", "support", "bo", "security", "cardx", "content", "commerce", "extras", "demo"] as const;
+export const AREAS = ["common", "err", "apiError", "auth", "shell", "card", "editor", "cards", "team", "contacts", "analytics", "brand", "company", "tools", "settings", "billing", "dash", "legal", "guide", "help", "dev", "designs", "staff", "growth", "support", "bo", "security", "cardx", "content", "commerce", "extras", "demo", "network"] as const;
 export type Area = (typeof AREAS)[number];
 
 export const en = {
@@ -108,6 +110,7 @@ export const en = {
   ...en_commerce,
   ...en_extras,
   ...en_demo,
+  ...en_network,
 };
 
 export type MessageKey = Extract<keyof typeof en, string>;
@@ -146,6 +149,7 @@ const ar: Catalogue = {
   ...ar_commerce,
   ...ar_extras,
   ...ar_demo,
+  ...ar_network,
 };
 
 /** Every language. A language added here must be listed in config.ts too. */

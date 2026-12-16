@@ -139,6 +139,8 @@ _ROUTE_SCOPES = [
     ("POST", r"workspaces/[^/]+/api-keys/[^/]+/(revoke|rotate)$", "user_sensitive"),
     ("POST", r"workspaces/[^/]+/crm/[^/]+/(connect|disconnect|test|backfill)$", "user_sensitive"),
     ("POST", r"workspaces/[^/]+/members/[^/]+/resend-invite$", "user_create"),
+    ("GET", r"network/events$", "network_events"),
+    ("POST", r"network/conversations/[^/]+/typing$", "network_typing"),
 ]
 _ROUTE_SCOPES = [(m, re.compile(p), s) for m, p, s in _ROUTE_SCOPES]
 

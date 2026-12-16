@@ -37,6 +37,32 @@ def check_can_manage_card(actor, card):
         refuse("Only the owner can change the card of the owner or of an admin.")
 
 
+def publish_blocker(card, actor):
+    """The error code publishing this card would answer right now, or None when it would work. Changes nothing: the free week
+    that publishing may start is rolled back."""
+    from django.db import transaction
+
+    from ilaf.errors import ApiError
+
+    try:
+        check_can_manage_card(actor, card)
+        if card.status == "suspended":
+            return "forbidden"
+        with transaction.atomic():
+            ensure_trial(card.workspace)
+            from billing.entitlements import card_is_live
+
+            live = card_is_live(card)
+            transaction.set_rollback(True)
+        if not live:
+            return "subscription_required"
+        if not card.name:
+            return "validation_error"
+    except ApiError as err:
+        return err.code
+    return None
+
+
 def publish_card(request, card, actor, extra=None):
     check_can_manage_card(actor, card)
     if card.status == "suspended":

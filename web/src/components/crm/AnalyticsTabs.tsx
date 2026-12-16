@@ -2,10 +2,11 @@
 
 // The five Analytics tabs. Each tab asks the API for its own numbers for the chosen range.
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
 import { Bars, COLORS, HoursChart, delta } from "@/components/app/charts";
-import { Empty, ErrorBox, SkeletonBlocks, useToast } from "@/components/app/ui";
+import { ErrorBox, SkeletonBlocks, useToast } from "@/components/app/ui";
 import { crm } from "@/lib/crm/api";
 import { isolateLtr } from "@/lib/crm/bidi";
 import { COLUMNS, changePct, changeText, conversion, downloadCsv, percentText, sortRows, toCsv, type Dir, type SortKey } from "@/lib/crm/analytics";
@@ -14,7 +15,14 @@ import { platformName } from "@/lib/card/catalogue";
 import { useI18n } from "@/lib/i18n/client";
 import { tk, type MessageKey } from "@/lib/i18n";
 import type { Totals } from "@/lib/types";
-import { CountryMap, Donut, Funnel, KpiTile } from "@/components/analytics/Viz";
+import { Donut, Funnel, KpiTile } from "@/components/analytics/Viz";
+import { GeoCard } from "@/components/analytics/GeoCard";
+import { geoSection } from "@/lib/geo/geomap";
+import { AnalyticsEmpty } from "@/components/analytics/AnalyticsEmpty";
+import { ManageExtras } from "@/components/extras/ManageExtras";
+import { EnterpriseLock } from "@/components/app/EnterpriseLock";
+import { useWs } from "@/components/app/WorkspaceContext";
+import { useCards } from "@/lib/hooks";
 import { Heatmap } from "@/components/analytics/Heatmap";
 import { heatTotal, normalizeHeatmap } from "@/lib/crm/heatmap";
 import { RankBars, StackedBars, TimeChart } from "./charts";
@@ -113,6 +121,20 @@ export function OverviewTab({ ws, q, group, cardId }: TabProps) {
   const countryName = useCountryName();
   const a = useQuery({ queryKey: ["analytics", ws, q, group, cardId], queryFn: () => crm.overview(ws, { ...q, group, card_id: cardId || undefined }) });
   const d = a.data;
+  const qc = useQueryClient();
+  const cards = useCards(ws);
+  const [manage, setManage] = useState(false);
+  const pick = cards.data?.find((c) => c.id === cardId) ?? cards.data?.[0];
+  const locked = d?.full === false;
+  const noViews = (d?.totals.views ?? 0) === 0;
+  const known = d ? geoSection(d).known : [];
+  const shareBtn = <Link className="btn" href="/app/share"><Icon name="share" size="s" />{t("analytics.emptyShare")}</Link>;
+  const lockedPanel = (
+    <AnalyticsEmpty
+      title={t("analytics.emptyLockTitle")}
+      action={pick ? <button type="button" className="btn" onClick={() => setManage(true)}>{t("analytics.geoLockButton")}</button> : <Link className="btn" href="/app/cards">{t("analytics.geoLockButton")}</Link>}
+    >{t("analytics.emptyLockText")}</AnalyticsEmpty>
+  );
   const deviceName = (key: string) => (key === "ios" ? "iPhone" : key === "android" ? "Android" : key === "desktop" ? t("analytics.devDesktop") : t("analytics.srcOther"));
   return (
     <Loading q={a}>
@@ -128,7 +150,7 @@ export function OverviewTab({ ws, q, group, cardId }: TabProps) {
           </div>
           <div className="panel card">
             <div className="head"><h2><span className="chip"><Icon name="chart" size="s" /></span>{t("analytics.activity")}</h2><span className="hint">{t(PER_GROUP[group])}</span></div>
-            {d.series.length > 0 ? (
+            {d.series.length > 0 && (d.totals.views > 0 || d.totals.saves > 0 || d.totals.leads > 0) ? (
               <TimeChart
                 label={t("analytics.chartLabel")}
                 dates={d.series.map((x) => x.date)}
@@ -139,45 +161,48 @@ export function OverviewTab({ ws, q, group, cardId }: TabProps) {
                   { key: "leads", label: t("analytics.seriesContacts"), color: COLORS.green, values: d.series.map((x) => x.leads) },
                 ]}
               />
-            ) : <Empty title={t("analytics.noActivity")}>{t("analytics.noActivityText")}</Empty>}
+            ) : <AnalyticsEmpty title={t("analytics.emptyViewsTitle")} action={shareBtn}>{t("analytics.emptyViewsText")}</AnalyticsEmpty>}
           </div>
-          <div className="g2" style={{ gridTemplateColumns: "minmax(0,1.5fr) minmax(0,1fr)" }}>
-            <div className="panel card">
-              <div className="head"><h2><span className="chip"><Icon name="pin" size="s" /></span>{t("analytics.mapTitle")}</h2></div>
-              {d.locations.length > 0 ? <CountryMap rows={d.locations} name={countryName} label={t("analytics.mapLabel")} unit={t("analytics.mapUnit")} /> : <p className="hint">{t("dash.chartNoData")}</p>}
-            </div>
-            <div className="panel card">
-              <div className="head"><h2><span className="chip ok"><Icon name="user" size="s" /></span>{t("analytics.funnelTitle")}</h2></div>
-              <Funnel
-                steps={[{ key: "views", label: t("analytics.colViews"), value: d.totals.views }, { key: "saves", label: t("analytics.colSaves"), value: d.totals.saves }, { key: "leads", label: t("analytics.seriesContacts"), value: d.totals.leads }]}
-                colors={[COLORS.orange, COLORS.blue, COLORS.green]}
-              />
-            </div>
+          <div className="panel card">
+            <div className="head"><h2><span className="chip"><Icon name="pin" size="s" /></span>{t("analytics.mapTitle")}</h2></div>
+            <GeoCard data={d} hasCards={!!pick} onUnlock={() => setManage(true)} />
           </div>
           <div className="g3">
             <div className="panel card">
+              <div className="head"><h2><span className="chip ok"><Icon name="user" size="s" /></span>{t("analytics.funnelTitle")}</h2></div>
+              {noViews ? <AnalyticsEmpty title={t("analytics.emptyViewsTitle")} action={shareBtn}>{t("analytics.emptyFunnelText")}</AnalyticsEmpty> : <Funnel
+                steps={[{ key: "views", label: t("analytics.colViews"), value: d.totals.views }, { key: "saves", label: t("analytics.colSaves"), value: d.totals.saves }, { key: "leads", label: t("analytics.seriesContacts"), value: d.totals.leads }]}
+                colors={[COLORS.orange, COLORS.blue, COLORS.green]}
+              />}
+            </div>
+            <div className="panel card">
               <div className="head"><h2><span className="chip"><Icon name="pin" size="s" /></span>{t("analytics.topCountries")}</h2></div>
-              <Bars rows={d.locations.slice(0, 8).map((l) => ({ label: countryName(l.country), value: l.count, icon: "pin" }))} />
+              {locked ? lockedPanel : known.length === 0 ? <AnalyticsEmpty title={t("analytics.emptyCountriesTitle")}>{t("analytics.emptyCountriesText")}</AnalyticsEmpty> : <Bars rows={known.slice(0, 8).map((l) => ({ label: countryName(l.country), value: l.count, icon: "pin" }))} />}
             </div>
             <div className="panel card">
               <div className="head"><h2><span className="chip accent"><Icon name="phone" size="s" /></span>{t("analytics.devices")}</h2></div>
-              <Bars rows={d.devices.map((x) => ({ label: deviceName(x.key), value: x.count, icon: "phone" }))} />
+              {locked ? lockedPanel : noViews ? <AnalyticsEmpty title={t("analytics.emptyDevicesTitle")} action={shareBtn}>{t("analytics.emptyDevicesText")}</AnalyticsEmpty> : <Bars rows={d.devices.map((x) => ({ label: deviceName(x.key), value: x.count, icon: "phone" }))} />}
+            </div>
+          </div>
+          <div className="g2" style={{ gridTemplateColumns: "minmax(0,1.5fr) minmax(0,1fr)" }}>
+            <div className="panel card">
+              <div className="head"><h2><span className="chip"><Icon name="clock" size="s" /></span>{t("analytics.viewsByHour")}</h2><span className="hint">{t("analytics.inZone", { tz: isolateLtr(d.period?.tz ?? "UTC") })}</span></div>
+              {locked ? lockedPanel : noViews ? <AnalyticsEmpty title={t("analytics.emptyHoursTitle")} action={shareBtn}>{t("analytics.emptyHoursText")}</AnalyticsEmpty> : <HoursChart hours={d.hours} />}
             </div>
             <div className="panel card">
               <div className="head"><h2><span className="chip"><Icon name="tap" size="s" /></span>{t("analytics.topButtons")}</h2></div>
-              <Bars rows={d.top_buttons.slice(0, 8).map((b) => ({ label: platformName(b.kind, t), value: b.count }))} empty={t("analytics.noButtonClicks")} />
+              {locked ? lockedPanel : d.top_buttons.length === 0 ? <AnalyticsEmpty title={t("analytics.emptyButtonsTitle")} action={<Link className="btn ghost" href="/app/cards">{t("analytics.emptyEdit")}</Link>}>{t("analytics.emptyButtonsText")}</AnalyticsEmpty> : <Bars rows={d.top_buttons.slice(0, 8).map((b) => ({ label: platformName(b.kind, t), value: b.count }))} />}
             </div>
-          </div>
-          <div className="panel card">
-            <div className="head"><h2><span className="chip"><Icon name="clock" size="s" /></span>{t("analytics.viewsByHour")}</h2><span className="hint">{t("analytics.inZone", { tz: isolateLtr(d.period?.tz ?? "UTC") })}</span></div>
-            <HoursChart hours={d.hours} />
           </div>
           <div className="panel card" data-guide="analytics-heatmap">
             <div className="head"><h2><span className="chip"><Icon name="chart" size="s" /></span>{t("analytics.heatTitle")}</h2><span className="hint">{t("analytics.inZone", { tz: isolateLtr(d.period?.tz ?? "UTC") })}</span></div>
-            {d.totals.views > 0 && heatTotal(normalizeHeatmap(d.heatmap)) === 0
-              ? <div className="notice" role="status"><Icon name="lock" /><div className="grow"><b>{t("analytics.heatLockedTitle")}</b>{t("analytics.heatLockedText")}</div></div>
-              : <Heatmap data={d.heatmap} />}
+            {noViews
+              ? <AnalyticsEmpty title={t("analytics.emptyHeatTitle")} action={shareBtn}>{t("analytics.emptyHeatText")}</AnalyticsEmpty>
+              : locked || heatTotal(normalizeHeatmap(d.heatmap)) === 0
+                ? <div className="notice" role="status"><Icon name="lock" /><div className="grow"><b>{t("analytics.heatLockedTitle")}</b>{t("analytics.heatLockedText")}</div></div>
+                : <Heatmap data={d.heatmap} />}
           </div>
+          {manage && pick && <ManageExtras wsId={ws} card={pick} focus="analytics" onClose={() => { setManage(false); void qc.invalidateQueries({ queryKey: ["analytics"] }); }} />}
         </>
       )}
     </Loading>
@@ -226,7 +251,7 @@ export function PeopleTab({ ws, q }: TabProps) {
             ))}
           </div>
         )}
-        {rows.length === 0 ? <Empty title={t("analytics.noData")}>{t("analytics.noDataText")}</Empty> : (
+        {rows.length === 0 ? <AnalyticsEmpty title={t("analytics.emptyPeopleTitle")} action={<Link className="btn" href="/app/people"><Icon name="users" size="s" />{t("analytics.emptyInvite")}</Link>}>{t("analytics.emptyPeopleText")}</AnalyticsEmpty> : (
           <div className={s.scroll}>
             <div className={s.table}>
               <div className="trow h keep" style={{ ["--cols" as string]: cols }}>
@@ -253,7 +278,13 @@ export function PeopleTab({ ws, q }: TabProps) {
 }
 
 // ------------------------------------------------------------------ departments
-export function DepartmentsTab({ ws, q }: TabProps) {
+export function DepartmentsTab(props: TabProps) {
+  const { has } = useWs();
+  // Departments are an Enterprise feature: a company without it sees what it gives, not an empty table.
+  return has("departments") ? <DepartmentsBody {...props} /> : <EnterpriseLock feature="departments" />;
+}
+
+function DepartmentsBody({ ws, q }: TabProps) {
   const { t, number } = useI18n();
   const { sort, dir, onSort } = useSort("views");
   const r = useQuery({ queryKey: ["analytics-departments", ws, q], queryFn: () => crm.departments(ws, q) });
@@ -281,7 +312,7 @@ export function DepartmentsTab({ ws, q }: TabProps) {
       </div>
       <div className="panel card">
         <div className="head"><h2><span className="chip"><Icon name="users" size="s" /></span>{t("analytics.deptSummary")}</h2><ExportButton onClick={exportCsv} /></div>
-        {rows.length === 0 ? <Empty title={t("analytics.noDepts")}>{t("analytics.noDeptsText")}</Empty> : (
+        {rows.length === 0 ? <AnalyticsEmpty title={t("analytics.noDepts")} action={<Link className="btn" href="/app/departments">{t("analytics.emptyDepts")}</Link>}>{t("analytics.noDeptsText")}</AnalyticsEmpty> : (
           <div className={s.scroll}>
             <div className={s.table}>
               <div className="trow h keep" style={{ ["--cols" as string]: cols }}>
@@ -325,7 +356,7 @@ export function LinksTab({ ws, q }: TabProps) {
       <div className="g2" style={{ gridTemplateColumns: "minmax(0,1fr) minmax(0,1.3fr)" }}>
         <div className="panel card">
           <div className="head"><h2><span className="chip"><Icon name="tap" size="s" /></span>{t("analytics.leaderboard")}</h2><span className="pill">{t("analytics.nClicks", { n: r.data?.total ?? 0 })}</span></div>
-          <RankBars rows={rows.slice(0, 10).map((x) => ({ label: platformName(x.kind, t), value: x.clicks }))} empty={t("analytics.noClicksRange")} />
+          {rows.length === 0 ? <AnalyticsEmpty title={t("analytics.emptyButtonsTitle")} action={<Link className="btn ghost" href="/app/cards">{t("analytics.emptyEdit")}</Link>}>{t("analytics.emptyButtonsText")}</AnalyticsEmpty> : <RankBars rows={rows.slice(0, 10).map((x) => ({ label: platformName(x.kind, t), value: x.clicks }))} />}
         </div>
         <div className="panel card">
           <div className="head"><h2><span className="chip accent"><Icon name="chart" size="s" /></span>{t("analytics.details")}</h2><ExportButton onClick={exportCsv} /></div>
@@ -379,7 +410,7 @@ export function SourcesTab({ ws, q, group }: TabProps) {
                 group={group}
                 series={(["qr", "nfc", "link", "email", "embed", "other"] as SourceKey[]).map((k) => ({ key: k, label: t(SOURCE_NAMES[k]), color: SOURCE_COLORS[k], values: d.series.map((x) => x[k]) }))}
               />
-            ) : <Empty title={t("analytics.noViewsTitle")} />}
+            ) : <AnalyticsEmpty title={t("analytics.emptySourcesTitle")} action={<Link className="btn" href="/app/share"><Icon name="share" size="s" />{t("analytics.emptyShare")}</Link>}>{t("analytics.emptySourcesText")}</AnalyticsEmpty>}
           </div>
           {d.total > 0 && (
             <div className="panel card">

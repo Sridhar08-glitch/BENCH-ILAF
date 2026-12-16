@@ -17,17 +17,77 @@ from . import breakdowns, periods
 from .models import Event, event_count
 
 SOURCES = breakdowns.SOURCE_KEYS
+DEVICES = ("ios", "android", "desktop", "other")
+LOCATION_LIMIT = 60
+
+
+def _counts():
+    """The event counts of the overview, one definition for the totals and for the countries. Taps are NFC views plus explicit tap events."""
+    return {
+        "views": event_count(Q(type="view")),
+        "scans": event_count(Q(type="view", source="qr")),
+        "taps": event_count(Q(type="tap") | Q(type="view", source="nfc")),
+        "saves": event_count(Q(type="save")),
+        "link_clicks": event_count(Q(type="link_click")),
+    }
+
+
+def _grouped_keys(rows, field, keys):
+    """{country: {key: count}} from rows of (country, field, n); a value outside `keys` counts as "other"."""
+    out = {}
+    for r in rows:
+        key = r[field] if r[field] in keys else "other"
+        bucket = out.setdefault(r["country"], {})
+        bucket[key] = bucket.get(key, 0) + r["n"]
+    return out
+
+
+def location_rows(events, prev_events):
+    """The top countries of the window by views, each with the numbers of the overview (same definitions as `_totals`), the views of
+    the previous window (null when it had none, so no change can be shown) and the sources and devices of its views. A constant
+    number of queries however many countries there are."""
+    top = list(
+        events.values("country").annotate(
+            unique=Count("visitor_hash", filter=Q(type="view") & ~Q(visitor_hash=""), distinct=True), **_counts(),
+        ).filter(views__gt=0).order_by("-views", "country")[:LOCATION_LIMIT]
+    )
+    codes = [r["country"] for r in top]
+    views = events.filter(type="view", country__in=codes)
+    sources = _grouped_keys(views.values("country", "source").annotate(n=event_count()), "source", SOURCES)
+    devices = _grouped_keys(views.values("country", "device").annotate(n=event_count()), "device", DEVICES)
+    previous = {
+        r["country"]: r["n"]
+        for r in prev_events.filter(type="view", country__in=codes).values("country").annotate(n=event_count())
+    }
+
+    def listed(by_country, keys, code):
+        found = by_country.get(code, {})
+        return [{"key": k, "count": found[k]} for k in keys if found.get(k)]
+
+    return [
+        {
+            "country": r["country"], "count": r["views"], "unique_visitors": r["unique"], "scans": r["scans"], "taps": r["taps"],
+            "saves": r["saves"], "link_clicks": r["link_clicks"], "prev_count": previous.get(r["country"]) or None,
+            "sources": listed(sources, SOURCES, r["country"]), "devices": listed(devices, DEVICES, r["country"]),
+        }
+        for r in top
+    ]
+
+
+def unknown_location(events):
+    """The numbers of the visits whose country is not known (they did not pass through Cloudflare, so there is no country header)."""
+    agg = events.filter(country="unknown").aggregate(
+        unique=Count("visitor_hash", filter=Q(type="view") & ~Q(visitor_hash=""), distinct=True), **_counts(),
+    )
+    return {
+        "count": agg["views"], "unique_visitors": agg["unique"], "scans": agg["scans"], "taps": agg["taps"],
+        "saves": agg["saves"], "link_clicks": agg["link_clicks"],
+    }
 
 
 def _totals(events, leads):
-    """Totals for one period. Taps are NFC views plus explicit tap events."""
-    agg = events.aggregate(
-        views=event_count(Q(type="view")),
-        scans=event_count(Q(type="view", source="qr")),
-        taps=event_count(Q(type="tap") | Q(type="view", source="nfc")),
-        saves=event_count(Q(type="save")),
-        link_clicks=event_count(Q(type="link_click")),
-    )
+    """Totals for one period."""
+    agg = events.aggregate(**_counts())
     unique = (
         events.filter(type="view").exclude(visitor_hash="").values("visitor_hash").distinct().count()
     )
@@ -155,10 +215,10 @@ class AnalyticsView(APIView):
             "prev_totals": _totals(prev_events, prev_leads),
             "series": series,
             "sources": [{"key": key, "count": source_counts[key]} for key in SOURCES] if full else [],
-            "locations": [
-                {"country": r["country"], "count": r["n"]}
-                for r in views.values("country").annotate(n=event_count()).order_by("-n")[:20]
-            ] if full else [],
+            "locations": location_rows(events, prev_events) if full else [],
+            "locations_unknown": unknown_location(events) if full else {
+                "count": 0, "unique_visitors": 0, "scans": 0, "taps": 0, "saves": 0, "link_clicks": 0,
+            },
             "devices": [{"key": key, "count": count} for key, count in device_counts.items()] if full else [],
             "hours": hours if full else [0] * 24,
             "heatmap": heatmap,

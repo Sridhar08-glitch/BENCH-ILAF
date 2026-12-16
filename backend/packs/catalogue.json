@@ -242,6 +242,7 @@
    "designs": [
     {
      "key": "lift",
+     "ready": true,
      "name": "The hotel lift",
      "name_ar": "مصعد الفندق",
      "description": "A brass-and-marble lift. Each floor button is a contact and the doors open on a lobby where they wait.",
@@ -250,6 +251,7 @@
     },
     {
      "key": "curtains",
+     "ready": true,
      "name": "The ballroom curtains",
      "name_ar": "ستائر قاعة الحفلات",
      "description": "Velvet curtains part to a chandelier over place cards, one per contact.",
@@ -258,6 +260,7 @@
     },
     {
      "key": "brochure",
+     "ready": true,
      "name": "The folding brochure",
      "name_ar": "الكتيّب المطوي",
      "description": "A gold-foil brochure unfolds panel by panel in 3D. Each panel holds two contacts.",
@@ -266,6 +269,7 @@
     },
     {
      "key": "keycard",
+     "ready": true,
      "name": "The key card",
      "name_ar": "بطاقة المفتاح",
      "description": "Slide the key card across the reader and the door opens on a room where contacts hang as key fobs.",
@@ -274,6 +278,7 @@
     },
     {
      "key": "bell",
+     "ready": true,
      "name": "The concierge bell",
      "name_ar": "جرس الاستقبال",
      "description": "Ring the bell and a tray glides in carrying one contact card on linen. Ring again for the next.",
@@ -297,6 +302,7 @@
    "designs": [
     {
      "key": "wall",
+     "ready": true,
      "name": "The control-room wall",
      "name_ar": "جدار غرفة التحكم",
      "description": "A monitor wall as in a news gallery. The big screen shows one contact as a lower-third caption.",
@@ -305,6 +311,7 @@
     },
     {
      "key": "viewfinder",
+     "ready": true,
      "name": "The camera viewfinder",
      "name_ar": "عدسة الكاميرا",
      "description": "A camera view of the studio with a REC tally. Contacts are soft until you pull focus.",
@@ -313,6 +320,7 @@
     },
     {
      "key": "timeline",
+     "ready": true,
      "name": "The edit timeline",
      "name_ar": "خط المونتاج",
      "description": "Every contact is a clip on the timeline and the monitor plays the clip under the playhead.",
@@ -321,6 +329,7 @@
     },
     {
      "key": "frontpage",
+     "ready": true,
      "name": "The broadsheet front page",
      "name_ar": "الصفحة الأولى",
      "description": "A newspaper front page where every contact is a headline in the columns.",
@@ -329,6 +338,7 @@
     },
     {
      "key": "split",
+     "ready": true,
      "name": "The split screen",
      "name_ar": "الشاشة المنقسمة",
      "description": "The newsroom by day on the left and the live studio at night on the right, each with its own contacts.",
@@ -352,6 +362,7 @@
    "designs": [
     {
      "key": "tactics",
+     "ready": true,
      "name": "The tactics board",
      "name_ar": "لوحة التكتيك",
      "description": "A pitch from above in brand purple. Each contact is a player token linked by a pass line.",
@@ -360,6 +371,7 @@
     },
     {
      "key": "stadium",
+     "ready": true,
      "name": "The stadium seating map",
      "name_ar": "خريطة مدرجات الملعب",
      "description": "A top-down arena bowl. Every section is a contact and the sections glow like a crowd wave.",
@@ -368,6 +380,7 @@
     },
     {
      "key": "stack",
+     "ready": true,
      "name": "The player-card stack",
      "name_ar": "رزمة بطاقات اللاعبين",
      "description": "Collectible cards in a fan with a foil edge. Every card is one contact.",
@@ -376,6 +389,7 @@
     },
     {
      "key": "stopwatch",
+     "ready": true,
      "name": "The stopwatch with lap splits",
      "name_ar": "ساعة التوقيت",
      "description": "A chronograph runs by itself. Every lap you take writes one contact into the list with its split time.",
@@ -384,6 +398,7 @@
     },
     {
      "key": "console",
+     "ready": true,
      "name": "The mixing console",
      "name_ar": "وحدة المزج",
      "description": "A broadcast audio desk. Each contact is a channel strip and the ON AIR lamp lights when you go live.",
@@ -407,6 +422,7 @@
    "designs": [
     {
      "key": "pump",
+     "ready": true,
      "name": "Fuel pump",
      "name_ar": "مضخة الوقود",
      "description": "A forecourt pump with rolling digits. Fill the tank and a service tag prints with every contact.",
@@ -415,6 +431,7 @@
     },
     {
      "key": "cluster",
+     "ready": true,
      "name": "Instrument cluster",
      "name_ar": "لوحة العدادات",
      "description": "A dark dashboard wakes up. The warning lights are the contacts and the trip computer shows your name.",
@@ -423,6 +440,7 @@
     },
     {
      "key": "gantry",
+     "ready": true,
      "name": "Highway gantry",
      "name_ar": "لافتات الطريق السريع",
      "description": "Drive a highway from dawn to dusk. Overhead signs come towards you, one per contact.",
@@ -431,6 +449,7 @@
     },
     {
      "key": "shutter",
+     "ready": true,
      "name": "Roller shutter shop",
      "name_ar": "متجر ذو باب سحاب",
      "description": "A shop front with its roller shutter down. Pull it up and every contact is a price tag on the shelves.",
@@ -439,6 +458,7 @@
     },
     {
      "key": "stamps",
+     "ready": true,
      "name": "Loyalty stamp card",
      "name_ar": "بطاقة الولاء",
      "description": "A loyalty card with a grid of stamp slots, one per contact. Press a stamp to unlock it.",

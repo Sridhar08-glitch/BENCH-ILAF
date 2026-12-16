@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import "./alive.css";
 import { APP_FULL_NAME, APP_NAME, COMPANY_NAME, WEB_URL } from "@/lib/config";
 import { dirOf } from "@/lib/i18n/config";
 import { getI18n, getRequestLanguage } from "@/lib/i18n/server";

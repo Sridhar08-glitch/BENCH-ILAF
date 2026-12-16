@@ -148,3 +148,31 @@ export function DailySummaryPanel() {
     </div>
   );
 }
+
+/** Network: one e-mail for each new connection request (off unless switched on here). */
+export function NetworkEmailPanel() {
+  const { t } = useI18n();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const prefs = useNotifyPrefs();
+  const save = useMutation({
+    mutationFn: (on: boolean) => notifyApi.update({ network_email: on }),
+    onSuccess: (d) => {
+      qc.setQueryData(KEY, d);
+      toast(t("common.saved"));
+    },
+    onError: (e) => toast(apiErrorText(e, t, "settings.saveFailed")),
+  });
+  const p = prefs.data;
+  return (
+    <div className="panel card">
+      <div className="head"><h2><span className="chip"><Icon name="users" size="s" /></span>{t("network.notifyTitle")}</h2></div>
+      {prefs.isLoading ? <SkeletonBlocks rows={1} /> : prefs.error ? <ErrorBox error={prefs.error} onRetry={() => void prefs.refetch()} /> : p && (
+        <div className={crm.switchRow}>
+          <div><b>{t("network.notifyEmail")}</b><span className="hint">{t("network.notifyEmailHint")}</span></div>
+          <Switch label={t("network.notifyEmail")} checked={!!p.network_email} disabled={save.isPending} onChange={(v) => save.mutate(v)} />
+        </div>
+      )}
+    </div>
+  );
+}

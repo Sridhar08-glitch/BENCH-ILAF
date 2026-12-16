@@ -22,7 +22,7 @@ export function Sections({ sections, ctx, now }: { sections: PublicSection[] | n
   const list = visibleSections(sections, ctx.videoUrl);
   if (list.length === 0) return null;
   return (
-    <div className={s.list} data-sections={list.length}>
+    <div className={s.list} data-sections={list.length} data-card-sections>
       {list.map((sec) => {
         switch (sec.kind) {
           case "video": return <Video key={sec.id} data={sec.data} ctx={ctx} />;

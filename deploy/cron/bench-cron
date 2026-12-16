@@ -40,6 +40,9 @@ D=/srv/bench/app/deploy
 # mark a domain dns_broken and e-mail the owner when its records stay missing. No DNS write, only reads.
 25 * * * *     bench  QUIET=1 $J check_custom_domains check_custom_domains
 
+# --- every hour: the people network's Trending table (scores of the last 7 and 30 days) and the cleaning of its old events; does nothing while nobody is listed
+10 * * * *     bench  QUIET=1 $J refresh_trending refresh_trending
+
 # --- daily
 10 3 * * *     bench  $J purge_deleted_accounts purge_deleted_accounts
 20 3 * * *     bench  $J expire_subscriptions expire_subscriptions

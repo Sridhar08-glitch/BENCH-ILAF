@@ -18,7 +18,10 @@ KNOWN = {
     "support_chat": "Live chat with the support team",
     "pack2_faces": "Design Pack 2: card faces 401 to 500 in the design picker",
     "page_styles": "Page styles: photo headers, the page button sets 401 to 427 and the content blocks under the card",
+    "network": "The people network: Discover and Trending, connection requests and chat between people",
 }
+# Switches that are OFF until staff switch them on (a switch nobody ever edited answers on for every other key).
+DEFAULT_OFF = {"network"}
 CACHE_KEY = "staff:flags:v1"
 CACHE_SECONDS = 60
 
@@ -47,7 +50,13 @@ def in_rollout(key, workspace_id, percent):
     return int(digest[:8], 16) % 100 < percent
 
 
-def flag_enabled(key, workspace=None, default=True):
+def default_for(key):
+    return key not in DEFAULT_OFF
+
+
+def flag_enabled(key, workspace=None, default=None):
+    if default is None:
+        default = default_for(key)
     row = _rows().get(key)
     if row is None:
         return default
