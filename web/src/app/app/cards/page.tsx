@@ -28,12 +28,15 @@ import { cardOrderApi } from "@/lib/security-api";
 import { useI18n } from "@/lib/i18n/client";
 import type { BulkResult } from "@/lib/types";
 import { CardTile } from "@/components/cards/CardTile";
+import { NewCardChoice } from "@/components/cards/NewCardChoice";
+import { NEW_COMPANY_EVENT } from "@/lib/guide/api";
+import type { CardPurpose } from "@/lib/types";
 import { CardsHero } from "@/components/cards/CardsHero";
 import { filterCards, type StatusFilter } from "@/components/cards/logic";
 import s from "@/components/cards/cards.module.css";
 
 export default function CardsPage() {
-  const { current, isManager, isCompany, user } = useWs();
+  const { current, isManager, isCompany, user, workspaces, setCurrent } = useWs();
   const { t } = useI18n();
   const router = useRouter();
   const qc = useQueryClient();
@@ -46,10 +49,13 @@ export default function CardsPage() {
   const [bulkErr, setBulkErr] = useState<unknown>(null);
   // The pay screen (a new card, or a card that is not paid yet) and Manage extras of one card. Personal workspaces only.
   const [pay, setPay] = useState<{ id: string; name: string } | "new" | null>(null);
+  // The question "who is this card for?", and the answer while the pay screen is open.
+  const [asking, setAsking] = useState(false);
+  const [purpose, setPurpose] = useState<CardPurpose>("individual");
   const [manage, setManage] = useState<{ id: string; name: string } | null>(null);
 
   const create = useMutation({
-    mutationFn: () => api.createCard(current.id, { name: user.full_name }),
+    mutationFn: (purpose: CardPurpose = "individual") => api.createCard(current.id, { name: user.full_name, purpose }),
     onSuccess: (c) => {
       // The answer carries what the API really saved: an employee under locked name or title rules gets the company's values, not the typed ones.
       qc.setQueryData(keys.card(c.id), c);
@@ -185,8 +191,21 @@ export default function CardsPage() {
   // Adding a card: the first card is the free trial card, every other card is paid for on its own screen.
   const addCard = () => {
     setErr(null);
+    // A personal space asks who the card is for first; a company space always makes a company card.
+    if (personal) setAsking(true);
+    else create.mutate("individual");
+  };
+  // "For a company": open one the person is already in (its own rules apply there), or start a new one.
+  const companyChosen = (id: string | null) => {
+    setAsking(false);
+    if (id === null) window.dispatchEvent(new CustomEvent(NEW_COMPANY_EVENT));
+    else setCurrent(id);
+  };
+  const chosen = (p: CardPurpose) => {
+    setAsking(false);
+    setPurpose(p);
     if (perCard && list.length > 0) setPay("new");
-    else create.mutate();
+    else create.mutate(p);
   };
 
   return (
@@ -229,7 +248,7 @@ export default function CardsPage() {
         <ErrorBox error={cards.error} onRetry={() => void cards.refetch()} />
       ) : list.length === 0 ? (
         <div className="panel">
-          <EmptyState title={t("cards.emptyTitle")} helpSlug="create-and-edit-your-card" action={canCreate ? <button type="button" className="btn sm" onClick={() => create.mutate()}>{t("cards.createFirst")}</button> : undefined}>
+          <EmptyState title={t("cards.emptyTitle")} helpSlug="create-and-edit-your-card" action={canCreate ? <button type="button" className="btn sm" onClick={addCard}>{t("cards.createFirst")}</button> : undefined}>
             {isManager ? t("cards.emptyManager") : t("cards.emptyMember")}
           </EmptyState>
         </div>
@@ -314,7 +333,8 @@ export default function CardsPage() {
         />
       )}
       {bulkResult && <ResultsDialog result={bulkResult} onClose={() => setBulkResult(null)} />}
-      {pay && <PayScreen wsId={current.id} card={pay === "new" ? null : pay} onClose={() => setPay(null)} />}
+      {asking && <NewCardChoice companies={workspaces.filter((w) => w.kind === "company").map((w) => ({ id: w.id, name: w.name }))} onPick={chosen} onCompany={companyChosen} onClose={() => setAsking(false)} />}
+      {pay && <PayScreen wsId={current.id} card={pay === "new" ? null : pay} purpose={purpose} preselect={pay === "new" && purpose === "home_business" ? ["products", "booking"] : []} onClose={() => setPay(null)} />}
       {manage && <ManageExtras wsId={current.id} card={manage} onClose={() => setManage(null)} />}
     </div>
   );

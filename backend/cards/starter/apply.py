@@ -246,7 +246,7 @@ def apply_kit(card, member, kit, parts, request):
             if applied:
                 audit.log(
                     request, card.workspace, "card.updated", "card", card.id, card.name,
-                    {"fields": sorted(applied), "via": "starter_kit", "top": kit["top"]},
+                    {"fields": sorted(applied), "via": "starter_kit", "top": kit["top"], **({"business": kit["key"]} if kit.get("key") else {})},
                 )
     except BaseException:
         # Something unexpected stopped the whole call: the database is rolled back, so the files written meanwhile go too.

@@ -24,6 +24,27 @@ class StarterListView(APIView):
         return response
 
 
+class StarterBusinessListView(APIView):
+    """GET /starter/business/: the home-business kits (baking, beauty, tailoring and so on)."""
+
+    def get(self, request):
+        response = Response(kits.business_list_json(request))
+        response["Cache-Control"] = f"private, max-age={KIT_CACHE_SECONDS}"
+        return response
+
+
+class StarterBusinessDetailView(APIView):
+    """GET /starter/business/<key>/: the preview of one home-business kit."""
+
+    def get(self, request, key):
+        kit = kits.get_business(key)
+        if kit is None:
+            raise ApiError("not_found", "Not found.", 404)
+        response = Response(kits.detail_json(kit, request))
+        response["Cache-Control"] = f"private, max-age={KIT_CACHE_SECONDS}"
+        return response
+
+
 class StarterDetailView(APIView):
     """GET /starter/<top>/: the preview of one kit."""
 
@@ -71,11 +92,14 @@ class CardStarterView(APIView):
         if card.status == "suspended" and member.role not in MANAGER_ROLES:
             raise ApiError("forbidden", "This card is suspended.", 403)
         data = request.data if isinstance(request.data, dict) else {}
-        top = data.get("top")
-        if isinstance(top, bool) or not isinstance(top, int):
-            raise validation_error({"top": ["Choose a design that has sample content."]})
         parts = _parts(data)
-        kit = kits.get_kit(top)
+        if data.get("business") is not None:
+            kit = kits.get_business(data["business"])
+        else:
+            top = data.get("top")
+            if isinstance(top, bool) or not isinstance(top, int):
+                raise validation_error({"top": ["Choose a design that has sample content."]})
+            kit = kits.get_kit(top)
         if kit is None:
             raise ApiError("not_found", "Not found.", 404)
         applied, skipped = apply_kit(card, member, kit, parts, request)

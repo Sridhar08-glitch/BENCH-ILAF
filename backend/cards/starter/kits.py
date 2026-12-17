@@ -148,16 +148,21 @@ def _product(raw, index):
     }
 
 
-def validate_kit(key, raw):
-    """The checked, tidied kit for `key` (the number in kits.json), or KitError."""
+def validate_kit(key, raw, business=False):
+    """The checked, tidied kit for `key` (the number in kits.json, or the word in business_kits.json), or KitError."""
     if not isinstance(raw, dict):
         raise KitError("A kit must be an object.")
-    _unknown(raw, KIT_KEYS, "kit")
-    top = raw.get("top")
-    if isinstance(top, bool) or not isinstance(top, int) or not 1 <= top <= TOP_COUNT:
-        raise KitError(f"top must be a page style number from 1 to {TOP_COUNT}.")
-    if str(top) != str(key):
-        raise KitError(f"top {top} does not match its key {key}.")
+    _unknown(raw, KIT_KEYS - {"top"} if business else KIT_KEYS, "kit")
+    if business:
+        if not TOKEN_RE.match(str(key)):
+            raise KitError(f"'{key}' is not a good kit name.")
+        top = 0
+    else:
+        top = raw.get("top")
+        if isinstance(top, bool) or not isinstance(top, int) or not 1 <= top <= TOP_COUNT:
+            raise KitError(f"top must be a page style number from 1 to {TOP_COUNT}.")
+        if str(top) != str(key):
+            raise KitError(f"top {top} does not match its key {key}.")
     items = raw.get("items") or []
     products = raw.get("products") or []
     gallery = raw.get("gallery") or []
@@ -166,6 +171,7 @@ def validate_kit(key, raw):
             raise KitError(f"{name} must be a list of at most {limit}.")
     return {
         "top": top,
+        "key": str(key) if business else None,
         "name": _text(raw.get("name"), "name", 120, required=True),
         "title": _text(raw.get("title"), "title", 120),
         "company": _text(raw.get("company"), "company", 120),
@@ -194,7 +200,7 @@ def clear_cache():
 def _stamp():
     folder = starter_dir()
     parts = [str(folder)]
-    for path in (folder / "kits.json", folder / "assets"):
+    for path in (folder / "kits.json", folder / "business_kits.json", folder / "assets"):
         try:
             parts.append(str(path.stat().st_mtime_ns))
         except OSError:
@@ -226,12 +232,35 @@ def _read():
     return kits, errors
 
 
+def _read_business():
+    """({key: kit}, [error text]) of the home-business kits in business_kits.json. Never raises."""
+    path = starter_dir() / "business_kits.json"
+    if not path.is_file():
+        return {}, []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return {}, [f"business_kits.json cannot be read: {exc}"]
+    if not isinstance(data, dict):
+        return {}, ["business_kits.json must be an object keyed by the kit name."]
+    kits, errors = {}, []
+    for key, raw in data.items():
+        try:
+            kits[key] = validate_kit(key, raw, business=True)
+        except KitError as exc:
+            errors.append(f"business kit {key}: {exc}")
+    for text in errors:
+        log.warning("starter: %s", text)
+    return kits, errors
+
+
 def _loaded():
     stamp = _stamp()
     if _CACHE.get("stamp") != stamp:
         kits, errors = _read()
+        business, business_errors = _read_business()
         _CACHE.clear()
-        _CACHE.update(stamp=stamp, kits=kits, errors=errors)
+        _CACHE.update(stamp=stamp, kits=kits, errors=errors + business_errors, business=business)
     return _CACHE
 
 
@@ -242,6 +271,15 @@ def all_kits():
 
 def get_kit(top):
     return all_kits().get(top)
+
+
+def all_business():
+    """{key: kit} of every valid home-business kit."""
+    return _loaded()["business"]
+
+
+def get_business(key):
+    return all_business().get(key) if isinstance(key, str) else None
 
 
 def kit_errors():
@@ -265,12 +303,16 @@ def list_json():
     return {"kits": [summary_json(kit) for _, kit in sorted(all_kits().items())]}
 
 
+def business_list_json(request):
+    return {"kits": [dict(summary_json(kit), key=key, cover_url=asset_url(request, kit["cover"]) if kit["cover"] else None) for key, kit in all_business().items()]}
+
+
 def detail_json(kit, request):
     def url(token):
         return asset_url(request, token) if token else None
 
     return {
-        "top": kit["top"], "name": kit["name"], "title": kit["title"], "company": kit["company"], "address": kit["address"],
+        "top": kit["top"], "key": kit.get("key"), "name": kit["name"], "title": kit["title"], "company": kit["company"], "address": kit["address"],
         "bio": kit["bio"], "cover_url": url(kit["cover"]), "photo_url": url(kit["photo"]),
         "links": [dict(i) for i in kit["items"]],
         "products": [

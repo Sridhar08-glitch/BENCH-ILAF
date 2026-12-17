@@ -148,6 +148,8 @@ export interface CardStats {
   leads: number | null;
 }
 
+export type CardPurpose = "individual" | "home_business";
+
 export interface Card {
   id: string;
   workspace_id: string;
@@ -158,6 +160,8 @@ export interface Card {
   status: CardStatus;
   /** A private name for the owner's own list ("Work", "Personal"); never on the public page. */
   label?: string;
+  /** What the card is for, chosen when it is made. */
+  purpose?: CardPurpose;
   sort_order?: number;
   /** The card "My QR" and event mode open first. */
   is_default?: boolean;

@@ -1,0 +1,415 @@
+{
+ "home-kitchen": {
+  "name": "Sara's Home Kitchen",
+  "title": "Home cook, orders by message",
+  "company": "Sara's Kitchen",
+  "address": "Doha, Qatar",
+  "bio": "Fresh home-cooked meals, party platters and sweets made to order. Message me one day before.",
+  "cover": "i12",
+  "photo": "i13",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+974 5555 0101",
+    "label": "Order on WhatsApp"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/saraskitchen",
+    "label": ""
+   },
+   {
+    "kind": "Mobile",
+    "value": "+974 5555 0101",
+    "label": "Call"
+   },
+   {
+    "kind": "Menu",
+    "value": "https://example.com/menu",
+    "label": "Menu"
+   },
+   {
+    "kind": "Location",
+    "value": "https://maps.google.com/?q=Doha",
+    "label": "Pick-up point"
+   }
+  ],
+  "products": [
+   {
+    "title": "Family pizza night",
+    "description": "Two large pizzas, made fresh",
+    "price": 65,
+    "currency": "QAR",
+    "badge": "Popular",
+    "image": "i45"
+   },
+   {
+    "title": "Grill platter",
+    "description": "Mixed grill for 4 people",
+    "price": 120,
+    "currency": "QAR",
+    "badge": "",
+    "image": "i40"
+   },
+   {
+    "title": "Brunch box",
+    "description": "Eggs, salad and fresh bread",
+    "price": 45,
+    "currency": "QAR",
+    "badge": "New",
+    "image": "i9"
+   },
+   {
+    "title": "Dessert cups",
+    "description": "Box of 6 sweet cups",
+    "price": 55,
+    "currency": "QAR",
+    "badge": "",
+    "image": "ice-cream-2"
+   }
+  ],
+  "gallery": [
+   "i22",
+   "i35",
+   "i2",
+   "i28"
+  ]
+ },
+ "beauty": {
+  "name": "Noor Beauty Corner",
+  "title": "Nails, henna and beauty at home",
+  "company": "Noor Beauty",
+  "address": "Al Wakrah, Qatar",
+  "bio": "Nail art, henna and bridal beauty in a calm home studio. Book a time and come relaxed.",
+  "cover": "nail-art-manicure-2",
+  "photo": "i33",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+974 5555 0102",
+    "label": "Book on WhatsApp"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/noorbeautycorner",
+    "label": ""
+   },
+   {
+    "kind": "Snapchat",
+    "value": "https://snapchat.com/add/noorbeauty",
+    "label": ""
+   },
+   {
+    "kind": "Mobile",
+    "value": "+974 5555 0102",
+    "label": "Call"
+   },
+   {
+    "kind": "Location",
+    "value": "https://maps.google.com/?q=Al+Wakrah",
+    "label": "Studio location"
+   }
+  ],
+  "products": [
+   {
+    "title": "Gel manicure",
+    "description": "Colour or nail art, about 60 minutes",
+    "price": 90,
+    "currency": "QAR",
+    "badge": "Popular",
+    "image": "nail-art-manicure-2"
+   },
+   {
+    "title": "Henna hands",
+    "description": "Traditional or modern design",
+    "price": 70,
+    "currency": "QAR",
+    "badge": "",
+    "image": "i10"
+   },
+   {
+    "title": "Signature perfume",
+    "description": "Light floral scent, 50 ml",
+    "price": 150,
+    "currency": "QAR",
+    "badge": "",
+    "image": "perfume-bottle-5"
+   },
+   {
+    "title": "Hand cream",
+    "description": "Soft and not sticky, 100 ml",
+    "price": 35,
+    "currency": "QAR",
+    "badge": "New",
+    "image": "i41"
+   }
+  ],
+  "gallery": [
+   "nail-art-manicure-2",
+   "perfume-bottle-5",
+   "i41",
+   "i1"
+  ]
+ },
+ "tailoring": {
+  "name": "Maryam Tailoring",
+  "title": "Dresses and alterations from home",
+  "company": "Maryam Tailoring",
+  "address": "Al Khor, Qatar",
+  "bio": "Made-to-measure abayas, dresses and quick alterations. Most orders are ready in one week.",
+  "cover": "i11",
+  "photo": "i32",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+974 5555 0103",
+    "label": "Send your design"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/maryamtailoring",
+    "label": ""
+   },
+   {
+    "kind": "Mobile",
+    "value": "+974 5555 0103",
+    "label": "Call"
+   },
+   {
+    "kind": "Location",
+    "value": "https://maps.google.com/?q=Al+Khor",
+    "label": "Visit"
+   }
+  ],
+  "products": [
+   {
+    "title": "Made-to-measure abaya",
+    "description": "Your fabric or ours",
+    "price": 250,
+    "currency": "QAR",
+    "badge": "Popular",
+    "image": "i42"
+   },
+   {
+    "title": "Linen shirt",
+    "description": "Cut to your size",
+    "price": 140,
+    "currency": "QAR",
+    "badge": "",
+    "image": "i11"
+   },
+   {
+    "title": "Quick alteration",
+    "description": "Hem, waist or sleeve",
+    "price": 30,
+    "currency": "QAR",
+    "badge": "Fast",
+    "image": "i2"
+   }
+  ],
+  "gallery": [
+   "i11",
+   "i42",
+   "i2"
+  ]
+ },
+ "crafts": {
+  "name": "Khalid Handmade",
+  "title": "Wood and flower crafts",
+  "company": "Khalid Handmade",
+  "address": "Doha, Qatar",
+  "bio": "Small wooden gifts and fresh flower bouquets made by hand. Custom orders are welcome.",
+  "cover": "carpenter-workshop-1",
+  "photo": "i7",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+974 5555 0104",
+    "label": "Order on WhatsApp"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/khalidhandmade",
+    "label": ""
+   },
+   {
+    "kind": "Etsy",
+    "value": "https://etsy.com/shop/khalidhandmade",
+    "label": "Etsy shop"
+   },
+   {
+    "kind": "Mobile",
+    "value": "+974 5555 0104",
+    "label": "Call"
+   }
+  ],
+  "products": [
+   {
+    "title": "Hand-planed board",
+    "description": "Solid wood serving board",
+    "price": 110,
+    "currency": "QAR",
+    "badge": "Popular",
+    "image": "carpenter-workshop-5"
+   },
+   {
+    "title": "Custom name sign",
+    "description": "Carved to your wording",
+    "price": 95,
+    "currency": "QAR",
+    "badge": "",
+    "image": "carpenter-workshop-4"
+   },
+   {
+    "title": "Seasonal bouquet",
+    "description": "Fresh flowers, wrapped by hand",
+    "price": 85,
+    "currency": "QAR",
+    "badge": "New",
+    "image": "florist-bouquet-2"
+   }
+  ],
+  "gallery": [
+   "carpenter-workshop-1",
+   "carpenter-workshop-4",
+   "florist-bouquet-4",
+   "garden-landscaping-1"
+  ]
+ },
+ "photography": {
+  "name": "Omar Frames",
+  "title": "Photographer, home studio",
+  "company": "Omar Frames",
+  "address": "Lusail, Qatar",
+  "bio": "Family, product and event photos. Studio sessions at home or I come to you.",
+  "cover": "photographer-camera-1",
+  "photo": "i15",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+974 5555 0105",
+    "label": "Book a shoot"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/omarframes",
+    "label": ""
+   },
+   {
+    "kind": "Behance",
+    "value": "https://behance.net/omarframes",
+    "label": "Portfolio"
+   },
+   {
+    "kind": "Mobile",
+    "value": "+974 5555 0105",
+    "label": "Call"
+   },
+   {
+    "kind": "Email",
+    "value": "hello@example.com",
+    "label": "Email"
+   }
+  ],
+  "products": [
+   {
+    "title": "Family session",
+    "description": "1 hour, 20 edited photos",
+    "price": 400,
+    "currency": "QAR",
+    "badge": "Popular",
+    "image": "photographer-camera-3"
+   },
+   {
+    "title": "Product photos",
+    "description": "Up to 10 items, white background",
+    "price": 350,
+    "currency": "QAR",
+    "badge": "",
+    "image": "photographer-camera-4"
+   },
+   {
+    "title": "Event coverage",
+    "description": "3 hours, all photos in a gallery",
+    "price": 900,
+    "currency": "QAR",
+    "badge": "",
+    "image": "photographer-camera-5"
+   }
+  ],
+  "gallery": [
+   "photographer-camera-1",
+   "photographer-camera-3",
+   "i8",
+   "i18",
+   "i20"
+  ]
+ },
+ "tutoring": {
+  "name": "Layla Home Tutor",
+  "title": "Maths and English lessons",
+  "company": "Layla Tutoring",
+  "address": "Doha, Qatar",
+  "bio": "Small-group and one-to-one lessons for school students. Friendly, clear and patient.",
+  "cover": "classroom-teacher-3",
+  "photo": "i26",
+  "items": [
+   {
+    "kind": "WhatsApp",
+    "value": "+974 5555 0106",
+    "label": "Ask about lessons"
+   },
+   {
+    "kind": "Calendly",
+    "value": "https://calendly.com/laylatutor",
+    "label": "Book a trial"
+   },
+   {
+    "kind": "Instagram",
+    "value": "https://instagram.com/laylatutor",
+    "label": ""
+   },
+   {
+    "kind": "Mobile",
+    "value": "+974 5555 0106",
+    "label": "Call"
+   },
+   {
+    "kind": "Email",
+    "value": "layla@example.com",
+    "label": "Email"
+   }
+  ],
+  "products": [
+   {
+    "title": "Trial lesson",
+    "description": "30 minutes, no pressure",
+    "price": 0,
+    "currency": "QAR",
+    "badge": "Free",
+    "image": "library-books-4"
+   },
+   {
+    "title": "Monthly pack",
+    "description": "8 one-hour lessons",
+    "price": 480,
+    "currency": "QAR",
+    "badge": "Popular",
+    "image": "library-books-1"
+   },
+   {
+    "title": "Exam revision",
+    "description": "Weekend crash course",
+    "price": 200,
+    "currency": "QAR",
+    "badge": "",
+    "image": "library-books-2"
+   }
+  ],
+  "gallery": [
+   "classroom-teacher-3",
+   "library-books-1",
+   "library-books-3"
+  ]
+ }
+}

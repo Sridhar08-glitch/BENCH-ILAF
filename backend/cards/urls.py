@@ -8,6 +8,10 @@ urlpatterns = [
     # The contract writes them with a trailing slash and the rest of the API without one: both work.
     path("starter", starter.StarterListView.as_view()),
     path("starter/", starter.StarterListView.as_view()),
+    path("starter/business", starter.StarterBusinessListView.as_view()),
+    path("starter/business/", starter.StarterBusinessListView.as_view()),
+    path("starter/business/<slug:key>", starter.StarterBusinessDetailView.as_view()),
+    path("starter/business/<slug:key>/", starter.StarterBusinessDetailView.as_view()),
     path("starter/<int:top>", starter.StarterDetailView.as_view()),
     path("starter/<int:top>/", starter.StarterDetailView.as_view()),
     path("public/starter/<slug:token>.jpg", starter.StarterAssetView.as_view()),

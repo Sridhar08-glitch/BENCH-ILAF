@@ -135,6 +135,7 @@ def card_json(card, request, stats=None):
         "slug": card.slug,
         "status": card.status,
         "label": card.label,
+        "purpose": card.purpose,
         "sort_order": card.sort_order,
         "is_default": card.is_default,
         "is_company": card.is_company,

@@ -122,7 +122,7 @@ export interface Entitlements {
   paid_until: string | null;
 }
 
-export interface BuyBody { card_id?: string; name?: string; extras: { code: string; quantity?: number }[] }
+export interface BuyBody { card_id?: string; name?: string; purpose?: "individual" | "home_business"; extras: { code: string; quantity?: number }[] }
 
 export const extrasApi = {
   catalogue: () => proxyCall<Catalogue>("GET", "extras"),

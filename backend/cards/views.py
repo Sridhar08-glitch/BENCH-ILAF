@@ -68,7 +68,9 @@ class WorkspaceCardsView(APIView):
         if not data.get("name"):
             raise validation_error({"name": ["Enter a name for the card."]})
         with transaction.atomic():
-            card = new_card(workspace, request.user, member)
+            # The purpose is only chosen when the card is made (a company workspace has no such choice).
+            purpose = data.get("purpose", "individual") if workspace.kind == "personal" else "individual"
+            card = new_card(workspace, request.user, member, purpose=purpose, label="Business" if purpose == "home_business" else "")
             # An employee creating a card is held to the company's field rules exactly like when editing one.
             apply_card_data(card, data, member.role, member=member, enforce=True, creating=True)
         return _card_response(card, request, 201)

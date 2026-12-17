@@ -53,7 +53,11 @@ export interface StarterResult {
   card: Card;
 }
 
+/** One line of the home-business list: a kit with its name word and its cover picture. */
+export interface StarterBusinessSummary extends StarterKitSummary { key: string; cover_url: string | null }
+
 export const starterKeys = {
+  business: ["starter", "business"] as const,
   list: ["starter"] as const,
   kit: (top: number) => ["starter", top] as const,
 };
@@ -73,6 +77,8 @@ export function starterAssetUrl(url: string | null | undefined): string | null {
 
 export const starterApi = {
   list: async (): Promise<StarterKitSummary[]> => (await proxyCall<{ kits: StarterKitSummary[] }>("GET", "starter")).kits,
+  businessList: async (): Promise<StarterBusinessSummary[]> => (await proxyCall<{ kits: StarterBusinessSummary[] }>("GET", "starter/business")).kits,
+  applyBusiness: (card: string, business: string, parts: readonly StarterPart[] = STARTER_PARTS) => proxyCall<StarterResult>("POST", `cards/${card}/starter`, { business, parts: [...parts] }),
   kit: (top: number) => proxyCall<StarterKit>("GET", `starter/${top}`),
   apply: (card: string, top: number, parts: readonly StarterPart[]) => proxyCall<StarterResult>("POST", `cards/${card}/starter`, { top, parts: [...parts] }),
 };

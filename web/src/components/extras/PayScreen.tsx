@@ -23,12 +23,14 @@ interface Props {
   wsId: string;
   /** An existing card that is not bought yet (a free trial or unpaid card). Without it a new card is made when paid. */
   card?: { id: string; name: string } | null;
+  /** What a brand new card is for, chosen before this screen opened. */
+  purpose?: "individual" | "home_business";
   /** Extras ticked when the screen opens (the one a lock asked for). */
   preselect?: string[];
   onClose: () => void;
 }
 
-export function PayScreen({ wsId, card, preselect = [], onClose }: Props) {
+export function PayScreen({ wsId, card, purpose, preselect = [], onClose }: Props) {
   const { t, locale, money, number } = useI18n();
   const qc = useQueryClient();
   const cat = useCatalogue();
@@ -56,7 +58,7 @@ export function PayScreen({ wsId, card, preselect = [], onClose }: Props) {
   const currency = cat.data?.base.currency ?? "QAR";
 
   const pay = useMutation({
-    mutationFn: () => extrasApi.buy(wsId, { ...(card ? { card_id: card.id } : {}), extras: buyExtras(selected) }),
+    mutationFn: () => extrasApi.buy(wsId, { ...(card ? { card_id: card.id } : purpose ? { purpose } : {}), extras: buyExtras(selected) }),
     onSuccess: (r) => {
       void qc.invalidateQueries({ queryKey: keys.workspaces });
       void qc.invalidateQueries({ queryKey: extrasKeys.purchases(wsId) });

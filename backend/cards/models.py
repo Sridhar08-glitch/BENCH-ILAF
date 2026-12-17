@@ -33,6 +33,9 @@ class Card(models.Model):
     staff_hold = models.BooleanField(default=False)
     # A private name for the owner's own list ("Work", "Personal", "Side project"); never shown on the public page.
     label = models.CharField(max_length=40, blank=True, default="")
+    # What the card is for, asked when it is made: a person's own card, or the card of a small business run from home.
+    PURPOSES = [("individual", "individual"), ("home_business", "home_business")]
+    purpose = models.CharField(max_length=20, choices=PURPOSES, default="individual")
     # The order of a person's cards in their list, and the card that "My QR" and event mode use first.
     sort_order = models.PositiveIntegerField(default=0)
     is_default = models.BooleanField(default=False)

@@ -113,7 +113,9 @@ class CardPurchasesView(APIView):
         with transaction.atomic():
             created = card is None
             if created:
-                card = new_card(workspace, request.user, member, name=(name or request.user.full_name or "").strip()[:120])
+                business = data.get("purpose") == "home_business"
+                card = new_card(workspace, request.user, member, name=(name or request.user.full_name or "").strip()[:120],
+                                purpose="home_business" if business else "individual", label="Business" if business else "")
             purchase = purchases.create_purchase(workspace, card, selection)
         if dev_activation_enabled():
             purchases.activate_purchase(purchase, source="dev")

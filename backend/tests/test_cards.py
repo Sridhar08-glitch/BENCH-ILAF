@@ -28,7 +28,7 @@ class CardCrudTests(ApiTestCase):
             {"id", "workspace_id", "owner", "public_code", "public_url", "slug", "status", "name", "title", "company",
              "address", "bio", "photo_url", "cover_url", "video_url", "video_poster_url", "save_contact", "language",
              "hide_from_directory", "seo_indexable", "vc", "features", "design", "pack", "design_lock", "items", "created_at",
-             "updated_at", "stats", "field_access", "pending_changes", "submitted_for_approval", "label", "sort_order", "is_default", "is_company"},
+             "updated_at", "stats", "field_access", "pending_changes", "submitted_for_approval", "label", "purpose", "sort_order", "is_default", "is_company"},
         )
         self.assertEqual(card["status"], "draft")
         self.assertEqual(card["owner"]["email"], person.email)

@@ -32,6 +32,7 @@ import { fieldsOf } from "@/lib/library/fieldsUsed";
 import { CoverUpload } from "./CoverUpload";
 import { CompanyDesigns, PackNotice } from "./CompanyDesigns";
 import { TextStep } from "./TextStep";
+import { BusinessPanel } from "./BusinessPanel";
 import { StarterPanel } from "./StarterPanel";
 import s from "./design.module.css";
 
@@ -458,6 +459,7 @@ function FinishStep({ ed, d, set, onReset, guided }: { ed: EditorApi; d: Design;
       </div>
 
       {ed.canCover && uses.cover && !guided && <CoverUpload ed={ed} />}
+      {ed.card.purpose === "home_business" && <BusinessPanel ed={ed} />}
       {d.top > 0 && <StarterPanel ed={ed} top={d.top} />}
 
       <button type="button" className="btn ghost" onClick={onReset}>{t("editor.resetDesign")}</button>

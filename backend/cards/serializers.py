@@ -64,6 +64,7 @@ class CardWriteSerializer(serializers.Serializer):
     address = serializers.CharField(required=False, allow_blank=True)
     bio = serializers.CharField(required=False, allow_blank=True)
     label = serializers.CharField(required=False, allow_blank=True)
+    purpose = serializers.ChoiceField(choices=["individual", "home_business"], required=False)
     is_default = serializers.BooleanField(required=False)
     save_contact = serializers.BooleanField(required=False)
     language = serializers.ChoiceField(choices=CARD_LANGUAGES, required=False)
