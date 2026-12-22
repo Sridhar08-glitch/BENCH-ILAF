@@ -191,4 +191,7 @@ export const billing: Messages<typeof en> = {
   "billing.extraEndsPill": "تنتهي قريباً",
   "billing.extraAdded": "تم. أصبحت الإضافة على بطاقتك.",
   "billing.extraCancelled": "تتوقف الإضافة في {date}.",
+  "billing.recommended": "موصى بها لك",
+  "billing.seeAllPlans": "عرض كل الخطط",
+  "billing.showFewerPlans": "عرض خطط أقل",
 };

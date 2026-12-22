@@ -189,4 +189,7 @@ export const billing = {
   "billing.extraEndsPill": "Ending",
   "billing.extraAdded": "Done. The extra is on your card.",
   "billing.extraCancelled": "The extra stops on {date}.",
+  "billing.recommended": "Recommended for you",
+  "billing.seeAllPlans": "See all plans",
+  "billing.showFewerPlans": "Show fewer plans",
 } satisfies Record<string, string>;

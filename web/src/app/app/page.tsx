@@ -1,5 +1,6 @@
 "use client";
 
+import { CreateCompanyCard } from "@/components/app/CreateCompanyCard";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BrandDots, DotsLoader } from "@/components/app/BrandDots";
@@ -98,6 +99,7 @@ function ManagerHome({ kind }: { kind: Exclude<PlanKind, "employee"> }) {
 
       {suggestions && <SuggestedConnections />}
 
+      <CreateCompanyCard />
       {trial && <TrialUpgrade accountType={user.account_type} />}
       {sections.homeStore && can("store") && <HomeStore />}
       {!trial && sections.companySetup && <CompanySetup enterprise={user.account_type === "enterprise"} />}

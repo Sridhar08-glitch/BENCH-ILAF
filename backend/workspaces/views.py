@@ -31,7 +31,7 @@ from security import services as security_services
 from operations.directory import directory_slug_problem
 from operations.models import Department
 
-from . import domains, sso
+from . import domains, services, sso
 from .access import MANAGER_ROLES, PERMISSION_FLAGS, get_workspace_and_member, permissions_of
 from .models import Member, Workspace, default_brand
 from .services import (
@@ -166,17 +166,7 @@ class WorkspacesView(APIView):
         ser = WorkspaceCreateSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
         name = ser.validated_data["name"]
-        with transaction.atomic():
-            brand = default_brand()
-            brand["company_name"] = name
-            ws = Workspace.objects.create(
-                kind="company", name=name, brand=brand, created_by=request.user,
-                country=ser.validated_data.get("country") or None,
-            )
-            member = Member.objects.create(
-                workspace=ws, user=request.user, email=request.user.email, full_name=request.user.full_name,
-                role="owner", status="active", joined_at=timezone.now(),
-            )
+        ws, member = services.create_company(request.user, name, ser.validated_data.get("country"))
         return Response(workspace_json(ws, member, request), status=201)
 
 

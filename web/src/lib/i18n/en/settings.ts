@@ -352,4 +352,5 @@ export const settings = {
   "settings.ssoNotLinked": "Not signed in yet",
   "settings.ssoReset": "Reset link",
   "settings.ssoResetDone": "The link was reset",
+  "settings.typeNote": "This sets your Home page and whether you can sell. Your plan decides the rest. Changing it never deletes a card or a company.",
 } satisfies Record<string, string>;

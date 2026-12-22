@@ -1,6 +1,7 @@
 "use client";
 
 // Who is signed in and which workspace (personal or one of their companies) they are working in.
+import { WORKSPACE_STORE } from "@/lib/workspace-pick";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { isClosedForDeletion, isSuspendedCompany } from "@/lib/api";
 import { hasFeature } from "@/lib/enterprise";
@@ -37,7 +38,7 @@ interface Ctx {
 }
 
 const WsContext = createContext<Ctx | null>(null);
-const STORE = "bench.workspace";
+const STORE = WORKSPACE_STORE;
 // Value saved under the earlier key is still read once so nobody loses their selected workspace.
 const OLD_STORE = "ilaf.workspace";
 

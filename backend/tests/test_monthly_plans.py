@@ -62,7 +62,7 @@ class PlanListTests(ApiTestCase):
         self.assertEqual((starter["price_month_minor"], starter["price_year_minor"]), (5000, 50000))
         self.assertEqual((starter["extra_card_month_minor"], starter["extra_card_year_minor"]), (2500, 25000))
         self.assertEqual((starter["allow_extras"], starter["included_extras"], starter["max_cards"]), (False, "all", 1))
-        self.assertEqual(starter["feature_keys"], ["store", "events", "analytics_full"])
+        self.assertEqual(starter["feature_keys"], ["store", "events", "network", "analytics_full"])
         self.assertEqual((team["price_month_minor"], team["price_year_minor"], team["per_seat"]), (3500, 35000, True))
         self.assertEqual((team["min_seats"], team["max_seats"], team["kind"], team["included_extras"]), (5, 50, "company", "all"))
         self.assertEqual((team["extra_card_month_minor"], team["extra_card_year_minor"], team["allow_extras"]), (None, None, False))

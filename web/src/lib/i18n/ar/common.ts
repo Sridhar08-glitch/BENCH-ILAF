@@ -60,7 +60,7 @@ export const common: Messages<typeof en> = {
   "common.acctTypeHome": "مشروع منزلي",
   "common.acctTypeHomeText": "منتجات ورابط متجر وطلبات",
   "common.acctTypeCompany": "شركة",
-  "common.acctTypeCompanyText": "بطاقات الموظفين والعملاء المحتملون وجهات الاتصال",
+  "common.acctTypeCompanyText": "بطاقات الموظفين والعملاء المحتملون وجهات الاتصال (خطة الفريق)",
   "common.acctTypeEnterprise": "مؤسسة كبيرة",
   "common.acctTypeEnterpriseText": "موظفون كثر وفعاليات وتكاملات",
 };

@@ -41,11 +41,11 @@ PLANS = [
         "currency": "QAR", "max_cards": 1, "per_seat": False, "min_seats": 1, "max_seats": None,
         "features": [
             "One digital card with QR code and NFC link", "Every extra included", "Home business store and orders",
-            "Events and registrations", "Full analytics", "Extra cards when you need them",
+            "Events and registrations", "Full analytics", "People network", "Extra cards when you need them",
         ],
         "features_ar": [
             "بطاقة رقمية واحدة مع رمز QR ورابط NFC", "جميع الإضافات مشمولة", "متجر منزلي وطلبات",
-            "الفعاليات والتسجيلات", "إحصاءات كاملة", "بطاقات إضافية عند الحاجة",
+            "الفعاليات والتسجيلات", "إحصاءات كاملة", "شبكة الأشخاص", "بطاقات إضافية عند الحاجة",
         ],
         "feature_keys": NEW_PLAN_KEYS["starter"], "included_extras": ALL, "allow_extras": False, "sort_order": 2,
     },

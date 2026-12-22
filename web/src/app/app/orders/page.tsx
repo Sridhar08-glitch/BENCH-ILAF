@@ -1,5 +1,6 @@
 "use client";
 
+import { CommerceGate } from "@/components/commerce/CommerceGate";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -30,7 +31,7 @@ import { orderPlace, ticketLabel } from "@/lib/commerce/venue";
 const PAGE = 50;
 const COLS = "minmax(0,1.5fr) minmax(0,1.2fr) 110px 150px";
 
-export default function OrdersPage() {
+function OrdersPageContent() {
   const { current, isManager, isCompany, user } = useWs();
   const { t, number, date, money } = useI18n();
   const toast = useToast();
@@ -257,5 +258,13 @@ function OrderDialog({ wsId, order: o, busy, onClose, onStatus, onPayment }: { w
         </div>
       </div>
     </Dialog>
+  );
+}
+
+export default function OrdersPage() {
+  return (
+    <CommerceGate what="orders">
+      <OrdersPageContent />
+    </CommerceGate>
   );
 }

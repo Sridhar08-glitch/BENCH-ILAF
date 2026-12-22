@@ -8,3 +8,8 @@ export const ACCOUNT_CHOICES: { id: AccountType; label: MessageKey; text: Messag
   { id: "company", label: tk("common.acctTypeCompany"), text: tk("common.acctTypeCompanyText"), plan: tk("auth.usualCompany") },
   { id: "enterprise", label: tk("common.acctTypeEnterprise"), text: tk("common.acctTypeEnterpriseText"), plan: tk("auth.usualEnterprise") },
 ];
+
+/** Company and Enterprise sign-ups give a company name: the company is created in the same step, so the person lands in it. */
+export function needsCompanyName(type: AccountType): boolean {
+  return type === "company" || type === "enterprise";
+}

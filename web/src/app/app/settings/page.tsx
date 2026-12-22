@@ -53,6 +53,7 @@ export default function SettingsPage() {
         <div className="panel card">
           <div className="head"><h2><span className="chip"><Icon name="home" size="s" /></span>{t("common.acctTypeLabel")}</h2></div>
           <div className="pane">
+            <p className="hint">{t("settings.typeNote")}</p>
             <div className="typePick" role="radiogroup" aria-label={t("common.acctTypeLabel")}>
               {ACCOUNT_CHOICES.map((c) => (
                 <label key={c.id} className={(user.account_type ?? "individual") === c.id ? "on" : ""}>

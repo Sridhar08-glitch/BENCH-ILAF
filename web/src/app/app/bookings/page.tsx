@@ -1,5 +1,6 @@
 "use client";
 
+import { CommerceGate } from "@/components/commerce/CommerceGate";
 import { useMemo, useState } from "react";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ErrorBox, PageHead, SkeletonBlocks, useToast } from "@/components/app/ui";
@@ -26,7 +27,7 @@ const COLS = "minmax(0,1.3fr) minmax(0,1.4fr) 150px";
 type Next = "confirmed" | "cancelled" | "done";
 type View = "agenda" | "month" | "list" | "hours";
 
-export default function BookingsPage() {
+function BookingsPageContent() {
   const { current, isManager, isCompany, user } = useWs();
   const { t, number } = useI18n();
   const toast = useToast();
@@ -155,3 +156,10 @@ function BookingLine({ b, busy, onStatus }: { b: BookingRow; busy: boolean; onSt
   return <BookingSlot b={b} busy={busy} onStatus={onStatus} />;
 }
 
+export default function BookingsPage() {
+  return (
+    <CommerceGate what="bookings">
+      <BookingsPageContent />
+    </CommerceGate>
+  );
+}

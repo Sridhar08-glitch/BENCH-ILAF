@@ -162,4 +162,7 @@ export const shell: Messages<typeof en> = {
   "shell.navHub": "مركز الشبكة",
   "shell.barHub": "المركز",
   "shell.kwHub": "مركز الشبكة فعاليات شراكات اكتشاف أعمال تكاملات",
+  "shell.navMarketplace": "السوق",
+  "shell.barMarketplace": "المتاجر",
+  "shell.kwMarketplace": "السوق متاجر شراء طلب متجر تصفح",
 };

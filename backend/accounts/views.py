@@ -65,12 +65,32 @@ class RegisterSerializer(serializers.Serializer):
     language = serializers.ChoiceField(choices=["", "en", "ar"], required=False, default="")
     account_type = serializers.ChoiceField(choices=[c for c, _ in ACCOUNT_TYPES], required=False, default="individual")
     ref = serializers.CharField(max_length=40, required=False, allow_blank=True, default="")
+    # A Company or Enterprise account gets its company in the same step; the other types ignore this.
+    company_name = serializers.CharField(max_length=120, required=False, allow_blank=True, default="")
+
+    def validate_company_name(self, value):
+        return clean_line(value, 120)
 
     def validate_full_name(self, value):
         value = clean_line(value, 120)
         if not value:
             raise ValidationError("Enter your name.")
         return value
+
+
+COMPANY_TYPES = ("company", "enterprise")
+
+
+def company_for_signup(user, account_type, company_name):
+    """For a new Company or Enterprise account with a company name: the company workspace, made now, so the person lands in it and sees
+    the company plan (Team, or an Enterprise quote) instead of a personal workspace. Returns the workspace, or None."""
+    from workspaces.services import create_company
+
+    name = (company_name or "").strip()
+    if account_type not in COMPANY_TYPES or not name:
+        return None
+    ws, _ = create_company(user, name)
+    return ws
 
 
 class RegisterView(APIView):
@@ -91,7 +111,11 @@ class RegisterView(APIView):
         except IntegrityError:
             raise ApiError("email_taken", "An account with this email already exists.", 409)
         referrals.attach_referrer(user, data["ref"])  # a wrong or own code is ignored without a word
-        return Response({"user": user_json(user, request), **tokens_for(user, request)}, status=201)
+        extra = {}
+        company = company_for_signup(user, data["account_type"], data["company_name"])
+        if company is not None:
+            extra["company_workspace_id"] = str(company.id)
+        return Response({"user": user_json(user, request), **tokens_for(user, request), **extra}, status=201)
 
 
 class ReferralsView(APIView):

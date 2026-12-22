@@ -9,6 +9,7 @@ export type ConnectedState = "none" | "pending_out" | "pending_in" | "connected"
 export type DiscoverTab = "trending" | "new" | "all";
 export type DiscoverPeriod = "week" | "month";
 
+/** `is_you` is true on your own listed card: you see how you appear to others, and there is no Connect for yourself. */
 export interface DiscoverPerson {
   card_id: string;
   slug: string | null;
@@ -27,6 +28,7 @@ export interface DiscoverPerson {
   trending_rank: number | null;
   connected: ConnectedState;
   listed_at: string;
+  is_you?: boolean;
 }
 
 export interface DiscoverPage {

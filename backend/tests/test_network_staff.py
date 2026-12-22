@@ -20,6 +20,11 @@ from .bo_base import STAFF, BackOfficeCase
 from .network_base import NetworkHelpers
 
 
+def others_in_discover(client):
+    """How many other people Discover shows this person (their own card, marked is_you, is not counted)."""
+    return len([r for r in client.get(API + "discover", {"page_size": 100}).data["results"] if not r["is_you"]])
+
+
 class StaffNetworkCase(NetworkHelpers, BackOfficeCase):
     def setUp(self):
         super().setUp()
@@ -152,7 +157,7 @@ class ReportTests(StaffNetworkCase):
         listing = CardListing.objects.get(card_id=self.b.card)
         self.assertEqual((listing.state, listing.hidden_note, listing.hidden_by.email), ("hidden", "fake claims", "admin@ilaf.test"))
         self.assertEqual(self.actions(), ["network.listing_hidden", "network.report_handled"])
-        self.assertEqual(self.a.client.get(API + "discover").data["total"], 0)
+        self.assertEqual(others_in_discover(self.a.client), 0)
         res = self.b.client.put(f"{API}cards/{self.b.card}/listing", {"listed": True, "industry": "legal"}, format="json")
         self.assertEqual((res.status_code, res.data["error"]["data"]["reason"]), (403, "hidden_by_staff"))
         self.assertEqual(self.b.client.get(f"{API}cards/{self.b.card}/listing").data["state"], "hidden")
@@ -204,10 +209,10 @@ class ListingAndBanTests(StaffNetworkCase):
     def test_hide_and_restore_a_listing(self):
         res = self.support.client.patch(self.url(f"network/listings/{self.a.card}"), {"state": "hidden", "note": "check"}, format="json")
         self.assertEqual((res.status_code, res.data["state"]), (200, "hidden"))
-        self.assertEqual(self.b.client.get(API + "discover").data["total"], 0)
+        self.assertEqual(others_in_discover(self.b.client), 0)
         res = self.support.client.patch(self.url(f"network/listings/{self.a.card}"), {"state": "ok"}, format="json")
         self.assertEqual(res.data["state"], "ok")
-        self.assertEqual(self.b.client.get(API + "discover").data["total"], 1)
+        self.assertEqual(others_in_discover(self.b.client), 1)
         self.assertEqual(self.actions(), ["network.listing_hidden", "network.listing_restored"])
         self.assertEqual(self.support.client.patch(self.url(f"network/listings/{self.a.card}"), {"state": "gone"}, format="json").status_code, 400)
         self.assertEqual(self.support.client.patch(self.url("network/listings/00000000-0000-4000-8000-000000000000"), {"state": "ok"}, format="json").status_code, 404)
@@ -218,7 +223,7 @@ class ListingAndBanTests(StaffNetworkCase):
         self.assertEqual((res.status_code, res.data["network_banned"]), (200, True))
         self.assertEqual(self.a.client.get(API + "network/settings").status_code, 403)
         self.assertFalse(CardListing.objects.get(card_id=self.a.card).listed)
-        self.assertEqual(self.b.client.get(API + "discover").data["total"], 0)
+        self.assertEqual(others_in_discover(self.b.client), 0)
         res = self.support.client.post(url + "/unban", {}, format="json")
         self.assertEqual(res.data["network_banned"], False)
         self.assertEqual(self.a.client.get(API + "network/settings").status_code, 200)
@@ -297,7 +302,7 @@ class PrivacyTests(StaffNetworkCase):
         self.assertEqual((kept.reporter, kept.note), (None, ""))
         self.assertEqual([m["body"] for m in kept.snapshot][-1], "line 11")  # the evidence about the other person stays
         self.assertEqual(Report.objects.filter(reporter=None).count(), 2)
-        self.assertEqual(self.b.client.get(API + "discover").data["total"], 1)  # only Cleo is left to find
+        self.assertEqual(others_in_discover(self.b.client), 1)  # only Cleo is left to find
 
     def test_erasing_a_company_removes_the_listings_of_its_cards_and_the_setting(self):
         from workspaces.models import Workspace

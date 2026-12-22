@@ -353,4 +353,5 @@ export const settings: Messages<typeof en> = {
   "settings.ssoNotLinked": "لم يسجّل الدخول بعد",
   "settings.ssoReset": "إعادة ضبط الربط",
   "settings.ssoResetDone": "تمت إعادة ضبط الربط",
+  "settings.typeNote": "يحدد هذا صفحتك الرئيسية وإمكانية البيع. أما خطتك فتحدد الباقي. تغييره لا يحذف أي بطاقة أو شركة.",
 };

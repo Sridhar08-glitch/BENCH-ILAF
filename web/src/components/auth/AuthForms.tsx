@@ -11,9 +11,10 @@ import { ApiError, api } from "@/lib/api";
 import { authApi } from "@/lib/account-api";
 import { googleErrorText } from "@/lib/google";
 import { apiErrorText, apiFieldText } from "@/lib/i18n/api-error";
+import { rememberWorkspace } from "@/lib/workspace-pick";
 import { useI18n } from "@/lib/i18n/client";
 import type { TFunction } from "@/lib/i18n";
-import { ACCOUNT_CHOICES } from "@/lib/account-types";
+import { ACCOUNT_CHOICES, needsCompanyName } from "@/lib/account-types";
 import type { AccountType } from "@/lib/types";
 import { useThrottleWait } from "@/lib/throttle-hook";
 import { isMfaChallenge } from "@/lib/security-api";
@@ -201,6 +202,10 @@ export function RegisterForm() {
   const [general, setGeneral] = useState("");
   const [mfaToken, setMfaToken] = useState<string | null>(null);
   const [accountType, setAccountType] = useState<AccountType>("individual");
+  // Company and Enterprise name their company here; it is created with the account.
+  const [companyName, setCompanyName] = useState("");
+  const [companyError, setCompanyError] = useState("");
+  const askCompany = needsCompanyName(accountType);
   // A friend's invitation link (?ref=CODE): kept in this browser, so it also survives a Google sign-up and a reload.
   const [ref, setRef] = useState<string | null>(null);
   useEffect(() => {
@@ -232,9 +237,14 @@ export function RegisterForm() {
       noValidate
       onSubmit={handleSubmit(async (v) => {
         setGeneral("");
+        if (askCompany && companyName.trim().length < 2) {
+          setCompanyError(t("auth.companyNameRequired"));
+          return;
+        }
         try {
           // The account starts in the language the visitor is using.
-          await api.register(v.email, v.password, v.full_name, locale, accountType, ref ?? undefined);
+          const r = await api.register(v.email, v.password, v.full_name, locale, accountType, ref ?? undefined, askCompany ? companyName.trim() : undefined);
+          rememberWorkspace(r.company_workspace_id);
           router.replace("/app");
           router.refresh();
         } catch (e) {
@@ -255,6 +265,12 @@ export function RegisterForm() {
         <p className="hint" data-testid="trial-line" style={{ margin: 0, gridColumn: "1 / -1" }}><b>{t("auth.trialLine")}</b></p>
         <p className="hint" data-testid="usual-plan" style={{ margin: 0, gridColumn: "1 / -1" }}>{t(ACCOUNT_CHOICES.find((c) => c.id === accountType)?.plan ?? "auth.usualIndividual")}</p>
       </fieldset>
+      {askCompany && (
+        <Field label={t("auth.companyName")} error={companyError}>
+          <input autoComplete="organization" dir="auto" maxLength={120} value={companyName} aria-invalid={!!companyError} data-testid="company-name" onChange={(e) => { setCompanyName(e.target.value); setCompanyError(""); }} />
+          <span className="hint">{t("auth.companyNameHint")}</span>
+        </Field>
+      )}
       <Field label={t("auth.fullName")} error={errors.full_name?.message}>
         <input autoComplete="name" dir="auto" aria-invalid={!!errors.full_name} {...register("full_name", { onChange: (e) => setDraftName(e.target.value) })} />
       </Field>
@@ -274,12 +290,17 @@ export function RegisterForm() {
         onUnavailable={setGeneral}
         onCredential={async (credential) => {
           setGeneral("");
+          if (askCompany && companyName.trim().length < 2) {
+            setCompanyError(t("auth.companyNameRequired"));
+            return;
+          }
           try {
-            const r = await authApi.google(credential, ref ?? undefined);
+            const r = await authApi.google(credential, ref ?? undefined, { account_type: accountType, ...(askCompany ? { company_name: companyName.trim() } : {}) });
             if (isMfaChallenge(r)) {
               setMfaToken(r.mfa_token);
               return;
             }
+            rememberWorkspace((r as { company_workspace_id?: string }).company_workspace_id);
             router.replace("/app");
             router.refresh();
           } catch (e) {

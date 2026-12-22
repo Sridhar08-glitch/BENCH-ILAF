@@ -25,7 +25,17 @@ const PRICE_UNIT: Record<string, MessageKey> = {
   month: tk("billing.perMonth"), year: tk("billing.perYear"), "seat:month": tk("billing.perSeatMonth"), "seat:year": tk("billing.perSeatYear"),
 };
 
-export function PlanChooser({ wsId, kind, sub, plans, loading, blocked, onError }: {
+/** The plan most people of this account type choose, or null when there is no single answer (Enterprise asks for a quote). */
+export function recommendedPlanCode(accountType: string | undefined, kind: "personal" | "company"): string | null {
+  if (kind === "company") return "team";
+  if (accountType === "home_business") return "starter";
+  if (accountType === "individual" || accountType === undefined) return "professional";
+  return null;
+}
+
+export function PlanChooser({ wsId, kind, sub, plans, loading, blocked, onError, accountType }: {
+  /** The account type chosen at sign-up: its usual plan is shown first and the others sit behind "See all plans". */
+  accountType?: string;
   wsId: string;
   kind: "personal" | "company";
   sub: Subscription;
@@ -39,7 +49,13 @@ export function PlanChooser({ wsId, kind, sub, plans, loading, blocked, onError 
   const [interval, setIntervalChoice] = useState<Interval>(sub.interval === "month" ? "month" : "year");
   const [seats, setSeats] = useState<Record<string, number>>({});
   const [cards, setCards] = useState<Record<string, number>>({});
-  const list = sortPlans(choosablePlans(plans ?? [], kind));
+  const [showAll, setShowAll] = useState(false);
+  const all = sortPlans(choosablePlans(plans ?? [], kind));
+  const recCode = accountType === undefined ? null : recommendedPlanCode(accountType, kind);
+  const rec = recCode ? all.find((p) => p.code === recCode) : undefined;
+  // The recommended plan and the plan you are on stay in view; the others open with "See all plans".
+  const hidden = rec && !showAll ? all.filter((p) => p.code !== rec.code && p.code !== sub.plan_code) : [];
+  const list = rec ? [rec, ...all.filter((p) => p.code !== rec.code)].filter((p) => !hidden.includes(p)) : all;
   const quotePlan = kind === "company" ? (plans ?? []).find((p) => p.by_quote && p.kind === "company" && !p.legacy) : undefined;
   const showSwitch = list.some((p) => offeredIntervals(p).length > 1);
   const saving = bestPlanSaving(list);
@@ -66,6 +82,11 @@ export function PlanChooser({ wsId, kind, sub, plans, loading, blocked, onError 
           </div>
         </div>
       )}
+      {rec && all.length > (rec ? 1 : 0) && hidden.length + (showAll ? 1 : 0) > 0 && (
+        <div className={b.switchRow}>
+          <button type="button" className="btn ghost sm" data-testid="see-all-plans" onClick={() => setShowAll((v) => !v)}>{showAll ? t("billing.showFewerPlans") : t("billing.seeAllPlans")}</button>
+        </div>
+      )}
       <div className="plans">
         {list.map((p) => {
           const iv = intervalFor(p, interval);
@@ -83,6 +104,7 @@ export function PlanChooser({ wsId, kind, sub, plans, loading, blocked, onError 
           return (
             <div className={`plan ${isCurrent ? "current" : ""} ${a.planCard} ${isCurrent ? a.planCurrent : ""}`} key={p.code} data-plan={p.code}>
               {isCurrent && <span className="pill dark" style={{ alignSelf: "flex-start" }}>{t("billing.currentPlan")}</span>}
+              {!isCurrent && rec?.code === p.code && <span className="pill accent" style={{ alignSelf: "flex-start" }} data-testid="recommended">{t("billing.recommended")}</span>}
               <h2 dir="auto">{planName(p, locale)}</h2>
               <div className={`price ${b.price}`}><AnimatedMoney minor={unit} currency={p.currency} /><small> {t(word)}</small></div>
               <div className="hint">

@@ -18,7 +18,7 @@ export interface NavItem {
   /** An Enterprise feature: the item stays in the menu with a lock when the plan lacks it, and its page explains. */
   lock?: EnterpriseFeature;
   /** Switched off by the product team (a flag) or shown only once the person sells or takes bookings. */
-  hiddenBy?: "directory" | "orders" | "bookings" | "network";
+  hiddenBy?: "directory" | "orders" | "bookings" | "network" | "marketplace";
   /** The Brand center badge counts approvals and custom-design requests that wait for the owner. */
   badge?: "brand" | "network";
   /** Other paths that belong to this item: it stays highlighted there (old routes and detail pages). */
@@ -35,6 +35,8 @@ export interface NavInput {
   bookings?: boolean;
   /** The "network" flag (Discover, Connect, Chat): off unless the product team switched it on. */
   network?: boolean;
+  /** The "marketplace" flag: browsing shops inside the app. Open to everyone signed in, on any plan; off unless the product team switched it on. */
+  marketplace?: boolean;
   /** A home business account: its products get their own screen. */
   homeBusiness?: boolean;
   /** A manager whose plan has the store feature and who sells: the Customers screen (always there for a home business). */
@@ -71,6 +73,7 @@ export function navItems(input: NavInput): NavItem[] {
         { href: "/app/share", label: tk("shell.navShare"), bar: tk("shell.barShare"), icon: "share", group: "work" },
         { href: "/app/ecosystem", label: tk("shell.navHub"), bar: tk("shell.barHub"), icon: "globe", group: "work", alsoActive: ["/app/events", "/app/partnerships"] },
         { href: "/app/network", label: tk("shell.navNetwork"), bar: tk("shell.barNetwork"), icon: "users", group: "work", hiddenBy: "network", badge: "network", alsoActive: ["/app/discover"] },
+        { href: "/app/marketplace", label: tk("shell.navMarketplace"), bar: tk("shell.barMarketplace"), icon: "globe", group: "work", hiddenBy: "marketplace" },
         { href: "/app/contacts", label: tk("shell.navContacts"), bar: tk("shell.barContacts"), icon: "adduser", group: "sales" },
         { href: "/app/orders", label: tk("commerce.navOrders"), bar: tk("commerce.barOrders"), icon: "gem", group: "sales", hiddenBy: "orders" },
         { href: "/app/bookings", label: tk("commerce.navBookings"), bar: tk("commerce.barBookings"), icon: "clock", group: "sales", hiddenBy: "bookings" },
@@ -79,6 +82,7 @@ export function navItems(input: NavInput): NavItem[] {
         { href: "/app/cards", label: tk("shell.navMyCard"), bar: tk("shell.barCard"), icon: "card", group: null },
         { href: "/app/share", label: tk("shell.navShare"), bar: tk("shell.barShare"), icon: "share", group: null },
         { href: "/app/network", label: tk("shell.navNetwork"), bar: tk("shell.barNetwork"), icon: "users", group: null, hiddenBy: "network", badge: "network", alsoActive: ["/app/discover"] },
+        { href: "/app/marketplace", label: tk("shell.navMarketplace"), bar: tk("shell.barMarketplace"), icon: "globe", group: null, hiddenBy: "marketplace" },
         { href: "/app/contacts", label: tk("shell.navMyContacts"), bar: tk("shell.barContacts"), icon: "adduser", group: null },
         { href: "/app/orders", label: tk("commerce.navOrders"), bar: tk("commerce.barOrders"), icon: "gem", group: null, hiddenBy: "orders" },
         { href: "/app/bookings", label: tk("commerce.navBookings"), bar: tk("commerce.barBookings"), icon: "clock", group: null, hiddenBy: "bookings" },
@@ -116,7 +120,7 @@ export function navItems(input: NavInput): NavItem[] {
   if (isManager) items.push({ href: "/app/billing", label: tk("shell.navBilling"), bar: tk("shell.barPlan"), icon: "crown", group: "account" });
   items.push({ href: "/app/settings", label: tk("shell.navSettings"), bar: tk("shell.barSettings"), icon: "settings", group: "account" });
   items.push({ href: "/app/referrals", label: tk("referral.nav"), bar: tk("referral.bar"), icon: "star", group: "account" });
-  return items.filter((n) => hrefVisible(n.href, input.features)).filter((n) => (n.hiddenBy === "directory" ? input.directory : n.hiddenBy === "orders" ? input.orders !== false : n.hiddenBy === "bookings" ? input.bookings !== false : n.hiddenBy === "network" ? input.network === true : true));
+  return items.filter((n) => hrefVisible(n.href, input.features)).filter((n) => (n.hiddenBy === "directory" ? input.directory : n.hiddenBy === "orders" ? input.orders !== false : n.hiddenBy === "bookings" ? input.bookings !== false : n.hiddenBy === "network" ? input.network === true : n.hiddenBy === "marketplace" ? input.marketplace === true : true));
 }
 
 export interface NavSection {

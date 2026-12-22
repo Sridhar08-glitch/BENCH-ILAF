@@ -215,18 +215,20 @@ class DiscoverTests(NetworkCase):
         self.assertEqual(
             set(row),
             {"card_id", "slug", "public_url", "name", "title", "company", "photo_url", "headline", "industry", "city", "country", "tags", "verified",
-             "trending_rank", "connected", "listed_at"},
+             "trending_rank", "connected", "listed_at", "is_you"},
         )
-        self.assertEqual((row["name"], row["connected"], row["trending_rank"]), ("Ada Lovelace", "none", None))
+        self.assertEqual((row["name"], row["connected"], row["trending_rank"], row["is_you"]), ("Ada Lovelace", "none", None, False))
         text = str(res.data)
         self.assertNotIn("ada@x.test", text)
         self.assertNotIn("email", text)
 
-    def test_only_listed_cards_show_and_own_cards_are_left_out(self):
+    def test_only_listed_cards_show_and_you_see_your_own_marked(self):
         self.list_card(self.viewer)
-        self.assertEqual(sorted(self.ids()), sorted([self.ada.card, self.omar.card]))
+        self.assertEqual(sorted(self.ids()), sorted([self.ada.card, self.omar.card, self.viewer.card]))
+        rows = self.viewer.client.get(API + "discover", {"tab": "all"}).data["results"]
+        self.assertEqual({r["card_id"]: r["is_you"] for r in rows}, {self.ada.card: False, self.omar.card: False, self.viewer.card: True})
         self.ada.client.put(f"{API}cards/{self.ada.card}/listing", {"listed": False}, format="json")
-        self.assertEqual(self.ids(), [self.omar.card])
+        self.assertEqual(sorted(self.ids()), sorted([self.omar.card, self.viewer.card]))
 
     def test_filters(self):
         self.assertEqual(self.ids(industry="construction"), [self.omar.card])

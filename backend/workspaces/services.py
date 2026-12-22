@@ -19,7 +19,7 @@ from ilaf.utils import file_url, iso
 
 from . import domains
 from .access import PERMISSION_FLAGS, permissions_of
-from .models import Member
+from .models import Member, Workspace, default_brand
 
 
 def brand_design(workspace):
@@ -277,3 +277,17 @@ def invite_is_valid(member):
         return False
     age = timezone.now() - (member.invite_sent_at or member.invited_at)
     return age.days < settings.INVITE_LIFETIME_DAYS
+
+
+def create_company(user, name, country=None):
+    """A company workspace with `user` as its owner. The one place that makes a company: the "New company" form and the
+    sign-up of a Company or Enterprise account both call it. Returns (workspace, member)."""
+    with transaction.atomic():
+        brand = default_brand()
+        brand["company_name"] = name
+        ws = Workspace.objects.create(kind="company", name=name, brand=brand, created_by=user, country=country or None)
+        member = Member.objects.create(
+            workspace=ws, user=user, email=user.email, full_name=user.full_name,
+            role="owner", status="active", joined_at=timezone.now(),
+        )
+    return ws, member

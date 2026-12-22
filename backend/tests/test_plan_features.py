@@ -65,9 +65,9 @@ class CatalogueTests(ApiTestCase):
         for key in ("suggestions", "partnerships"):
             self.assertEqual([c for c, k in NEW_PLAN_KEYS.items() if key in k], ["growth", "enterprise"])
         self.assertEqual(NEW_PLAN_KEYS["professional"], ["events", "network", "analytics_full", "integrations_basic"])
-        self.assertEqual(NEW_PLAN_KEYS["starter"], ["store", "events", "analytics_full"])
+        self.assertEqual(NEW_PLAN_KEYS["starter"], ["store", "events", "network", "analytics_full"])
         self.assertEqual(NEW_PLAN_KEYS["team"], ["store", "events", "network", "analytics_full", "team", "brand", "integrations_basic"])
-        for key in ("suggestions", "partnerships", "network", "team", "brand"):
+        for key in ("suggestions", "partnerships", "team", "brand"):
             self.assertNotIn(key, NEW_PLAN_KEYS["starter"])
 
     def test_public_list_and_subscription_carry_the_keys(self):

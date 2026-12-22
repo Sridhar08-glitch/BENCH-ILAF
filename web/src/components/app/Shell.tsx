@@ -85,7 +85,7 @@ function ShellInner({ children, theme: savedTheme }: { children: React.ReactNode
   const customers = isManager && can("store") && commerce?.orders === true;
   // A manager with a restaurant or cafe card (restaurant mode on its shop) gets the kitchen board.
   const restaurant = isManager && can("store") && commerce?.restaurant === true;
-  const items = navItems({ isManager, isCompany, homeBusiness, customers, restaurant, permissions: current.permissions, features, directory: flags.directory, orders: homeBusiness ? true : commerce?.orders, bookings: commerce?.bookings, network: flags.network });
+  const items = navItems({ isManager, isCompany, homeBusiness, customers, restaurant, permissions: current.permissions, features, directory: flags.directory, orders: homeBusiness ? true : commerce?.orders, bookings: commerce?.bookings, network: flags.network, marketplace: flags.marketplace });
   const sections = navSections(items);
   const { bar: barItems, more: moreItems } = barSplit(items, { isManager, isCompany, homeBusiness });
   const waiting = useChangeRequests(current.id, "pending", isManager && isCompany).data?.pending_count ?? 0;
@@ -124,8 +124,8 @@ function ShellInner({ children, theme: savedTheme }: { children: React.ReactNode
   // ---- the "jump to" search
   const [palette, setPalette] = useState(false);
   const jumpTo = useMemo(
-    () => paletteDestinations({ isManager, isCompany, homeBusiness, customers, restaurant, directory: flags.directory, customDesigns: flags.custom_designs, orders: commerce?.orders, bookings: commerce?.bookings, network: flags.network, features }),
-    [features, isManager, isCompany, homeBusiness, customers, restaurant, flags.directory, flags.custom_designs, commerce?.orders, commerce?.bookings, flags.network],
+    () => paletteDestinations({ isManager, isCompany, homeBusiness, customers, restaurant, directory: flags.directory, customDesigns: flags.custom_designs, orders: commerce?.orders, bookings: commerce?.bookings, network: flags.network, marketplace: flags.marketplace, features }),
+    [features, isManager, isCompany, homeBusiness, customers, restaurant, flags.directory, flags.custom_designs, commerce?.orders, commerce?.bookings, flags.network, flags.marketplace],
   );
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -173,10 +173,7 @@ function ShellInner({ children, theme: savedTheme }: { children: React.ReactNode
     if (!isManager && (pathname === "/app" || isManagerOnlyBlocked(pathname, current.permissions))) router.replace("/app/cards");
   }, [isManager, pathname, router, current.permissions]);
 
-  // Someone with no shop has no Orders page: typing its address leads back to their cards.
-  useEffect(() => {
-    if (commerce && ((commerce.orders === false && pathname.startsWith("/app/orders")) || (commerce.bookings === false && pathname.startsWith("/app/bookings")))) router.replace("/app/cards");
-  }, [commerce, pathname, router]);
+  // Someone with no shop has no Orders menu entry; typing its address shows a page that says why (CommerceGate), not a silent redirect.
 
   // The account's language wins over this device's cookie: when it was changed elsewhere, follow it.
   useEffect(() => {

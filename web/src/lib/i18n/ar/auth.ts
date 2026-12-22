@@ -131,4 +131,7 @@ export const auth: Messages<typeof en> = {
   "auth.usualHome": "تختار معظم الأعمال المنزلية باقة البداية.",
   "auth.usualCompany": "تختار معظم الشركات باقة الفريق.",
   "auth.usualEnterprise": "تطلب الشركات الكبيرة عرض سعر لباقة المؤسسات.",
+  "auth.companyName": "اسم الشركة",
+  "auth.companyNameHint": "ننشئ شركتك الآن لتبدأ منها مباشرة. يمكنك تغيير الاسم لاحقًا.",
+  "auth.companyNameRequired": "أدخل اسم شركتك.",
 };

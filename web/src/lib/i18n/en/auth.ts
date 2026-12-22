@@ -129,4 +129,7 @@ export const auth = {
   "auth.usualHome": "Most home businesses choose Starter.",
   "auth.usualCompany": "Most companies choose Team.",
   "auth.usualEnterprise": "Large companies request an Enterprise quote.",
+  "auth.companyName": "Company name",
+  "auth.companyNameHint": "We create your company now, so you land in it. You can change the name later.",
+  "auth.companyNameRequired": "Enter your company name.",
 } satisfies Record<string, string>;

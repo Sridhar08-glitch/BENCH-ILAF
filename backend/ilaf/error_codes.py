@@ -1198,5 +1198,5 @@ DYNAMIC = [
     'publicapi/auth.py:52 ApiError(...)',
     'wallet/apple.py:41 ApiError(...)',
     'wallet/passes.py:34 ApiError(...)',
-    'workspaces/views.py:311 ApiError(...)',
+    'workspaces/views.py:301 ApiError(...)',
 ]

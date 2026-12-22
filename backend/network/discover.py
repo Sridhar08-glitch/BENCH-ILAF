@@ -168,7 +168,8 @@ def discover(user, request, params):
     size = int_param(params, "page_size", DEFAULT_PAGE_SIZE, 1, MAX_PAGE_SIZE)
     page = int_param(params, "page", 1, 1, 10_000)
 
-    qs = eligible_listings().exclude(card__owner=user)
+    # Your own listed cards are in the list too, marked `is_you`, so you can see how you appear to others (no Connect for yourself).
+    qs = eligible_listings()
     hidden = services.hidden_user_ids(user)
     if hidden:
         qs = qs.exclude(card__owner_id__in=hidden)
@@ -189,5 +190,8 @@ def discover(user, request, params):
         rows = list(qs[(page - 1) * size: page * size])
         ranks = dict(TrendingEntry.objects.filter(period=period, card_id__in=[r.card_id for r in rows]).values_list("card_id", "rank"))
     status = services.network_status(user, [r.card.owner_id for r in rows])
-    results = [result_json(r, request, status.get(r.card.owner_id, "none"), ranks.get(r.card_id)) for r in rows]
+    results = [
+        {**result_json(r, request, status.get(r.card.owner_id, "none"), ranks.get(r.card_id)), "is_you": r.card.owner_id == user.pk}
+        for r in rows
+    ]
     return {"results": results, "total": total, "page": page, "page_size": size, "has_more": page * size < total}

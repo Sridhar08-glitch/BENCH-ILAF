@@ -58,7 +58,7 @@ export const common = {
   "common.acctTypeHome": "Home business",
   "common.acctTypeHomeText": "Products, store link and orders",
   "common.acctTypeCompany": "Company",
-  "common.acctTypeCompanyText": "Employee cards, leads and contacts",
+  "common.acctTypeCompanyText": "Employee cards, leads and contacts (Team plan)",
   "common.acctTypeEnterprise": "Enterprise",
   "common.acctTypeEnterpriseText": "Many employees, events, integrations",
 } satisfies Record<string, string>;

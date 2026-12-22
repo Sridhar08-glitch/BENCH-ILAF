@@ -27,7 +27,7 @@ FEATURE_KEYS = list(FEATURES)
 NEW_PLAN_KEYS = {
     "free": [],
     "professional": ["events", "network", "analytics_full", "integrations_basic"],
-    "starter": ["store", "events", "analytics_full"],
+    "starter": ["store", "events", "network", "analytics_full"],
     "team": ["store", "events", "network", "analytics_full", "team", "brand", "integrations_basic"],
     "growth": list(FEATURE_KEYS),
     "enterprise": list(FEATURE_KEYS),

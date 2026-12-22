@@ -25,6 +25,7 @@ export interface PaletteInput {
   orders?: boolean;
   bookings?: boolean;
   network?: boolean;
+  marketplace?: boolean;
   homeBusiness?: boolean;
   customers?: boolean;
   restaurant?: boolean;
@@ -57,6 +58,7 @@ export function destinations(input: PaletteInput): Destination[] {
     out.push(d("hub", "/app/ecosystem", tk("shell.navHub"), null, tk("shell.kwHub"), "globe"));
     out.push(d("events", "/app/events", tk("network.evTitle"), tk("shell.navHub"), tk("network.kwEvents"), "clock"));
   }
+  if (input.marketplace === true) out.push(d("marketplace", "/app/marketplace", tk("shell.navMarketplace"), null, tk("shell.kwMarketplace"), "globe"));
   if (input.network === true) {
     out.push(d("network", "/app/network", tk("shell.navNetwork"), null, tk("shell.kwNetwork"), "users"));
     out.push(d("discover", "/app/discover", tk("network.palDiscover"), tk("shell.navNetwork"), tk("network.kwDiscover"), "search"));

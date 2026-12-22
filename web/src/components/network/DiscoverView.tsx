@@ -115,6 +115,7 @@ function ConnectButton({ person, onAsk, a, full }: { person: DiscoverPerson; onA
   const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   const cls = `${s.btn} ${full ? s.block : ""}`;
+  if (person.is_you) return <span className={s.where} role="status" data-testid="is-you"><Icon name="check" size="s" />{t("network.thisIsYou")}</span>;
   switch (connectAction(person.connected)) {
     case "cancel":
       return (
@@ -190,7 +191,7 @@ function PreviewSheet({ person, onClose, onAsk, a }: { person: DiscoverPerson; o
       <div className={s.frame}>
         <iframe src={person.public_url} title={t("network.frameTitle", { name: person.name })} loading="lazy" referrerPolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" />
       </div>
-      <div className={s.sheetfoot}><ConnectButton person={person} onAsk={onAsk} a={a} full /><SaveContactButton person={person} /></div>
+      <div className={s.sheetfoot}><ConnectButton person={person} onAsk={onAsk} a={a} full />{!person.is_you && <SaveContactButton person={person} />}</div>
     </Dialog>
   );
 }
@@ -277,6 +278,7 @@ function Screen() {
       <div className={s.head}>
         <h1><BrandDots size="s" />{t("network.discoverTitle")}</h1>
         <p>{t("network.discoverSub")}</p>
+        <p>{t("network.youHint")}</p>
         <p><Link href="/directory" target="_blank" rel="noopener">{t("network.dir.discoverLink")}</Link></p>
       </div>
       <SubNav />

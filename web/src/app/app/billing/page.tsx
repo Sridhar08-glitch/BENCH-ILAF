@@ -1,5 +1,6 @@
 "use client";
 
+import { CreateCompanyCard } from "@/components/app/CreateCompanyCard";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -30,7 +31,7 @@ export default function BillingPage() {
 }
 
 function Billing() {
-  const { current, role } = useWs();
+  const { current, role, user } = useWs();
   const { t, date: formatDate, money, locale } = useI18n();
   const qc = useQueryClient();
   const toast = useToast();
@@ -186,12 +187,13 @@ function Billing() {
       {current.kind === "personal" && canChange && sub.plan_code === "card" && <CardPurchases wsId={current.id} canBuy />}
 
       {!canChange && <div className="notice" role="status" data-testid="billing-read-only"><Icon name="lock" /><div className="grow">{t("billing.readOnlyNote")}</div></div>}
+      {canChange && <CreateCompanyCard />}
       {canChange && <div className="sechead">{sub.live && !ended ? t("billing.changeOrExtend") : t("billing.choosePlan")}</div>}
       {canChange && retired && (
         <div className="notice" role="status" data-testid="retired-plan"><Icon name="clock" /><div className="grow"><b>{t("billing.retiredNote")}</b> {t("billing.retiredPick")}</div></div>
       )}
       {canChange && (plans.error ? <ErrorBox error={plans.error} onRetry={() => void plans.refetch()} /> : (
-        <PlanChooser wsId={current.id} kind={current.kind} sub={sub} plans={plans.data} loading={plans.isLoading} blocked={renewing} onError={setErr} />
+        <PlanChooser wsId={current.id} accountType={user.account_type} kind={current.kind} sub={sub} plans={plans.data} loading={plans.isLoading} blocked={renewing} onError={setErr} />
       ))}
     </div>
   );

@@ -226,7 +226,7 @@ export type SignInResult = { user: User } | { mfa_required: true; mfa_token: str
 export const api = {
   // auth
   login: (email: string, password: string) => session<SignInResult>("login", { email, password }),
-  register: (email: string, password: string, full_name: string, language?: string, account_type?: AccountType, ref?: string) => session<{ user: User }>("register", { email, password, full_name, ...(language ? { language } : {}), ...(account_type ? { account_type } : {}), ...(ref ? { ref } : {}) }),
+  register: (email: string, password: string, full_name: string, language?: string, account_type?: AccountType, ref?: string, company_name?: string) => session<{ user: User; company_workspace_id?: string }>("register", { email, password, full_name, ...(language ? { language } : {}), ...(account_type ? { account_type } : {}), ...(ref ? { ref } : {}), ...(company_name ? { company_name } : {}) }),
   logout: () => session<{ ok: true }>("logout"),
   me: () => request<User>("auth/me"),
   updateMe: (b: { full_name?: string; language?: string | null; product_updates?: boolean; account_type?: AccountType; show_verified_badge?: boolean }) => request<User>("auth/me", { method: "PATCH", body: b }),

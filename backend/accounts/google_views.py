@@ -10,11 +10,12 @@ from ilaf.throttles import GoogleAuthThrottle, InviteAcceptThrottle, LoginThrott
 from workspaces import sso
 
 from . import google, referrals
-from .models import User
+from ilaf.utils import clean_line
+from .models import ACCOUNT_TYPES, User
 from .services import (
     check_login_password, create_account, domain_allowed, google_required_for, require_recent_auth, sign_in_blocker, tokens_for,
 )
-from .views import check_password_rules, user_json
+from .views import check_password_rules, company_for_signup, user_json
 from security import services as security
 
 
@@ -67,8 +68,17 @@ class GoogleLoginView(APIView):
     def post(self, request):
         claims = google.verify_id_token(_credential(request))
         user, created = resolve_google_user(claims)
+        company = None
         if created:
-            referrals.attach_referrer(user, request.data.get("ref") if isinstance(request.data, dict) else "")
+            data = request.data if isinstance(request.data, dict) else {}
+            referrals.attach_referrer(user, data.get("ref"))
+            # The sign-up page asks the type before the Google button; a plain sign-in has none and stays "individual".
+            chosen = data.get("account_type")
+            if chosen in dict(ACCOUNT_TYPES) and chosen != user.account_type:
+                user.account_type = chosen
+                user.save(update_fields=["account_type"])
+            name = data.get("company_name")
+            company = company_for_signup(user, user.account_type, clean_line(name, 120) if isinstance(name, str) else "")
         blocker = sign_in_blocker(user)
         if blocker is not None:
             raise blocker
@@ -77,7 +87,8 @@ class GoogleLoginView(APIView):
         gate = security.sign_in_gate(request, user, "google", request.data)
         if gate is not None:
             return Response(gate)
-        return Response({"user": user_json(user, request), **tokens_for(user, request, "google")}, status=201 if created else 200)
+        extra = {"company_workspace_id": str(company.id)} if company is not None else {}
+        return Response({"user": user_json(user, request), **tokens_for(user, request, "google"), **extra}, status=201 if created else 200)
 
 
 class GoogleLinkView(APIView):

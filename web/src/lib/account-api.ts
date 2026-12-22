@@ -80,7 +80,7 @@ export const referralApi = {
 
 export const authApi = {
   /** Sign in (or sign up) with a Google ID token. Sets the session cookies on the server. */
-  google: (credential: string, ref?: string) => call<SignInResult>("POST", "google", { credential, ...(ref ? { ref } : {}) }, "session"),
+  google: (credential: string, ref?: string, signup?: { account_type?: string; company_name?: string }) => call<SignInResult & { company_workspace_id?: string }>("POST", "google", { credential, ...(ref ? { ref } : {}), ...(signup?.account_type ? { account_type: signup.account_type } : {}), ...(signup?.company_name ? { company_name: signup.company_name } : {}) }, "session"),
   /** Bring back an account inside its deletion grace period: the e-mailed token, or password, or a Google sign-in. */
   restore: (body: { token: string } | { email: string; password: string } | { credential: string }) =>
     call<SignInResult>("POST", "restore", body, "session"),

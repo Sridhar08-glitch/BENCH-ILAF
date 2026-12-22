@@ -160,4 +160,7 @@ export const shell = {
   "shell.navHub": "Network hub",
   "shell.barHub": "Hub",
   "shell.kwHub": "network hub events partnerships discover business integrations ecosystem",
+  "shell.navMarketplace": "Marketplace",
+  "shell.barMarketplace": "Shops",
+  "shell.kwMarketplace": "marketplace shops buy order store browse",
 } satisfies Record<string, string>;
