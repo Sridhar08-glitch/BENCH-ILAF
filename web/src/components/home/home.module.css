@@ -246,3 +246,14 @@
 @keyframes demoGlow { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
 @media (max-width: 720px) { .demo { order: -1; min-block-size: 230px; } }
 @media (prefers-reduced-motion: reduce) { .demoCard, .demo::before { animation: none; } .demoCard { transition: none; } }
+
+/* ---------- plan checklist: the next steps of a Company or an Enterprise owner ---------- */
+.todo { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; inline-size: 100%; }
+.todo li { display: flex; align-items: flex-start; gap: 10px; }
+.todo a { display: flex; flex-direction: column; gap: 2px; color: inherit; min-inline-size: 0; flex: 1; font-weight: 600; }
+.todo a small { font-weight: 400; color: var(--mute); }
+.todo a:hover b { color: var(--blue-ink); }
+.todo li[data-done="true"] b { text-decoration: line-through; opacity: .65; }
+.todoOpen { background: var(--surface-2); color: transparent; border: 1px solid var(--line); }
+.todoBar { display: block; inline-size: 100%; max-inline-size: 320px; block-size: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.todoBar i { display: block; block-size: 100%; background: var(--blue); }

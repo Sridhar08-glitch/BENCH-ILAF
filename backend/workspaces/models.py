@@ -91,6 +91,8 @@ class Member(models.Model):
     # An employee's own switch: "share my new contacts with the company". Off by default; see workspaces/sharing.py.
     share_contacts = models.BooleanField(default=False)
     share_contacts_changed_at = models.DateTimeField(null=True, blank=True)
+    # Extra access an owner or admin gives one employee of a company (see workspaces.access.PERMISSION_FLAGS). Empty = a plain employee.
+    permissions = models.JSONField(default=list, blank=True)
     invited_at = models.DateTimeField(auto_now_add=True)
     joined_at = models.DateTimeField(null=True, blank=True)
 
@@ -100,6 +102,28 @@ class Member(models.Model):
 
     def __str__(self):
         return f"{self.email} in {self.workspace_id}"
+
+
+class FormerMember(models.Model):
+    """A person who used to belong to a company: the company's record that their affiliation ended ("inactive"), kept after the seat is
+    freed. The person's own account is not touched. It is removed when the person erases their account or the company is deleted."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, related_name="former_members")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    email = models.EmailField()
+    full_name = models.CharField(max_length=120, blank=True)
+    title = models.CharField(max_length=120, blank=True)
+    role = models.CharField(max_length=10, blank=True)
+    department_name = models.CharField(max_length=120, blank=True)
+    joined_at = models.DateTimeField(null=True, blank=True)
+    left_at = models.DateTimeField(auto_now_add=True)
+    left_by_name = models.CharField(max_length=120, blank=True)
+    card_policy = models.CharField(max_length=10, blank=True)
+
+    class Meta:
+        ordering = ["-left_at"]
+        indexes = [models.Index(fields=["workspace", "left_at"])]
 
 
 class CustomDomain(models.Model):
@@ -139,3 +163,58 @@ class CustomDomain(models.Model):
 
     def __str__(self):
         return f"{self.domain} ({self.status})"
+
+
+class SsoConnection(models.Model):
+    """A company's single sign-on through its identity provider (OpenID Connect), Enterprise only. See workspaces/sso.py.
+
+    The client secret is stored encrypted (crm.crypto) and no API ever returns it."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    workspace = models.OneToOneField(Workspace, on_delete=models.CASCADE, related_name="sso_connection")
+    issuer = models.CharField(max_length=300)
+    client_id = models.CharField(max_length=300)
+    client_secret_enc = models.TextField(blank=True, default="")
+    domains = models.JSONField(default=list, blank=True)  # verified e-mail domains whose people sign in through this connection
+    enabled = models.BooleanField(default=False)
+    jit_provisioning = models.BooleanField(default=False)  # a first-time person at a listed domain gets an employee seat
+    enforce = models.BooleanField(default=False)  # password and Google sign-in are refused for the members of the company
+    allow_upn_fallback = models.BooleanField(default=False)  # accept `preferred_username` (when it looks like an e-mail) if `email` is missing
+    discovery = models.JSONField(default=dict, blank=True)  # the cached /.well-known/openid-configuration answer
+    discovery_checked_at = models.DateTimeField(null=True, blank=True)
+    last_error = models.CharField(max_length=200, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"SSO of {self.workspace_id} ({self.issuer})"
+
+
+class SsoLoginState(models.Model):
+    """One sign-in attempt in flight: kept on the server so no cookie is needed. Used once, valid for ten minutes."""
+
+    state_hash = models.CharField(max_length=64, primary_key=True)
+    connection = models.ForeignKey(SsoConnection, on_delete=models.CASCADE, related_name="login_states")
+    nonce = models.CharField(max_length=64)
+    code_verifier = models.CharField(max_length=128)
+    binding_hash = models.CharField(max_length=64, blank=True, default="")  # the browser's own random value (login CSRF guard)
+    email = models.CharField(max_length=254, blank=True, default="")
+    created_at = models.DateTimeField(default=timezone.now, db_index=True)
+
+
+class SsoIdentity(models.Model):
+    """The provider's stable id (`sub`) of a person, remembered at their first successful sign-in (trust on first use).
+    Later sign-ins must carry the same `sub`, so an e-mail address that the provider gives to someone else cannot take the account."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    connection = models.ForeignKey(SsoConnection, on_delete=models.CASCADE, related_name="identities")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="sso_identities")
+    subject = models.CharField(max_length=255)
+    first_seen_at = models.DateTimeField(default=timezone.now)
+    last_seen_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["connection", "subject"], name="sso_identity_one_per_subject"),
+            models.UniqueConstraint(fields=["connection", "user"], name="sso_identity_one_per_user"),
+        ]

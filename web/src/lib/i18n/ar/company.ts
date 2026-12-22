@@ -289,6 +289,7 @@ export const company: Messages<typeof en> = {
   "company.evLeadsStatus": "غيّر حالة {n, plural, one {جهة اتصال واحدة} two {جهتي اتصال} few {# جهات اتصال} many {# جهة اتصال} other {# جهة اتصال}} إلى {to}",
   "company.evLeadsExported": "نزّل {n, plural, one {جهة اتصال واحدة} two {جهتي اتصال} few {# جهات اتصال} many {# جهة اتصال} other {# جهة اتصال}} في ملف جدول بيانات",
   "company.evLeadsExportedNotes": "نزّل {n, plural, one {جهة اتصال واحدة} two {جهتي اتصال} few {# جهات اتصال} many {# جهة اتصال} other {# جهة اتصال}} في ملف جدول بيانات مع الملاحظات الداخلية",
+  "company.evQrExported": "{who} نزّل رموز QR الخاصة بالفريق",
   "company.evWebhookCreated": "أضاف الـWebhook {who}",
   "company.evWebhookUpdated": "عدّل الـWebhook {who}",
   "company.evWebhookDeleted": "حذف الـWebhook {who}",
@@ -297,6 +298,7 @@ export const company: Messages<typeof en> = {
   "company.evSecurityGoogle": "غيّر قواعد تسجيل الدخول في الشركة (تسجيل الدخول عبر Google مطلوب)",
   "company.evDeletionRequested": "طلب حذف الشركة",
   "company.evDeletionCancelled": "ألغى حذف الشركة",
+  "company.evContactErased": "مسح بيانات عميل أو حاضر واحد",
 
   "company.actPublish": "نشر",
   "company.actUnpublish": "إلغاء النشر",

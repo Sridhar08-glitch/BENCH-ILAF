@@ -53,7 +53,7 @@ class PublicOrderTests(OrderCase):
         self.assertIn(order.number, lead.note)
         self.assertIn("2 x Coffee", lead.note)
         recipients = sorted(address for m in mail.outbox for address in m.to)
-        self.assertEqual(recipients, ["owner@example.com", "vera@example.com"])
+        self.assertEqual(recipients, ["owner@example.com", "owner@example.com", "vera@example.com"])  # lead mail, order mail, receipt
         receipt = next(m for m in mail.outbox if "vera@example.com" in m.to)
         self.assertIn(order.number, receipt.subject)
         self.assertIn("/order/" + order.number, receipt.body)
@@ -130,7 +130,7 @@ class PublicOrderTests(OrderCase):
         self.assertEqual(APIClient().get(base, {"phone": "5555 9999"}).status_code, 404)
         res = APIClient().get(base, {"phone": "5555-1234"})
         self.assertEqual(res.status_code, 200, res.content)
-        self.assertEqual(set(res.data), {"number", "status", "payment_status", "payment_method", "pay_url", "items", "subtotal", "total", "currency", "card_name", "created_at"})
+        self.assertEqual(set(res.data), {"number", "status", "payment_status", "payment_method", "pay_url", "items", "subtotal", "delivery_fee", "discount_code", "discount_amount", "total", "currency", "card_name", "created_at", "customer_name", "address", "note", "review", "points", "downloads", "waiting_digital"})
         self.assertEqual((res.data["card_name"], res.data["total"], res.data["pay_url"]), ("Alice Anderson", "33.00", None))
         self.assertEqual(APIClient().get(base.lower(), {"phone": "0097455551234"}).status_code, 200)
         self.assertEqual(APIClient().get(f"{API}public/orders/B-XXXXXX", {"phone": "55551234"}).status_code, 404)
@@ -158,7 +158,7 @@ class OwnerOrderTests(OrderCase):
         self.assertEqual(
             set(row),
             {"id", "number", "card_id", "card_name", "customer_name", "customer_phone", "customer_email", "note", "address", "items",
-             "subtotal", "total", "currency", "payment_method", "payment_status", "pay_url", "status", "consented_at", "shared_with_company", "created_at", "updated_at"},
+             "subtotal", "delivery_fee", "discount_code", "discount_amount", "total", "currency", "payment_method", "payment_status", "pay_url", "status", "consented_at", "shared_with_company", "marketing_ok", "points_used", "downloads", "created_at", "updated_at"},
         )
         self.assertEqual(self.person.client.get(self.base, {"status": "new"}).data["count"], 1)
         self.assertEqual(self.person.client.get(self.base, {"status": "delivered,cancelled"}).data["count"], 0)
@@ -190,7 +190,7 @@ class OwnerOrderTests(OrderCase):
         self.assertEqual(res["Content-Type"], "text/csv; charset=utf-8")
         text = body(res).decode("utf-8")
         lines = text.splitlines()
-        self.assertTrue(lines[0].startswith("﻿number,created_at,card,customer_name,phone,email,address,items,subtotal,total,currency,payment_method,payment_status,status,note,id"))
+        self.assertTrue(lines[0].startswith("﻿number,created_at,card,customer_name,phone,email,address,items,subtotal,discount_code,discount_amount,delivery_fee,total,currency,payment_method,payment_status,status,note,id"))
         self.assertIn(self.number, lines[1])
         self.assertIn("2 x Coffee; 1 x Tea", lines[1])
         self.assertIn("33.00", lines[1])

@@ -2,7 +2,7 @@
 
 // The "New Contact" screen a visitor sees after tapping Save contact. It looks like a phone's own
 // contact sheet and shows exactly the fields that will be added.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { initials } from "@/lib/card/design";
 import { useI18n } from "@/lib/i18n/client";
@@ -45,8 +45,17 @@ export function ContactBody({ c, photoUrl }: { c: ContactPreview; photoUrl?: str
   );
 }
 
+/** The "Add to Wallet" buttons: only the ones the server can really make a pass for. */
+export interface WalletLinks {
+  /** Address of the .pkpass file. */
+  apple?: string;
+  /** Address that answers { url }: the Google save link. */
+  google?: string;
+}
+
 interface Props {
   contact: ContactPreview;
+  wallet?: WalletLinks;
   photoUrl?: string | null;
   /** "fixed" covers the whole screen (public page); "absolute" stays inside the phone preview. */
   position: "fixed" | "absolute";
@@ -57,7 +66,48 @@ interface Props {
   downloadHref?: string;
 }
 
-export function SaveSheet({ contact, photoUrl, position, onAdd, onClose, downloadHref }: Props) {
+/** Phones put their own wallet first; on a computer both stay in the same order. */
+function walletOrder(): ("apple" | "google")[] {
+  const ua = typeof navigator === "undefined" ? "" : navigator.userAgent;
+  return /android/i.test(ua) ? ["google", "apple"] : ["apple", "google"];
+}
+
+function WalletButtons({ wallet }: { wallet: WalletLinks }) {
+  const { t } = useI18n();
+  const [order, setOrder] = useState<("apple" | "google")[]>(["apple", "google"]);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setOrder(walletOrder()), []);
+  const google = async () => {
+    if (!wallet.google) return;
+    setBusy(true);
+    setFailed(false);
+    try {
+      const res = await fetch(wallet.google);
+      const data = (await res.json()) as { url?: string };
+      if (!res.ok || !data.url) throw new Error("no link");
+      window.location.assign(data.url);
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="wallet">
+      {order.map((kind) =>
+        kind === "apple" ? (
+          wallet.apple && <a key={kind} href={wallet.apple}>{t("card.walletApple")}</a>
+        ) : (
+          wallet.google && <button key={kind} type="button" onClick={google} disabled={busy}>{t("card.walletGoogle")}</button>
+        ),
+      )}
+      {failed && <p role="alert">{t("card.walletFailed")}</p>}
+    </div>
+  );
+}
+
+export function SaveSheet({ contact, wallet, photoUrl, position, onAdd, onClose, downloadHref }: Props) {
   const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
 
@@ -109,6 +159,7 @@ export function SaveSheet({ contact, photoUrl, position, onAdd, onClose, downloa
         <div className="sh-b">
           <ContactBody c={contact} photoUrl={photoUrl} />
         </div>
+        {wallet && (wallet.apple || wallet.google) && <WalletButtons wallet={wallet} />}
       </div>
     </div>
   );

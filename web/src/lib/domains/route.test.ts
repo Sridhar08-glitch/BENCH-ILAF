@@ -75,7 +75,7 @@ describe("a verified custom domain", () => {
     expect(decide(DIRECTORY, { pathname: "/d/northgate-people" })).toMatchObject({ type: "rewrite", pathname: "/d/northgate-people" });
   });
   it("never serves the dashboard, sign-in or staff area: they go to the Bench host", () => {
-    for (const p of ["/app", "/app/cards", "/staff", "/staff/x", "/login", "/register", "/forgot", "/reset/abc", "/join/abc", "/restore/abc", "/data-download/t", "/verify-domain/t", "/terms", "/privacy", "/order/123"]) {
+    for (const p of ["/app", "/app/cards", "/staff", "/staff/x", "/login", "/register", "/forgot", "/reset/abc", "/join/abc", "/restore/abc", "/data-download/t", "/verify-domain/t", "/verify-email", "/terms", "/privacy", "/order/123"]) {
       const d = decide(DIRECTORY, { pathname: p, search: "?next=1" });
       expect(d, p).toEqual({ type: "redirect", location: `${WEB}${p}?next=1`, status: 302 });
     }

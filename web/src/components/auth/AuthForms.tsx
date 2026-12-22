@@ -13,12 +13,16 @@ import { googleErrorText } from "@/lib/google";
 import { apiErrorText, apiFieldText } from "@/lib/i18n/api-error";
 import { useI18n } from "@/lib/i18n/client";
 import type { TFunction } from "@/lib/i18n";
+import { ACCOUNT_CHOICES } from "@/lib/account-types";
+import type { AccountType } from "@/lib/types";
 import { useThrottleWait } from "@/lib/throttle-hook";
 import { isMfaChallenge } from "@/lib/security-api";
 import { setDraftName } from "@/lib/auth/registerDraft";
+import { activeRef } from "@/lib/referral";
 import { loadCarry } from "@/lib/demo/demo";
 import { GoogleButton } from "./GoogleButton";
 import { MfaStep } from "./MfaStep";
+import { SsoLogin } from "./SsoLogin";
 import { PasswordInput, PasswordMeter } from "./PasswordInput";
 
 /** Send API field errors to the matching form fields; everything else becomes one message. */
@@ -177,6 +181,7 @@ export function LoginForm() {
           }
         }}
       />
+      <SsoLogin onError={setGeneral} />
       <div className="hint">
         <Link href="/forgot">{t("auth.forgotLink")}</Link> &middot; <Link href={`/register`}>{t("auth.createAccountLink")}</Link>
       </div>
@@ -195,6 +200,16 @@ export function RegisterForm() {
   const wait = useThrottleWait();
   const [general, setGeneral] = useState("");
   const [mfaToken, setMfaToken] = useState<string | null>(null);
+  const [accountType, setAccountType] = useState<AccountType>("individual");
+  // A friend's invitation link (?ref=CODE): kept in this browser, so it also survives a Google sign-up and a reload.
+  const [ref, setRef] = useState<string | null>(null);
+  useEffect(() => {
+    try {
+      setRef(activeRef(window.localStorage, new URLSearchParams(window.location.search).get("ref")));
+    } catch {
+      setRef(activeRef(null, new URLSearchParams(window.location.search).get("ref")));
+    }
+  }, []);
   const schema = useMemo(() => registerSchema(t), [t]);
   const { register, handleSubmit, setError, setValue, watch, formState: { errors, isSubmitting } } = useForm<RegisterValues>({ resolver: zodResolver(schema) });
   const typedPassword = watch("password") ?? "";
@@ -219,7 +234,7 @@ export function RegisterForm() {
         setGeneral("");
         try {
           // The account starts in the language the visitor is using.
-          await api.register(v.email, v.password, v.full_name, locale);
+          await api.register(v.email, v.password, v.full_name, locale, accountType, ref ?? undefined);
           router.replace("/app");
           router.refresh();
         } catch (e) {
@@ -228,6 +243,18 @@ export function RegisterForm() {
         }
       })}
     >
+      <fieldset className="typePick">
+        <legend>{t("common.acctTypeLabel")}</legend>
+        {ACCOUNT_CHOICES.map((c) => (
+          <label key={c.id} className={accountType === c.id ? "on" : ""}>
+            <input type="radio" name="account_type" value={c.id} checked={accountType === c.id} onChange={() => setAccountType(c.id)} />
+            <b>{t(c.label)}</b>
+            <small>{t(c.text)}</small>
+          </label>
+        ))}
+        <p className="hint" data-testid="trial-line" style={{ margin: 0, gridColumn: "1 / -1" }}><b>{t("auth.trialLine")}</b></p>
+        <p className="hint" data-testid="usual-plan" style={{ margin: 0, gridColumn: "1 / -1" }}>{t(ACCOUNT_CHOICES.find((c) => c.id === accountType)?.plan ?? "auth.usualIndividual")}</p>
+      </fieldset>
       <Field label={t("auth.fullName")} error={errors.full_name?.message}>
         <input autoComplete="name" dir="auto" aria-invalid={!!errors.full_name} {...register("full_name", { onChange: (e) => setDraftName(e.target.value) })} />
       </Field>
@@ -248,7 +275,7 @@ export function RegisterForm() {
         onCredential={async (credential) => {
           setGeneral("");
           try {
-            const r = await authApi.google(credential);
+            const r = await authApi.google(credential, ref ?? undefined);
             if (isMfaChallenge(r)) {
               setMfaToken(r.mfa_token);
               return;

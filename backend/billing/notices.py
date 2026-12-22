@@ -38,15 +38,23 @@ def send_enterprise_quote(req):
     per_seat = money(req.quoted_price_per_seat_minor, req.currency)
 
     def paragraphs(lang):
+        monthly = req.interval == "month"
         lines = [
             tr(
-                lang, "We prepared an Enterprise quote for {company}: {seats} seats at {price} per seat per year, {total} per year in total.",
+                lang,
+                "We prepared an Enterprise quote for {company}: {seats} seats at {price} per seat per month, {total} per month in total."
+                if monthly else
+                "We prepared an Enterprise quote for {company}: {seats} seats at {price} per seat per year, {total} per year in total.",
                 company=ws.name, seats=req.quoted_seats, price=per_seat, total=total,
             ),
         ]
         if req.staff_note:
             lines.append(tr(lang, "A note from our team: {note}", note=req.staff_note))
-        lines.append(tr(lang, "Open Billing to accept the quote and pay. It renews every year until you cancel."))
+        lines.append(tr(
+            lang,
+            "Open Billing to accept the quote and pay. It renews every month until you cancel." if monthly
+            else "Open Billing to accept the quote and pay. It renews every year until you cancel.",
+        ))
         return lines
 
     return _send(
@@ -100,6 +108,28 @@ def send_payment_failed(sub):
     )
 
 
+def send_card_payment_failed(purchase):
+    """The automatic renewal of one bought card failed: ask the owner to fix the payment method."""
+    name = purchase.card_name or settings.PRODUCT_NAME
+
+    def paragraphs(lang):
+        return [
+            tr(lang, "We could not charge your card for {card}.", card=name),
+            tr(
+                lang, "Your card is still online. Please update your payment method in Billing; we will try again. "
+                "If the payment keeps failing, the card is paused a few days after its paid period ends.",
+            ),
+        ]
+
+    return _send(
+        purchase.workspace,
+        lambda lang: tr(lang, "We could not renew your {product} plan", product=settings.PRODUCT_NAME),
+        lambda lang: tr(lang, "Your payment did not go through"),
+        paragraphs,
+        lambda lang: tr(lang, "Fix payment method"),
+    )
+
+
 def send_auto_renewal_notice(sub):
     """A week before an automatic renewal: say when and what will be charged to the card on file."""
     ws = sub.workspace
@@ -110,7 +140,9 @@ def send_auto_renewal_notice(sub):
                 lang, "Your {plan} plan for {company} renews automatically on {date}.",
                 plan=sub.plan.name, company=ws.name, date=format_date(lang, sub.ends_at),
             ),
-            tr(lang, "We will charge the card on file for another year. You do not need to do anything. To change the card or stop the renewal, open Billing."),
+            tr(lang, "We will charge the card on file for another month. You do not need to do anything. To change the card or stop the renewal, open Billing.")
+            if sub.interval == "month"
+            else tr(lang, "We will charge the card on file for another year. You do not need to do anything. To change the card or stop the renewal, open Billing."),
         ]
 
     return _send(

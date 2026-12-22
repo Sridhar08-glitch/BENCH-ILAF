@@ -101,7 +101,7 @@ python manage.py expire_subscriptions      # marks periods expired once the grac
 python manage.py send_renewal_reminders    # emails owners 7 days and 1 day before the end (a plan that renews by itself gets one "renews on" notice), and free-week owners 2 days before the week ends and when it has ended; each once
 ```
 
-Privacy jobs (see "Privacy, export and deletion"): `process_data_requests` every 5 minutes, `cleanup_data_exports` hourly, `purge_deleted_accounts` daily.
+Privacy jobs (see "Privacy, export and deletion"): `process_data_requests` every 5 minutes, `cleanup_data_exports` hourly, `purge_deleted_accounts` daily, `purge_expired_data` daily (old baskets, download grants, SSO attempts).
 
 Back office jobs (see "Back office"): `send_announcements` and `expire_support_views` every 5 minutes, `prune_back_office` daily. All are in `deploy/cron/bench-cron`; `deploy/run_job.sh` leaves `ok-<job>`, `fail-<job>` and `last-<job>` (end time, exit code, seconds) in `BENCH_STATE_DIR`, which the staff Jobs tab reads.
 

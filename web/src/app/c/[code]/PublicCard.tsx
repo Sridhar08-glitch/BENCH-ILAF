@@ -11,11 +11,13 @@ import { fetchVcardText, sendEvent } from "@/lib/public-api";
 import type { EventSource, PublicFeatures } from "@/lib/types";
 import { DesktopSide, DesktopTop, lightText } from "./DesktopChrome";
 import { CommerceLayer } from "./CommerceLayer";
+import type { CardHours } from "./MenuPage";
 import { ExchangeDialog, MeetingDialog } from "./ExchangeDialogs";
 import { VerifiedBadge } from "@/components/card/VerifiedBadge";
 import { PackFrame, type PackFrameState } from "@/components/packs/PackFrame";
 import { buildBench, type BenchSource } from "@/lib/packs/bridge";
 import type { CardPackInfo } from "@/lib/types";
+import { API_PUBLIC_URL } from "@/lib/config";
 import type { Locale } from "@/lib/i18n/config";
 
 /** A company design to draw in place of the normal card (the page decided it is safe to). */
@@ -38,21 +40,29 @@ interface Props {
   contact: { name: string; title: string; company: string; publicUrl: string; vcardUrl: string; photoUrl: string | null };
   pageVars: Record<string, string>;
   kinds: string[];
+  /** The seller's WhatsApp link (their WhatsApp button), used to send an order as a message. */
+  whatsapp?: string | null;
   tabs?: Partial<Record<TabGroup, string>>;
+  /** Which "Add to Wallet" buttons work for this card (from the card data). */
+  wallet?: { apple: boolean; google: boolean };
   /** The exchange-contact settings and whether the built-in meeting form is on this card. */
   features?: PublicFeatures;
   /** The company's proven e-mail domain: shows the "Verified company" badge under the card. */
   verifiedDomain?: string | null;
+  /** A personal card whose owner proved their e-mail address: shows the "Verified person" badge. */
+  ownerVerified?: boolean;
   play: boolean;
   /** The card markup, drawn on the server. */
   children: ReactNode;
   /** The rich sections under the card (video, products, hours...), drawn on the server. */
   sections?: ReactNode;
+  /** The card's opening hours (restaurant menu: open now, pickup times). */
+  hours?: CardHours | null;
   /** The end of the page (QR code, "Powered by"), drawn after the extras and the share buttons when the card has extras. */
   after?: ReactNode;
 }
 
-export function PublicCard({ code, pack, source, contact, pageVars, kinds, tabs, features, verifiedDomain, play, children, sections, after }: Props) {
+export function PublicCard({ code, pack, source, contact, wallet, pageVars, kinds, whatsapp, tabs, features, verifiedDomain, ownerVerified, play, children, sections, after, hours }: Props) {
   const { t } = useI18n();
   const [sheet, setSheet] = useState<ContactPreview | null>(null);
   const [leadOpen, setLeadOpen] = useState(false);
@@ -111,6 +121,11 @@ export function PublicCard({ code, pack, source, contact, pageVars, kinds, tabs,
     }
   }, [contact, say, t]);
 
+  const base = `${API_PUBLIC_URL}/public/cards/${encodeURIComponent(code)}/wallet`;
+  const walletLinks = wallet && (wallet.apple || wallet.google)
+    ? { apple: wallet.apple ? `${base}/apple.pkpass` : undefined, google: wallet.google ? `${base}/google` : undefined }
+    : undefined;
+
   const toolsEl = (
     <div className={styles.tools}>
       <button type="button" className={styles.tool} onClick={share}>
@@ -151,6 +166,7 @@ export function PublicCard({ code, pack, source, contact, pageVars, kinds, tabs,
         )}
         {after ? <>{sections}{toolsEl}{after}</> : <>{toolsEl}{sections}</>}
         {verifiedDomain && <VerifiedBadge domain={verifiedDomain} label={t("cardx.verified")} tip={t("cardx.verifiedTip", { domain: verifiedDomain })} />}
+        {!verifiedDomain && ownerVerified && <VerifiedBadge label={t("cardx.verifiedPerson")} tip={t("cardx.verifiedPersonTip")} />}
         <div className={styles.legal}>
           <a href="/privacy" target="_blank" rel="noopener noreferrer">{t("common.privacy")}</a>
         </div>
@@ -161,6 +177,7 @@ export function PublicCard({ code, pack, source, contact, pageVars, kinds, tabs,
         <SaveSheet
           position="fixed"
           contact={sheet}
+          wallet={walletLinks}
           photoUrl={contact.photoUrl}
           downloadHref={contact.vcardUrl}
           onAdd={() => sendEvent(code, "save", source)}
@@ -170,7 +187,7 @@ export function PublicCard({ code, pack, source, contact, pageVars, kinds, tabs,
       {leadOpen && exchange && (
         <ExchangeDialog code={code} source={source} name={contact.name} features={exchange} vcardUrl={contact.vcardUrl} onClose={() => setLeadOpen(false)} />
       )}
-      <CommerceLayer code={code} source={source} name={contact.name} />
+      <CommerceLayer code={code} source={source} name={contact.name} whatsapp={whatsapp} hours={hours} />
       {meetOpen && exchange && <MeetingDialog code={code} source={source} name={contact.name} features={exchange} onClose={() => setMeetOpen(false)} />}
       {toast && (
         <div className={styles.toast} role="status">

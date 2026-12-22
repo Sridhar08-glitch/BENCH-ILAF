@@ -107,7 +107,7 @@ class WebhookListView(APIView):
         workspace, _ = get_workspace_and_member(request.user, workspace_id, roles=MANAGER_ROLES)
         return Response({
             "events": list(webhooks.EVENT_TYPES),
-            "results": [endpoint_json(e) for e in WebhookEndpoint.objects.filter(workspace=workspace)],
+            "results": [endpoint_json(e) for e in WebhookEndpoint.objects.filter(workspace=workspace, hook_subscription__isnull=True)],
         })
 
     def post(self, request, workspace_id):
@@ -115,7 +115,7 @@ class WebhookListView(APIView):
         if workspace.kind != "company":
             raise validation_error({"url": ["Webhooks are for company workspaces."]})
         _require_plan(workspace)
-        if WebhookEndpoint.objects.filter(workspace=workspace).count() >= webhooks.MAX_ENDPOINTS:
+        if WebhookEndpoint.objects.filter(workspace=workspace, hook_subscription__isnull=True).count() >= webhooks.MAX_ENDPOINTS:
             raise validation_error({"url": [f"A company can have up to {webhooks.MAX_ENDPOINTS} webhooks."]})
         data = _clean(request.data if isinstance(request.data, dict) else {})
         secret = webhooks.new_secret()

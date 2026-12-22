@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LEGACY_REQUESTS_HREF, availableTabs, domainPaused, domainSteps, fieldMarks, legacyFieldsHref, parseBrandTab, tabHref } from "./center";
+import { LEGACY_REQUESTS_HREF, badgeState, availableTabs, domainPaused, domainSteps, fieldMarks, legacyFieldsHref, parseBrandTab, tabHref } from "./center";
 import type { CustomDomainInfo, CustomDomainStatus } from "@/lib/types";
 
 const info = (status: CustomDomainStatus, over: Partial<CustomDomainInfo> = {}): CustomDomainInfo => ({
@@ -90,5 +90,15 @@ describe("the fields the preview marks", () => {
     ]);
     expect(fieldMarks(undefined)).toEqual([]);
     expect(fieldMarks({ name: "free", title: "free", photo: "free", company: "free", address: "free" })).toEqual([]);
+  });
+});
+
+describe("the Verified company badge state", () => {
+  it("is verified when any domain is proven, waiting while a confirmation is open, else not started", () => {
+    expect(badgeState(undefined)).toBe("none");
+    expect(badgeState([])).toBe("none");
+    expect(badgeState([{ status: "expired" }])).toBe("none");
+    expect(badgeState([{ status: "expired" }, { status: "pending" }])).toBe("waiting");
+    expect(badgeState([{ status: "pending" }, { status: "verified" }])).toBe("verified");
   });
 });

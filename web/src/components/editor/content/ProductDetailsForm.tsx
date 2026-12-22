@@ -11,6 +11,7 @@ import {
   MAX_GROUPS, MAX_IMAGES, MAX_LONG, MAX_VALUES, cleanDelta, cleanOptionStock, cleanQtyField, moveItem, newGroup, newValue, optionIssues, qtyRangeBad,
   retypeGroup, 
 } from "@/lib/commerce/product-form";
+import { kindOf } from "@/lib/commerce/digital";
 import { OPTION_TYPES, normaliseHex, type OptionGroup, type OptionType, type OptionValue, type ProductDetail, type ProductImage } from "@/lib/commerce/product-options";
 import { apiErrorText } from "@/lib/i18n/api-error";
 import { useI18n } from "@/lib/i18n/client";
@@ -26,6 +27,7 @@ const TYPE_NAME: Record<OptionType, MessageKey> = { colour: tk("commerce.pfTypeC
 export function toDetail(p: Product): ProductDetail {
   return {
     id: p.id, title: p.title || "", description: p.description, long_description: p.long_description ?? "", price: p.price, currency: p.currency, image_url: p.image_url,
+    kind: p.kind, duration_days: p.duration_days, file_name: p.file?.name, file_size: p.file?.size,
     badge: p.badge, stock: p.stock, sold_out: p.stock !== null && p.stock <= 0, images: p.images ?? [], options: p.options ?? [], min_qty: p.min_qty ?? null, max_qty: p.max_qty ?? null, sku: p.sku ?? "",
   };
 }
@@ -49,6 +51,8 @@ export function ProductDetailsForm({ cardId, draft, disabled, edit, local }: Pro
   const [minText, setMinText] = useState(draft.min_qty ? String(draft.min_qty) : "");
   const [maxText, setMaxText] = useState(draft.max_qty ? String(draft.max_qty) : "");
   const images = draft.images ?? [];
+  // Digital goods and memberships have no choices and are one per order.
+  const physical = kindOf(draft) === "physical";
   const groups = useMemo(() => draft.options ?? [], [draft.options]);
   const issues = useMemo(() => optionIssues(groups), [groups]);
 
@@ -153,6 +157,7 @@ export function ProductDetailsForm({ cardId, draft, disabled, edit, local }: Pro
         <span className="hint">{t("commerce.pfImagesHint", { max: number(MAX_IMAGES) })}</span>
       </div>
 
+      {physical && (<>
       {/* ---- options */}
       <div className={d.block}>
         <div className={d.head}>
@@ -259,6 +264,7 @@ export function ProductDetailsForm({ cardId, draft, disabled, edit, local }: Pro
       <span className="hint">{t("commerce.pfQtyHint")}</span>
       {(minParsed === undefined || maxParsed === undefined) && <span className="hint" role="alert">{t("commerce.pfQtyBad")}</span>}
       {rangeBad && <span className="hint" role="alert">{t("commerce.pfQtyRange")}</span>}
+      </>)}
       <CountedField label={t("commerce.pfSku")} value={draft.sku ?? ""} max={40} dir="ltr" disabled={disabled} onChange={(v) => edit({ sku: v })} />
 
       {/* ---- preview */}

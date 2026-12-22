@@ -1,6 +1,8 @@
 // The visitor's basket on a card page. It lives in the browser (sessionStorage) and is sent as product ids and
 // quantities at checkout: the server prices every line again, so nothing here decides what is charged.
 
+import { PRODUCT_KINDS, type ProductKind } from "./digital";
+
 export const MAX_QTY = 99;
 export const MAX_LINES = 30;
 
@@ -18,6 +20,8 @@ export interface CartLine {
   currency: string;
   qty: number;
   image_url: string | null;
+  /** Digital goods and memberships (missing: a physical item). They need no delivery address. */
+  kind?: ProductKind;
 }
 
 export interface Cart {
@@ -60,6 +64,7 @@ export interface CartProduct {
   price: string | number;
   currency: string;
   image_url: string | null;
+  kind?: ProductKind;
 }
 
 /** Put one more of a product in the basket. A basket holds one currency and up to MAX_LINES different products. */
@@ -78,6 +83,7 @@ export function addProduct(cart: Cart, product: CartProduct, qty = 1): AddResult
   const line: CartLine = { id: product.id, title: product.title, minor, currency: product.currency, qty: Math.min(cap, Math.max(1, qty)), image_url: product.image_url };
   if (key !== product.id) { line.key = key; line.options = product.options; }
   if (product.max_qty && product.max_qty > 0) line.max = product.max_qty;
+  if (product.kind && product.kind !== "physical") line.kind = product.kind;
   return { cart: { lines: [...cart.lines, line] }, problem: null };
 }
 
@@ -127,6 +133,7 @@ export function parseCart(raw: string | null): Cart {
         line.options = Object.fromEntries(Object.entries(l.options).filter(([, v]) => typeof v === "string")) as Record<string, string>;
       }
       if (typeof l.max === "number" && l.max > 0) line.max = l.max;
+      if (l.kind && l.kind !== "physical" && PRODUCT_KINDS.includes(l.kind)) line.kind = l.kind;
       lines.push(line);
       if (lines.length >= MAX_LINES) break;
     }

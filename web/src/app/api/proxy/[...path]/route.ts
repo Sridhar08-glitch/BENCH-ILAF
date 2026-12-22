@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { API_SERVER_URL } from "@/lib/config";
 import { LANG_COOKIE } from "@/lib/i18n/config";
 import { visitorHeaders } from "@/lib/server/client-ip";
+import { proxyCacheControl } from "@/lib/server/proxy-cache";
 import { ORIGIN_REFUSED, originAllowed } from "@/lib/server/origin";
 import { ACCESS_COOKIE, REFRESH_COOKIE, clearSessionCookies, refreshTokens, setSessionCookies, type Tokens } from "@/lib/server/session";
 
@@ -94,7 +95,10 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
       if (v) out.headers.set(h, v);
     }
   }
-  out.headers.set("Cache-Control", "no-store");
+  // The language header changes some answers, so a shared copy must differ by it.
+  const cache = proxyCacheControl({ method: req.method, status: upstream.status, upstream: upstream.headers.get("cache-control"), hadSession: !!(access || refresh) });
+  out.headers.set("Cache-Control", cache);
+  if (cache !== "no-store") out.headers.set("Vary", "Accept-Language, Cookie");
   if (changed) setSessionCookies(out, changed);
   else if (fresh) setSessionCookies(out, fresh);
   else if (refused) clearSessionCookies(out);

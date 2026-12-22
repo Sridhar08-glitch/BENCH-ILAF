@@ -18,6 +18,7 @@ from ilaf.i18n import member_language, tr
 from ilaf.utils import file_url, iso
 
 from . import domains
+from .access import PERMISSION_FLAGS, permissions_of
 from .models import Member
 
 
@@ -98,6 +99,8 @@ def subscription_for_member(workspace, member):
     """The plan as this person may see it. An employee needs to know whether the plan is live and which plan it is (what their card may
     use), not the company's seat count or billing dates."""
     sub = subscription_json(workspace)
+    if workspace.kind == "company" and member.role == "employee" and "view_billing" in (member.permissions or []):
+        return {**sub, "can_manage_billing": False}  # read-only: the plan and its dates, never the buttons
     if workspace.kind == "company" and member.role == "employee":
         return {
             **sub, "seats_total": 0, "seats_used": 0, "starts_at": None, "ends_at": None, "grace_ends_at": None,
@@ -123,6 +126,8 @@ def workspace_json(workspace, member, request):
         "deletion_due_at": iso(workspace.deletion_due_at),
         # The people network: may employees list their own card in Discover (the company switch; each person still opts in).
         "network_discover": bool(workspace.network_discover),
+        # The extra access flags this person holds (all four for owners and admins), so the web app shows the matching screens.
+        "permissions": permissions_of(member) if workspace.kind == "company" else [],
     }
 
 
@@ -138,6 +143,8 @@ def member_json(member, request):
         "email": member.email,
         "full_name": member.full_name or (user.full_name if user else ""),
         "role": member.role,
+        # What an owner or admin ticked for this employee (see workspaces.access.PERMISSION_FLAGS); empty for a plain employee.
+        "permissions": [f for f in (member.permissions or []) if f in PERMISSION_FLAGS] if member.role == "employee" else [],
         "status": member.status,
         "card_id": str(card.id) if card else None,
         "title": member.title,

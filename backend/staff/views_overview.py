@@ -164,6 +164,17 @@ def attention(now):
     return items
 
 
+def account_type_counts():
+    """How many people (not staff, not deleted) chose each account type; every type is present, also with 0."""
+    from django.db.models import Count as _Count
+
+    from accounts.models import ACCOUNT_TYPES, User
+
+    rows = User.objects.filter(deleted_at__isnull=True, staff_role="none").values("account_type").annotate(n=_Count("id")).order_by()
+    found = {r["account_type"]: r["n"] for r in rows}
+    return {code: found.get(code, 0) for code, _ in ACCOUNT_TYPES}
+
+
 class OverviewView(StaffView):
     perm = "view"
 
@@ -176,6 +187,7 @@ class OverviewView(StaffView):
             "jobs": [{"name": j["name"], "label": j["label"], "state": j["state"]} for j in ops_services.job_states()],
             "email": ops_services.email_counts(24, now),
             "numbers": key_numbers(now),
+            "account_types": account_type_counts(),
             "money": billing_data.money_block(now),
             "growth": growth,
             "growth_total": growth_total(growth, now),

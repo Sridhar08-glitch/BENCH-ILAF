@@ -16,9 +16,9 @@ from django.conf import settings
 from cards.services import public_url
 from ilaf import rsa
 from ilaf.branding import HEX_RE, contrast_ratio
-from ilaf.design import COMPANY_COLOUR
+from ilaf.design import COMPANY_COLOUR, validate_vc
 from ilaf.errors import ApiError
-from ilaf.items import item_href
+from ilaf.items import SOCIAL_KINDS, item_href
 from ilaf.utils import file_url
 
 SAVE_URL = "https://pay.google.com/gp/v/save/"
@@ -168,23 +168,29 @@ def build_object(card, request=None, level=0):
         obj["logo"] = {"sourceUri": {"uri": logo}, "contentDescription": _localized(company or card.name or "Logo")}
 
     modules, links = [], []
+    # The pass shows what the card's own save-contact (vCard) options allow: a hidden phone or e-mail never reaches a pass.
+    vc = validate_vc(card.vc)
     items = [i for i in card.items.all() if i.on and (i.value or "").strip()]
-    phones = [i for i in items if i.kind in PHONE_KINDS]
-    emails = [i for i in items if i.kind == "Email"]
-    websites = [i for i in items if i.kind == "Website"]
+    phones = [i for i in items if i.kind in PHONE_KINDS] if vc["phones"] else []
+    emails = [i for i in items if i.kind == "Email"] if vc["emails"] else []
+    websites = [i for i in items if i.kind == "Website"] if vc["urls"] else []
     if phones:
         modules.append({"id": "phone", "header": "Phone", "body": phones[0].value.strip()[:80]})
     if emails:
         modules.append({"id": "email", "header": "Email", "body": emails[0].value.strip()[:80]})
     if websites:
         modules.append({"id": "website", "header": "Website", "body": websites[0].value.strip()[:80]})
-    if card.address and level < 3:
+    if card.address and level < 3 and vc["addr"]:
         modules.append({"id": "address", "header": "Address", "body": card.address[:120]})
     obj["textModulesData"] = modules[:MAX_TEXT_MODULES]
     if level < 1:
         shown_site = item_href(websites[0].kind, websites[0].value) if websites else None
-        for item in items:
+        for item in items if vc["urls"] or vc["social"] else []:
             href = item_href(item.kind, item.value)
+            if item.kind in PHONE_KINDS or item.kind == "Email" or href.startswith(("mailto:", "tel:")):
+                continue
+            if (item.kind in SOCIAL_KINDS and not vc["social"]) or (item.kind not in SOCIAL_KINDS and not vc["urls"]):
+                continue
             # The detail boxes already show the first website and the address, so the link list skips them.
             if href == shown_site or (item.kind == "Location" and card.address):
                 continue

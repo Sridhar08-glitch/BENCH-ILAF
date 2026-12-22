@@ -46,6 +46,11 @@ class AlertPreference(models.Model):
     lead_email_all = models.BooleanField(default=False)
     milestone_email = models.BooleanField(default=True)
     spike_email = models.BooleanField(default=False)
+    # An e-mail to the owner for each new order and each new event registration.
+    order_email = models.BooleanField(default=True)
+    event_email = models.BooleanField(default=True)
+    # An e-mail to the owner when a buyer leaves a review.
+    review_email = models.BooleanField(default=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -93,7 +98,8 @@ class SpikeLog(models.Model):
 class InAppNotice(models.Model):
     """A short in-app notification (the bell): no text is stored, the app words it from `kind` and `data` in the person's language."""
 
-    KINDS = [("network_request", "network_request"), ("network_message", "network_message"), ("network_accepted", "network_accepted")]
+    KINDS = [("network_request", "network_request"), ("network_message", "network_message"), ("network_accepted", "network_accepted"),
+             ("partnership", "partnership")]
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="in_app_notices")
     kind = models.CharField(max_length=20, choices=KINDS)

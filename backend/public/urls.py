@@ -1,5 +1,7 @@
 from django.urls import path
 
+from wallet import public_views as wallet_public
+
 from . import views, views_demo, views_embed
 
 urlpatterns = [
@@ -7,6 +9,8 @@ urlpatterns = [
     path("public/cards/<str:key>/events", views.PublicEventView.as_view()),
     path("public/cards/<str:key>/leads", views.PublicLeadView.as_view()),
     path("public/cards/<str:key>/vcard", views.PublicVcardView.as_view()),
+    path("public/cards/<str:key>/wallet/apple.pkpass", wallet_public.AppleWalletView.as_view()),
+    path("public/cards/<str:key>/wallet/google", wallet_public.GoogleWalletPublicView.as_view()),
     path("public/cards/<str:key>/qr.svg", views.PublicQrView.as_view()),
     path("public/cards/<str:key>/qr.png", views.PublicQrPngView.as_view()),
     path("public/cards/<str:key>/meeting-requests", views.PublicMeetingRequestView.as_view()),

@@ -38,7 +38,11 @@ export function GuidedFlow({ ed, extras, live, busy, onPublish }: Props) {
   // The Extras step is only there when the company lets this person add at least one extra (or they already have some).
   const mayAdd = allowedExtras(ed.access).length > 0;
   const steps = guidedSteps({ locked: ed.locked, extras: extras && mayAdd, header: design.top > 0 });
-  const [step, setStep] = useState<GuidedKey>(steps[0]);
+  const [step, setStep] = useState<GuidedKey>(() => {
+    // A link such as /app/cards/<id>?step=buttons opens that step (the home checklist uses it).
+    const want = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("step");
+    return (steps as string[]).includes(want ?? "") ? (want as GuidedKey) : steps[0];
+  });
   const at = steps.includes(step) ? step : steps[0];
   const fields = fieldsOf(design);
   const go = (k: GuidedKey) => setStep(k);

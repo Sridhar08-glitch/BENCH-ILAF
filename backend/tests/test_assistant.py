@@ -14,7 +14,7 @@ from support.assistant.kb import BY_ID, TOPICS
 from support.assistant.links import ACTION_IDS, ACTIONS, LINKS
 from support.models import BotLog
 
-from .assistant_questions import HELDOUT, HELDOUT2, OFF_TOPIC, QUESTIONS
+from .assistant_questions import HELDOUT, HELDOUT2, NEW_FEATURES, OFF_TOPIC, QUESTIONS
 from .base import API, BIG_RATES
 from .support_base import SupportTestCase
 
@@ -26,7 +26,7 @@ ALLOWED_LATIN = {
     "qr", "nfc", "csv", "png", "svg", "jpg", "webp", "mp4", "pdf", "html", "dns", "txt", "cname", "url", "https", "http", "api", "zip", "vcard",
     "google", "wallet", "apple", "gmail", "outlook", "mail", "enterprise", "company", "bench", "whatsapp", "calendly", "cal", "com",
     "microsoft", "bookings", "zapier", "make", "webhook", "webhooks", "excel", "crm", "hubspot", "yourcompany", "cards", "email",
-    "full_name", "title", "department", "a", "iframe", "script", "example", "cards.yourcompany.com", "cal.com", "example.com", "cards.example.com",
+    "full_name", "title", "department", "a", "iframe", "script", "example", "cards.yourcompany.com", "gmail.com", "cal.com", "example.com", "cards.example.com",
 }
 
 
@@ -126,6 +126,17 @@ class EngineTests(SimpleTestCase):
         table = [(q, w) for q, w in HELDOUT + HELDOUT2 if q != "talk to support about a problem"]
         accuracy, misses = self._accuracy(table)
         self.assertGreaterEqual(accuracy, 0.90, misses)
+
+    def test_new_feature_questions_reach_the_right_article(self):
+        self.assertGreaterEqual(sum(1 for q, _ in NEW_FEATURES if not ARABIC.search(q)), 25)
+        self.assertGreaterEqual(sum(1 for q, _ in NEW_FEATURES if ARABIC.search(q)), 10)
+        wrong = []
+        for question, want in NEW_FEATURES:
+            self.assertIn(want, BY_ID)
+            ranked = self.index.rank(question)
+            if not ranked or ranked[0][0] != want:
+                wrong.append((question, want, ranked[:2]))
+        self.assertEqual(wrong, [])
 
     def test_off_topic_is_not_answered(self):
         answered = [q for q in OFF_TOPIC if self._top(q) and q != "can you book me a flight"]
@@ -239,6 +250,8 @@ class KnowledgeBaseTests(SimpleTestCase):
         self.assertTrue(_route_exists("/app/help/publish-and-share"))  # [slug]
         self.assertTrue(_route_exists("/login"))  # (auth) group
         self.assertFalse(_route_exists("/app/not-a-page"))
+        for path in ("/app/products", "/app/customers", "/app/network", "/app/discover", "/app/partnerships", "/app/referrals", "/app/events"):
+            self.assertTrue(_route_exists(path), path)
 
     def test_actions_are_from_the_fixed_list(self):
         self.assertEqual(

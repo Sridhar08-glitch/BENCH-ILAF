@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
 import { ORDER_TONE, OrderDots, OrderTimeline, Pipeline } from "@/components/leads/OrderViews";
@@ -9,6 +10,7 @@ import s from "@/components/leads/leads.module.css";
 import { ErrorBox, PageHead, SkeletonBlocks, useToast } from "@/components/app/ui";
 import { useWs } from "@/components/app/WorkspaceContext";
 import { ListFiltersBar } from "@/components/commerce/ListFilters";
+import { SalesSection } from "@/components/commerce/SalesSection";
 import { EmptyState } from "@/components/guide/EmptyState";
 import { Dialog } from "@/components/ops/shared";
 import { commerceApi, commerceKeys, type Order, type OrderStatus, type PaymentStatus } from "@/lib/api-commerce";
@@ -19,6 +21,11 @@ import { commerceCards } from "@/lib/card-order";
 import { apiErrorText } from "@/lib/i18n/api-error";
 import { useI18n } from "@/lib/i18n/client";
 import { METHOD_NAME, ORDER_STATUS_NAME, PAYMENT_NAME } from "@/lib/commerce/names";
+import { orderPageLink, statusMessageKey, statusWhatsappLink } from "@/lib/commerce/statusMessage";
+import { QuickRepliesDialog } from "@/components/commerce/CustomerExtras";
+import { renderQuickReply } from "@/lib/commerce/shop";
+import { OrderDownloads } from "@/components/commerce/OrderDownloads";
+import { orderPlace, ticketLabel } from "@/lib/commerce/venue";
 
 const PAGE = 50;
 const COLS = "minmax(0,1.5fr) minmax(0,1.2fr) 110px 150px";
@@ -33,6 +40,7 @@ export default function OrdersPage() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [cut, setCut] = useState(false);
+  const [replies, setReplies] = useState(false);
   const dq = useDebounced(f.q.trim(), 300);
   const cards = useCards(current.id);
 
@@ -87,9 +95,12 @@ export default function OrdersPage() {
   return (
     <div className="view">
       <PageHead title={t("commerce.ordersTitle")} sub={isManager && isCompany ? t("commerce.ordersSubCompany") : t("commerce.ordersSub")}>
+        {isManager && <button type="button" className="btn ghost" onClick={() => setReplies(true)} data-quick-replies>{t("commerce.qrOpen")}</button>}
         {isManager && <button type="button" className="btn ghost" disabled={exporting} onClick={() => void exportCsv()}><Icon name="download" size="s" />{t("commerce.exportCsv")}</button>}
       </PageHead>
       {cut && <div className="notice warn" role="status"><Icon name="alert" /><div className="grow">{t("commerce.exportCut")}</div></div>}
+
+      {isManager && <SalesSection wsId={current.id} />}
 
       <Pipeline
         label={t("commerce.pipelineAria")}
@@ -127,9 +138,9 @@ export default function OrdersPage() {
               <div key={o.id} className={`${s.rowCard} ${TONE[ORDER_TONE[o.status]]}`} style={{ ["--cols" as string]: COLS, animationDelay: `${Math.min(idx, 8) * 0.04}s` }}>
                 <div style={{ minWidth: 0 }}>
                   <button type="button" className="linkbtn" style={{ background: "none", border: 0, padding: 0, font: "inherit", cursor: "pointer", textAlign: "start" }} onClick={() => setOpenId(o.id)} aria-label={t("commerce.openOrder", { number: o.number })}>
-                    <b>{o.number}</b> · <span dir="auto">{o.customer_name}</span>
+                    {o.ticket_number ? <><b>{ticketLabel(o.ticket_number)}</b> · </> : null}<b>{o.number}</b>{o.customer_name ? <> · <span dir="auto">{o.customer_name}</span></> : null}
                   </button>
-                  <div className="hint"><bdi>{o.card_name}</bdi> · {date(o.created_at, { day: "numeric", month: "short" })}{o.payment_status !== "unpaid" ? ` · ${t(PAYMENT_NAME[o.payment_status])}` : ""}</div>
+                  <div className="hint"><bdi>{o.card_name}</bdi>{o.order_type && o.order_type !== "delivery" ? ` · ${placeText(o, t)}` : ""} · {date(o.created_at, { day: "numeric", month: "short" })}{o.payment_status !== "unpaid" ? ` · ${t(PAYMENT_NAME[o.payment_status])}` : ""}</div>
                   <div className="only-sm hint" dir="auto">{itemsSummary(o)} · {money(Math.round(Number(o.total) * 100), o.currency)}</div>
                   <div style={{ marginBlockStart: 6 }}><OrderDots status={o.status} /></div>
                 </div>
@@ -154,8 +165,10 @@ export default function OrdersPage() {
         )}
       </div>
 
+      {replies && <QuickRepliesDialog wsId={current.id} onClose={() => setReplies(false)} />}
       {open && (
         <OrderDialog
+          wsId={current.id}
           order={open}
           busy={update.isPending}
           onClose={() => setOpenId(null)}
@@ -167,19 +180,39 @@ export default function OrdersPage() {
   );
 }
 
-function OrderDialog({ order: o, busy, onClose, onStatus, onPayment }: { order: Order; busy: boolean; onClose: () => void; onStatus: (s: OrderStatus) => void; onPayment: (p: PaymentStatus) => void }) {
+/** "Table T5" or "Pickup 18:30" for a restaurant order. */
+function placeText(o: Order, t: ReturnType<typeof useI18n>["t"]): string {
+  const p = orderPlace(o);
+  return p.kind === "dine_in" ? t("commerce.vnAtTable", { table: p.table }) : p.kind === "pickup" ? t("commerce.vnPickupAt", { time: o.pickup_time || t("commerce.vnAsap") }) : t("commerce.vnTypeDelivery");
+}
+
+function OrderDialog({ wsId, order: o, busy, onClose, onStatus, onPayment }: { wsId: string; order: Order; busy: boolean; onClose: () => void; onStatus: (s: OrderStatus) => void; onPayment: (p: PaymentStatus) => void }) {
   const { t, dateTime, money } = useI18n();
   const minor = (v: string) => Math.round(Number(v) * 100);
   const digits = o.customer_phone.replace(/\D/g, "");
+  const msgKey = statusMessageKey(o.status);
+  // The owner's saved replies: pick one (or the default status message) and the WhatsApp link carries that text.
+  const saved = useQuery({ queryKey: commerceKeys.quickReplies(wsId), queryFn: () => commerceApi.quickReplies(wsId), staleTime: 60_000 });
+  const [pick, setPick] = useState("");
+  const chosen = (saved.data ?? []).find((r) => r.id === pick) ?? null;
+  const statusLink = chosen ? statusWhatsappLink(o.customer_phone, renderQuickReply(chosen.text, { name: o.customer_name, number: o.number, total: money(minor(o.total), o.currency) })) : msgKey ? statusWhatsappLink(o.customer_phone, t(msgKey, { name: o.customer_name, number: o.number, link: orderPageLink(window.location.origin, o.number, o.customer_phone) })) : null;
   return (
-    <Dialog title={t("commerce.orderNumber", { number: o.number })} onClose={onClose} wide footer={<button type="button" className="btn" onClick={onClose}>{t("common.close")}</button>}>
+    <Dialog title={t("commerce.orderNumber", { number: o.number })} onClose={onClose} wide footer={<><Link className="btn ghost" href={`/app/orders/${encodeURIComponent(o.number)}/receipt`} data-receipt-link>{t("commerce.receiptOpen")}</Link><button type="button" className="btn" onClick={onClose}>{t("common.close")}</button></>}>
       <div className="pane">
         <div className="hint">{t("commerce.orderPlaced", { card: o.card_name, when: dateTime(o.created_at) })}</div>
         <div>
+          {o.ticket_number ? <div data-order-ticket><b>{ticketLabel(o.ticket_number)}</b> · {placeText(o, t)}</div> : null}
           <b dir="auto">{o.customer_name}</b>
           <div className="row" style={{ gap: 12, flexWrap: "wrap" }}>
-            <a className="ltr" href={`tel:${o.customer_phone}`}>{o.customer_phone}</a>
+            {o.customer_phone && <a className="ltr" href={`tel:${o.customer_phone}`}>{o.customer_phone}</a>}
             {digits && <a href={`https://wa.me/${digits}`} target="_blank" rel="noopener noreferrer">{t("commerce.whatsappThem")}</a>}
+            {(saved.data?.length ?? 0) > 0 && (
+              <select value={pick} onChange={(e) => setPick(e.target.value)} aria-label={t("commerce.qrPick")} data-quick-pick>
+                <option value="">{t("commerce.qrDefault")}</option>
+                {saved.data?.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+              </select>
+            )}
+            {statusLink && <a href={statusLink} target="_blank" rel="noopener noreferrer" data-status-whatsapp>{t("commerce.waTellThem")}</a>}
             {o.customer_email && <a className="ltr" href={`mailto:${o.customer_email}`}>{o.customer_email}</a>}
           </div>
           {o.address && <div dir="auto" style={{ marginBlockStart: 6 }}>{o.address}</div>}
@@ -192,11 +225,22 @@ function OrderDialog({ order: o, busy, onClose, onStatus, onPayment }: { order: 
               <span style={{ fontVariantNumeric: "tabular-nums" }}>{money(minor(i.unit_price) * i.qty, i.currency)}</span>
             </div>
           ))}
+          {Number(o.discount_amount ?? 0) > 0 && (
+            <div className="row" style={{ justifyContent: "space-between", padding: "4px 0" }} data-order-discount>
+              <span dir="auto">{t("commerce.discountLine", { code: o.discount_code ?? "" })}</span><span style={{ fontVariantNumeric: "tabular-nums" }}>{"−"}{money(minor(o.discount_amount ?? "0"), o.currency)}</span>
+            </div>
+          )}
+          {Number(o.delivery_fee ?? 0) > 0 && (
+            <div className="row" style={{ justifyContent: "space-between", padding: "4px 0" }} data-order-fee>
+              <span>{t("commerce.deliveryFee")}</span><span style={{ fontVariantNumeric: "tabular-nums" }}>{money(minor(o.delivery_fee ?? "0"), o.currency)}</span>
+            </div>
+          )}
           <div className="row" style={{ justifyContent: "space-between", borderBlockStart: "1px solid var(--line-soft)", paddingBlockStart: 8, marginBlockStart: 4 }}>
             <b>{t("commerce.total")}</b><b style={{ fontVariantNumeric: "tabular-nums" }}>{money(minor(o.total), o.currency)}</b>
           </div>
           <div className="hint">{t("commerce.paidBy", { method: t(METHOD_NAME[o.payment_method]) })}</div>
         </div>
+        <OrderDownloads wsId={wsId} order={o} />
         <OrderTimeline status={o.status} />
         <div className="two">
           <label>{t("commerce.filterStatus")}

@@ -1,7 +1,7 @@
 /* The public page frame around the card. The whole window is one page in the card's own colour; the card is a single
    centred column the width of a phone page, with no box, frame or shadow around it. */
 /* decorative parts of some layouts reach past the screen edge: never let them make the page scroll sideways */
-.wrap { overflow-x: clip; min-height: 100dvh; background: var(--pgbg); color: var(--pgfg); font-family: var(--font-jakarta), system-ui, sans-serif; }
+.wrap { position: relative; z-index: 1; overflow-x: clip; min-height: 100dvh; background: var(--pgbg); color: var(--pgfg); font-family: var(--font-jakarta), system-ui, sans-serif; }
 .col { max-width: 440px; margin-inline: auto; background: var(--pgbg); display: flex; flex-direction: column; min-height: 100dvh; }
 .packFrame { block-size: calc(100dvh - var(--tools-h, 64px)); min-block-size: 480px; }
 .legal { text-align: center; padding: 0 16px 14px; font-size: 11px; line-height: 1.2; }

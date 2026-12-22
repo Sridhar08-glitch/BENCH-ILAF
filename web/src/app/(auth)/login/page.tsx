@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function LoginPage() {
   const { t } = await getI18n();
   return (
-    <AuthShell title={t("auth.loginTitle")} lead={t("auth.loginLead")} footer={<Link href="/demo">{t("demo.seeFirst")}</Link>}>
+    <AuthShell title={t("auth.loginTitle")} lead={t("auth.loginLead")} footer={<><Link href="/demo">{t("demo.seeFirst")}</Link> &middot; <Link href="/pricing">{t("landing.pricing")}</Link> &middot; <Link href="/">{t("landing.backHome")}</Link></>}>
       <Suspense>
         <LoginForm />
       </Suspense>

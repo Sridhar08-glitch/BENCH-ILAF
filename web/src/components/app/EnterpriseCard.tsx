@@ -10,11 +10,12 @@ import { useWs } from "@/components/app/WorkspaceContext";
 import { api } from "@/lib/api";
 import { keys, useEnterpriseRequest } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n/client";
+import { planFeatures, planName } from "@/lib/billing/plans";
 import type { Plan } from "@/lib/types";
 
 export function EnterpriseCard({ plan, onError }: { plan: Plan; onError: (e: unknown) => void }) {
   const { current, role } = useWs();
-  const { t, money } = useI18n();
+  const { t, money, locale } = useI18n();
   const qc = useQueryClient();
   const toast = useToast();
   const isOwner = role === "owner";
@@ -52,12 +53,12 @@ export function EnterpriseCard({ plan, onError }: { plan: Plan; onError: (e: unk
   });
 
   return (
-    <div ref={box} className={`plan ${isCurrent ? "current" : ""}`} id="enterprise" data-testid="enterprise-card">
+    <div ref={box} className={`plan ${isCurrent ? "current" : ""}`} id="enterprise" data-testid="enterprise-card" data-guide="enterprise-quote">
       {isCurrent && <span className="pill dark" style={{ alignSelf: "flex-start" }}>{t("billing.currentPlan")}</span>}
-      <h2 dir="auto">{plan.name}</h2>
+      <h2 dir="auto">{planName(plan, locale)}</h2>
       <div className="price"><span style={{ fontSize: "0.7em" }}>{t("billing.entPrice")}</span></div>
       <ul>
-        {plan.features.map((f) => <li key={f}><Icon name="check" size="s" />{f}</li>)}
+        {planFeatures(plan, locale).map((f) => <li key={f}><Icon name="check" size="s" />{f}</li>)}
       </ul>
       <div className="hint">{t("billing.entPriceHint")}</div>
       {isCurrent && sub.live && <div className="hint">{t("billing.entStaffManaged")}</div>}

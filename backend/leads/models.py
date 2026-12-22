@@ -28,11 +28,27 @@ class Lead(models.Model):
     tag = models.CharField(max_length=20, blank=True, default="")
     event_name = models.CharField(max_length=120, blank=True, default="")
     client_ref = models.CharField(max_length=64, blank=True, default="", db_index=True)
+    # Where we met: free text, and a position that is filled only when the person tapped "Use my location". met_at is when they
+    # met (the phone's time for a note saved offline); when empty, created_at is used. Never sent to webhooks or the public API.
+    met_place = models.CharField(max_length=120, blank=True, default="")
+    met_lat = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    met_lng = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    met_at = models.DateTimeField(null=True, blank=True)
     # How the visitor reached the card (nfc, qr, link, email) when known.
     channel = models.CharField(max_length=10, blank=True, default="")
     # Meeting requests: up to three preferred times, as typed by the visitor.
     meeting_times = models.JSONField(default=list, blank=True)
     consented_at = models.DateTimeField(null=True, blank=True)
+    # Organising a contact: a category ("Potential client"), the industry, what they are interested in and what they need.
+    category = models.CharField(max_length=40, blank=True, default="")
+    industry = models.CharField(max_length=80, blank=True, default="")
+    interest = models.CharField(max_length=200, blank=True, default="")
+    requirements = models.TextField(blank=True, default="")
+    # When to get back to this person. follow_up_reminded_at is set once the reminder was sent, so it is sent only once per date.
+    follow_up_at = models.DateTimeField(null=True, blank=True)
+    follow_up_reminded_at = models.DateTimeField(null=True, blank=True)
+    # The BENCH card this contact was saved from, when it was saved from a profile.
+    saved_card = models.ForeignKey(Card, null=True, blank=True, on_delete=models.SET_NULL, related_name="saved_as_leads")
     status = models.CharField(max_length=10, choices=STATUSES, default="new")
     # Company leads can be handed to a colleague; the lead stays when that member leaves.
     assignee = models.ForeignKey(
@@ -50,6 +66,7 @@ class Lead(models.Model):
             models.Index(fields=["card", "created_at"]),
             models.Index(fields=["workspace", "created_at"]),
             models.Index(fields=["workspace", "assignee", "status"]),
+            models.Index(fields=["workspace", "follow_up_at"]),
         ]
 
 
@@ -70,7 +87,7 @@ class LeadNote(models.Model):
 class LeadActivity(models.Model):
     """One line of a lead's timeline: created, assigned, status_changed, note_added, emailed."""
 
-    KINDS = ["created", "assigned", "status_changed", "note_added", "emailed"]
+    KINDS = ["created", "assigned", "status_changed", "note_added", "emailed", "follow_up_set", "details_changed"]
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     lead = models.ForeignKey(Lead, on_delete=models.CASCADE, related_name="activity")

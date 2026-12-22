@@ -10,7 +10,7 @@ from django.utils import timezone
 from rest_framework.response import Response
 from rest_framework_simplejwt.token_blacklist.models import OutstandingToken
 
-from accounts.models import User
+from accounts.models import ACCOUNT_TYPES, User
 from accounts.services import revoke_refresh_tokens
 from analytics.models import Event
 from billing.models import Plan
@@ -191,7 +191,7 @@ def _country_codes(term):
 
 def filtered_companies(params):
     """The companies a list or an export asks for. Filters: q (company name, owner e-mail, owner name, country), plan (code), status,
-    auto_renew=off, payment_failed=1, grandfathered=1, enterprise=1."""
+    auto_renew=off, payment_failed=1, grandfathered=1, enterprise=1, account_type (the account type of the owner)."""
     qs = Workspace.objects.filter(kind="company", deleted_at__isnull=True)
     term = (params.get("q") or "").strip()[:100]
     if term:
@@ -202,6 +202,9 @@ def filtered_companies(params):
         qs = qs.filter(subscription__isnull=True)
     elif plan:
         qs = qs.filter(subscription__plan__code=plan)
+    account_type = params.get("account_type")
+    if account_type in dict(ACCOUNT_TYPES):
+        qs = qs.filter(id__in=Member.objects.filter(role="owner", user__account_type=account_type).values("workspace_id"))
     status = params.get("status")
     now = timezone.now()
     if status == "suspended":
@@ -214,7 +217,7 @@ def filtered_companies(params):
         qs = qs.filter(subscription__isnull=True)
     card_count = Card.objects.filter(workspace=OuterRef("pk")).order_by().values("workspace").annotate(n=Count("id")).values("n")
     member_count = Member.objects.filter(workspace=OuterRef("pk")).order_by().values("workspace").annotate(n=Count("id")).values("n")
-    qs = qs.annotate(n_cards=Coalesce(Subquery(card_count), 0), n_members=Coalesce(Subquery(member_count), 0), owner_mail=billing_data.owner_email_of("pk"))
+    qs = qs.annotate(n_cards=Coalesce(Subquery(card_count), 0), n_members=Coalesce(Subquery(member_count), 0), owner_mail=billing_data.owner_email_of("pk"), owner_type=billing_data.owner_account_type_of("pk"))
     qs = billing_data.filter_company_billing(billing_data.with_company_billing(qs), params)
     sort = params.get("sort")
     if sort == "newest":
@@ -239,7 +242,7 @@ def company_row(w, open_requests, now):
         status = "expired" if sub.status == "active" else sub.status
     return {
         "id": str(w.id), "name": w.name, "country": w.country or "", "plan": sub.plan.name if sub else None, "seats_used": w.n_members,
-        "seats_total": sub.seats_total if sub else 0, "status": status, "owner_email": w.owner_mail or "", "open_design_requests": open_requests,
+        "seats_total": sub.seats_total if sub else 0, "status": status, "owner_email": w.owner_mail or "", "owner_account_type": w.owner_type or "", "open_design_requests": open_requests,
         "created_at": iso(w.created_at), "suspended": w.suspended_at is not None, "plan_code": sub.plan_id if sub else None, "cards": w.n_cards,
         **billing_data.billing_cell(sub, w.later_pay, w.domain_status, now),
     }
@@ -319,7 +322,10 @@ class CompanyDetailView(StaffView):
             "suspended": ws.suspended_at is not None, "suspended_at": iso(ws.suspended_at), "suspended_reason": ws.suspended_reason,
             "deletion_due_at": iso(ws.deletion_due_at), "country": country, "country_guessed": country_guessed,
             "plan_ends_at": iso(sub.ends_at) if sub else None, "public_address": public_address(ws), "views_14d": views_series(ws, 14, now),
-            "owner": {"email": owner.email, "full_name": owner.full_name, "last_sign_in": last_sign_in(owner.user) if owner.user_id else None} if owner else None,
+            "owner": {
+                "email": owner.email, "full_name": owner.full_name, "last_sign_in": last_sign_in(owner.user) if owner.user_id else None,
+                "account_type": owner.user.account_type if owner.user_id else None,
+            } if owner else None,
             "counts": {
                 "members": ws.members.count(), "cards_published": card_counts.get("published", 0), "cards_draft": card_counts.get("draft", 0),
                 "cards_suspended": card_counts.get("suspended", 0), "leads": Lead.objects.filter(workspace=ws).count(), "views_30d": views_30,
@@ -696,7 +702,7 @@ class PeopleListView(StaffView):
     the same fields as the person page (no mail contents, no passwords, no tokens).
 
     Filters: q (name, e-mail, company name), plan (a plan code or "none"), status (active, disabled, deletion_pending),
-    role (customer, staff), joined_from, joined_to (YYYY-MM-DD), has_company (true/false), sort (newest, name, last_active).
+    role (customer, staff), account_type (individual, home_business, company, enterprise), joined_from, joined_to (YYYY-MM-DD), has_company (true/false), sort (newest, name, last_active).
     Paging: offset and limit (1-100, default 25)."""
 
     perm = "view"
@@ -721,6 +727,9 @@ class PeopleListView(StaffView):
             qs = qs.filter(is_active=False, deletion_due_at__isnull=True)
         elif status == "deletion_pending":
             qs = qs.filter(deletion_due_at__isnull=False)
+        account_type = params.get("account_type")
+        if account_type in dict(ACCOUNT_TYPES):
+            qs = qs.filter(account_type=account_type)
         role = params.get("role")
         if role == "staff":
             qs = qs.exclude(staff_role="none")
@@ -759,7 +768,7 @@ class PeopleListView(StaffView):
         for m in rows:
             memberships.setdefault(m.user_id, []).append(m)
         plans = [{"code": p.code, "name": p.name, "kind": p.kind} for p in Plan.objects.order_by("kind", "sort_order")]
-        return Response({"count": count, "offset": offset, "limit": limit, "plans": plans, "results": [self._row(u, memberships.get(u.id, [])) for u in users]})
+        return Response({"count": count, "offset": offset, "limit": limit, "plans": plans, "account_types": [c for c, _ in ACCOUNT_TYPES], "results": [self._row(u, memberships.get(u.id, [])) for u in users]})
 
     @staticmethod
     def _row(user, members):
@@ -773,7 +782,7 @@ class PeopleListView(StaffView):
         return {
             "id": str(user.id), "email": user.email, "full_name": user.full_name, "email_verified": user.email_verified,
             "created_at": iso(user.created_at), "last_sign_in": iso(user.last_in) if user.last_in else None,
-            "staff_role": user.staff_role, "is_active": user.is_active, "status": status, "deletion_due_at": iso(user.deletion_due_at),
+            "staff_role": user.staff_role, "account_type": user.account_type, "is_active": user.is_active, "status": status, "deletion_due_at": iso(user.deletion_due_at),
             "two_step": bool(user.two_step), "country": country or "",
             "personal": _plan_cell(personal) if personal else {"plan": None, "plan_code": None, "state": "none"},
             "cards": user.n_cards, "cards_published": user.n_published,
@@ -816,7 +825,7 @@ class UserDetailView(StaffView):
         return Response({
             "id": str(user.id), "email": user.email, "full_name": user.full_name, "language": user.language or None,
             "created_at": iso(user.created_at), "email_verified": user.email_verified, "is_active": user.is_active,
-            "staff_role": user.staff_role, "product_updates": user.product_updates,
+            "staff_role": user.staff_role, "account_type": user.account_type, "product_updates": user.product_updates,
             "sign_in_methods": {"password": user.has_usable_password(), "google": bool(user.google_sub)},
             "last_sign_in": last_sign_in(user),
             "deletion_due_at": iso(user.deletion_due_at),
@@ -832,6 +841,28 @@ class UserDetailView(StaffView):
                 for m in Member.objects.filter(user=user).select_related("workspace")
             ],
         })
+
+
+class UserAccountTypeView(StaffView):
+    """Admin only: change the account type of a person (individual, home_business, company, enterprise). It only changes what
+    the person is offered (the Home page and the sign-up questions); plans and workspaces stay as they are. Written to the audit log."""
+
+    perm = "view"
+    write_roles = roles_for("plans")
+
+    def post(self, request, user_id):
+        user = User.objects.filter(pk=user_id, deleted_at__isnull=True).first()
+        if user is None:
+            raise Http404
+        value = request.data.get("account_type") if isinstance(request.data, dict) else None
+        if value not in dict(ACCOUNT_TYPES):
+            raise validation_error({"account_type": ["Choose one of the account types."]})
+        before = user.account_type
+        if before != value:
+            user.account_type = value
+            user.save(update_fields=["account_type"])
+            services.log(request, "user.account_type_changed", "user", user.id, user.email, {"from": before, "to": value, **services.reason_details(request.data)})
+        return Response({"id": str(user.id), "account_type": user.account_type})
 
 
 class UserSignOutView(StaffView):

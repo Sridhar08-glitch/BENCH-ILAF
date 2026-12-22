@@ -164,3 +164,14 @@ def confirm_identity(user, data):
     if user.has_usable_password():
         raise validation_error({"password": ["Enter your password to confirm."]})
     raise ApiError("reauth_required", "Please sign in with Google again to confirm this.", 403)
+
+
+def owner_verified(card):
+    """Verified profiles: True when the person behind a PERSONAL card proved their e-mail address and chose to show it.
+    Company and employee cards never carry it (they have the company badge). Never exposes the address itself."""
+    owner = card.owner
+    if owner is None or not owner.email_verified or not owner.show_verified_badge:
+        return False
+    if card.is_company or card.workspace.kind == "company":
+        return False
+    return True

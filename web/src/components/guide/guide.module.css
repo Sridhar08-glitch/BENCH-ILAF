@@ -154,7 +154,7 @@ html[dir="rtl"] .ring svg { transform: rotate(-90deg) scaleY(-1); }
 }
 
 /* ---- the "Take the tour" card on Home */
-.tourcard { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 16px 18px; }
+.tourcard { display: flex; flex-direction: row; align-items: center; gap: 14px; flex-wrap: wrap; padding: 16px 18px; }
 .tourcardic { flex: none; inline-size: 40px; block-size: 40px; border-radius: 999px; background: var(--accent-bg); color: var(--accent-ink); display: inline-flex; align-items: center; justify-content: center; }
 .tourcardtx { flex: 1 1 260px; min-inline-size: 0; }
 .tourcardtx h2 { margin: 0; font-size: 16px; }

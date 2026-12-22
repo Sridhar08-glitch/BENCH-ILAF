@@ -1,0 +1,25 @@
+/* The attendee live page: polls, the question box and the question list. Tokens only, logical properties only, mobile first. */
+.block { display: grid; gap: 12px; padding-block-start: 18px; border-block-start: 1px solid var(--line-soft, var(--line)); }
+.block h2 { font-size: 18px; }
+.mute { color: var(--mute); font-size: 13px; margin: 0; }
+.ok { color: var(--ok); font-size: 13px; font-weight: 600; margin: 0; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.item { display: grid; gap: 10px; padding: 14px; border-radius: 14px; background: var(--surface-2); min-inline-size: 0; }
+.item h3 { font-size: 16px; overflow-wrap: anywhere; }
+.tag { justify-self: start; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--surface); color: var(--mute); }
+.tag[data-tone="live"] { background: var(--ok-bg); color: var(--ok); }
+.choices { display: grid; gap: 8px; }
+.choices :global(.btn) { min-block-size: 48px; justify-content: center; text-align: center; }
+.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; overflow-wrap: anywhere; }
+.num { font-variant-numeric: tabular-nums; color: var(--mute); font-size: 13px; }
+.track { grid-column: 1 / -1; display: block; block-size: 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+.fill { display: block; block-size: 100%; border-radius: 999px; background: var(--mute); transition: inline-size .4s ease; }
+.bars li[data-lead] .fill { background: var(--accent, var(--ink)); }
+.question { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); min-inline-size: 0; }
+.question[data-status="answered"] { border: 1px solid var(--ok); }
+.qbody { display: grid; gap: 4px; min-inline-size: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.qbody small { display: flex; gap: 8px; color: var(--mute); }
+.answered { color: var(--ok); }
+.foot { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .fill { transition: none; } }

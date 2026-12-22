@@ -7,7 +7,9 @@ from rest_framework.views import APIView
 from ilaf.errors import ApiError
 from ilaf.throttles import GoogleAuthThrottle, InviteAcceptThrottle, LoginThrottle, UserApiThrottle
 
-from . import google
+from workspaces import sso
+
+from . import google, referrals
 from .models import User
 from .services import (
     check_login_password, create_account, domain_allowed, google_required_for, require_recent_auth, sign_in_blocker, tokens_for,
@@ -65,9 +67,13 @@ class GoogleLoginView(APIView):
     def post(self, request):
         claims = google.verify_id_token(_credential(request))
         user, created = resolve_google_user(claims)
+        if created:
+            referrals.attach_referrer(user, request.data.get("ref") if isinstance(request.data, dict) else "")
         blocker = sign_in_blocker(user)
         if blocker is not None:
             raise blocker
+        if sso.enforced_for(user):
+            raise sso.sso_required()
         gate = security.sign_in_gate(request, user, "google", request.data)
         if gate is not None:
             return Response(gate)
@@ -165,6 +171,8 @@ class RestoreAccountView(APIView):
                     )
         if user is None:
             raise ApiError("invalid_credentials", "We could not confirm that. Check the details and try again.", 401)
+        if sso.enforced_for(user) and not data.get("token"):
+            raise sso.sso_required()
         services.restore_account(user, request)
         # The e-mailed restore link proves the mailbox, like a reset link; a password or Google proof still needs the second step.
         gate = None if data.get("token") else security.sign_in_gate(request, user, "password", data)
@@ -186,6 +194,8 @@ class InviteAcceptGoogleView(APIView):
         from workspaces.views import InviteLookupView, _body_token
 
         member = InviteLookupView.get_member(token or _body_token(request))
+        if sso.workspace_enforces(member.workspace):
+            raise sso.sso_required()
         claims = google.verify_id_token(_credential(request))
         if claims["email"] != member.email.lower():
             raise ApiError(

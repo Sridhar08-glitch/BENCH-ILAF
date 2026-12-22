@@ -77,6 +77,60 @@ export function GooglePanel() {
   );
 }
 
+/** Verified profiles: is the e-mail address proven, send the proof link, and choose whether the badge shows. */
+export function EmailProofPanel() {
+  const { user } = useWs();
+  const { t } = useI18n();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const verified = !!user.email_verified;
+
+  async function run(fn: () => Promise<unknown>, done: string, failed: string) {
+    setErr("");
+    setBusy(true);
+    try {
+      await fn();
+      await qc.invalidateQueries({ queryKey: keys.me });
+      toast(done);
+    } catch (e) {
+      setErr(e instanceof ApiError ? apiErrorText(e, t) : failed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="panel card" aria-labelledby="email-proof-h">
+      <div className="head"><h2 id="email-proof-h"><span className="chip"><Icon name="check" size="s" /></span>{t("settings.emailTitle")}</h2></div>
+      <div className={verified ? "notice" : "notice warn"} role="status">
+        <Icon name="check" />
+        <div className="grow"><b>{verified ? t("settings.emailVerified") : t("settings.emailNotVerified")}</b>{t(verified ? "settings.emailVerifiedText" : "settings.emailNotVerifiedText", { email: user.email })}</div>
+      </div>
+      {verified ? (
+        <div className="toggle first">
+          <div>
+            {t("settings.badgeShow")}
+            <small>{t("settings.badgeShowHint")}</small>
+          </div>
+          <Switch
+            checked={user.show_verified_badge !== false}
+            onChange={(on) => run(() => api.updateMe({ show_verified_badge: on }), t("settings.profileSaved"), t("settings.genericError"))}
+            label={t("settings.badgeShow")}
+            disabled={busy}
+          />
+        </div>
+      ) : (
+        <div>
+          <button type="button" className="btn" disabled={busy} onClick={() => run(() => api.requestEmailVerification(), t("settings.emailSent", { email: user.email }), t("settings.emailSendFailed"))}>{t("settings.emailSend")}</button>
+        </div>
+      )}
+      {err && <span className="err" role="alert">{err}</span>}
+    </section>
+  );
+}
+
 export function SetPasswordPanel() {
   const { user } = useWs();
   const { t } = useI18n();

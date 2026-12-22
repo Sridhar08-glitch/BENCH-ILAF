@@ -78,6 +78,7 @@
 .invoices tr:last-child td { border-block-end: 0; }
 .invoices tbody tr { transition: background .2s; } .invoices tbody tr:hover { background: var(--surface-2); }
 .tableWrap { overflow-x: auto; }
+@media (max-width: 480px) { .invoices th:nth-child(2), .invoices td:nth-child(2) { display: none; } .invoices th, .invoices td { padding-inline: 8px; } .invoices td b { overflow-wrap: anywhere; } }
 .planCard { position: relative; transition: transform .25s, box-shadow .25s; }
 .planCard:hover { transform: translateY(-4px); box-shadow: var(--float); }
 .planCurrent { box-shadow: 0 0 0 2px var(--dot-orange), var(--float); }

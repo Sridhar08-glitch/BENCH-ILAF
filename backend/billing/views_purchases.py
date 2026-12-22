@@ -97,6 +97,9 @@ class CardPurchasesView(APIView):
         """Buy a card with its extras. `card_id` buys an existing card (a draft or a lapsed one); without it a new card is made
         (`name` optional). With Stripe the answer carries `checkout_url`; in development the card is paid at once."""
         workspace, member = _personal_workspace(request, workspace_id)
+        # Buying cards one by one is retired: only a workspace that already bought a card this way may buy another (or renew it).
+        if not getattr(settings, "LEGACY_PLANS_SELLABLE", False) and not CardPurchase.objects.filter(workspace=workspace).exists():
+            raise validation_error({"workspace": ["Cards are no longer sold one by one. Choose a plan instead."]})
         data = request.data if isinstance(request.data, dict) else {}
         card = None
         if data.get("card_id"):

@@ -83,7 +83,8 @@ export function useGuideState(): GuideState {
       }),
     [user.id, kind, role, cards.data, detail.data, members.data, leads.data, departments.data, webhooks.data, rules.data, progress],
   );
-  const view = useMemo(() => viewFor(audience, ctx, progress), [audience, ctx, progress]);
+  const features = current.subscription.feature_keys;
+  const view = useMemo(() => viewFor(audience, ctx, progress, features), [audience, ctx, progress, features]);
   return { loading: progressQ.isLoading || cards.isLoading, audience, ctx, view, progress };
 }
 

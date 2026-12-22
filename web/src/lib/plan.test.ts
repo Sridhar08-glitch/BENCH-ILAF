@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { EnterpriseFeature } from "@/lib/types";
-import { ENTERPRISE_FEATURES, homeSections, missingFeatures, planKind } from "./plan";
+import { ENTERPRISE_FEATURES, homeSections, isHomeBusiness, missingFeatures, planKind } from "./plan";
 
 const all = () => true;
 const none = () => false;
@@ -47,6 +47,19 @@ describe("homeSections", () => {
     expect(homeSections("enterprise")).toMatchObject({ approvals: true, enterpriseTeaser: false, personalUpsell: false, teamPrompt: false });
   });
   it("gives an employee their own card home only", () => {
-    expect(homeSections("employee")).toEqual({ teamPrompt: false, approvals: false, personalUpsell: false, enterpriseTeaser: false, employeeHome: true });
+    expect(homeSections("employee")).toEqual({ teamPrompt: false, approvals: false, personalUpsell: false, enterpriseTeaser: false, employeeHome: true, homeStore: false, companySetup: false });
+  });
+
+  it("gives a home business owner the store panel and no team or Company upsell", () => {
+    expect(isHomeBusiness("personal", "home_business")).toBe(true);
+    expect(isHomeBusiness("company", "home_business")).toBe(false);
+    expect(homeSections("personal", "home_business")).toMatchObject({ homeStore: true, personalUpsell: false, teamPrompt: false, companySetup: false });
+  });
+
+  it("asks a company or enterprise sign-up on a personal workspace to set up the company", () => {
+    expect(homeSections("personal", "company")).toMatchObject({ companySetup: true, teamPrompt: false, homeStore: false });
+    expect(homeSections("personal", "enterprise")).toMatchObject({ companySetup: true, teamPrompt: false });
+    expect(homeSections("personal", "individual")).toMatchObject({ companySetup: false, teamPrompt: true, homeStore: false });
+    expect(homeSections("company", "company")).toMatchObject({ companySetup: false, homeStore: false });
   });
 });

@@ -1,16 +1,17 @@
 """Subscription rules: when a workspace is "live", and how a payment grants or extends a period."""
 import calendar
+import logging
 from datetime import datetime, timedelta, timezone as dt_timezone
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
-from django.db.models import F
 from django.utils import timezone
 
 from ilaf.errors import ApiError
 from ilaf.utils import iso
 
-from .models import InvoiceSequence, Payment, Plan, Subscription
+from .features import workspace_keys
+from .models import Payment, Plan, Subscription
 
 
 def grace_delta():
@@ -34,6 +35,12 @@ def get_subscription(workspace):
 FREE_PLAN_CODE = "free"
 TRIAL_DAYS = 7
 ENTERPRISE_PLAN_CODE = "enterprise"
+# The plans sold today (professional, starter and team are bought at checkout, Enterprise by quote). Their cards get the "plan" mode
+# of billing.entitlements: the extras the plan includes, plus the ones bought on a card (Professional).
+SOLD_PLAN_CODES = ("professional", "starter", "team", ENTERPRISE_PLAN_CODE)
+# Retired plans: not listed, not sold to new customers; current subscribers keep them until the period ends.
+LEGACY_PLAN_CODES = ("business", "personal", "company", "growth")
+PER_CARD_PLAN_CODE = "card"  # the workspace plan that carries per-card purchases; never sold as a plan
 # Companies that already paid for the Company plan before the Enterprise plan existed keep the Enterprise-only features
 # until the period they paid for ends. A renewal after this day does not keep them.
 ENTERPRISE_GRANDFATHER_BEFORE = datetime(2026, 11, 25, tzinfo=dt_timezone.utc)
@@ -46,7 +53,17 @@ ENTERPRISE_FEATURES = (
 def plan_is_paid(plan):
     """True for a plan that costs money. Enterprise has no list price (price_minor 0 means "by quote") but is a paid plan;
     only the free trial is not. Every "is this paid?" question goes through here, never through price_minor."""
-    return plan is not None and (plan.price_minor > 0 or plan.code == ENTERPRISE_PLAN_CODE)
+    return plan is not None and (
+        plan.price_minor > 0 or bool(plan.price_month_minor) or bool(plan.price_year_minor) or plan.code == ENTERPRISE_PLAN_CODE
+    )
+
+
+def default_interval(plan):
+    """The interval a buyer gets when they do not choose: the yearly one when the plan offers it, else the monthly one."""
+    options = plan.intervals()
+    if "year" in options:
+        return "year"
+    return "month" if "month" in options else plan.interval
 
 
 def grace_for(sub):
@@ -72,12 +89,13 @@ def ensure_trial(workspace):
         code=FREE_PLAN_CODE,
         defaults={
             "name": "Free", "kind": "personal", "interval": "month", "price_minor": 0, "currency": "QAR",
-            "max_cards": 1, "per_seat": False, "min_seats": 1, "active": True, "sort_order": 0,
+            "max_cards": 1, "per_seat": False, "min_seats": 1, "active": True, "sort_order": 0, "feature_keys": [],
             "features": ["1 digital card for 7 days", "QR code and NFC link", "50 faces, 50 below-card layouts, 50 animations"],
         },
     )
     Subscription.objects.create(
-        workspace=workspace, plan=plan, status="active", seats_total=1, starts_at=now, ends_at=now + timedelta(days=TRIAL_DAYS),
+        workspace=workspace, plan=plan, status="active", seats_total=1, interval="month", starts_at=now,
+        ends_at=now + timedelta(days=TRIAL_DAYS),
     )
     return True
 
@@ -153,6 +171,8 @@ def subscription_json(workspace, now=None):
             "auto_renew": False, "cancel_at_period_end": False, "renews_at": None, "payment_failed": False,
             "can_manage_billing": False, "enterprise": False, "grandfathered": False,
             "features": enterprise_features(workspace, False),
+            "feature_keys": workspace_keys(workspace, None),
+            "interval": None, "plan_name": None, "extra_cards": 0, "extra_cards_next": None, "cards_allowed": 1,
         }
     grace_ends = sub.ends_at + grace_for(sub)
     live = _sub_live(sub, now)
@@ -179,7 +199,21 @@ def subscription_json(workspace, now=None):
         "enterprise": allowed,
         "grandfathered": allowed and sub.plan_id != ENTERPRISE_PLAN_CODE,
         "features": enterprise_features(workspace, allowed),
+        # The plan's product feature switches (billing.features): the web hides or locks what is not listed.
+        "feature_keys": workspace_keys(workspace, sub),
+        # How it is billed, and the cards it allows: the plan's own (per seat for a per-seat plan) plus the extra cards bought.
+        "interval": sub.interval,
+        "plan_name": sub.plan.name,
+        "extra_cards": sub.extra_cards,
+        "extra_cards_next": sub.extra_cards_next,
+        "cards_allowed": cards_allowed(sub),
     }
+
+
+def cards_allowed(sub):
+    """How many cards the subscription covers: plan.max_cards (times seats for a per-seat plan) plus the extra cards bought."""
+    plan = sub.plan
+    return plan.max_cards * (sub.seats_total if plan.per_seat else 1) + sub.extra_cards
 
 
 def seats_for(plan, requested):
@@ -189,15 +223,25 @@ def seats_for(plan, requested):
     return max(int(requested or plan.min_seats), plan.min_seats)
 
 
+def plan_total(plan, seats, interval, extra_cards=0):
+    """What one period costs: the interval's price (times the seats of a per-seat plan) plus the extra cards."""
+    unit = plan.price_for(interval)
+    if unit is None:
+        unit = plan.price_minor
+    total = unit * (seats if plan.per_seat else 1)
+    if extra_cards:
+        total += extra_cards * (plan.extra_card_price_for(interval) or 0)
+    return total
+
+
 def price_for(plan, seats):
-    return plan.price_minor * (seats if plan.per_seat else 1)
+    return plan_total(plan, seats, default_interval(plan))
 
 
 def _next_invoice_number(now):
-    seq, _ = InvoiceSequence.objects.get_or_create(name="invoice")
-    InvoiceSequence.objects.filter(pk=seq.pk).update(value=F("value") + 1)
-    seq.refresh_from_db()
-    return f"INV-{now:%Y}-{seq.value:06d}"
+    from .invoices import next_number
+
+    return next_number(now)
 
 
 def _existing_payment(session_id, invoice_id):
@@ -212,14 +256,15 @@ def _existing_payment(session_id, invoice_id):
 
 def activate(
     workspace, plan, seats, *, session_id=None, invoice_id=None, amount_minor=None, currency=None, source="stripe", period=None,
-    interval=None,
+    interval=None, extra_cards=None,
 ):
     """Record a payment and grant or extend the workspace's period. Returns (payment, created).
 
     Idempotent on session_id and on invoice_id: delivering the same Stripe session or invoice twice returns the first payment.
     A new period starts from the old end while it is still inside the grace window, else from now. `period` (start, end) is
     the period Stripe invoiced; it is used as it is, except that it is moved after the old end when it would overlap a
-    period that is still running.
+    period that is still running. `interval` is "month" or "year" (a renewal keeps the subscription's own); `extra_cards` sets the
+    extra cards bought (None keeps them; a reduction the owner asked for takes effect at a renewal).
     """
     existing = _existing_payment(session_id, invoice_id)
     if existing:
@@ -230,34 +275,48 @@ def activate(
         with transaction.atomic():
             sub = Subscription.objects.select_for_update().filter(workspace=workspace).first()
             running = bool(sub and plan_is_paid(sub.plan) and now <= sub.ends_at + grace_delta() and sub.status == "active")
+            if interval not in ("month", "year"):
+                same = sub is not None and sub.plan_id == plan.code and plan_is_paid(sub.plan)
+                interval = sub.interval if same else default_interval(plan)
+            previous_plan = sub.plan_id if sub is not None else None
             if period:
                 period_start, period_end = period
                 if running and sub.ends_at - period_start > timedelta(minutes=1):
                     period_start = sub.ends_at  # never overlap a period that is still running
-                    period_end = add_period(period_start, interval or plan.interval)
+                    period_end = add_period(period_start, interval)
             else:
                 period_start = sub.ends_at if running else now  # extend from the old end, even when already in the grace days
-                period_end = add_period(period_start, interval or plan.interval)
+                period_end = add_period(period_start, interval)
             if sub is None:
                 sub = Subscription.objects.create(
-                    workspace=workspace, plan=plan, status="active", seats_total=seats,
-                    starts_at=period_start, ends_at=period_end,
+                    workspace=workspace, plan=plan, status="active", seats_total=seats, interval=interval,
+                    extra_cards=extra_cards or 0, starts_at=period_start, ends_at=period_end,
                 )
             else:
                 sub.plan = plan
                 sub.status = "active"
                 sub.seats_total = seats
+                sub.interval = interval
+                if extra_cards is not None:
+                    sub.extra_cards, sub.extra_cards_next = extra_cards, None
+                elif previous_plan != plan.code and not plan.extra_card_price_for(interval):
+                    sub.extra_cards, sub.extra_cards_next = 0, None  # a plan that does not sell extra cards has none
+                elif sub.extra_cards_next is not None:
+                    sub.extra_cards, sub.extra_cards_next = sub.extra_cards_next, None  # the reduction asked for starts now
                 sub.starts_at = period_start
                 sub.ends_at = period_end
                 sub.payment_failed_at = None
                 sub.failed_invoice_id = ""
                 sub.save()
+                if previous_plan != plan.code and not plan.allow_extras:
+                    # Extras bought on a card of the old plan stop with it (the new plan includes them or does not sell them).
+                    sub.extras.filter(ends_at__isnull=True).update(ends_at=now)
             payment = Payment.objects.create(
                 number=_next_invoice_number(now),
                 workspace=workspace,
                 plan=plan,
                 seats=seats,
-                amount_minor=price_for(plan, seats) if amount_minor is None else amount_minor,
+                amount_minor=plan_total(plan, seats, interval, sub.extra_cards) if amount_minor is None else amount_minor,
                 currency=currency or plan.currency,
                 stripe_session_id=session_id,
                 stripe_invoice_id=invoice_id,
@@ -272,13 +331,23 @@ def activate(
         if existing:
             return existing, False
         raise
+    if payment.source != "manual" and payment.amount_minor > 0 and plan_is_paid(plan):
+        try:  # referral reward for the person who invited the payer (never allowed to break a payment)
+            from accounts.referrals import on_paid_payment
+
+            on_paid_payment(payment)
+        except Exception:
+            logging.getLogger(__name__).exception("Referral reward failed")
     return payment, True
 
 
 def grant_period(workspace, plan=None, seats=None):
     """Staff action: give a free period of the given (or default) plan, recorded as a manual payment."""
     if plan is None:
-        plan = Plan.objects.filter(kind=workspace.kind, active=True).exclude(code=ENTERPRISE_PLAN_CODE).order_by("sort_order").first()
+        plan = (
+            Plan.objects.filter(kind=workspace.kind, active=True, code__in=SOLD_PLAN_CODES).exclude(code=ENTERPRISE_PLAN_CODE)
+            .order_by("sort_order").first()
+        )
     if plan is None:
         raise ValueError("No plan exists for this workspace type.")
     return activate(workspace, plan, seats or plan.min_seats, amount_minor=0, source="manual")[0]

@@ -27,6 +27,7 @@ JOBS = [
     ("process_data_requests", "Build big data exports", "Every 5 minutes", 30),
     ("cleanup_data_exports", "Delete old export files", "Every hour", 150),
     ("purge_deleted_accounts", "Erase accounts and companies past their grace period", "Every day", 1560),
+    ("purge_expired_data", "Delete short-lived personal data (old baskets, download grants, sign-in attempts)", "Every day", 1560),
     ("expire_subscriptions", "Close finished plan periods", "Every day", 1560),
     ("flushexpiredtokens", "Clear expired sign-in tokens", "Every day", 1560),
     ("prune_analytics", "Roll up old visit records", "Every day", 1560),

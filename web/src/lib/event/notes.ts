@@ -4,6 +4,8 @@
 export const TAGS = ["hot", "warm", "follow_up"] as const;
 export type EventTag = (typeof TAGS)[number] | "";
 
+export type NoteSource = "event" | "scanned_card";
+
 export type NoteState = "waiting" | "synced" | "rejected";
 
 export interface EventNote {
@@ -18,6 +20,12 @@ export interface EventNote {
   eventName: string;
   /** The card that was shown when they met. */
   cardId: string | null;
+  /** "event" for a quick note; "scanned_card" when it came from a photographed card or badge. */
+  source: NoteSource;
+  /** Where we met: text, and a position only when the person tapped "Use my location" (both numbers or none). */
+  metPlace: string;
+  metLat: number | null;
+  metLng: number | null;
   workspaceId: string;
   createdAt: number;
   state: NoteState;
@@ -37,6 +45,10 @@ export interface NoteInput {
   tag?: EventTag;
   eventName?: string;
   cardId?: string | null;
+  source?: NoteSource;
+  metPlace?: string;
+  metLat?: number | null;
+  metLng?: number | null;
   workspaceId: string;
 }
 
@@ -54,6 +66,12 @@ export function noteProblem(input: NoteInput): NoteProblem | null {
   return any ? null : "empty";
 }
 
+/** A position kept only when both numbers are real and in range (latitude -90..90, longitude -180..180); otherwise neither. */
+export function position(lat: number | null | undefined, lng: number | null | undefined): { metLat: number | null; metLng: number | null } {
+  const ok = (v: unknown, max: number): v is number => typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= max;
+  return ok(lat, 90) && ok(lng, 180) ? { metLat: Math.round(lat * 1e6) / 1e6, metLng: Math.round(lng * 1e6) / 1e6 } : { metLat: null, metLng: null };
+}
+
 /** A new waiting note from what was typed. `ref` should be unique (a random id). */
 export function makeNote(input: NoteInput, ref: string, now: number): EventNote {
   return {
@@ -67,6 +85,9 @@ export function makeNote(input: NoteInput, ref: string, now: number): EventNote 
     tag: input.tag && (TAGS as readonly string[]).includes(input.tag) ? input.tag : "",
     eventName: clean(input.eventName, 120),
     cardId: input.cardId ?? null,
+    source: input.source === "scanned_card" ? "scanned_card" : "event",
+    metPlace: clean(input.metPlace, 120),
+    ...position(input.metLat, input.metLng),
     workspaceId: input.workspaceId,
     createdAt: now,
     state: "waiting",
@@ -80,7 +101,7 @@ export function makeNote(input: NoteInput, ref: string, now: number): EventNote 
 export const DUPLICATE_WINDOW_MS = 60_000;
 
 const same = (a: EventNote, b: EventNote) =>
-  a.workspaceId === b.workspaceId && a.name === b.name && a.company === b.company && a.email === b.email && a.phone === b.phone && a.note === b.note && a.tag === b.tag && a.eventName === b.eventName;
+  a.workspaceId === b.workspaceId && a.name === b.name && a.company === b.company && a.email === b.email && a.phone === b.phone && a.note === b.note && a.tag === b.tag && a.eventName === b.eventName && a.source === b.source;
 
 /** Adds a note unless it is already there (same reference) or is a double tap of the previous one. */
 export function enqueue(list: EventNote[], note: EventNote): { list: EventNote[]; added: boolean } {
@@ -174,11 +195,17 @@ export function toCsv(list: EventNote[], eventName: string | null, tagName: (tag
   return "﻿" + [header, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
 
-/** Turns a note into the body of the lead request. */
-export function leadBody(n: EventNote): { name: string; email: string; phone: string; company: string; note: string; card_id?: string; source: "event"; tag: string; event_name: string; client_ref: string } {
+/** Turns a note into the body of the lead request. `met_at` is when it was written on the phone, so a note sent hours later keeps its time. */
+export function leadBody(n: EventNote): {
+  name: string; email: string; phone: string; company: string; note: string; card_id?: string; source: NoteSource; tag: string; event_name: string; client_ref: string;
+  met_place?: string; met_lat?: number; met_lng?: number; met_at: string;
+} {
   return {
     name: n.name, email: n.email, phone: n.phone, company: n.company, note: n.note, ...(n.cardId ? { card_id: n.cardId } : {}),
-    source: "event", tag: n.tag, event_name: n.eventName, client_ref: n.ref,
+    source: n.source, tag: n.tag, event_name: n.eventName, client_ref: n.ref,
+    ...(n.metPlace ? { met_place: n.metPlace } : {}),
+    ...(n.metLat !== null && n.metLng !== null ? { met_lat: n.metLat, met_lng: n.metLng } : {}),
+    met_at: new Date(n.createdAt).toISOString(),
   };
 }
 

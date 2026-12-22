@@ -1,18 +1,21 @@
 "use client";
 
 // Discover: trending, new and all people, with filters, a card per person and a side sheet with the real public card.
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BrandDots } from "@/components/app/BrandDots";
 import { ErrorBox, useToast } from "@/components/app/ui";
 import { useWs } from "@/components/app/WorkspaceContext";
+import { VerifiedMark } from "@/components/card/VerifiedBadge";
 import { Icon } from "@/components/Icon";
 import { countryName, countryOptions } from "@/lib/countries";
 import { useWorkspaceDetail } from "@/lib/hooks";
 import { apiErrorText } from "@/lib/i18n/api-error";
 import { useI18n } from "@/lib/i18n/client";
 import { useDebounced } from "@/lib/icons-client";
+import { crm } from "@/lib/crm/api";
 import { netApi } from "@/lib/network/api";
 import { NETWORK_KEYS } from "@/lib/network/events";
 import { DEFAULT_QUERY, NOTE_MAX, charCount, connectAction, queryToSearch, searchToQuery, trendingRank } from "@/lib/network/filters";
@@ -72,8 +75,21 @@ function useConnectActions() {
 
 function ConnectDialog({ person, onClose, onSend }: { person: DiscoverPerson; onClose: () => void; onSend: (note: string) => Promise<boolean> }) {
   const { t } = useI18n();
+  const toast = useToast();
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [drafting, setDrafting] = useState(false);
+  async function draft() {
+    setDrafting(true);
+    try {
+      const r = await netApi.introDraft(person.card_id);
+      setNote(r.text.slice(0, NOTE_MAX));
+    } catch {
+      toast(t("network.draftFailed"));
+    } finally {
+      setDrafting(false);
+    }
+  }
   const c = charCount(note, NOTE_MAX);
   return (
     <Dialog title={t("network.connectTitle", { name: person.name })} onClose={onClose}>
@@ -82,6 +98,7 @@ function ConnectDialog({ person, onClose, onSend }: { person: DiscoverPerson; on
         <textarea data-autofocus rows={4} value={note} maxLength={NOTE_MAX} dir="auto" placeholder={t("network.connectNotePlaceholder")} onChange={(e) => setNote(e.target.value)} />
         <span className={`${s.counter} ${c.over ? s.over : ""}`} aria-live="off">{t("network.noteCount", { n: c.used, max: NOTE_MAX })}</span>
       </label>
+      <div><button type="button" className={`${s.btn} ${s.ghost} ${s.sm}`} disabled={drafting} onClick={() => void draft()}><Icon name="star" size="s" />{drafting ? t("network.draftBusy") : t("network.draftIntro")}</button></div>
       <div className={s.actions}>
         <button type="button" className={`${s.btn} ${s.ghost}`} onClick={onClose}>{t("common.cancel")}</button>
         <button
@@ -115,7 +132,7 @@ function ConnectButton({ person, onAsk, a, full }: { person: DiscoverPerson; onA
   }
 }
 
-function PersonCard({ person, onOpen, onAsk, a }: { person: DiscoverPerson; onOpen: () => void; onAsk: () => void; a: ReturnType<typeof useConnectActions> }) {
+function PersonCard({ person, onOpen, onAsk, a, why }: { person: DiscoverPerson; onOpen: () => void; onAsk: () => void; a: ReturnType<typeof useConnectActions>; why?: string }) {
   const { t, locale } = useI18n();
   const rank = trendingRank(person.trending_rank);
   const place = [person.city, person.country ? countryName(person.country, locale) : ""].filter(Boolean).join(", ");
@@ -125,15 +142,40 @@ function PersonCard({ person, onOpen, onAsk, a }: { person: DiscoverPerson; onOp
       {rank !== null && <span className={s.rank}><Icon name="star" size="s" />{t("network.trendingBadge", { n: rank })}</span>}
       <button type="button" className={s.open} aria-label={t("network.openPerson", { name: person.name })} onClick={onOpen}>
         <Photo name={person.name} url={person.photo_url} />
-        <span className={s.pname} dir="auto">{person.name}</span>
+        <span className={s.pname} dir="auto">{person.name}{person.verified && <VerifiedMark label={t("cardx.verifiedPerson")} tip={t("cardx.verifiedPersonTip")} />}</span>
         {sub && <span className={s.pmeta} dir="auto">{sub}</span>}
         {person.headline && <span className={s.headline} dir="auto">{person.headline}</span>}
         {person.tags.length > 0 && <span className={s.tags}>{person.tags.map((x) => <span key={x} className={s.tag} dir="auto">{x}</span>)}</span>}
         {place && <span className={s.where}><Icon name="pin" size="s" /><bdi>{place}</bdi></span>}
       </button>
+      {why && <p className={s.why} dir="auto">{why}</p>}
       <div className={s.act}><ConnectButton person={person} onAsk={onAsk} a={a} /></div>
     </li>
   );
+}
+
+/** Keep this person in the contacts list (their public card details only) with one click. */
+function SaveContactButton({ person }: { person: DiscoverPerson }) {
+  const { t } = useI18n();
+  const { current } = useWs();
+  const toast = useToast();
+  const qc = useQueryClient();
+  const [state, setState] = useState<"idle" | "busy" | "done">("idle");
+  async function save() {
+    setState("busy");
+    try {
+      await crm.saveProfile(current.id, { card: person.slug ?? person.public_url });
+      void qc.invalidateQueries({ queryKey: ["lead-list", current.id] });
+      toast(t("network.saveContactDone", { name: person.name }));
+      setState("done");
+    } catch (e) {
+      toast(apiErrorText(e, t));
+      setState("idle");
+    }
+  }
+  return state === "done"
+    ? <span className={s.where} role="status"><Icon name="check" size="s" />{t("network.savedContact")}</span>
+    : <button type="button" className={`${s.btn} ${s.ghost}`} disabled={state === "busy"} onClick={() => void save()}><Icon name="adduser" size="s" />{t("network.saveContact")}</button>;
 }
 
 function PreviewSheet({ person, onClose, onAsk, a }: { person: DiscoverPerson; onClose: () => void; onAsk: () => void; a: ReturnType<typeof useConnectActions> }) {
@@ -148,8 +190,54 @@ function PreviewSheet({ person, onClose, onAsk, a }: { person: DiscoverPerson; o
       <div className={s.frame}>
         <iframe src={person.public_url} title={t("network.frameTitle", { name: person.name })} loading="lazy" referrerPolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" />
       </div>
-      <div className={s.sheetfoot}><ConnectButton person={person} onAsk={onAsk} a={a} full /></div>
+      <div className={s.sheetfoot}><ConnectButton person={person} onAsk={onAsk} a={a} full /><SaveContactButton person={person} /></div>
     </Dialog>
+  );
+}
+
+/** "Ask in your own words": a sentence in, the listed people who fit out, each with why. Rules and word lists, no outside service. */
+function AskPanel({ a, onOpen, onAsk }: { a: ReturnType<typeof useConnectActions>; onOpen: (p: DiscoverPerson) => void; onAsk: (p: DiscoverPerson) => void }) {
+  const { t, locale } = useI18n();
+  const [text, setText] = useState("");
+  const [asked, setAsked] = useState("");
+  const q = useQuery({ queryKey: ["network", "ask", asked], queryFn: () => netApi.ask(asked), enabled: asked !== "", retry: false, staleTime: 60_000 });
+  const parsed = q.data?.parsed;
+  const understood = parsed
+    ? [parsed.industry ? t(INDUSTRY_KEYS[parsed.industry as keyof typeof INDUSTRY_KEYS] ?? "network.ind.other") : "", parsed.city, parsed.country ? countryName(parsed.country, locale) : "", ...parsed.keywords].filter(Boolean)
+    : [];
+  return (
+    <section className={s.ask} aria-labelledby="ask-title">
+      <h2 id="ask-title">{t("network.askTitle")}</h2>
+      <p>{t("network.askText")}</p>
+      <form className={s.askrow} onSubmit={(e) => { e.preventDefault(); const v = text.trim(); if (v) setAsked(v); }}>
+        <input type="text" dir="auto" value={text} maxLength={300} aria-label={t("network.askLabel")} placeholder={t("network.askPlaceholder")} onChange={(e) => setText(e.target.value)} />
+        <button type="submit" className={s.btn} disabled={!text.trim() || q.isFetching}><Icon name="search" size="s" />{q.isFetching ? t("network.askBusy") : t("network.askButton")}</button>
+        {asked && <button type="button" className={`${s.btn} ${s.ghost}`} onClick={() => { setAsked(""); setText(""); }}>{t("network.askClear")}</button>}
+      </form>
+      {asked && q.error ? <ErrorBox error={q.error} onRetry={() => void q.refetch()} /> : null}
+      {asked && q.data && (
+        <>
+          {understood.length > 0 && <p className={s.count}>{t("network.askUnderstood")}: {understood.map((w) => <span key={w} className={s.tag} dir="auto">{w}</span>)}</p>}
+          {q.data.results.length === 0 ? (
+            <p className={s.count} role="status">{t("network.askNone")}</p>
+          ) : (
+            <ul className={s.grid} style={{ listStyle: "none", padding: 0, margin: 0 }}>
+              {q.data.results.map((p) => (
+                <PersonCard
+                  key={p.card_id} person={p} a={a} onOpen={() => onOpen(p)} onAsk={() => onAsk(p)}
+                  why={p.reasons.map((r) => (
+                    r === "industry" ? t("network.askWhyIndustry", { industry: parsed?.industry ? t(INDUSTRY_KEYS[parsed.industry as keyof typeof INDUSTRY_KEYS] ?? "network.ind.other") : "" })
+                      : r === "city" ? t("network.askWhyCity", { city: p.city })
+                        : r === "country" ? t("network.askWhyCountry", { country: p.country ? countryName(p.country, locale) : "" })
+                          : t("network.askWhyKeyword", { words: p.matched.join(", ") })
+                  )).join(" · ")}
+                />
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </section>
   );
 }
 
@@ -189,8 +277,11 @@ function Screen() {
       <div className={s.head}>
         <h1><BrandDots size="s" />{t("network.discoverTitle")}</h1>
         <p>{t("network.discoverSub")}</p>
+        <p><Link href="/directory" target="_blank" rel="noopener">{t("network.dir.discoverLink")}</Link></p>
       </div>
       <SubNav />
+
+      <AskPanel a={a} onOpen={setOpen} onAsk={setAsking} />
 
       <div className={s.bar}>
         <div className="seg" role="group" aria-label={t("network.tabsAria")}>

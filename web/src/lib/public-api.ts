@@ -4,6 +4,7 @@ import { ApiError } from "./api";
 import { API_PUBLIC_URL, API_SERVER_URL } from "./config";
 import { runtimeT } from "./i18n";
 import type { OptionGroup, ProductImage } from "./commerce/product-options";
+import { dirQuery, type DirPage, type DirParams } from "./people-directory";
 import type { DirectoryPage, EventSource, EventType, PublicCardResponse } from "./types";
 
 /**
@@ -62,11 +63,22 @@ export interface PublicProduct {
   currency: string;
   image_url: string | null;
   badge: string;
-  /** Free fields: beds, baths, size for listings; category for menus; tags. */
+  /** The group the shop shows the item under; empty when it has none. */
+  category?: string;
+  /** Dietary and highlight tags of a menu item, from the fixed list in lib/commerce/venue.ts. */
+  tags?: string[];
+  /** Free fields: beds, baths, size for listings; tags. */
   meta: Record<string, unknown>;
   stock?: number | null;
   /** The API answers this instead of the stock figure: true when nothing is left. */
   sold_out?: boolean;
+  /** 1 to 5 when only a few are left (the product's own stock); null or missing otherwise. */
+  stock_left?: number | null;
+  /** What is sold (missing: physical), the membership length and the name and size of a download's file. */
+  kind?: import("./commerce/digital").ProductKind;
+  duration_days?: number | null;
+  file_name?: string;
+  file_size?: number;
   /** The detail popup: the long text, the pictures, the option groups, the order limits and the seller's code. All optional. */
   long_description?: string;
   images?: ProductImage[];
@@ -74,6 +86,8 @@ export interface PublicProduct {
   min_qty?: number | null;
   max_qty?: number | null;
   sku?: string | null;
+  /** Stars from the buyers' reviews of this product (count 0: nobody rated it). */
+  rating?: { average: number; count: number };
 }
 export interface ProductsSectionData { title: string; layout: ProductsLayout; items?: PublicProduct[] }
 
@@ -136,6 +150,14 @@ export async function fetchDirectory(slug: string, params: { q?: string; departm
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Directory request failed with ${res.status}`);
   return (await res.json()) as DirectoryPage;
+}
+
+/** One page of the public business directory (people who opted in to Discover). Returns null while the directory is switched off (404). */
+export async function fetchPeopleDirectory(params: DirParams): Promise<DirPage | null> {
+  const res = await fetch(`${API_SERVER_URL}/public/directory${dirQuery(params)}`, publicCardCacheInit());
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Directory request failed with ${res.status}`);
+  return (await res.json()) as DirPage;
 }
 
 /** Report a view, tap, save or link click without ever delaying the visitor. */

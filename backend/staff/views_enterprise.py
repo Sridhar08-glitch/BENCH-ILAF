@@ -49,7 +49,7 @@ class EnterpriseQuoteView(StaffView):
         data = request.data if isinstance(request.data, dict) else {}
         enterprise.quote_request(req, request.user, data)
         services.log(request, "enterprise.quoted", "company", req.workspace_id, req.workspace.name, {
-            "seats": req.quoted_seats, "price_per_seat_minor": req.quoted_price_per_seat_minor, "currency": req.currency,
+            "seats": req.quoted_seats, "price_per_seat_minor": req.quoted_price_per_seat_minor, "currency": req.currency, "interval": req.interval,
         })
         return Response(enterprise.request_json(req, staff=True))
 

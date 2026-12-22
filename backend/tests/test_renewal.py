@@ -101,7 +101,7 @@ class CheckoutSessionTests(StripeCase):
         self.assertIsNone(sub.payment_failed_at)
         payment = Payment.objects.get()
         self.assertEqual((payment.stripe_session_id, payment.stripe_invoice_id, payment.amount_minor, payment.source), ("cs_sub_1", "in_1", 4900, "stripe"))
-        self.assertTrue(payment.number.startswith("INV-"))
+        self.assertTrue(payment.number.startswith("BN-"))
 
     def test_the_same_session_twice_is_applied_once(self):
         self.subscribed()

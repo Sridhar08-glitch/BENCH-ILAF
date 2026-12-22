@@ -2,10 +2,15 @@ from django.urls import path
 
 from . import staff_views as s
 from . import views as v
+from . import views_public as pub
 
 urlpatterns = [
     path("cards/<uuid:card_id>/listing", v.CardListingView.as_view()),
+    path("public/directory", pub.PublicDirectoryView.as_view()),
     path("discover", v.DiscoverView.as_view()),
+    path("network/suggestions", v.SuggestionsView.as_view()),
+    path("network/ask", v.AskView.as_view()),
+    path("network/intro-draft", v.IntroDraftView.as_view()),
     path("network/connections", v.ConnectionsView.as_view()),
     path("network/connections/<int:connection_id>", v.ConnectionDetailView.as_view()),
     path("network/connections/<int:connection_id>/accept", v.AcceptView.as_view()),

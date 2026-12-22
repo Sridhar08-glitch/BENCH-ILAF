@@ -1,0 +1,41 @@
+.sheet {
+  background: #fff;
+  color: #111;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 28px 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font-size: 14px;
+}
+.head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-block-end: 2px solid #111; padding-block-end: 14px; }
+.head h1 { margin: 0; font-size: 22px; }
+.head p { margin: 2px 0 0; color: #555; }
+.meta { display: flex; flex-direction: column; text-align: end; gap: 2px; }
+.buyer { display: flex; flex-direction: column; gap: 2px; }
+.buyer h2 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #555; }
+.lines { width: 100%; border-collapse: collapse; }
+.lines th { text-align: start; font-size: 12px; color: #555; border-block-end: 1px solid #ccc; padding: 6px 4px; }
+.lines td { padding: 6px 4px; border-block-end: 1px solid #eee; vertical-align: top; }
+.lines small { color: #666; }
+.num { text-align: end !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sums { margin: 0; align-self: flex-end; min-width: 240px; display: flex; flex-direction: column; gap: 4px; }
+.sums div { display: flex; justify-content: space-between; gap: 24px; }
+.sums dt, .sums dd { margin: 0; }
+.sums dd { font-variant-numeric: tabular-nums; }
+.total { border-block-start: 2px solid #111; padding-block-start: 6px; font-weight: 700; font-size: 16px; }
+.pay { margin: 0; color: #333; }
+.note { margin: 0; color: #555; }
+.thanks { margin: 8px 0 0; text-align: center; color: #555; }
+
+.bar { max-width: 720px; margin: 0 auto 14px; display: flex; gap: 10px; justify-content: space-between; flex-wrap: wrap; }
+
+@media print {
+  /* the rest of the page is hidden by the print rule in globals.css (a module may not hold a selector without a local class) */
+  .sheet, .sheet * { visibility: visible; }
+  .sheet { position: absolute; inset-block-start: 0; inset-inline: 0; max-width: none; border: 0; border-radius: 0; padding: 0; }
+  .bar { display: none; }
+}

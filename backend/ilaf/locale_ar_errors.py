@@ -28,6 +28,36 @@ PLURALS = {
 }
 
 TEXTS = {
+    "This event is not live right now.": "هذه الفعالية ليست مباشرة الآن.",
+    "Check your code and try again.": "تحقق من رمزك وحاول مرة أخرى.",
+    "Question not found.": "السؤال غير موجود.",
+    "An event can have at most 20 polls.": "يمكن أن تحتوي الفعالية على 20 استطلاعًا كحد أقصى.",
+    "An event can have at most 60 sessions.": "يمكن أن تحتوي الفعالية على 60 جلسة كحد أقصى.",
+    "Answers can only be changed while the poll is a draft.": "لا يمكن تغيير الإجابات إلا ما دام الاستطلاع مسودة.",
+    "Choose draft, open or closed.": "اختر مسودة أو مفتوح أو مغلق.",
+    "Choose one of the answers.": "اختر إحدى الإجابات.",
+    "Choose visible, hidden or answered.": "اختر ظاهر أو مخفي أو تمت الإجابة.",
+    "Each answer can have at most 80 characters.": "يمكن أن تحتوي كل إجابة على 80 حرفًا كحد أقصى.",
+    "Enter the question.": "اكتب السؤال.",
+    "Enter when the session ends.": "أدخل وقت انتهاء الجلسة.",
+    "Enter when the session starts.": "أدخل وقت بدء الجلسة.",
+    "Give 2 to 8 different answers.": "أدخل من 2 إلى 8 إجابات مختلفة.",
+    "The session must be inside the event times.": "يجب أن تقع الجلسة ضمن وقت الفعالية.",
+    "The session must end after it starts.": "يجب أن تنتهي الجلسة بعد بدايتها.",
+    "The question box is full.": "صندوق الأسئلة ممتلئ.",
+    "This poll is not open.": "هذا الاستطلاع غير مفتوح.",
+    "Write your question.": "اكتب سؤالك.",
+    "You already voted in this poll.": "لقد صوّتّ في هذا الاستطلاع من قبل.",
+    "You can ask up to 3 questions.": "يمكنك طرح 3 أسئلة كحد أقصى.",
+    "You cannot upvote your own question.": "لا يمكنك التصويت لسؤالك.",
+    "Tomorrow: {title}": "غدًا: {title}",
+    "Starting in 1 hour: {title}": "تبدأ بعد ساعة: {title}",
+    "A reminder: {title} starts in about 24 hours.": "تذكير: تبدأ فعالية {title} بعد حوالي 24 ساعة.",
+    "A reminder: {title} starts in about 1 hour.": "تذكير: تبدأ فعالية {title} بعد حوالي ساعة.",
+    "When: {when}": "الموعد: {when}",
+    "Where: {place}": "المكان: {place}",
+    "Your check-in code: {code}": "رمز تسجيل الحضور الخاص بك: {code}",
+    "View the event": "عرض الفعالية",
     "Only an employee of a company can share contacts with the company.": "الموظف فقط في شركة يمكنه مشاركة جهات اتصاله مع الشركة.",
     "Choose on or off.": "اختر تشغيل أو إيقاف.",
     "Each place needs a design such as f12 or t3 and an object with x, y and w.": "كل مكان يحتاج إلى تصميم مثل f12 أو t3 وكائن فيه x وy وw.",
@@ -104,6 +134,8 @@ TEXTS = {
     "This person has no card.": "هذا الشخص ليس لديه بطاقة.",
     "This person is not suspended.": "هذا الشخص ليس موقوفًا.",
     "Google Wallet passes are not set up on this server.": "لم يتم إعداد بطاقات Google Wallet على هذا الخادم.",
+    "Apple Wallet passes are not set up on this server.": "لم يتم إعداد بطاقات Apple Wallet على هذا الخادم.",
+    "The Apple Wallet certificate or key on this server is not valid.": "شهادة أو مفتاح Apple Wallet على هذا الخادم غير صالح.",
     "The Google Wallet service account key on this server is not valid.":
         "مفتاح حساب خدمة Google Wallet على هذا الخادم غير صالح.",
     "This company is closed or scheduled for deletion.": "هذه الشركة مغلقة أو مجدولة للحذف.",
@@ -418,6 +450,8 @@ TEXTS.update({
     "Your {plan} plan for {company} renews automatically on {date}.": "يتجدد اشتراك {plan} الخاص بـ {company} تلقائيًا بتاريخ {date}.",
     "We will charge the card on file for another year. You do not need to do anything. To change the card or stop the renewal, open Billing.":
         "سنخصم المبلغ من البطاقة المسجّلة لسنة أخرى. لا حاجة لأي إجراء منك. لتغيير البطاقة أو إيقاف التجديد، افتح صفحة الفوترة.",
+    "We will charge the card on file for another month. You do not need to do anything. To change the card or stop the renewal, open Billing.":
+        "سنخصم المبلغ من البطاقة المسجّلة لشهر آخر. لا حاجة لأي إجراء منك. لتغيير البطاقة أو إيقاف التجديد، افتح صفحة الفوترة.",
     "Manage billing": "إدارة الفوترة",
     "Your free week on {product} ends in 2 days": "ينتهي أسبوعك المجاني على {product} بعد يومين",
     "Your free week is ending": "أسبوعك المجاني على وشك الانتهاء",
@@ -536,6 +570,7 @@ TEXTS.update({
     "This plan was paid once and does not renew by itself. Pay again to extend it.": "دُفعت هذه الباقة مرة واحدة ولا تتجدد تلقائيًا. ادفع مرة أخرى لتمديدها.",
     "We could not change the renewal. Please try again.": "تعذّر تغيير التجديد. حاول مرة أخرى.",
     "This plan is only sold yearly.": "هذه الباقة تُباع سنويًا فقط.",
+    "This plan is only sold monthly.": "هذه الباقة تُباع شهريًا فقط.",
     "Use an ISO date and time.": "استخدم تاريخًا ووقتًا بصيغة ISO.",
 })
 
@@ -558,6 +593,302 @@ TEXTS.update({
     "Let a company use a company design pack": "سمح لشركة باستخدام حزمة تصاميم شركة",
     "Took a company design pack away from a company": "سحب حزمة تصاميم شركة من شركة",
 })
+TEXTS.update({
+    "Choose one of the account types.": "اختر أحد أنواع الحساب.",
+    "Choose year or month.": "اختر سنة أو شهراً.",
+    "Enter a whole number in the allowed range.": "أدخل رقماً صحيحاً ضمن النطاق المسموح.",
+    "Enter a whole number, or leave it empty.": "أدخل رقماً صحيحاً أو اترك الحقل فارغاً.",
+    "Give the plan a name of up to 80 characters.": "أعطِ الباقة اسماً لا يزيد عن 80 حرفاً.",
+    "The free plan cannot be switched off.": "لا يمكن إيقاف الباقة المجانية.",
+    "Use up to 20 lines of up to 160 characters, none empty.": "استخدم حتى 20 سطراً، كل سطر حتى 160 حرفاً وبدون أسطر فارغة.",
+    "Use an Arabic name of up to 80 characters, or leave it empty.": "استخدم اسماً عربياً من 80 حرفاً كحد أقصى، أو اتركه فارغاً.",
+})
 PATTERNS.append(
     (re.compile(r"This design is only for employees of (?P<c>.+)\."), "هذا التصميم مخصص لموظفي {c} فقط."),
 )
+TEXTS.update({
+    # E-mails to the owner: a new order, a new event registration.
+    "New order {number}": "طلب جديد {number}",
+    "You have a new order": "لديك طلب جديد",
+    "Buyer: {value}": "المشتري: {value}",
+    "Open your orders": "افتح طلباتك",
+    "Event: {value}": "الفعالية: {value}",
+    "New registration for {event}": "تسجيل جديد في {event}",
+    "Someone registered for your event": "سجّل شخص في فعاليتك",
+    "Open your events": "افتح فعالياتك",
+    # E-mails about partnership proposals.
+    "{name} sent you a proposal": "أرسل لك {name} عرضاً",
+    "A new proposal": "عرض جديد",
+    "{name} sent you a proposal: {title}": "أرسل لك {name} عرضاً: {title}",
+    "{name} accepted your proposal": "قبل {name} عرضك",
+    "Your proposal was accepted": "تم قبول عرضك",
+    "{name} accepted your proposal: {title}": "قبل {name} عرضك: {title}",
+    "{name} declined your proposal": "رفض {name} عرضك",
+    "Your proposal was declined": "تم رفض عرضك",
+    "{name} declined your proposal: {title}": "رفض {name} عرضك: {title}",
+    "Open your proposals": "افتح عروضك",
+    # E-mails to the buyer when the seller moves the order on.
+    "Order {number} is confirmed": "تم تأكيد الطلب {number}",
+    "Your order is confirmed": "تم تأكيد طلبك",
+    "{shop} has confirmed your order.": "أكّد {shop} طلبك.",
+    "Order {number} is ready": "الطلب {number} جاهز",
+    "Your order is ready": "طلبك جاهز",
+    "Your order from {shop} is ready.": "طلبك من {shop} جاهز.",
+    "Order {number} was delivered": "تم تسليم الطلب {number}",
+    "Your order was delivered": "تم تسليم طلبك",
+    "Your order from {shop} was delivered. Thank you!": "تم تسليم طلبك من {shop}. شكراً لك!",
+    "Order {number} was cancelled": "تم إلغاء الطلب {number}",
+    "Your order was cancelled": "تم إلغاء طلبك",
+    "{shop} cancelled your order.": "ألغى {shop} طلبك.",
+    "The seller": "البائع",
+    "Delivery fee: {value}": "رسوم التوصيل: {value}",
+    "Choose 7, 30 or 90 days.": "اختر 7 أو 30 أو 90 يوماً.",
+    "This shop is not taking orders right now.": "هذا المتجر لا يستقبل الطلبات حالياً.",
+    "The order is below the shop's minimum.": "قيمة الطلب أقل من الحد الأدنى للمتجر.",
+    "Enter an amount, or 0 for none.": "أدخل مبلغاً، أو 0 إن لم يكن هناك رسوم.",
+    "Must be on or off.": "يجب أن تكون القيمة تشغيلاً أو إيقافاً.",
+    "Keep it to 200 characters.": "اكتفِ بـ 200 حرفاً.",
+    "Enter a link to an Instagram post or reel, like https://www.instagram.com/p/ABC123/.": "أدخل رابط منشور أو ريل على إنستغرام، مثل https://www.instagram.com/p/ABC123/.",
+    "You can show up to 6 Instagram posts.": "يمكنك عرض 6 منشورات إنستغرام كحدّ أقصى.",
+    "Must be a list of links.": "يجب أن تكون قائمة روابط.",
+})
+
+TEXTS.update({
+    "Enter the check-in code.": "أدخل رمز تسجيل الحضور.",
+    "This code is for a different event.": "هذا الرمز لفعالية أخرى.",
+    "No one has this check-in code.": "لا يوجد أحد بهذا الرمز.",
+    "The attendee directory is not available.": "دليل الحضور غير متاح.",
+    "Enter a subject.": "أدخل عنوان الرسالة.",
+    "Write your message.": "اكتب رسالتك.",
+    "You already sent a message for this event in the last 24 hours. Try again tomorrow.": "أرسلت رسالة لهذه الفعالية خلال آخر 24 ساعة. حاول مرة أخرى غداً.",
+    "There is no one to send this to yet.": "لا يوجد بعد من يمكن إرسال الرسالة إليه.",
+    "Could not finish your registration. Try again.": "تعذر إكمال تسجيلك. حاول مرة أخرى.",
+    "You get this because you registered for an event. Unsubscribe in one click: {url}": "وصلتك هذه الرسالة لأنك سجلت في فعالية. إلغاء الاشتراك بنقرة واحدة: {url}",
+})
+
+PATTERNS.append(
+    (re.compile(r"A message can go to at most (?P<n>\d+) people\. Choose only the people who checked in\."), "يمكن إرسال الرسالة إلى {n} شخص كحد أقصى. اختر الحاضرين فقط.")
+)
+
+TEXTS.update({
+    "Your plan does not include this feature. See the plans to add it.": "خطتك لا تشمل هذه الميزة. اطلع على الخطط لإضافتها.",
+    "Choose from the listed features, each once.": "اختر من الميزات المعروضة، كل ميزة مرة واحدة.",
+    "This verification link is invalid or has expired.": "رابط التأكيد غير صالح أو انتهت صلاحيته.",
+    "Your e-mail address is already verified.": "تم تأكيد بريدك الإلكتروني مسبقًا.",
+})
+
+TEXTS.update({
+    "Tax number: {number}": "الرقم الضريبي: {number}",
+    "Subtotal": "المجموع قبل الضريبة",
+    "VAT {rate}% (included in the price)": "ضريبة القيمة المضافة {rate}% (مشمولة في السعر)",
+    "Total paid": "إجمالي المدفوع",
+    "Tax invoice": "فاتورة ضريبية",
+    "Invoice": "فاتورة",
+    "From": "من",
+    "Billed to": "الفاتورة إلى",
+    "Date": "التاريخ",
+    "Item": "البند",
+    "Quantity": "الكمية",
+    "Unit price": "سعر الوحدة",
+    "Amount": "المبلغ",
+    "Paid in full. Thank you.": "تم الدفع بالكامل. شكرًا لك.",
+    "We could not charge your card for {card}.": "تعذر تحصيل رسوم {card} من بطاقتك.",
+    "Your card is still online. Please update your payment method in Billing; we will try again. If the payment keeps failing, the card is paused a few days after its paid period ends.":
+        "بطاقتك لا تزال متاحة. يُرجى تحديث طريقة الدفع في صفحة الفوترة وسنحاول مرة أخرى. إذا استمر فشل الدفع فسيتم إيقاف البطاقة بعد انتهاء فترتها المدفوعة بعدة أيام.",
+})
+
+# Discount codes of a shop.
+TEXTS.update({
+    "Discount ({code}): {value}": "خصم ({code}): {value}",
+    "This discount code is not valid.": "رمز الخصم هذا غير صالح.",
+    "Add more to your basket to use this code.": "أضف المزيد إلى سلتك لاستخدام هذا الرمز.",
+    "Use 3 to 20 letters or digits for the code.": "استخدم من 3 إلى 20 حرفاً أو رقماً للرمز.",
+    "You already have a code with this name.": "لديك رمز بهذا الاسم بالفعل.",
+    "Choose percent or a fixed amount.": "اختر نسبة مئوية أو مبلغاً ثابتاً.",
+    "Enter how much the code takes off.": "أدخل قيمة الخصم.",
+    "A percent code takes off between 1 and 90 percent.": "رمز النسبة المئوية يخصم بين 1 و90 بالمئة.",
+    "The last day cannot be in the past.": "لا يمكن أن يكون آخر يوم في الماضي.",
+    "Enter a whole number of uses, or leave it empty for no limit.": "أدخل عدداً صحيحاً من مرات الاستخدام، أو اتركه فارغاً بلا حد.",
+    "Choose last, spent or orders.": "اختر الأحدث أو الأعلى إنفاقاً أو الأكثر طلبات.",
+    "A card can hold up to 50 discount codes. Delete one first.": "يمكن أن تحتوي البطاقة على 50 رمز خصم كحد أقصى. احذف رمزاً أولاً.",
+    "Extra access can only be given to an employee of a company.": "لا يمكن منح صلاحيات إضافية إلا لموظف في شركة.",
+    "Choose from the list.": "اختر من القائمة.",
+    "Choose off, card owner or round robin.": "اختر إيقاف أو صاحب البطاقة أو التوزيع بالتناوب.",
+})
+
+TEXTS.update({
+    "This request is too large.": "هذا الطلب كبير جداً.",
+})
+
+TEXTS.update({
+    "You earned a free month on {product}": "حصلت على شهر مجاني في {product}",
+    "A free month for you": "شهر مجاني لك",
+    "A person you invited has paid for a plan. We added one free month to {company}.": "قام شخص دعوته بالاشتراك في باقة. أضفنا شهراً مجانياً إلى {company}.",
+    "Your plan now runs until {date}.": "باقتك الآن سارية حتى {date}.",
+    "See your referrals": "عرض دعواتك",
+})
+
+TEXTS.update({
+    "Choose a valid time zone, for example Asia/Qatar.": "اختر منطقة زمنية صحيحة، مثل Asia/Qatar.",
+})
+
+TEXTS.update({
+    "Choose all, visible, hidden or needs_reply.": "اختر الكل أو الظاهرة أو المخفية أو بحاجة إلى رد.",
+    "Choose between 1 and 5 stars.": "اختر من نجمة واحدة إلى 5 نجوم.",
+    "Choose visible or hidden.": "اختر ظاهر أو مخفي.",
+    "Must be an object of product ids and stars.": "يجب أن تكون قائمة بمعرّفات المنتجات والنجوم.",
+    "Rate only the products of this order, from 1 to 5 stars.": "قيّم فقط منتجات هذا الطلب، من نجمة إلى 5 نجوم.",
+    "Send a reply or a status.": "أرسل رداً أو حالة.",
+    "This review can no longer be changed.": "لم يعد بالإمكان تعديل هذا التقييم.",
+    "You can rate an order once it was delivered.": "يمكنك تقييم الطلب بعد تسليمه.",
+    "Rating: {value} out of 5": "التقييم: {value} من 5",
+    "New review for order {number}": "تقييم جديد للطلب {number}",
+    "You have a new review": "لديك تقييم جديد",
+    "Open your reviews": "افتح التقييمات",
+    "How was it? Rate your order with the button below.": "كيف كان طلبك؟ قيّمه بالضغط على الزر أدناه.",
+    "Rate your order": "قيّم طلبك",
+})
+
+TEXTS.update({
+    "One API key can have up to 20 subscriptions.": "يمكن لمفتاح API واحد أن يحتوي على 20 اشتراكاً كحد أقصى.",
+    "Not a valid event id.": "معرّف الفعالية غير صالح.",
+    "Send the contact's name.": "أرسل اسم جهة الاتصال.",
+    "Send the https address that should receive the events.": "أرسل عنوان https الذي يجب أن يستقبل الأحداث.",
+    "Use up to 2000 characters of text.": "استخدم نصاً لا يزيد عن 2000 حرف.",
+})
+
+
+TEXTS.update({
+    "Send both the latitude and the longitude, or neither.": "أرسل خط العرض وخط الطول معاً، أو لا ترسل أياً منهما.",
+    "Latitude must be a number from -90 to 90.": "يجب أن يكون خط العرض رقماً بين -90 و90.",
+    "Longitude must be a number from -180 to 180.": "يجب أن يكون خط الطول رقماً بين -180 و180.",
+    "The time you met cannot be in the future.": "لا يمكن أن يكون وقت اللقاء في المستقبل.",
+    "Use a date and time such as 2026-05-01T10:30:00Z.": "استخدم تاريخاً ووقتاً مثل 2026-05-01T10:30:00Z.",
+    "Send an e-mail or a phone number.": "أرسل بريداً إلكترونياً أو رقم هاتف.",
+})
+
+TEXTS.update({
+    "Single sign-on is not set up for this email address.": "تسجيل الدخول الموحّد غير مفعّل لهذا البريد الإلكتروني.",
+    "We could not complete the single sign-on. Please start again.": "تعذّر إكمال تسجيل الدخول الموحّد. يرجى البدء من جديد.",
+    "The sign-in from your company could not be verified. Please try again.": "تعذّر التحقق من تسجيل الدخول القادم من شركتك. يرجى المحاولة مرة أخرى.",
+    "Your company's sign-in service did not answer. Please try again.": "لم تستجب خدمة تسجيل الدخول في شركتك. يرجى المحاولة مرة أخرى.",
+    "This email address is not part of your company's single sign-on.": "هذا البريد الإلكتروني ليس جزءاً من تسجيل الدخول الموحّد لشركتك.",
+    "You are not a member of this company yet. Ask your admin to invite you.": "لست عضواً في هذه الشركة بعد. اطلب من المسؤول دعوتك.",
+    "Your company has no free seats left. Ask your admin to add seats.": "لا توجد مقاعد شاغرة في شركتك. اطلب من المسؤول إضافة مقاعد.",
+    "Your company requires single sign-on. Use the Sign in with SSO link.": "شركتك تشترط تسجيل الدخول الموحّد. استخدم رابط تسجيل الدخول عبر SSO.",
+    "Enter the full issuer address, such as https://login.example.com.": "أدخل عنوان الجهة المصدِرة كاملاً، مثل https://login.example.com.",
+    "The issuer must be a web address starting with https://": "يجب أن تكون الجهة المصدِرة عنوان ويب يبدأ بـ https://",
+    "Remove the user name, password, question mark and # part from the issuer address.": "أزل اسم المستخدم وكلمة المرور وعلامة الاستفهام وجزء # من عنوان الجهة المصدِرة.",
+    "That address is too long.": "هذا العنوان طويل جداً.",
+    "We could not read the sign-in settings from that address. Check the issuer address.": "تعذّرت قراءة إعدادات تسجيل الدخول من هذا العنوان. تحقق من عنوان الجهة المصدِرة.",
+    "The provider answered with a different issuer. Copy the issuer exactly as the provider shows it.": "أجاب المزوّد بجهة مصدِرة مختلفة. انسخ الجهة المصدِرة تماماً كما يعرضها المزوّد.",
+    "The provider's settings are incomplete (they have no address for sign-in).": "إعدادات المزوّد غير مكتملة (لا تحتوي على عنوان لتسجيل الدخول).",
+    "The provider does not sign with RS256, which is what this product supports.": "المزوّد لا يوقّع بخوارزمية RS256 التي يدعمها هذا المنتج.",
+    "Send the domains as a list.": "أرسل النطاقات في قائمة.",
+    "Use up to 10 domains.": "استخدم 10 نطاقات كحد أقصى.",
+    "Verify these domains first (Settings > Security), then pick them here.": "وثّق هذه النطاقات أولاً (الإعدادات > الأمان) ثم اخترها هنا.",
+    "Enter the client id (application id) from your provider.": "أدخل معرّف العميل (معرّف التطبيق) من مزوّدك.",
+    "That secret is too long.": "هذا السر طويل جداً.",
+    "Enter the client secret from your provider.": "أدخل سر العميل من مزوّدك.",
+    "Pick at least one verified domain to turn single sign-on on.": "اختر نطاقاً موثّقاً واحداً على الأقل لتفعيل تسجيل الدخول الموحّد.",
+    "Turn single sign-on on before you require it.": "فعّل تسجيل الدخول الموحّد قبل أن تشترطه.",
+    "This sign-in does not match the account linked to it. Ask your company owner to reset your single sign-on link.": "هذا الدخول لا يطابق الحساب المرتبط به. اطلب من مالك شركتك إعادة ضبط ربط تسجيل الدخول الموحّد الخاص بك.",
+    "Single sign-on is only available on company workspaces.": "تسجيل الدخول الموحّد متاح لمساحات الشركات فقط.",
+})
+
+TEXTS.update({
+    "Enter a phone number or an e-mail address.": "أدخل رقم هاتف أو بريداً إلكترونياً.",
+    "Confirm that you want to erase this person's data.": "أكّد أنك تريد مسح بيانات هذا الشخص.",
+})
+
+TEXTS.update({
+    "Choose one of the categories.": "اختر إحدى الفئات.",
+    "Choose a category to list your shop.": "اختر فئة لعرض متجرك.",
+    "Keep the tagline to 80 characters.": "اكتفِ بـ 80 حرفاً للشعار.",
+    "Keep the city to 60 characters.": "اكتفِ بـ 60 حرفاً لاسم المدينة.",
+    "Use a 2-letter country code, like QA.": "استخدم رمز دولة من حرفين، مثل QA.",
+    "Changed the marketplace listing of a shop": "غيّر عرض متجر في سوق المتاجر",
+    "Hid a shop from the marketplace": "أخفى متجراً من سوق المتاجر",
+    "Let a hidden shop show in the marketplace again": "أعاد إظهار متجر مخفي في سوق المتاجر",
+    "Featured a shop in the marketplace": "ميّز متجراً في سوق المتاجر",
+    "Removed a shop from the marketplace featured row": "أزال متجراً من صف المتاجر المميزة في سوق المتاجر",
+})
+
+TEXTS.update({
+    "This venue does not take table requests.": "هذا المكان لا يستقبل طلبات الطاولات.",
+    "Switch on restaurant mode in the shop settings first.": "فعّل وضع المطعم من إعدادات المتجر أولاً.",
+    "An order was just sent from this table. Please wait a moment before sending another.": "تم إرسال طلب من هذه الطاولة للتو. انتظر قليلاً قبل إرسال طلب آخر.",
+    "A card can have up to 200 tables.": "يمكن أن تحتوي البطاقة على 200 طاولة كحد أقصى.",
+    "A table with this name already exists.": "توجد طاولة بهذا الاسم بالفعل.",
+    "Add between 1 and 100 tables at once.": "أضف من 1 إلى 100 طاولة دفعة واحدة.",
+    "Choose a time such as 18:30, or as soon as ready.": "اختر وقتاً مثل 18:30، أو في أقرب وقت ممكن.",
+    "Choose call the waiter or the bill.": "اختر استدعاء النادل أو طلب الفاتورة.",
+    "Choose dine-in, pickup or delivery.": "اختر تناول الطعام في المكان أو الاستلام أو التوصيل.",
+    "Choose shop or restaurant.": "اختر متجراً أو مطعماً.",
+    "Choose tags from the list.": "اختر الوسوم من القائمة.",
+    "Choose up to 6 tags.": "اختر حتى 6 وسوم.",
+    "Enter a number from 0 to 9999.": "أدخل رقماً من 0 إلى 9999.",
+    "Enter a whole number of minutes from 0 to 240.": "أدخل عدداً صحيحاً من الدقائق بين 0 و240.",
+    "Enter plain text.": "أدخل نصاً عادياً.",
+    "Give the table a name such as T5.": "أعطِ الطاولة اسماً مثل T5.",
+    "Ordering at the table is not available here.": "الطلب من الطاولة غير متاح هنا.",
+    "Send status done.": "أرسل الحالة done.",
+    "Switch on at least one of dine-in, pickup or delivery.": "فعّل واحداً على الأقل من تناول الطعام في المكان أو الاستلام أو التوصيل.",
+    "Tags must be a list.": "يجب أن تكون الوسوم قائمة.",
+    "This shop does not offer that.": "هذا المتجر لا يقدّم ذلك.",
+    "This table is not available. Scan the code on your table again.": "هذه الطاولة غير متاحة. امسح الرمز الموجود على طاولتك مرة أخرى.",
+    "This time is outside the opening hours.": "هذا الوقت خارج ساعات العمل.",
+    "This venue does not deliver.": "هذا المكان لا يوفّر خدمة التوصيل.",
+    "This venue does not offer pickup.": "هذا المكان لا يوفّر الاستلام.",
+    "Use up to 12 characters.": "استخدم حتى 12 حرفاً.",
+    "Use up to 20 characters.": "استخدم حتى 20 حرفاً.",
+    "The venue is closed right now. Please order during opening hours.": "المكان مغلق الآن. يرجى الطلب خلال ساعات العمل.",
+    "Ticket: {value}": "التذكرة: {value}",
+    "Table: {value}": "الطاولة: {value}",
+    "Pickup order": "طلب استلام",
+})
+
+from .locale_ar_shop import ERRORS as _SHOP_ERRORS  # noqa: E402
+
+TEXTS.update(_SHOP_ERRORS)
+
+
+# Plans, add-ons and the store rule (monthly and yearly plans).
+TEXTS.update({
+    "This plan is not for sale.": "هذه الباقة غير متاحة للبيع.",
+    "Cards are no longer sold one by one. Choose a plan instead.": "لم تعد البطاقات تُباع واحدة واحدة. اختر باقة بدلاً من ذلك.",
+    "That is more seats than this plan allows. For a larger team, ask us for an Enterprise quote.":
+        "هذا العدد من المقاعد أكبر مما تسمح به هذه الباقة. للفرق الأكبر، اطلب منا عرض سعر Enterprise.",
+    "This plan does not offer extra cards.": "هذه الباقة لا تتيح بطاقات إضافية.",
+    "Your plan does not offer extra cards.": "باقتك لا تتيح بطاقات إضافية.",
+    "Enter a whole number of extra cards.": "أدخل عددًا صحيحًا من البطاقات الإضافية.",
+    "Use a number that is not more than you have now. To add cards, buy them.":
+        "استخدم رقمًا لا يزيد عمّا لديك الآن. لإضافة بطاقات، اشترِها.",
+    "You have more cards than that. Delete a card first, or keep more extra cards.":
+        "لديك بطاقات أكثر من ذلك. احذف بطاقة أولًا، أو أبقِ عددًا أكبر من البطاقات الإضافية.",
+    "Your plan includes every extra or does not sell extras.": "باقتك تشمل كل الإضافات أو لا تبيع إضافات.",
+    "Choose a card of this workspace.": "اختر بطاقة من مساحة العمل هذه.",
+    "Choose an extra from the list.": "اختر إضافة من القائمة.",
+    "This extra is already on this card.": "هذه الإضافة موجودة بالفعل على هذه البطاقة.",
+    "Buy the section this pack belongs to first.": "اشترِ القسم الذي تتبع له هذه الحزمة أولًا.",
+    "Extras are billed together with your plan. Use the same period as your plan.":
+        "تُحاسَب الإضافات مع باقتك. استخدم نفس مدة باقتك.",
+    "This extra is not sold for that period.": "هذه الإضافة لا تُباع لهذه المدة.",
+    "Choose year or month.": "اختر سنة أو شهرًا.",
+    "The most seats cannot be less than the fewest seats.": "أقصى عدد من المقاعد لا يمكن أن يقل عن أقل عدد منها.",
+    "Use all, or a list of extras from the catalogue, each once.": "استخدم «الكل»، أو قائمة إضافات من الكتالوج، كلٌّ مرة واحدة.",
+    "Extra cards are for plans that are not per seat.": "البطاقات الإضافية للباقات التي لا تُحسب لكل مقعد.",
+    "The default period must be one the plan is sold for.": "المدة الافتراضية يجب أن تكون مدة تُباع بها الباقة.",
+    "Set a monthly or a yearly price before switching this plan on.": "حدّد سعرًا شهريًا أو سنويًا قبل تشغيل هذه الباقة.",
+    "Enter the price in minor units (a whole number, zero or more), or leave it empty.":
+        "أدخل السعر بأصغر وحدة (عددًا صحيحًا، صفرًا أو أكثر)، أو اتركه فارغًا.",
+    "Selling is for Home business, Company and Enterprise accounts. Change your account type in Settings.":
+        "البيع متاح لحسابات الأعمال المنزلية والشركات والمؤسسات. غيّر نوع حسابك من الإعدادات.",
+    "We prepared an Enterprise quote for {company}: {seats} seats at {price} per seat per month, {total} per month in total.":
+        "أعددنا عرض سعر Enterprise لـ {company}: {seats} مقعدًا بسعر {price} للمقعد شهريًا، وبإجمالي {total} شهريًا.",
+    "Open Billing to accept the quote and pay. It renews every month until you cancel.":
+        "افتح صفحة الفوترة لقبول العرض والدفع. يتجدد كل شهر حتى تقوم بإلغائه.",
+})
+
+PATTERNS.append((re.compile(r"I came across your profile on BENCH and your work in (?P<topic>.+) looks relevant to what I do\."),
+                 "اطلعت على ملفك في BENCH، ويبدو أن عملك في {topic} مرتبط بما أقوم به."))

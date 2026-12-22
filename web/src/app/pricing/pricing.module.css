@@ -1,0 +1,28 @@
+.page { max-inline-size: 1100px; margin-inline: auto; padding-block: 24px 64px; padding-inline: 16px; display: flex; flex-direction: column; gap: 32px; }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.head { display: flex; flex-direction: column; gap: 8px; max-inline-size: 60ch; }
+.head p { color: var(--mute); margin: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px; }
+.plan { display: flex; flex-direction: column; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 20px; min-inline-size: 0; }
+.plan h2 { overflow-wrap: anywhere; display: block; font-size: 18px; margin: 0; }
+.plan ul { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 6px; color: var(--mute); font-size: 14px; flex: 1; }
+.plan > :last-child { align-self: flex-start; margin-block-start: auto; }
+.price { font-size: 28px; font-weight: 700; letter-spacing: -.03em; margin: 0; font-variant-numeric: tabular-nums; }
+.price small { font-size: 13px; font-weight: 500; color: var(--mute); letter-spacing: 0; }
+.note { color: var(--mute); font-size: 14px; margin: 0; }
+.dark { background: var(--inv); color: var(--on-ink); border-color: var(--inv); }
+.dark .note { color: var(--inv-mute); }
+
+/* Monthly | Yearly switch without script: two radios, the labels are the buttons, :has() shows the chosen price block (Yearly first). */
+.wrap { display: flex; flex-direction: column; gap: 24px; }
+.radio { position: absolute; opacity: 0; pointer-events: none; }
+.switch { display: inline-flex; align-self: flex-start; gap: 4px; padding: 4px; border-radius: var(--pill); background: var(--surface-2); border: 1px solid var(--line); }
+.switch label { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: var(--pill); cursor: pointer; font-weight: 600; font-size: 14px; }
+.wrap:has(#iv-year:checked) label[for="iv-year"], .wrap:has(#iv-month:checked) label[for="iv-month"] { background: var(--ink); color: var(--on-ink); }
+.wrap:has(#iv-year:focus-visible) label[for="iv-year"], .wrap:has(#iv-month:focus-visible) label[for="iv-month"] { outline: 2px solid var(--blue, currentColor); outline-offset: 2px; }
+.wrap:not(:has(#iv-month:checked)) [data-iv="month"] { display: none; }
+.wrap:has(#iv-month:checked) [data-iv="year"] { display: none; }
+.save { display: inline-block; padding: 2px 8px; border-radius: var(--pill); background: var(--ok-bg); color: var(--ok); font-size: 11px; font-weight: 700; line-height: 1.5; }
+.priceBox { display: flex; flex-direction: column; gap: 6px; }
+.small { color: var(--mute); font-size: 13px; margin: 0; }
+.strong { font-weight: 600; font-size: 14px; margin: 0; }

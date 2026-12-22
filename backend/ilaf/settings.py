@@ -51,6 +51,26 @@ COMPANY_SITE = env("COMPANY_SITE", "https://ilaf.qa")
 STATEMENT_DESCRIPTOR_SUFFIX = env("STATEMENT_DESCRIPTOR_SUFFIX", "ILAF TECH")
 DEFAULT_VCARD_NOTE = f"Saved from my {PRODUCT_NAME} card"
 COMPANY_SHORT_NAME = env("COMPANY_SHORT_NAME", "iLAF Tech")
+# Invoices (billing/invoices.py): the seller details printed on every invoice. INVOICE_VAT_RATE is a percentage; 0 means no VAT line.
+# Prices are VAT-inclusive when the rate is above 0 (the VAT is the part of the price that is tax).
+INVOICE_PREFIX = env("INVOICE_PREFIX", "BN")
+INVOICE_SELLER_NAME = env("INVOICE_SELLER_NAME", COMPANY_NAME)
+INVOICE_SELLER_ADDRESS = env("INVOICE_SELLER_ADDRESS", "Doha, Qatar")
+INVOICE_SELLER_TAX_ID = env("INVOICE_SELLER_TAX_ID", "")
+try:
+    INVOICE_VAT_RATE = max(0.0, min(float(env("INVOICE_VAT_RATE", "0") or 0), 100.0))
+except ValueError:
+    INVOICE_VAT_RATE = 0.0
+# Invoices (billing/invoices.py). The seller details printed on every invoice. INVOICE_VAT_RATE is a percentage; 0 means no VAT line.
+# Prices are VAT-inclusive when the rate is above 0 (the VAT is the part of the price that is tax).
+INVOICE_PREFIX = env("INVOICE_PREFIX", "BN")
+INVOICE_SELLER_NAME = env("INVOICE_SELLER_NAME", COMPANY_NAME)
+INVOICE_SELLER_ADDRESS = env("INVOICE_SELLER_ADDRESS", "Doha, Qatar")
+INVOICE_SELLER_TAX_ID = env("INVOICE_SELLER_TAX_ID", "")
+try:
+    INVOICE_VAT_RATE = max(0.0, min(float(env("INVOICE_VAT_RATE", "0") or 0), 100.0))
+except ValueError:
+    INVOICE_VAT_RATE = 0.0
 BRAND_ORANGE = "#FF6B35"
 BRAND_BLUE = "#3B82F6"
 BRAND_GREEN = "#10B981"
@@ -102,11 +122,18 @@ INSTALLED_APPS = [
     "security",
     "notify",
     "orders",
+    "reviews",
     "packs",
     "network",
+    "marketplace",
+    "events",
+    "partnerships",
 ]
 
 MIDDLEWARE = [
+    # Gives every request an id (X-Request-ID, printed in log lines) and refuses oversized public form bodies.
+    "ilaf.requestid.RequestIdMiddleware",
+    "ilaf.requestid.PublicBodyLimitMiddleware",
     "django.middleware.security.SecurityMiddleware",
     # Counts requests per minute for the staff health screen (one write per minute per process).
     "staff.metrics.RequestMetricsMiddleware",
@@ -122,6 +149,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Per-plan feature switches on the owner endpoints (403 plan_feature); see billing/gate.py.
+    "billing.gate.PlanFeatureMiddleware",
 ]
 
 ROOT_URLCONF = "ilaf.urls"
@@ -230,14 +259,27 @@ ILAF_THROTTLE_RATES = {
     "public_read": "240/min",
     "public_event": "120/min",
     "public_lead": "10/min",
+    # Restaurant tables: polling an order every 10 seconds, looking up a table, asking for the waiter (a venue's wifi shares one address).
+    "public_venue": "300/min",
+    # Live event page: attendees poll every 5 seconds (a venue network often shares one address), and post votes and questions.
+    "public_live": "1200/min",
+    "public_live_write": "240/min",
+    "public_discount": "30/min",
+    # Digital downloads and the members area (a link opens, a file is fetched).
+    "public_download": "60/min",
+    "public_review": "10/min",
+    "public_loyalty": "10/min",
+    "public_basket": "5/min",
     "slug_check": "60/min",
     "public_directory": "60/min",
+    "public_marketplace": "60/min",
     # Custom domains: the web server asks which company a host belongs to (one caller for all visitors, so a high ceiling;
     # the web server caches answers for a few seconds), and owners press "Check now".
     "domain_resolve": "1200/min",
     "domain_check": "6/min",
     "resolve_link": "20/min",
     "auth_google": "20/min",
+    "auth_sso": "20/min",
     "data_download": "30/min",
     # Support: the public contact form, starting a chat, polling a chat, and the inbound e-mail webhook.
     "support_public": "6/hour",
@@ -253,6 +295,8 @@ ILAF_THROTTLE_RATES = {
     # The public "try a demo card" request form, and the embed widget (badge page, QR images, script, save-contact link).
     "public_demo_request": "5/hour",
     "public_embed": "120/min",
+    # "Add to Apple Wallet" / "Add to Google Wallet" on a public card (a pass is signed on every request).
+    "public_wallet": "20/min",
     # Signed-in API, per person: reads, writes, and the stricter groups (see ilaf/throttles.py).
     "user_read": "600/min",
     "user_write": "120/min",
@@ -384,28 +428,40 @@ DEMO_REQUEST_RETENTION_DAYS = int(env("DEMO_REQUEST_RETENTION_DAYS", "180"))
 STAFF_AUDIT_STRICT = False
 
 PASSWORD_RESET_LIFETIME_HOURS = 2
+EMAIL_VERIFY_LIFETIME_HOURS = 48
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 # Largest accepted picture in pixels (width x height); bigger files are refused before they are decoded.
 IMAGE_MAX_PIXELS = int(env("IMAGE_MAX_PIXELS", "40000000"))
 # A card video (MP4, stored as uploaded). Django streams uploads above FILE_UPLOAD_MAX_MEMORY_SIZE to a temporary
 # file and the view copies that into storage in chunks, so this limit never means a 100 MB request held in memory.
 VIDEO_MAX_UPLOAD_BYTES = 100 * 1024 * 1024
+# A file the owner sells or shares with members (kept in PRIVATE_FILES_ROOT, never under the public media address).
+DIGITAL_FILE_MAX_BYTES = 25 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
+    "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s [%(request_id)s] %(message)s"}},
     # Tokens that travel in URLs (invite, data-download, unsubscribe) are masked before a line is written.
-    "filters": {"mask_secrets": {"()": "ilaf.logfilters.MaskSecrets"}},
+    "filters": {"mask_secrets": {"()": "ilaf.logfilters.MaskSecrets"}, "request_id": {"()": "ilaf.requestid.RequestIdFilter"}},
     "handlers": {
-        "console": {"class": "logging.StreamHandler", "formatter": "plain", "filters": ["mask_secrets"]},
+        "console": {"class": "logging.StreamHandler", "formatter": "plain", "filters": ["request_id", "mask_secrets"]},
         # The last 500 server errors, personal details removed, for the staff Errors tab.
         "recent_errors": {"class": "staff.errorlog.RecentErrorHandler", "level": "ERROR"},
     },
     "root": {"handlers": ["console", "recent_errors"], "level": env("LOG_LEVEL", "WARNING").upper()},
 }
+
+# Health and backups. /api/v1/health/deep needs the header X-Health-Token (empty HEALTH_TOKEN = the deep check is off).
+HEALTH_TOKEN = env("HEALTH_TOKEN")
+APP_VERSION = env("APP_VERSION") or env("GIT_COMMIT")
+HEALTH_WEBHOOK_QUEUE_WARN = int(env("HEALTH_WEBHOOK_QUEUE_WARN", "200"))
+BACKUP_DIR = env("BACKUP_DIR", "/srv/bench/backups")
+BACKUP_KEEP_DAYS = int(env("BACKUP_KEEP_DAYS", "14"))
+# Public forms carry a few small fields; anything bigger is refused with 413 (the general upload limit stays higher).
+PUBLIC_BODY_MAX_BYTES = int(env("PUBLIC_BODY_MAX_BYTES", str(64 * 1024)))
 
 # Error monitoring is optional: with SENTRY_DSN set and the sentry-sdk package installed, unhandled errors are reported.
 # No personal data is attached (send_default_pii stays off).
@@ -451,6 +507,15 @@ CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 # The OAuth client id of the web app (public, no secret). Empty turns Sign in with Google off.
 GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID")
 GOOGLE_JWKS_URL = env("GOOGLE_JWKS_URL", "https://www.googleapis.com/oauth2/v3/certs")
+# Apple Wallet passes (.pkpass): the pass type id and team id from the Apple Developer account, the pass certificate and its
+# private key (PEM files), the key password when the key has one, and Apple's WWDR certificate (PEM or DER file).
+# Any of these empty turns "Add to Apple Wallet" off.
+APPLE_PASS_TYPE_ID = env("APPLE_PASS_TYPE_ID")
+APPLE_TEAM_ID = env("APPLE_TEAM_ID")
+APPLE_PASS_CERT_PATH = env("APPLE_PASS_CERT_PATH")
+APPLE_PASS_KEY_PATH = env("APPLE_PASS_KEY_PATH")
+APPLE_PASS_KEY_PASSWORD = env("APPLE_PASS_KEY_PASSWORD")
+APPLE_WWDR_CERT_PATH = env("APPLE_WWDR_CERT_PATH")
 # Google Wallet passes: issuer id from the Google Pay & Wallet Console and a service account key
 # (a file path, or the JSON itself for hosts that only offer environment variables).
 GOOGLE_WALLET_ISSUER_ID = env("GOOGLE_WALLET_ISSUER_ID")

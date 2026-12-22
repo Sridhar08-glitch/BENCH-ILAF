@@ -3,7 +3,7 @@ import { ApiError, errorFromResponse, waitingError } from "../api";
 import { runtimeT } from "../i18n";
 import type { LeadStatus } from "../types";
 import type {
-  AnalyticsQuery, DepartmentsResult, Delivery, LeadBulkResult, LeadDetail, LeadNote, LeadQuery, LinksResult, PeopleResult, Person,
+  AnalyticsQuery, DepartmentsResult, Delivery, FormerMember, LeadBulkResult, LeadDetail, LeadFacets, LeadNote, LeadOrganise, LeadQuery, LinksResult, PeopleResult, Person,
   AlertPrefs, ReportPrefs, ReportPreview, SourcesResult, Webhook, WebhookEvent,
 } from "./types";
 import type { Analytics, Lead } from "../types";
@@ -48,9 +48,38 @@ async function call<T>(method: "GET" | "POST" | "PATCH" | "DELETE", path: string
 export const crm = {
   // leads
   leads: (ws: string, q: LeadQuery) => call<{ count: number; results: Lead[] }>("GET", `workspaces/${ws}/leads`, undefined, q as Query),
+  /** Contacts this person can see with the same e-mail or the same last 8 digits of a phone. */
+  duplicates: (ws: string, q: { email?: string; phone?: string }) =>
+    call<{ matches: { id: string; name: string; company: string; source: string; created_at: string }[] }>("GET", `workspaces/${ws}/leads/duplicates`, undefined, q as Query),
   assignees: (ws: string) => call<Person[]>("GET", `workspaces/${ws}/lead-assignees`),
   lead: (id: string) => call<LeadDetail>("GET", `leads/${id}`),
-  patchLead: (id: string, body: { status?: LeadStatus; assignee_id?: string | null }) => call<LeadDetail>("PATCH", `leads/${id}`, body),
+  patchLead: (id: string, body: { status?: LeadStatus; assignee_id?: string | null } & LeadOrganise) => call<LeadDetail>("PATCH", `leads/${id}`, body),
+  leadFacets: (ws: string) => call<LeadFacets>("GET", `workspaces/${ws}/leads/facets`),
+  /** Save a BENCH profile (its public code or link) as a contact. Saving the same profile twice returns the first contact. */
+  saveProfile: (ws: string, body: { card: string; note?: string } & LeadOrganise) => call<Lead>("POST", `workspaces/${ws}/leads/from-profile`, body),
+  formerMembers: (ws: string) => call<{ results: FormerMember[] }>("GET", `workspaces/${ws}/former-members`),
+  downloadTeamQr: async (ws: string): Promise<void> => {
+    const waiting = waitingError();
+    if (waiting) throw waiting;
+    let res: Response;
+    try {
+      res = await fetch(`/api/proxy/workspaces/${ws}/cards/qr.zip`, { credentials: "same-origin" });
+    } catch {
+      throw new ApiError(0, "network_error", runtimeT("err.offline"));
+    }
+    if (!res.ok) {
+      const json = (await res.json().catch(() => null)) as Parameters<typeof errorFromResponse>[1];
+      throw errorFromResponse(res, json);
+    }
+    const href = URL.createObjectURL(await res.blob());
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = "team-qr-codes.zip";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(href), 10_000);
+  },
   addNote: (id: string, body: string) => call<LeadNote>("POST", `leads/${id}/notes`, { body }),
   bulkLeads: (ws: string, body: { action: "assign" | "status"; ids: string[]; assignee_id?: string | null; status?: LeadStatus }) =>
     call<LeadBulkResult>("POST", `workspaces/${ws}/leads/bulk`, body),

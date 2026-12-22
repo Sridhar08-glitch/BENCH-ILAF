@@ -182,7 +182,7 @@ class LeadTests(ApiTestCase):
         self.assertEqual(lead["card_id"], self.card["id"])
         self.assertEqual(lead["card_name"], "Alice Anderson")
         self.assertEqual(lead["status"], "new")
-        self.assertEqual(set(lead), {"id", "card_id", "card_name", "name", "email", "phone", "company", "note", "source", "channel", "meeting_times", "status", "created_at", "assignee", "assigned_at", "consented_at", "note_count", "tag", "event_name", "shared_with_company"})
+        self.assertEqual(set(lead), {"id", "card_id", "card_name", "name", "email", "phone", "company", "note", "source", "channel", "meeting_times", "status", "created_at", "assignee", "assigned_at", "consented_at", "note_count", "tag", "event_name", "shared_with_company", "met_place", "met_lat", "met_lng", "met_at", "category", "industry", "interest", "requirements", "follow_up_at", "saved_card_id"})
 
     def test_honeypot_is_dropped_silently(self):
         res = self.anon.post(self.url, {"consent": True, "name": "Bot", "email": "bot@example.com", "website_url": "http://spam.example"}, format="json")

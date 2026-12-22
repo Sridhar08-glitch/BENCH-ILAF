@@ -10,6 +10,7 @@ import { initials, tileColour } from "@/lib/staff-admin/console";
 import { sa, type ActivityRow, type BrandInfo, type CardRow, type CompanyDetail as Detail, type LeadRow, type Member, type Note } from "@/lib/staff-admin/api";
 import { countryName } from "@/lib/countries";
 import { fmtDay, fmtNumber, fmtWhen, humanAction } from "@/lib/staff-admin/format";
+import { ACCOUNT_TYPE_WORDS } from "@/lib/staff-admin/people";
 import { StaffCardThumb } from "./StaffCardThumb";
 import { StartSupportDialog } from "./SupportView";
 import { STATUS_WORDS } from "./Companies";
@@ -84,6 +85,7 @@ function AccountPanel({ c }: { c: Detail }) {
         {row("Status", STATUS_WORDS[c.status] ?? c.status)}
         {row("Owner", c.owner?.full_name || "-")}
         {row("Owner e-mail", c.owner?.email ?? "-")}
+        {row("Owner account type", c.owner?.account_type ? ACCOUNT_TYPE_WORDS[c.owner.account_type] : "-")}
         {row("Country", c.country ? countryName(c.country, "en") : "-")}
         {row("Public address", c.public_address ? <a href={c.public_address} target="_blank" rel="noopener noreferrer">{c.public_address}</a> : "None")}
       </dl>

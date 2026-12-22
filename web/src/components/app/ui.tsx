@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { Icon } from "@/components/Icon";
+import { SellingNotForIndividual, isNotForIndividual } from "@/components/commerce/SellingNotForIndividual";
 import { ApiError, isClosedForDeletion, isUpgradeError } from "@/lib/api";
 import { apiErrorText } from "@/lib/i18n/api-error";
 import { useI18n } from "@/lib/i18n/client";
@@ -52,6 +53,7 @@ export function UpgradeNotice({ error }: { error: ApiError }) {
 export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const { t } = useI18n();
   if (isUpgradeError(error)) return <UpgradeNotice error={error} />;
+  if (isNotForIndividual(error)) return <SellingNotForIndividual />;
   if (isClosedForDeletion(error)) {
     return (
       <div className="notice bad" role="alert">

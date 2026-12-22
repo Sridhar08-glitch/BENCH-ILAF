@@ -8,6 +8,10 @@ from .base import API_VERSION, DEFAULT_LIMIT, MAX_LIMIT
 from .models import SCOPES, SCOPE_HELP
 
 CHANGELOG = [
+    {"version": "v1", "date": "2026-12-20", "changes": [
+        "Zapier-ready: REST hooks (POST /hooks, DELETE /hooks/{id}, GET /hooks/sample/{event}), orders, event registrations, "
+        "POST /leads, POST /orders/{id}/status, `since` on lists, and the orders:read, orders:write and events:read permissions.",
+    ]},
     {"version": "v1", "date": "2026-11-22", "changes": [
         "First release: cards, team, contacts and analytics with API keys, cursor pagination, ETag and Idempotency-Key.",
     ]},
@@ -92,6 +96,37 @@ def schemas():
             "status": _s(enum=STATUS_ENUM), "assignee_id": {"type": ["string", "null"], "format": "uuid"},
             "assignee_email": {"type": ["string", "null"], "format": "email"},
         }),
+        "LeadCreate": _obj({
+            "name": _s(maxLength=120), "email": _s(format="email"), "phone": _s(maxLength=40), "company": _s(maxLength=120),
+            "note": _s(maxLength=2000),
+        }, ["name"]),
+        "Order": _obj({
+            "id": uuid_s, "number": _s(), "status": _s(enum=["new", "confirmed", "ready", "delivered", "cancelled"]),
+            "payment_status": _s(enum=["unpaid", "paid", "refunded"]), "payment_method": _s(),
+            "customer": _obj({"name": _s(), "phone": _s(), "email": _s()}), "address": _s(), "note": _s(),
+            "items": {"type": "array", "items": _obj({})}, "subtotal": _s(), "delivery_fee": _s(), "discount_code": _s(),
+            "discount_amount": _s(), "total": _s(), "currency": _s(), "card_id": {"type": ["string", "null"], "format": "uuid"},
+            "card_name": _s(), "created_at": _s(format="date-time"), "updated_at": _s(format="date-time"),
+        }, ["id", "number", "status"]),
+        "OrderStatus": _obj({"status": _s(enum=["new", "confirmed", "ready", "delivered", "cancelled"])}, ["status"]),
+        "Registration": _obj({
+            "id": uuid_s, "name": _s(), "email": _s(), "phone": _s(), "company": _s(), "note": _s(),
+            "consented": {"type": "boolean"}, "checked_in": {"type": "boolean"}, "lead_id": {"type": ["string", "null"], "format": "uuid"},
+            "event": _obj({"id": uuid_s, "title": _s(), "starts_at": _s(format="date-time"), "location": _s()}),
+            "created_at": _s(format="date-time"),
+        }, ["id", "name", "email"]),
+        "HookSubscribe": _obj({
+            "event": _s(enum=["lead.created", "order.created", "order.status_changed", "event.registered"]),
+            "target_url": _s(format="uri", description="A public https address. Private and local addresses are refused."),
+        }, ["event", "target_url"]),
+        "Hook": _obj({
+            "id": uuid_s, "event": _s(), "target_url": _s(), "enabled": {"type": "boolean"}, "created_at": _s(format="date-time"),
+            "secret": _s(description="Signs every delivery (X-BENCH-Signature). Shown on creation."),
+        }, ["id", "event", "target_url"]),
+        "HookList": _obj({"events": {"type": "array", "items": _s()}, "data": {"type": "array", "items": ref("Hook")}}),
+        "HookSample": _obj({"event": _s(), "sample": _obj({
+            "id": uuid_s, "type": _s(), "created_at": _s(format="date-time"), "workspace_id": uuid_s, "data": _obj({}),
+        })}),
         "Totals": _obj({k: {"type": "integer"} for k in (
             "views", "unique_visitors", "scans", "taps", "saves", "leads", "link_clicks")}),
         "Period": _obj({"from": _s(format="date"), "to": _s(format="date"), "days": {"type": "integer"}, "tz": _s()}),
@@ -115,7 +150,7 @@ def schemas():
         **{f"{name}Page": _obj({
             "data": {"type": "array", "items": ref(name)}, "has_more": {"type": "boolean"},
             "next_cursor": {"type": ["string", "null"]},
-        }, ["data", "has_more", "next_cursor"]) for name in ("Card", "Member", "Lead")},
+        }, ["data", "has_more", "next_cursor"]) for name in ("Card", "Member", "Lead", "Order", "Registration")},
     }
 
 
@@ -161,10 +196,27 @@ OPERATIONS = [
                _param("source", "query", "For example exchange or meeting_request."),
                _param("assignee_email", "query", "Only contacts given to this team member."),
                _param("email", "query", "Exact e-mail address of the contact."),
+               _param("since", "query", "Only contacts created after this ISO 8601 time (for polling).", _s(format="date-time")),
                _param("created_after", "query", "ISO 8601 time.", _s(format="date-time")),
                _param("created_before", "query", "ISO 8601 time.", _s(format="date-time"))], None, 200, "LeadPage"),
+    ("post", "/leads", "createLead", "Contacts", "Add a contact (source zapier)", "leads:write", [], "LeadCreate", 201, "Lead"),
     ("get", "/leads/{lead_id}", "getLead", "Contacts", "Get a contact", "leads:read", [ID("lead_id")], None, 200, "Lead"),
     ("patch", "/leads/{lead_id}", "updateLead", "Contacts", "Change a contact's status or owner", "leads:write", [ID("lead_id")], "LeadUpdate", 200, "Lead"),
+    ("get", "/orders", "listOrders", "Orders", "List orders, newest first", "orders:read",
+     PAGING + [_param("status", "query", "One or more of new, confirmed, ready, delivered, cancelled, comma separated."),
+               _param("number", "query", "The order number, for example B-7K3MQ2."),
+               _param("since", "query", "Only orders created after this ISO 8601 time (for polling).", _s(format="date-time"))], None, 200, "OrderPage"),
+    ("get", "/orders/{order_id}", "getOrder", "Orders", "Get an order", "orders:read", [ID("order_id")], None, 200, "Order"),
+    ("post", "/orders/{order_id}/status", "setOrderStatus", "Orders", "Change an order's status", "orders:write", [ID("order_id")], "OrderStatus", 200, "Order"),
+    ("get", "/event-registrations", "listEventRegistrations", "Events", "List event registrations, newest first", "events:read",
+     PAGING + [_param("event_id", "query", "Only registrations of this event.", _s(format="uuid")),
+               _param("email", "query", "Exact e-mail address."),
+               _param("since", "query", "Only registrations after this ISO 8601 time (for polling).", _s(format="date-time"))], None, 200, "RegistrationPage"),
+    ("get", "/hooks", "listHooks", "Hooks", "List this key's REST-hook subscriptions", None, [], None, 200, "HookList"),
+    ("post", "/hooks", "subscribeHook", "Hooks", "Subscribe a web address to an event (needs the read permission of that event)", None, [], "HookSubscribe", 201, "Hook"),
+    ("delete", "/hooks/{hook_id}", "unsubscribeHook", "Hooks", "Remove a subscription", None, [ID("hook_id")], None, 204, None),
+    ("get", "/hooks/sample/{event}", "sampleHook", "Hooks", "A realistic example of an event", None,
+     [_param("event", "path", "lead.created, order.created, order.status_changed or event.registered.", _s(), True)], None, 200, "HookSample"),
     ("get", "/analytics/summary", "analyticsSummary", "Analytics", "Totals for the whole company", "analytics:read", WINDOW, None, 200, "AnalyticsSummary"),
     ("get", "/analytics/cards", "analyticsCards", "Analytics", "Numbers for every card", "analytics:read", WINDOW, None, 200, "AnalyticsCards"),
     ("get", "/analytics/cards/{card_id}", "analyticsCard", "Analytics", "Numbers for one card", "analytics:read", WINDOW + [ID("card_id")], None, 200, "AnalyticsCard"),
@@ -231,7 +283,7 @@ def build(server_url):
             "x-changelog": CHANGELOG,
         },
         "servers": [{"url": server_url}],
-        "tags": [{"name": n} for n in ("Account", "Cards", "Team", "Contacts", "Analytics")],
+        "tags": [{"name": n} for n in ("Account", "Cards", "Team", "Contacts", "Orders", "Events", "Hooks", "Analytics")],
         "paths": paths,
         "components": {
             "securitySchemes": {"bearerAuth": {

@@ -631,5 +631,5 @@ class FreeTrialTests(ApiTestCase):
     def test_the_free_and_retired_plans_are_not_for_sale(self):
         person = self.signup()
         listed = {p["code"]: p["purchasable"] for p in person.client.get(f"{API}plans").data}
-        self.assertEqual((listed["personal"], listed["company"]), (False, True))  # personal cards are bought one by one now
-        self.assertEqual((listed["business"], listed["card"]), (False, False))
+        self.assertEqual((listed["professional"], listed["starter"], listed["team"], listed["enterprise"]), (True, True, True, False))
+        self.assertFalse({"free", "personal", "company", "business", "card", "growth"} & set(listed))  # retired plans are never listed

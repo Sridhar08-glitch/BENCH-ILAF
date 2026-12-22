@@ -154,4 +154,10 @@ export const shell = {
   "shell.kwSignIn": "password security two factor 2fa google login",
   "shell.kwPrivacy": "data export delete gdpr",
   "shell.kwVerified": "company email domain verify trust sign up",
+  "shell.navProducts": "Products",
+  "shell.barProducts": "Products",
+  "shell.kwProducts": "shop catalogue items stock prices store sell",
+  "shell.navHub": "Network hub",
+  "shell.barHub": "Hub",
+  "shell.kwHub": "network hub events partnerships discover business integrations ecosystem",
 } satisfies Record<string, string>;

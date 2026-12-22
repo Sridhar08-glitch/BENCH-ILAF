@@ -151,4 +151,10 @@ export const security = {
   "security.evCustomDomainVerified": "Verified the web address {domain}",
   "security.evCustomDomainBroken": "The DNS records of {domain} went missing",
   "security.evCustomDomainRemoved": "Removed the web address {domain}",
+  "security.evSsoChanged": "Changed the single sign-on settings",
+  "security.evSsoRemoved": "Removed the single sign-on connection",
+  "security.evSsoSignedIn": "Signed in with single sign-on",
+  "security.evSsoMismatch": "A single sign-on sign-in was refused: the provider account did not match",
+  "security.evSsoReset": "Reset the single sign-on link of {who}",
+  "security.evMarketplace": "Changed the marketplace listing of a shop",
 } satisfies Record<string, string>;

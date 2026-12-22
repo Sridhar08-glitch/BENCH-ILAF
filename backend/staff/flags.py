@@ -19,9 +19,11 @@ KNOWN = {
     "pack2_faces": "Design Pack 2: card faces 401 to 500 in the design picker",
     "page_styles": "Page styles: photo headers, the page button sets 401 to 427 and the content blocks under the card",
     "network": "The people network: Discover and Trending, connection requests and chat between people",
+    "marketplace": "The public marketplace of shops (/marketplace): shops that opted in, readable by anyone and by search engines",
+    "public_directory": "The public business directory (/directory): cards that opted in to Discover, readable by anyone and by search engines",
 }
 # Switches that are OFF until staff switch them on (a switch nobody ever edited answers on for every other key).
-DEFAULT_OFF = {"network"}
+DEFAULT_OFF = {"network", "public_directory", "marketplace"}
 CACHE_KEY = "staff:flags:v1"
 CACHE_SECONDS = 60
 

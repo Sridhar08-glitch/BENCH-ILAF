@@ -1,6 +1,16 @@
 // Pure helpers for the plan chooser and the renewal state of the billing page.
 import type { Plan, Subscription } from "@/lib/types";
 
+/** The plan name in the UI language: the Arabic name when the language is Arabic and one is set, else the English name. */
+export function planName(plan: Pick<Plan, "name" | "name_ar">, locale: string): string {
+  return locale === "ar" && plan.name_ar?.trim() ? plan.name_ar : plan.name;
+}
+
+/** The feature lines in the UI language, falling back to the English lines when there are no Arabic ones. */
+export function planFeatures(plan: Pick<Plan, "features" | "features_ar">, locale: string): string[] {
+  return locale === "ar" && plan.features_ar && plan.features_ar.length > 0 ? plan.features_ar : plan.features;
+}
+
 export type BillingInterval = "year" | "month";
 
 /** True when at least one plan can be bought month by month: only then the Monthly | Yearly switch is shown. */
@@ -8,13 +18,16 @@ export function hasMonthly(plans: readonly Plan[]): boolean {
   return plans.some((p) => !!p.monthly_price_minor && p.monthly_price_minor > 0);
 }
 
-/** The interval a plan is really sold at when the person picked `wanted`: a plan with no monthly price stays yearly. */
+/** The interval a plan is really sold at when the person picked `wanted`: a plan with no monthly price stays yearly, and a plan
+ *  that is monthly by nature (interval "month", price_minor is one month) is always monthly. */
 export function effectiveInterval(plan: Plan, wanted: BillingInterval): BillingInterval {
+  if (plan.interval === "month") return "month";
   return wanted === "month" && plan.monthly_price_minor ? "month" : "year";
 }
 
 /** The unit price (per seat for a seat plan) of a plan at the chosen interval, in minor units. */
 export function unitPrice(plan: Plan, wanted: BillingInterval): number {
+  if (plan.interval === "month") return plan.price_minor;
   return effectiveInterval(plan, wanted) === "month" ? (plan.monthly_price_minor ?? plan.price_minor) : plan.price_minor;
 }
 

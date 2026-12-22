@@ -1,0 +1,46 @@
+/* The public page of an event: a calm centred card like the order page. Tokens only, logical properties only. */
+.page { min-height: 100dvh; background: var(--surface-2); display: flex; flex-direction: column; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 24px; background: var(--surface); border-block-end: 1px solid var(--line); }
+.main { flex: 1; display: grid; place-items: start center; padding: 32px 16px 56px; }
+.card { inline-size: 100%; max-inline-size: 600px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 18px; box-shadow: var(--float); min-inline-size: 0; }
+.head { display: flex; flex-direction: column; gap: 6px; }
+.host { color: var(--mute); font-size: 14px; }
+.head h1 { font-size: clamp(24px, 4.4vw, 32px); letter-spacing: -.04em; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; overflow-wrap: anywhere; }
+.facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.facts li { display: flex; align-items: flex-start; gap: 10px; }
+.facts svg { flex: none; margin-block-start: 3px; color: var(--mute); }
+.facts span { display: grid; gap: 1px; min-inline-size: 0; overflow-wrap: anywhere; }
+.facts b { font-size: 12px; color: var(--mute); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.about { line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.form { display: flex; flex-direction: column; gap: 14px; padding-block-start: 18px; border-block-start: 1px solid var(--line-soft, var(--line)); }
+.form h2 { font-size: 18px; }
+.form label { display: grid; gap: 6px; font-weight: 700; font-size: 13px; }
+.form input, .form textarea { border-radius: 14px; padding: 13px 15px; min-block-size: 48px; font-weight: 400; inline-size: 100%; }
+.form :global(.btn) { min-block-size: 50px; justify-content: center; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
+.error { color: var(--danger); font-size: 13px; font-weight: 600; }
+.notice { display: grid; gap: 4px; padding: 14px 16px; border-radius: 14px; background: var(--surface-2); color: var(--mute); }
+.notice b { color: var(--ink); }
+.done { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 24px 8px 8px; border-block-start: 1px solid var(--line-soft, var(--line)); }
+.done p { color: var(--mute); }
+.tick { inline-size: 56px; block-size: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--ok-bg); color: var(--ok); }
+.ticket { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-block-start: 8px; padding: 18px; inline-size: 100%; border: 1px dashed var(--line); border-radius: 18px; background: var(--surface-2); }
+.ticket h3 { font-size: 15px; }
+.qr { display: block; inline-size: 160px; block-size: 160px; padding: 6px; border-radius: 12px; background: #fff; }
+.code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 26px; letter-spacing: .14em; color: var(--ink); }
+.form .listed { display: flex; flex-direction: row; align-items: flex-start; gap: 12px; font-weight: 400; cursor: pointer; }
+.form .listed input { inline-size: 22px; min-block-size: 22px; block-size: 22px; flex: none; margin-block-start: 2px; padding: 0; }
+.form .listed span { display: grid; gap: 2px; }
+.form .listed small { color: var(--mute); font-size: 12.5px; }
+@media (max-width: 520px) { .card { padding: 20px; border-radius: 20px; } .top { padding: 14px 16px; } }
+.links { display: flex; flex-wrap: wrap; gap: 8px; }
+.agenda { display: flex; flex-direction: column; gap: 14px; padding-block-start: 18px; border-block-start: 1px solid var(--line-soft, var(--line)); }
+.agenda h2 { font-size: 18px; }
+.agendaDay { display: grid; gap: 8px; }
+.agendaDay h3 { font-size: 13px; color: var(--mute); text-transform: uppercase; letter-spacing: .04em; }
+.agendaDay ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.agendaDay li { display: grid; grid-template-columns: minmax(104px, auto) minmax(0, 1fr); gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }
+.agendaTime { font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.agendaBody { display: grid; gap: 2px; min-inline-size: 0; overflow-wrap: anywhere; }
+.agendaBody small { color: var(--mute); font-size: 13px; white-space: pre-line; }
+@media (max-width: 520px) { .agendaDay li { grid-template-columns: minmax(0, 1fr); gap: 4px; } }

@@ -9,6 +9,7 @@ from django.core.files.storage import default_storage
 from django.db import transaction
 
 from rest_framework.exceptions import ValidationError as DRFValidationError
+from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -21,10 +22,13 @@ from workspaces.access import MANAGER_ROLES, card_for_user
 from billing import entitlements
 
 from . import booking_slots, extras, product_details as details
-from .models import BookingSettings, Product, ProductImage
-from .models_commerce import MAX_PRODUCTS_PER_CARD, default_currency
+from orders import private_files
+
+from .models import BookingSettings, Product, ProductImage, StoreSettings, Table, TableRequest
+from .models_commerce import MAX_PRODUCTS_PER_CARD, MAX_TABLES_PER_CARD, default_currency
 
 MAX_PRICE = Decimal("99999999.99")
+KIND_VALUES = tuple(k for k, _ in Product.KINDS)
 MAX_META_KEYS = 20
 PRODUCT_IMAGE_PX = 1200
 
@@ -56,7 +60,13 @@ def require_rich_pages(workspace):
     rule(workspace)
 
 
-def _card_for_write(request, card_id):
+def _card_for_write(request, card_id, store=True):
+    """The card for a write. `store` is True for everything that sells (products, store settings, tables, discounts): a person whose
+    own account type is Individual cannot add or change those (store_not_for_individual). Booking is not selling."""
+    if store:
+        from billing.features import require_store_account
+
+        require_store_account(request.user)
     card, member = card_for_user(request.user, card_id)
     if card.status == "suspended" and member.role not in MANAGER_ROLES:
         raise ApiError("forbidden", "This card is suspended.", 403)
@@ -87,10 +97,15 @@ def product_json(product, request):
         "max_qty": product.max_qty,
         "sku": product.sku,
         "badge": product.badge,
+        "category": product.category,
+        "tags": list(product.tags or []),
         "meta": product.meta or {},
         "on": product.on,
         "order": product.order,
         "stock": product.stock,
+        "kind": product.kind,
+        "duration_days": product.duration_days,
+        "file": private_files.file_json(product),
         "created_at": iso(product.created_at),
         "updated_at": iso(product.updated_at),
     }
@@ -153,6 +168,8 @@ def clean_product(data, card, creating, product=None):
         out["description"] = text("description", 300, multiline=True)
     if creating or "badge" in data:
         out["badge"] = text("badge", 20)
+    if creating or "category" in data:
+        out["category"] = text("category", 40)
     if creating or "price" in data:
         raw = data.get("price", 0)
         price = None
@@ -173,6 +190,10 @@ def clean_product(data, card, creating, product=None):
             out["currency"] = raw.strip().upper()
         else:
             errors["currency"] = ["Use a three-letter currency code such as QAR."]
+    if "tags" in data:
+        from orders import venue
+
+        out["tags"] = venue.clean_tags(data.get("tags"), errors)
     if "meta" in data:
         meta = data.get("meta")
         if meta is None:
@@ -215,6 +236,22 @@ def clean_product(data, card, creating, product=None):
                 out["section_id"] = section_id
     if "image" in data and data["image"] is None:
         out["image"] = None
+    kind = data["kind"] if "kind" in data else (product.kind if product else "physical")
+    if "kind" in data:
+        if kind not in KIND_VALUES:
+            errors["kind"] = ["Choose physical, digital, free download or membership."]
+            kind = product.kind if product else "physical"
+        else:
+            out["kind"] = kind
+    if creating or "kind" in data or "duration_days" in data:
+        if kind == "membership":
+            raw = data.get("duration_days", product.duration_days if product and "duration_days" not in data else 30)
+            if isinstance(raw, int) and not isinstance(raw, bool) and 1 <= raw <= 3650:
+                out["duration_days"] = raw
+            else:
+                errors["duration_days"] = ["Choose how many days the membership lasts (1 to 3650)."]
+        else:
+            out["duration_days"] = None
     if creating or "long_description" in data:
         out["long_description"] = details.clean_long_description(data.get("long_description"), errors)
     if creating or "sku" in data:
@@ -228,6 +265,11 @@ def clean_product(data, card, creating, product=None):
     if "options" in data:
         image_ids = {str(i.id) for i in product.images.all()} if product else set()
         out["options"] = details.clean_options(data.get("options"), image_ids, errors, previous=product.options if product else None)
+    if kind != "physical" :
+        # Nothing to ship or count: no stock, no choices, one per order; a free download costs nothing.
+        out.update({"stock": None, "options": [], "min_qty": 1, "max_qty": 1})
+        if kind == "free_download":
+            out["price"] = Decimal("0.00")
     if errors:
         raise validation_error(errors)
     return out
@@ -269,6 +311,8 @@ class ProductDetailView(APIView):
         remove_image = "image" in values and values.pop("image") is None
         for name, value in values.items():
             setattr(product, name, value)
+        if product.kind not in ("digital", "free_download") and product.file:
+            private_files.drop_file(product)
         if remove_image:
             cover = product.images.first()
             if cover is not None:
@@ -287,6 +331,8 @@ class ProductDetailView(APIView):
         names = [i.image.name for i in product.images.all() if i.image]
         if product.image:
             names.append(product.image.name)
+        if product.file:
+            product.file.storage.delete(product.file.name)
         product.delete()
         for name in set(names):
             default_storage.delete(name)
@@ -397,6 +443,226 @@ class ProductImagesReorderView(APIView):
 
 
 # ---------------------------------------------------------------- booking settings
+class StoreSettingsView(APIView):
+    """The shop's delivery fee, least order, pickup-only switch, checkout note and closed switch."""
+
+    def get(self, request, card_id):
+        from orders import store
+
+        card, _ = card_for_user(request.user, card_id)
+        return Response(store.settings_json(store.settings_of(card)))
+
+    def put(self, request, card_id):
+        from orders import store
+
+        card, _ = _card_for_write(request, card_id)
+        extras.check_allowed(card, "products")
+        entitlements.require_extra(card, "products")
+        row = store.settings_of(card)
+        values = store.clean_settings(request.data, row)
+        row, _ = StoreSettings.objects.update_or_create(card=card, defaults=values)
+        return Response(store.settings_json(row))
+
+
+# ---------------------------------------------------------------- restaurant tables, table requests and the kitchen board
+def _restaurant_card(request, card_id, write=False):
+    """The card for a table or kitchen call. Writes need the rich-card rules like the products do; both need the card's shop to be a restaurant."""
+    from orders import store, venue
+
+    card, member = _card_for_write(request, card_id) if write else card_for_user(request.user, card_id)
+    if write:
+        extras.check_allowed(card, "products")
+        entitlements.require_extra(card, "products")
+    row = store.settings_of(card)
+    if not venue.is_restaurant(row):
+        raise ApiError("not_restaurant", "Switch on restaurant mode in the shop settings first.", 409)
+    return card, row
+
+
+def _table_names(card, exclude=None):
+    qs = card.tables.all()
+    if exclude is not None:
+        qs = qs.exclude(pk=exclude.pk)
+    return {n.lower() for n in qs.values_list("name", flat=True)}
+
+
+class TablesView(APIView):
+    """The tables of a restaurant card. POST {name} adds one; POST {count, prefix?, start?} adds up to 100 numbered tables at once."""
+
+    def get(self, request, card_id):
+        from orders import venue
+
+        card, _ = card_for_user(request.user, card_id)
+        return Response([venue.table_json(t) for t in card.tables.all()])
+
+    def post(self, request, card_id):
+        from orders import venue
+
+        card, _ = _restaurant_card(request, card_id, write=True)
+        data = request.data if isinstance(request.data, dict) else {}
+        errors = {}
+        if "count" in data:
+            count = data["count"]
+            if not isinstance(count, int) or isinstance(count, bool) or not 1 <= count <= 100:
+                raise validation_error({"count": ["Add between 1 and 100 tables at once."]})
+            prefix = data.get("prefix", "T")
+            start = data.get("start", 1)
+            if not isinstance(prefix, str) or len(prefix) > 12:
+                raise validation_error({"prefix": ["Use up to 12 characters."]})
+            if not isinstance(start, int) or isinstance(start, bool) or not 0 <= start <= 9999:
+                raise validation_error({"start": ["Enter a number from 0 to 9999."]})
+            names = [venue.clean_table_name(f"{prefix.lstrip()}{start + i}", errors, "prefix") for i in range(count)]
+        else:
+            names = [venue.clean_table_name(data.get("name"), errors)]
+        if errors:
+            raise validation_error(errors)
+        taken = _table_names(card)
+        if any(n.lower() in taken for n in names) or len({n.lower() for n in names}) != len(names):
+            raise validation_error({"name": ["A table with this name already exists."]})
+        if card.tables.count() + len(names) > MAX_TABLES_PER_CARD:
+            raise validation_error({"name": ["A card can have up to 200 tables."]})
+        last = card.tables.order_by("-order").values_list("order", flat=True).first()
+        base = (last + 1) if last is not None else 0
+        with transaction.atomic():
+            rows = [Table.objects.create(card=card, name=n, order=base + i) for i, n in enumerate(names)]
+        return Response([venue.table_json(t) for t in rows], status=201)
+
+
+class TableDetailView(APIView):
+    def _table(self, card, table_id):
+        table = Table.objects.filter(card=card, pk=table_id).first()
+        if table is None:
+            raise ApiError("not_found", "Not found.", 404)
+        return table
+
+    def patch(self, request, card_id, table_id):
+        from orders import venue
+
+        card, _ = _restaurant_card(request, card_id, write=True)
+        table = self._table(card, table_id)
+        data = request.data if isinstance(request.data, dict) else {}
+        errors = {}
+        if "name" in data:
+            name = venue.clean_table_name(data["name"], errors)
+            if name and name.lower() in _table_names(card, exclude=table):
+                errors["name"] = ["A table with this name already exists."]
+            if not errors:
+                table.name = name
+        if "active" in data:
+            if isinstance(data["active"], bool):
+                table.active = data["active"]
+            else:
+                errors["active"] = ["Must be true or false."]
+        if "order" in data:
+            if isinstance(data["order"], int) and not isinstance(data["order"], bool) and 0 <= data["order"] <= 9999:
+                table.order = data["order"]
+            else:
+                errors["order"] = ["Must be a number."]
+        if errors:
+            raise validation_error(errors)
+        table.save()
+        return Response(venue.table_json(table))
+
+    def delete(self, request, card_id, table_id):
+        card, _ = _restaurant_card(request, card_id, write=True)
+        self._table(card, table_id).delete()  # its orders keep the table's name
+        return Response(status=204)
+
+
+class TableRequestsView(APIView):
+    """The open requests of the card's tables (call the waiter, the bill)."""
+
+    def get(self, request, card_id):
+        from orders import venue
+
+        card, _ = card_for_user(request.user, card_id)
+        return Response([venue.request_json(r) for r in card.table_requests.filter(status="open")])
+
+
+class TableRequestDetailView(APIView):
+    def patch(self, request, card_id, request_id):
+        from django.utils import timezone
+
+        from orders import venue
+
+        card, _ = card_for_user(request.user, card_id)
+        req = TableRequest.objects.filter(card=card, pk=request_id).first()
+        if req is None:
+            raise ApiError("not_found", "Not found.", 404)
+        data = request.data if isinstance(request.data, dict) else {}
+        if data.get("status") != "done":
+            raise validation_error({"status": ["Send status done."]})
+        if req.status != "done":
+            req.status, req.handled_at = "done", timezone.now()
+            req.save(update_fields=["status", "handled_at"])
+        return Response(venue.request_json(req))
+
+
+class KitchenView(APIView):
+    """Today's orders of a restaurant card (the card's own day) and the open table requests. Opening it tells the shop a kitchen screen is
+    watching, so dine-in orders stop e-mailing the owner for the next ten minutes."""
+
+    def get(self, request, card_id):
+        from django.utils import timezone
+
+        from orders import services as order_services, venue
+        from orders.models import Order
+
+        card, row = _restaurant_card(request, card_id)
+        StoreSettings.objects.filter(pk=row.pk).update(kitchen_seen_at=timezone.now())
+        orders = (
+            Order.objects.filter(card=card, created_at__gte=venue.day_start(card)).prefetch_related("download_grants__product")
+            .order_by("created_at", "id")
+        )
+        return Response({
+            "orders": [order_services.order_json(o) for o in orders],
+            "requests": [venue.request_json(r) for r in card.table_requests.filter(status="open")],
+            "prep_time_minutes": row.prep_time_minutes, "call_waiter_enabled": bool(row.call_waiter_enabled),
+        })
+
+
+class DiscountCodesView(APIView):
+    """The card's discount codes: list them (with how often each was used) and create one."""
+
+    def get(self, request, card_id):
+        from orders import discounts
+
+        card, _ = card_for_user(request.user, card_id)
+        return Response([discounts.code_json(r) for r in card.discount_codes.all()])
+
+    def post(self, request, card_id):
+        from orders import discounts
+
+        card, _ = _card_for_write(request, card_id)
+        extras.check_allowed(card, "products")
+        entitlements.require_extra(card, "products")
+        if card.discount_codes.count() >= discounts.MAX_CODES_PER_CARD:
+            raise validation_error({"code": ["A card can hold up to 50 discount codes. Delete one first."]})
+        values = discounts.clean_code_input(request.data, card)
+        return Response(discounts.code_json(card.discount_codes.create(**values)), status=201)
+
+
+class DiscountCodeDetailView(APIView):
+    def patch(self, request, card_id, code_id):
+        from orders import discounts
+
+        card, _ = _card_for_write(request, card_id)
+        row = card.discount_codes.filter(pk=code_id).first()
+        if row is None:
+            raise ApiError("not_found", "Not found.", 404)
+        for name, value in discounts.clean_code_input(request.data, card, current=row).items():
+            setattr(row, name, value)
+        row.save()
+        return Response(discounts.code_json(row))
+
+    def delete(self, request, card_id, code_id):
+        card, _ = _card_for_write(request, card_id)
+        deleted, _ = card.discount_codes.filter(pk=code_id).delete()
+        if not deleted:
+            raise ApiError("not_found", "Not found.", 404)
+        return Response(status=204)
+
+
 class BookingSettingsView(APIView):
     def get(self, request, card_id):
         card, _ = card_for_user(request.user, card_id)
@@ -404,7 +670,7 @@ class BookingSettingsView(APIView):
         return Response(booking_slots.settings_json(row))
 
     def put(self, request, card_id):
-        card, _ = _card_for_write(request, card_id)
+        card, _ = _card_for_write(request, card_id, store=False)
         extras.check_allowed(card, "booking")
         entitlements.require_extra(card, "booking")
         try:
@@ -414,3 +680,25 @@ class BookingSettingsView(APIView):
             raise validation_error({k: [str(m) for m in v] for k, v in detail.items()})
         row, _ = BookingSettings.objects.update_or_create(card=card, defaults=values)
         return Response(booking_slots.settings_json(row))
+
+
+class ProductFileView(APIView):
+    """The one file of a digital product or free download (multipart field "file", up to 25 MB; PDF, ZIP, EPUB, MP3, MP4, PNG, JPG,
+    DOCX, XLSX, PPTX, TXT). It goes to the private folder and is never reachable by a public address."""
+
+    parser_classes = [MultiPartParser]
+
+    def post(self, request, card_id, product_id):
+        card, _ = _card_for_write(request, card_id)
+        product = _product(card, product_id)
+        if product.kind not in ("digital", "free_download"):
+            raise validation_error({"file": ["Set the item to a digital product or a free download first."]})
+        private_files.replace_file(product, request.FILES.get("file"))
+        return Response(product_json(product, request))
+
+    def delete(self, request, card_id, product_id):
+        card, _ = _card_for_write(request, card_id)
+        product = _product(card, product_id)
+        if product.file:
+            private_files.drop_file(product)
+        return Response(product_json(product, request))

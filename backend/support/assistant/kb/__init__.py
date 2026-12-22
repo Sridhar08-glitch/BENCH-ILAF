@@ -25,12 +25,12 @@ def T(id, en, ar, kw_en, kw_ar, links=(), related=(), actions=(), needs=None, ro
 
 
 def _collect():
-    from . import k_account, k_billing, k_brand, k_cards, k_design, k_leads, k_people, k_problems, k_share
+    from . import k_account, k_billing, k_brand, k_cards, k_design, k_leads, k_people, k_new, k_problems, k_share
 
     from .k_extra import EXTRA
 
     topics = []
-    for module in (k_cards, k_design, k_share, k_leads, k_people, k_brand, k_billing, k_account, k_problems):
+    for module in (k_cards, k_design, k_share, k_leads, k_people, k_brand, k_billing, k_account, k_problems, k_new):
         topics.extend(module.TOPICS)
     for topic in topics:
         more = EXTRA.get(topic["id"], {})

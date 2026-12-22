@@ -43,7 +43,9 @@ def catalogue_json(extra):
     return {
         "code": extra.code, "name_en": extra.name_en, "name_ar": extra.name_ar,
         "description_en": extra.description_en, "description_ar": extra.description_ar, "kind": extra.kind,
-        "price_minor": extra.price_minor, "currency": extra.currency, "interval": extra.interval,
+        "price_minor": extra.price_minor, "price_month_minor": extra.price_month_minor,
+        "price_year_minor": extra.price_year_minor if extra.price_year_minor is not None else extra.price_minor,
+        "currency": extra.currency, "interval": extra.interval,
         "limit_value": extra.limit_value, "limit_unit": extra.limit_unit, "applies_to": extra.applies_to,
         "active": extra.active, "sort_order": extra.sort_order,
     }

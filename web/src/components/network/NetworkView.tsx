@@ -17,6 +17,7 @@ import { adjustCounters } from "@/lib/network/thread";
 import type { Connection, Conversation, Counters } from "@/lib/network/types";
 import { ChatPane } from "./ChatPane";
 import { RemoveDialog } from "./dialogs";
+import { ProposeDialog } from "@/components/partnerships/ProposeDialog";
 import { NetworkGate, Photo, SubNav } from "./shared";
 import s from "./network.module.css";
 
@@ -169,6 +170,7 @@ function ConnectionsTab({ onChat }: { onChat: (slug: string | null) => void }) {
   const { t, date } = useI18n();
   const q = useConnections("accepted");
   const [removing, setRemoving] = useState<Connection | null>(null);
+  const [proposing, setProposing] = useState<Connection | null>(null);
   return (
     <div className={`${s.wrap} ${s.narrow}`}>
       <section className={s.stack} aria-label={t("network.connectionsTitle")}>
@@ -187,6 +189,7 @@ function ConnectionsTab({ onChat }: { onChat: (slug: string | null) => void }) {
                 </span>
                 <span className={s.rqact}>
                   <button type="button" className={`${s.btn} ${s.sm}`} onClick={() => onChat(c.person.slug)}><Icon name="chat" size="s" />{t("network.message")}</button>
+                  <button type="button" className={`${s.btn} ${s.ghost} ${s.sm}`} onClick={() => setProposing(c)}>{t("network.ptProposeShort")}</button>
                   <button type="button" className={`${s.btn} ${s.ghost} ${s.sm}`} onClick={() => setRemoving(c)}>{t("network.removeConn")}</button>
                 </span>
               </li>
@@ -195,6 +198,7 @@ function ConnectionsTab({ onChat }: { onChat: (slug: string | null) => void }) {
         )}
       </section>
       {removing && <RemoveDialog person={removing.person} connectionId={removing.id} onClose={() => setRemoving(null)} />}
+      {proposing && <ProposeDialog toUserId={proposing.person.user_id} onClose={() => setProposing(null)} />}
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 // "More settings" > Discover: list this card in Network's Discover, with the few details people see there.
 import Link from "next/link";
+import { APP_NAME } from "@/lib/config";
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { SkeletonBlocks, useToast } from "@/components/app/ui";
@@ -109,6 +110,7 @@ export function DiscoverPanel({ card }: { card: Card }) {
           <div className={s.public}>
             <b>{t("network.publicHead")}</b>
             {t("network.publicText")}{" "}
+            {t("network.dir.optInNote", { app: APP_NAME })}{" "}
             <Link href="/app/settings/privacy">{t("network.privacyLink")}</Link>
           </div>
           <fieldset disabled={!!lock} style={{ border: 0, padding: 0, margin: 0, display: "grid", gap: 12 }}>

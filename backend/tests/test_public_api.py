@@ -114,6 +114,9 @@ class KeyManagementTests(PublicApiBase):
     def test_personal_workspace_cannot_have_keys(self):
         person = self.signup("solo@example.com", "Solo")
         res = person.client.post(f"{API}workspaces/{person.ws}/api-keys", {"name": "x", "scopes": ["cards:read"]}, format="json")
+        self.assertIn(res.status_code, (400, 403))  # 403 plan_feature on the free week; 400 on a plan that has the key
+        self.buy(person, "personal")
+        res = person.client.post(f"{API}workspaces/{person.ws}/api-keys", {"name": "x", "scopes": ["cards:read"]}, format="json")
         self.assertEqual(res.status_code, 400)
 
     def test_limit_of_active_keys(self):

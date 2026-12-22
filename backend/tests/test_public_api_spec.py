@@ -24,7 +24,7 @@ def real_routes():
             view = sub.callback.view_class
             if not issubclass(view, PublicApiView):
                 continue
-            path = "/" + re.sub(r"<uuid:(\w+)>", r"{\1}", str(sub.pattern))
+            path = "/" + re.sub(r"<(?:uuid|str):(\w+)>", r"{\1}", str(sub.pattern))
             for method, scope in view.required_scopes.items():
                 out[(method.lower(), path)] = scope
     return out

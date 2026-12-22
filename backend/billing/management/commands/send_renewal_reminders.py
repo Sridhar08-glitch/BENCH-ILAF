@@ -28,7 +28,7 @@ class Command(BaseCommand):
 
     def paid(self, now):
         sent = 0
-        paid = Q(plan__price_minor__gt=0) | Q(plan_id="enterprise")
+        paid = Q(plan__price_minor__gt=0) | Q(plan__price_month_minor__gt=0) | Q(plan__price_year_minor__gt=0) | Q(plan_id="enterprise")
         subs = Subscription.objects.filter(
             paid, status="active", ends_at__gt=now, ends_at__lte=now + timedelta(days=7)
         ).select_related("workspace", "plan")

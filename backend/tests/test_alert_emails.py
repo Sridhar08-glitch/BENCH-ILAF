@@ -43,6 +43,7 @@ class PreferenceTests(OpsTestCase):
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.data, {
             "lead_email": True, "lead_email_all": None, "can_lead_email_all": False, "milestone_email": True, "spike_email": False,
+            "order_email": True, "event_email": True, "review_email": True,
         })
         res = self.ada.client.get(self.url("notification-preferences"))
         self.assertFalse(res.data["lead_email_all"])

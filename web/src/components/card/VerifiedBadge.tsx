@@ -1,6 +1,6 @@
 // The "Verified company" badge: a small check mark and a short label, with the proven e-mail domain as its tooltip.
 // Pure markup (no hooks), so the server-drawn directory and the card page both use it; the texts are passed in.
-export function VerifiedBadge({ domain, label, tip, align = "center" }: { domain: string; label: string; tip: string; align?: "center" | "start" }) {
+export function VerifiedBadge({ domain, label, tip, align = "center" }: { domain?: string; label: string; tip: string; align?: "center" | "start" }) {
   return (
     <p
       title={tip}
@@ -17,5 +17,17 @@ export function VerifiedBadge({ domain, label, tip, align = "center" }: { domain
       </svg>
       <span>{label}</span>
     </p>
+  );
+}
+
+/** A small round check for a name line (Discover rows): "Verified person". The text is for screen readers and the tooltip. */
+export function VerifiedMark({ label, tip }: { label: string; tip: string }) {
+  return (
+    <span title={tip} role="img" aria-label={`${label}. ${tip}`} data-verified-person="" style={{ display: "inline-flex", verticalAlign: "middle", marginInlineStart: 6 }}>
+      <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="10" fill="#3B82F6" />
+        <path d="m7.5 12.5 3 3 6-6.5" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
   );
 }

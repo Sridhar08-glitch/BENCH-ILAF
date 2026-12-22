@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RegisterPage() {
   const { t } = await getI18n();
   return (
-    <AuthShell variant="wizard" title={t("auth.registerTitle")} lead={t("auth.registerLead")} aside={<RegisterPreview />} footer={<Link href="/demo">{t("demo.seeFirst")}</Link>}>
+    <AuthShell variant="wizard" title={t("auth.registerTitle")} lead={t("auth.registerLead")} aside={<RegisterPreview />} footer={<><Link href="/demo">{t("demo.seeFirst")}</Link> &middot; <Link href="/pricing">{t("landing.pricing")}</Link> &middot; <Link href="/">{t("landing.backHome")}</Link></>}>
       <DemoCarryNote />
       <RegisterForm />
     </AuthShell>

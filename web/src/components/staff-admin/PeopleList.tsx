@@ -8,7 +8,7 @@ import { ErrorBox, SkeletonBlocks } from "@/components/app/ui";
 import { sa, type PersonRow } from "@/lib/staff-admin/api";
 import { countryName } from "@/lib/countries";
 import { fmtDay } from "@/lib/staff-admin/format";
-import { NO_FILTERS, PEOPLE_PAGE_SIZE, anyFilter, moreCompanies, pageCount, peopleQuery, personBadges, planText, rangeText, type PeopleFilters } from "@/lib/staff-admin/people";
+import { ACCOUNT_TYPES, ACCOUNT_TYPE_WORDS, NO_FILTERS, PEOPLE_PAGE_SIZE, anyFilter, moreCompanies, pageCount, peopleQuery, personBadges, planText, rangeText, type PeopleFilters } from "@/lib/staff-admin/people";
 import styles from "./PeopleList.module.css";
 import { NoRows, Pill, toneOf } from "./ui";
 
@@ -68,6 +68,10 @@ export default function PeopleList({ term, onOpen }: { term: string; onOpen: (id
           <option value="true">In a company</option>
           <option value="false">Not in a company</option>
         </select>
+        <select value={f.accountType} onChange={(e) => set({ accountType: e.target.value })} aria-label="Account type">
+          <option value="">Every account type</option>
+          {(data?.account_types ?? ACCOUNT_TYPES).map((t) => <option key={t} value={t}>{ACCOUNT_TYPE_WORDS[t]}</option>)}
+        </select>
         <label>Joined from <input type="date" value={f.joinedFrom} onChange={(e) => set({ joinedFrom: e.target.value })} aria-label="Joined from" /></label>
         <label>to <input type="date" value={f.joinedTo} onChange={(e) => set({ joinedTo: e.target.value })} aria-label="Joined to" /></label>
         <select value={f.sort} onChange={(e) => set({ sort: e.target.value })} aria-label="Sort by">
@@ -87,7 +91,7 @@ export default function PeopleList({ term, onOpen }: { term: string; onOpen: (id
             <div className={`panel ${styles.tableWrap}`}>
               <table className={styles.table}>
                 <caption className="sr-only">People, {rangeText(data.offset, data.results.length, data.count)}</caption>
-                <thead><tr>{["Person", "Joined", "Last signed in", "Plan", "Companies", "Cards", "Country", "Two-step", "Status"].map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
+                <thead><tr>{["Person", "Type", "Joined", "Last signed in", "Plan", "Companies", "Cards", "Country", "Two-step", "Status"].map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
                 <tbody>
                   {data.results.map((p) => (
                     <tr key={p.id} onClick={open(p.id)}>
@@ -98,6 +102,7 @@ export default function PeopleList({ term, onOpen }: { term: string; onOpen: (id
                           {!p.email_verified && <span className={styles.small}>E-mail not confirmed</span>}
                         </button>
                       </td>
+                      <td className={styles.nowrap}>{ACCOUNT_TYPE_WORDS[p.account_type] ?? p.account_type}</td>
                       <td className={styles.nowrap}>{fmtDay(p.created_at)}</td>
                       <td className={styles.nowrap}>{p.last_sign_in ? fmtDay(p.last_sign_in) : <span className={styles.small}>Never</span>}</td>
                       <td><PlanCell p={p} /></td>
@@ -118,6 +123,7 @@ export default function PeopleList({ term, onOpen }: { term: string; onOpen: (id
                   <button type="button" className={styles.card} onClick={open(p.id)}>
                     <span className={styles.cardTop}><span><b>{p.full_name || p.email}</b><Badges p={p} /><br /><span className={styles.small}>{p.full_name ? p.email : ""}</span>{!p.email_verified && <><br /><span className={styles.small}>E-mail not confirmed</span></>}</span><PlanCell p={p} /></span>
                     <dl className={styles.cardGrid}>
+                      <dt>Account type</dt><dd>{ACCOUNT_TYPE_WORDS[p.account_type] ?? p.account_type}</dd>
                       <dt>Joined</dt><dd>{fmtDay(p.created_at)}</dd>
                       <dt>Last signed in</dt><dd>{p.last_sign_in ? fmtDay(p.last_sign_in) : "Never"}</dd>
                       <dt>Cards</dt><dd>{p.cards} ({p.cards_published} published)</dd>

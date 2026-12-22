@@ -315,7 +315,13 @@ def _products(section, request):
         ).order_by("order")
         from .product_details import public_product_json
 
-        return [public_product_json(p, request) for p in rows]
+        from reviews.services import attach_ratings
+
+        rows = [
+            p for p in rows
+            if not ((p.kind in ("digital", "free_download") and not p.file) or (p.kind == "membership" and not p.duration_days))
+        ]
+        return attach_ratings([public_product_json(p, request) for p in rows], section.card)
     except (FieldError, AttributeError):
         return []
 

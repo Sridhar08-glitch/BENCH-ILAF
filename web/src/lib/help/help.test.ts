@@ -122,8 +122,8 @@ describe("the help articles on disk", () => {
   const slugs = (lang: string) => fs.readdirSync(path.join(CONTENT, lang)).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3)).sort();
   const read = (lang: string, slug: string) => fs.readFileSync(path.join(CONTENT, lang, `${slug}.md`), "utf8");
 
-  it("there are 24 guides and Arabic has exactly the English slugs", () => {
-    expect(slugs("en")).toHaveLength(24);
+  it("there are 47 guides and Arabic has exactly the English slugs", () => {
+    expect(slugs("en")).toHaveLength(47);
     expect(slugs("ar")).toEqual(slugs("en"));
   });
 
@@ -186,4 +186,57 @@ describe("the help articles on disk", () => {
       for (const it of items) expect(search(items, it.title).map((h) => h.item.slug), `${lang}/${it.slug}`).toContain(it.slug);
     }
   });
+});
+
+describe("help links go to real routes and the new guides are found", () => {
+  const APP = path.resolve(__dirname, "..", "..", "app", "app");
+  const routes = (dir: string, base: string): string[] => {
+    const out: string[] = [];
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (!e.isDirectory()) continue;
+      const here = `${base}/${e.name}`;
+      if (fs.existsSync(path.join(dir, e.name, "page.tsx"))) out.push(here);
+      out.push(...routes(path.join(dir, e.name), here));
+    }
+    return out;
+  };
+  const ROUTES = new Set(["/app", ...routes(APP, "/app")]);
+  const matches = (link: string) => ROUTES.has(link) || [...ROUTES].some((r) => r.includes("[") && new RegExp("^" + r.replace(/\[[^\]]+\]/g, "[^/]+") + "$").test(link));
+  const slugs = (lang: string) => fs.readdirSync(path.join(CONTENT, lang)).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3));
+
+  it("every page and link in every guide has a page.tsx under src/app/app", () => {
+    for (const lang of LANGS) {
+      for (const slug of slugs(lang)) {
+        const a = parseArticle(slug, fs.readFileSync(path.join(CONTENT, lang, `${slug}.md`), "utf8"))!;
+        for (const p of a.pages) expect(matches(p), `${lang}/${slug}: page ${p}`).toBe(true);
+        for (const l of internalLinks(a.body)) expect(matches(l), `${lang}/${slug}: link ${l}`).toBe(true);
+      }
+    }
+  });
+
+  const items = (lang: string): Searchable[] =>
+    slugs(lang).map((slug) => {
+      const a = parseArticle(slug, fs.readFileSync(path.join(CONTENT, lang, `${slug}.md`), "utf8"))!;
+      return { slug, title: a.title, summary: a.summary, audience: a.audience, text: plainText(a.body) };
+    });
+  const cases: [string, string, string][] = [
+    ["en", "discount code", "discount-codes"],
+    ["en", "whatsapp status", "orders-and-status"],
+    ["en", "sales report", "sales-report"],
+    ["en", "check-in kiosk", "event-check-in-and-kiosk"],
+    ["en", "booth", "event-report-and-booth-kit"],
+    ["en", "partnership proposal", "partnerships"],
+    ["en", "verified company", "verified-profile-and-company-badge"],
+    ["en", "vat invoice", "invoices-vat-and-billing-details"],
+    ["en", "round robin", "extra-access-and-lead-assignment"],
+    ["en", "free trial", "free-trial-and-monthly-plans"],
+    ["ar", "كود خصم", "discount-codes"],
+    ["ar", "الاحالات", "referrals"],
+    ["ar", "الفاتوره", "invoices-vat-and-billing-details"],
+  ];
+  for (const [lang, q, slug] of cases) {
+    it(`${lang}: "${q}" finds ${slug}`, () => {
+      expect(search(items(lang), q).map((h) => h.item.slug)).toContain(slug);
+    });
+  }
 });

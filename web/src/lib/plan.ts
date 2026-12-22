@@ -1,7 +1,7 @@
 // Which dashboard a person gets: Personal, Company, Enterprise or Employee. Worked out from what the workspace context already
 // says (role, workspace kind and the Enterprise feature list of the subscription), so there is one rule for the Home page,
 // the upsell cards and the locked screens, and it can be tested without a screen.
-import type { EnterpriseFeature } from "@/lib/types";
+import type { AccountType, EnterpriseFeature } from "@/lib/types";
 
 export type PlanKind = "personal" | "company" | "enterprise" | "employee";
 
@@ -43,13 +43,25 @@ export interface HomeSections {
   enterpriseTeaser: boolean;
   /** The employee's own-card home instead of the manager dashboard. */
   employeeHome: boolean;
+  /** The "Your store" panel: products, orders and the store link (home business owners). */
+  homeStore: boolean;
+  /** The "Set up your company" panel for someone who signed up as a company or enterprise but is still on a personal workspace. */
+  companySetup: boolean;
 }
 
-export function homeSections(kind: PlanKind): HomeSections {
+/** A personal workspace whose owner said they sell from home gets the Home Business dashboard. */
+export function isHomeBusiness(kind: PlanKind, accountType?: AccountType): boolean {
+  return kind === "personal" && accountType === "home_business";
+}
+
+export function homeSections(kind: PlanKind, accountType?: AccountType): HomeSections {
+  const companyType = accountType === "company" || accountType === "enterprise";
   return {
-    teamPrompt: kind === "personal",
+    teamPrompt: kind === "personal" && !companyType && accountType !== "home_business",
+    homeStore: isHomeBusiness(kind, accountType),
+    companySetup: kind === "personal" && companyType,
     approvals: kind === "company" || kind === "enterprise",
-    personalUpsell: kind === "personal",
+    personalUpsell: kind === "personal" && accountType !== "home_business",
     enterpriseTeaser: kind === "company",
     employeeHome: kind === "employee",
   };

@@ -56,4 +56,6 @@ export const cardx: Messages<typeof en> = {
   // ---- verified company badge
   "cardx.verified": "شركة موثَّقة",
   "cardx.verifiedTip": "شركة موثَّقة: {domain}",
+  "cardx.verifiedPerson": "شخص موثَّق",
+  "cardx.verifiedPersonTip": "أثبت هذا الشخص ملكيته لعنوان بريده الإلكتروني.",
 };

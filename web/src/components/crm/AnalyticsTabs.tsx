@@ -148,6 +148,30 @@ export function OverviewTab({ ws, q, group, cardId }: TabProps) {
               return <KpiTile key={tot.k} label={t(tot.t)} icon={<Icon name={tot.icon} size="s" />} value={d.totals[tot.k]} change={x.text} up={x.up} series={series} color={[COLORS.orange, COLORS.blue, COLORS.green][i % 3]} />;
             })}
           </div>
+          {d.follow_ups && d.funnel && (
+            <div className="panel card" data-guide="analytics-pipeline">
+              <div className="head"><h2><span className="chip ok"><Icon name="clock" size="s" /></span>{t("contacts.pipelineTitle")}</h2></div>
+              <div className={s.fuTiles}>
+                <Link className={s.fuTile} href="/app/contacts?follow_up=pending"><b>{number(d.follow_ups.pending)}</b><span>{t("contacts.fuTilePending")}</span></Link>
+                <Link className={s.fuTile} href="/app/contacts?follow_up=overdue" data-tone={d.follow_ups.overdue > 0 ? "bad" : undefined}><b>{number(d.follow_ups.overdue)}</b><span>{t("contacts.fuTileOverdue")}</span></Link>
+                <Link className={s.fuTile} href="/app/contacts?follow_up=today"><b>{number(d.follow_ups.today)}</b><span>{t("contacts.fuTileToday")}</span></Link>
+              </div>
+              <p className="hint">{t("contacts.pipelineText")}</p>
+              {d.funnel.total === 0 ? <p className="hint">{t("contacts.pipelineEmpty")}</p> : (
+                <>
+                  <Funnel
+                    steps={d.funnel.stages.map((st) => ({
+                      key: st.key,
+                      label: t(st.key === "new" ? "contacts.pipelineAll" : st.key === "contacted" ? "contacts.pipelineContacted" : st.key === "qualified" ? "contacts.pipelineQualified" : "contacts.pipelineWon"),
+                      value: st.count,
+                    }))}
+                    colors={[COLORS.orange, COLORS.blue, COLORS.green, COLORS.green]}
+                  />
+                  {d.funnel.lost > 0 && <span className="hint">{t("contacts.pipelineLost", { n: number(d.funnel.lost) })}</span>}
+                </>
+              )}
+            </div>
+          )}
           <div className="panel card">
             <div className="head"><h2><span className="chip"><Icon name="chart" size="s" /></span>{t("analytics.activity")}</h2><span className="hint">{t(PER_GROUP[group])}</span></div>
             {d.series.length > 0 && (d.totals.views > 0 || d.totals.saves > 0 || d.totals.leads > 0) ? (

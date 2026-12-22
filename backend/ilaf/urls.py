@@ -8,11 +8,13 @@ admin.site.site_header = f"{settings.PRODUCT_NAME} admin"
 admin.site.site_title = f"{settings.PRODUCT_NAME} admin"
 admin.site.index_title = f"{settings.COMPANY_NAME}"
 
-from .health import health
+from .health import api_health, api_health_deep, health
 
 urlpatterns = [
     path("health/", health),
     path("health", health),
+    path("api/v1/health", api_health),
+    path("api/v1/health/deep", api_health_deep),
     path("admin/", admin.site.urls),
     path("api/v1/", include("accounts.urls")),
     path("api/v1/", include("workspaces.urls")),
@@ -36,8 +38,12 @@ urlpatterns = [
     path("api/v1/", include("cards.urls_commerce")),
     path("api/v1/", include("public.urls_commerce")),
     path("api/v1/", include("orders.urls")),
+    path("api/v1/", include("reviews.urls")),
     path("api/v1/", include("packs.urls")),
     path("api/v1/", include("network.urls")),
+    path("api/v1/", include("marketplace.urls")),
+    path("api/v1/", include("events.urls")),
+    path("api/v1/", include("partnerships.urls")),
 ]
 
 if settings.DEBUG or settings.SERVE_MEDIA:

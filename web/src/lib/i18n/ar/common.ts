@@ -54,4 +54,13 @@ export const common: Messages<typeof en> = {
   "common.by": "من",
   "common.listSeparator": "، ",
   "common.homeOf": "الصفحة الرئيسية لـ {app}",
+  "common.acctTypeLabel": "كيف ستستخدم BENCH؟",
+  "common.acctTypeIndividual": "فرد",
+  "common.acctTypeIndividualText": "ملفي الشخصي وبطاقتي الرقمية",
+  "common.acctTypeHome": "مشروع منزلي",
+  "common.acctTypeHomeText": "منتجات ورابط متجر وطلبات",
+  "common.acctTypeCompany": "شركة",
+  "common.acctTypeCompanyText": "بطاقات الموظفين والعملاء المحتملون وجهات الاتصال",
+  "common.acctTypeEnterprise": "مؤسسة كبيرة",
+  "common.acctTypeEnterpriseText": "موظفون كثر وفعاليات وتكاملات",
 };

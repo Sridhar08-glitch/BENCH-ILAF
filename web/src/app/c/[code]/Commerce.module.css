@@ -41,6 +41,9 @@
 .slot[aria-pressed="true"] { background: #ff6b35; border-color: #ff6b35; color: #fff; }
 .hintRow { font-size: 12px; color: #606060; }
 .mini { align-self: flex-start; background: none; border: 0; padding: 0; color: #1d4ed8; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.codeRow { display: flex; gap: 8px; align-items: flex-end; }
+.codeRow label { flex: 1; min-width: 0; }
+.codeRow input { text-transform: uppercase; }
 .error { color: #b42318; font-size: 14px; font-weight: 600; }
 
 /* the order status page */
@@ -55,3 +58,7 @@
 .badge { align-self: flex-start; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #eef0f3; color: #101114; }
 .badge[data-tone="good"] { background: #dcfce7; color: #166534; }
 .badge[data-tone="bad"] { background: #fee2e2; color: #991b1b; }
+
+/* restaurant mode: the ticket number on the thank-you screen, and the button that brings the QR menu back after "View card" */
+.ticket { font-size: 34px; font-weight: 800; letter-spacing: -.02em; color: #101114 !important; text-align: center; }
+.menuBack { position: fixed; inset-inline-end: 12px; inset-block-start: calc(12px + env(safe-area-inset-top)); z-index: 35; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--pacc, #101114); color: var(--pon, #fff); font: inherit; font-weight: 800; box-shadow: 0 10px 30px rgba(0, 0, 0, .28); cursor: pointer; }

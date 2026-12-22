@@ -2,6 +2,7 @@
 // A destination is listed only when this person may open it (role, company or personal workspace, flags); a screen that needs an
 // Enterprise feature is listed with `lock`, and the palette shows the lock and the plan hint instead of hiding it.
 import { tk, type MessageKey } from "@/lib/i18n";
+import { hrefVisible } from "@/lib/planFeatures";
 import type { EnterpriseFeature } from "@/lib/types";
 
 export interface Destination {
@@ -24,6 +25,11 @@ export interface PaletteInput {
   orders?: boolean;
   bookings?: boolean;
   network?: boolean;
+  homeBusiness?: boolean;
+  customers?: boolean;
+  restaurant?: boolean;
+  /** The plan's feature keys: a destination whose feature is missing is not listed. undefined (loading, or none sent): all are listed. */
+  features?: readonly string[];
 }
 
 const d = (id: string, href: string, label: MessageKey, where: MessageKey | null, words: MessageKey, icon: string, lock?: EnterpriseFeature): Destination => ({ id, href, label, where, words, icon, lock });
@@ -47,24 +53,36 @@ export function destinations(input: PaletteInput): Destination[] {
     if (input.directory) out.push(d("directory", "/app/directory", tk("shell.navDirectory"), null, tk("shell.kwDirectory"), "globe", "directory"));
   }
   out.push(d("share", "/app/share", tk("shell.navShare"), null, tk("shell.kwShare"), "share"));
+  if (isManager) {
+    out.push(d("hub", "/app/ecosystem", tk("shell.navHub"), null, tk("shell.kwHub"), "globe"));
+    out.push(d("events", "/app/events", tk("network.evTitle"), tk("shell.navHub"), tk("network.kwEvents"), "clock"));
+  }
   if (input.network === true) {
     out.push(d("network", "/app/network", tk("shell.navNetwork"), null, tk("shell.kwNetwork"), "users"));
     out.push(d("discover", "/app/discover", tk("network.palDiscover"), tk("shell.navNetwork"), tk("network.kwDiscover"), "search"));
     out.push(d("messages", "/app/network?tab=messages", tk("network.palMessages"), tk("shell.navNetwork"), tk("network.kwMessages"), "chat"));
+    out.push(d("partnerships", "/app/partnerships", tk("network.ptTitle"), tk("shell.navNetwork"), tk("network.kwPartnerships"), "users"));
   }
   out.push(d("signature", "/app/share/signature", tk("shell.navSignature"), tk("shell.navShare"), tk("shell.kwSignature"), "mail"));
   out.push(d("contacts", "/app/contacts", isManager ? tk("shell.navContacts") : tk("shell.navMyContacts"), null, tk("shell.kwContacts"), "adduser"));
   out.push(d("scan", "/app/contacts/scan", tk("shell.navScan"), tk("shell.navContacts"), tk("shell.kwScan"), "scan"));
+  if (isManager && input.homeBusiness) out.push(d("products", "/app/products", tk("shell.navProducts"), null, tk("shell.kwProducts"), "gem"));
   if (input.orders !== false) out.push(d("orders", "/app/orders", tk("commerce.navOrders"), null, tk("shell.kwOrders"), "gem"));
+  if (isManager && input.restaurant) out.push(d("kitchen", "/app/kitchen", tk("commerce.ktNav"), null, tk("commerce.ktKw"), "utensils"));
+  if (isManager && input.restaurant) out.push(d("tables", "/app/products/tables", tk("commerce.tbNav"), tk("shell.navProducts"), tk("commerce.tbKw"), "qr"));
+  if (isManager && (input.homeBusiness || input.customers)) out.push(d("customers", "/app/customers", tk("commerce.navCustomers"), null, tk("commerce.kwCustomers"), "users"));
+  if (isManager && (input.homeBusiness || input.customers)) out.push(d("reviews", "/app/reviews", tk("commerce.rvNav"), null, tk("commerce.rvKw"), "star"));
+  if (isManager && (input.homeBusiness || input.customers)) out.push(d("members", "/app/members", tk("commerce.mbNav"), null, tk("commerce.mbKw"), "crown"));
   if (input.bookings !== false) out.push(d("bookings", "/app/bookings", tk("commerce.navBookings"), null, tk("shell.kwBookings"), "clock"));
   if (isManager) out.push(d("analytics", "/app/analytics", tk("shell.navAnalytics"), null, tk("shell.kwAnalytics"), "chart"));
   if (isManager && isCompany) out.push(d("activity", "/app/activity", tk("shell.navActivity"), null, tk("shell.kwActivity"), "clock", "activity_log"));
   if (isManager) out.push(d("billing", "/app/billing", tk("shell.navBilling"), null, tk("shell.kwBilling"), "crown"));
   out.push(d("settings", "/app/settings", tk("shell.navSettings"), null, tk("shell.kwSettings"), "settings"));
   out.push(d("signin", "/app/settings/sign-in", tk("settings.signInMethods"), tk("shell.navSettings"), tk("shell.kwSignIn"), "lock"));
+  out.push(d("referrals", "/app/referrals", tk("referral.nav"), tk("shell.navSettings"), tk("referral.keywords"), "gem"));
   out.push(d("privacy", "/app/settings/privacy", tk("settings.privacyData"), tk("shell.navSettings"), tk("shell.kwPrivacy"), "shield"));
   if (isManager && isCompany) out.push(d("verified", "/app/settings/company", tk("shell.palVerifiedDomain"), tk("shell.navSettings"), tk("shell.kwVerified"), "shield"));
-  return out;
+  return out.filter((x) => hrefVisible(x.href, input.features));
 }
 
 /** Lower case, accents and Arabic marks removed, so "Café" finds "cafe" and a vowelled Arabic word finds its plain spelling. */

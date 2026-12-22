@@ -17,11 +17,13 @@ from cards.slugs import resolve_card
 from workspaces.sharing import card_shares_with_company
 from ilaf.errors import ApiError, validation_error
 from ilaf.i18n import request_language
-from ilaf.throttles import PublicLeadThrottle
+from ilaf.throttles import PublicDiscountThrottle, PublicLeadThrottle, PublicVenueThrottle
 from ilaf.utils import clean_line, clean_multiline, file_url, iso
 from leads import services as lead_services
-from orders import services as order_services
+from orders import discounts as order_discounts, loyalty as order_loyalty, services as order_services, store as order_store, venue as order_venue
 from orders.models import Order, new_number
+from reviews import services as review_services
+from reviews.models import Review
 
 from .views import PublicBase, card_state
 
@@ -49,16 +51,27 @@ def public_product_json(product, request):
     return details.public_product_json(product, request)
 
 
+def _sellable(card):
+    """The items that are on and complete: a digital product needs its file, a membership its number of days."""
+    return [
+        p for p in card.products.filter(on=True)
+        if not ((p.kind in ("digital", "free_download") and not p.file) or (p.kind == "membership" and not p.duration_days))
+    ]
+
+
 def public_products(card, request):
     """The items a visitor may order, in order. Used by the products endpoint and by the public card JSON."""
-    return [public_product_json(p, request) for p in card.products.filter(on=True)]
+    return review_services.attach_ratings([public_product_json(p, request) for p in _sellable(card)], card)
 
 
 class PublicProductsView(PublicBase):
     def get(self, request, key):
         card = _live_card(key)
         items = public_products(card, request)
-        return Response({"currency": items[0]["currency"] if items else None, "products": items})
+        return Response({
+            "currency": items[0]["currency"] if items else None, "products": items,
+            "store": {**order_store.public_json(order_store.settings_of(card)), "loyalty": bool(order_loyalty.automation_of(card).loyalty_enabled)}, "rating": review_services.shop_rating(card),
+        })
 
 
 class PublicOrderView(PublicBase):
@@ -83,22 +96,96 @@ class PublicOrderView(PublicBase):
         lead_services.check_consent(data)
         order = order_services.place_order(card, data, request, lang=_lang(card, request))
         lead_services.count_for_cap(card, request)
+        body = {"number": order.number, "status": order.status, "total": order_services.money(order.total), "currency": order.currency}
+        if order.ticket_number is not None:
+            body.update(order_venue.order_fields(order))
+        return Response(body, status=201)
+
+
+class PublicDiscountCheckView(PublicBase):
+    """Does this code work for the basket? Answers the discount, so the checkout can show the new total. Nothing is counted here:
+    the order placement checks the code again and takes the use. Unknown, expired and used-up codes give the same error."""
+
+    throttle_classes = [PublicDiscountThrottle]
+
+    def post(self, request, key):
+        card = _live_card(key)
+        data = _body(request)
+        subtotal, currency = order_services.basket_subtotal(card, data)
+        row = order_discounts.usable_code(card, data.get("code"), subtotal)
+        amount = order_discounts.discount_for(row, subtotal)
         return Response({
-            "number": order.number, "status": order.status, "total": order_services.money(order.total), "currency": order.currency,
-        }, status=201)
+            "code": row.code, "kind": row.kind, "discount": order_services.money(amount), "currency": currency,
+            "subtotal": order_services.money(subtotal),
+        })
 
 
 class PublicOrderStatusView(PublicBase):
     """Where an order stands, for the buyer: the number plus the phone they ordered with."""
 
-    throttle_classes = [PublicLeadThrottle]
+    throttle_classes = [PublicVenueThrottle]
 
     def get(self, request, number):
         phone = request.query_params.get("phone") or ""
         order = Order.objects.select_related("card").filter(number=str(number).strip().upper()).first()
-        if order is None or not order_services.phones_match(order.customer_phone, phone):
+        if order is None:
             raise Http404
-        return Response(order_services.public_json(order))
+        # A dine-in order may have no phone: the diner follows it with the order number alone (it is long and random, and only for these orders).
+        anonymous_dine_in = order.order_type == "dine_in" and not order.customer_phone
+        if not anonymous_dine_in and not order_services.phones_match(order.customer_phone, phone):
+            raise Http404
+        body = order_services.public_json(order)
+        review = Review.objects.filter(order=order).first()
+        body["review"] = review_services.buyer_json(review) if review else None
+        return Response(body)
+
+
+# ---------------------------------------------------------------- restaurant tables
+def _venue_card(key):
+    """A live card whose shop is in restaurant mode, else 404."""
+    card = _live_card(key)
+    row = order_store.settings_of(card)
+    if not order_venue.is_restaurant(row):
+        raise Http404
+    return card, row
+
+
+class PublicTableView(PublicBase):
+    """Is this table code valid for the card? Answers the table's name for the menu page. 404 for an unknown or switched-off table."""
+
+    throttle_classes = [PublicVenueThrottle]
+
+    def get(self, request, key, code):
+        card, row = _venue_card(key)
+        table = order_venue.resolve_table(card, code)
+        if table is None:
+            raise Http404
+        return Response({"id": str(table.id), "name": table.name, "ordering": bool(row.dine_in_enabled and row.table_ordering), "call_waiter": bool(row.call_waiter_enabled)})
+
+
+class PublicTableRequestView(PublicBase):
+    """A diner asks for the waiter or the bill. One open request per table and kind; asking again changes nothing."""
+
+    throttle_classes = [PublicVenueThrottle]
+
+    def post(self, request, key, code):
+        card = resolve_card(key)
+        if card is None:
+            raise Http404
+        data = _body(request)
+        if lead_services.is_honeypot(data):
+            return Response({"kind": data.get("kind"), "status": "open"}, status=201)
+        card, row = _venue_card(key)
+        if not row.call_waiter_enabled:
+            raise ApiError("feature_off", "This venue does not take table requests.", 403)
+        kind = data.get("kind")
+        if kind not in order_venue.REQUEST_KINDS:
+            raise validation_error({"kind": ["Choose call the waiter or the bill."]})
+        table = order_venue.resolve_table(card, code)
+        if table is None:
+            raise Http404
+        req, created = order_venue.open_request(card, table, kind)
+        return Response({"kind": req.kind, "status": req.status}, status=201 if created else 200)
 
 
 # ---------------------------------------------------------------- booking

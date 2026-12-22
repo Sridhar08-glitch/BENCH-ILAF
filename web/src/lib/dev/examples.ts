@@ -41,6 +41,15 @@ curl -i ${PUBLIC_API_URL}/members -H "Authorization: Bearer YOUR_API_KEY" \\
   -H 'If-None-Match: "9a0364b9e99bb480dd25e1f0284c8555"'
 # HTTP/1.1 304 Not Modified`;
 
+export const HOOK_EXAMPLE = `curl -X POST ${PUBLIC_API_URL}/hooks \\
+  -H "Authorization: Bearer YOUR_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"event":"order.created","target_url":"https://hooks.example.com/catch/123"}'
+# 201 {"id":"...","event":"order.created","target_url":"...","secret":"whsec_..."}
+
+curl -X DELETE ${PUBLIC_API_URL}/hooks/HOOK_ID -H "Authorization: Bearer YOUR_API_KEY"
+curl ${PUBLIC_API_URL}/hooks/sample/order.created -H "Authorization: Bearer YOUR_API_KEY"`;
+
 export type Endpoint = { method: string; path: string; scope: string | null; text: MessageKey; example: string };
 
 const AUTH = `-H "Authorization: Bearer YOUR_API_KEY"`;
@@ -61,8 +70,17 @@ export const ENDPOINTS: Endpoint[] = [
   { method: "POST", path: "/members/{id}/restore", scope: "team:write", text: tk("dev.g.ep.restore"), example: `curl -X POST ${PUBLIC_API_URL}/members/MEMBER_ID/restore ${AUTH}` },
   { method: "DELETE", path: "/members/{id}", scope: "team:write", text: tk("dev.g.ep.remove"), example: `curl -X DELETE "${PUBLIC_API_URL}/members/MEMBER_ID?card=keep" ${AUTH}` },
   { method: "GET", path: "/leads", scope: "leads:read", text: tk("dev.g.ep.leadsList"), example: `curl "${PUBLIC_API_URL}/leads?status=new&created_after=2026-11-01T00:00:00Z" ${AUTH}` },
+  { method: "POST", path: "/leads", scope: "leads:write", text: tk("dev.g.ep.leadCreate"), example: `curl -X POST ${PUBLIC_API_URL}/leads ${AUTH} ${JSON_H} \\\n  -H "Idempotency-Key: 5f2c-lead-zed" \\\n  -d '{"name":"Zed Zapier","email":"zed@example.com","company":"Example Co"}'` },
   { method: "GET", path: "/leads/{id}", scope: "leads:read", text: tk("dev.g.ep.leadGet"), example: `curl ${PUBLIC_API_URL}/leads/LEAD_ID ${AUTH}` },
   { method: "PATCH", path: "/leads/{id}", scope: "leads:write", text: tk("dev.g.ep.leadPatch"), example: `curl -X PATCH ${PUBLIC_API_URL}/leads/LEAD_ID ${AUTH} ${JSON_H} \\\n  -d '{"status":"qualified","assignee_email":"sara@example.com"}'` },
+  { method: "GET", path: "/orders", scope: "orders:read", text: tk("dev.g.ep.ordersList"), example: `curl "${PUBLIC_API_URL}/orders?status=new&since=2026-12-01T00:00:00Z&limit=100" ${AUTH}` },
+  { method: "GET", path: "/orders/{id}", scope: "orders:read", text: tk("dev.g.ep.orderGet"), example: `curl ${PUBLIC_API_URL}/orders/ORDER_ID ${AUTH}` },
+  { method: "POST", path: "/orders/{id}/status", scope: "orders:write", text: tk("dev.g.ep.orderStatus"), example: `curl -X POST ${PUBLIC_API_URL}/orders/ORDER_ID/status ${AUTH} ${JSON_H} \\\n  -H "Idempotency-Key: 5f2c-order-ready" \\\n  -d '{"status":"ready"}'` },
+  { method: "GET", path: "/event-registrations", scope: "events:read", text: tk("dev.g.ep.regsList"), example: `curl "${PUBLIC_API_URL}/event-registrations?limit=100" ${AUTH}` },
+  { method: "GET", path: "/hooks", scope: null, text: tk("dev.g.ep.hooksList"), example: `curl ${PUBLIC_API_URL}/hooks ${AUTH}` },
+  { method: "POST", path: "/hooks", scope: null, text: tk("dev.g.ep.hookSubscribe"), example: `curl -X POST ${PUBLIC_API_URL}/hooks ${AUTH} ${JSON_H} \\\n  -d '{"event":"lead.created","target_url":"https://hooks.example.com/catch/123"}'` },
+  { method: "DELETE", path: "/hooks/{id}", scope: null, text: tk("dev.g.ep.hookDelete"), example: `curl -X DELETE ${PUBLIC_API_URL}/hooks/HOOK_ID ${AUTH}` },
+  { method: "GET", path: "/hooks/sample/{event}", scope: null, text: tk("dev.g.ep.hookSample"), example: `curl ${PUBLIC_API_URL}/hooks/sample/order.status_changed ${AUTH}` },
   { method: "GET", path: "/analytics/summary", scope: "analytics:read", text: tk("dev.g.ep.anSummary"), example: `curl "${PUBLIC_API_URL}/analytics/summary?days=30&tz=Asia/Qatar" ${AUTH}` },
   { method: "GET", path: "/analytics/cards", scope: "analytics:read", text: tk("dev.g.ep.anCards"), example: `curl "${PUBLIC_API_URL}/analytics/cards?days=7" ${AUTH}` },
   { method: "GET", path: "/analytics/cards/{id}", scope: "analytics:read", text: tk("dev.g.ep.anCard"), example: `curl "${PUBLIC_API_URL}/analytics/cards/CARD_ID?days=7" ${AUTH}` },

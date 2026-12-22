@@ -227,16 +227,22 @@ asks it a few questions, prints `DRILL OK` and deletes the scratch copy. Repeat 
 | prune_back_office | daily 03:55 | removes old request metrics (7 days), e-mail log rows (90 days), saved bodies of failed e-mails (14 days) and trims the error list to 500 |
 | process_data_requests | every 5 minutes | builds big data exports and e-mails the download links |
 | cleanup_data_exports | hourly | deletes download files after use or after 24 hours |
+| refresh_marketplace | hourly (at :25) | the marketplace listings: whether each shop's plan is live and includes the store (a lapsed plan leaves the listing within the hour); does nothing while the `marketplace` feature switch is off |
+| purge_expired_data | daily 03:45 | privacy retention: deletes saved baskets older than 14 days, download grants 90 days after they expired, and single sign-on attempts older than 1 hour |
 | purge_deleted_accounts | daily 03:10 | erases accounts and companies after their 14 days of grace |
 | expire_subscriptions | daily 03:20 | ends plans after the grace days |
 | check_custom_domains | hourly (at :25) | custom domains (Enterprise): re-checks pending DNS records, expires claims after 7 days, re-verifies verified domains about once a day, e-mails the owner when the records stay missing |
 | flushexpiredtokens | daily 03:30 | cleans old sign-in tokens from the database |
 | prune_analytics | daily 03:40 | rolls visit events older than 400 days into summary rows, deletes webhook deliveries older than 90 days, old reset rows and expired invitation links |
-| send_renewal_reminders | daily 07:00 | e-mails owners 7 days and 1 day before a plan ends |
+| send_renewal_reminders | daily 07:00 | e-mails owners: free week ends in 2 days and has ended; paid plan ends in 7 days and 1 day (a plan that renews by itself gets one "renews on" notice instead). Each mail goes out once per period, in the owner's language. The "payment failed" mail is not a job: it is sent when Stripe reports the failure, once per Stripe invoice |
 | send_weekly_reports | Monday 07:00 | weekly report e-mails (sending twice is impossible) |
 | send_milestone_alerts | daily 06:30 | e-mails when a card reaches 100, 500, 1,000, 5,000 or 10,000 views (once per card and milestone), the optional busy-day e-mail, and the batched "N new leads" alerts. Run it once with `--baseline` when switching the feature on, so old cards get no mail for old milestones |
 | refresh_trending | hourly (at :10) | the people network's Trending table (scores of the last 7 and 30 days), the plan-live flag and search text of listed cards, and the removal of network events older than 3 days; does nothing while the `network` feature switch is off or nobody is listed |
+| send_event_reminders | every 10 minutes | e-mails the people registered for an event 24 hours and 1 hour before it starts (windows 24 to 22 hours and 1 hour to the start, so a missed run is caught up); each reminder goes out once per person, never to people who checked in or unsubscribed, and not for events with reminders switched off. `--dry-run` only counts |
 | send_daily_summary | hourly (at :05) | the daily summary e-mail, sent to each person who switched it on during their own morning (7 to 11 local time, `Asia/Qatar` when they set no time zone); one per person per day, so running it often is harmless |
+| send_basket_reminders | hourly (at :20) | e-mails the one reminder for a basket a buyer saved 2 to 24 hours ago (skips buyers who ordered since, who unsubscribed, or when the owner switched reminders off), then deletes saved baskets older than 14 days. Once per basket |
+| send_order_followups | hourly (at :35) | e-mails the thank-you and rating link 3 days after an order was delivered (once per order; only when the owner switched the follow-up on, the buyer gave an e-mail and did not unsubscribe) |
+| send_membership_reminders | daily 07:10 | e-mails members whose membership ends within 3 days (Arabic when they bought in Arabic); once per end date, so running it again is harmless, and a renewal is reminded again for its new end date. Skips revoked access, ended access and members without an e-mail address |
 | prune_security | daily 03:55 | deletes sign-in device rows idle for 31 days, expired "remember this device" entries, old security events, dead push subscriptions, expired domain confirmations |
 | clearsessions | Sunday 04:00 | cleans old admin sessions |
 | backup_db | daily 02:30 | database backup, 14 days kept |
@@ -318,6 +324,17 @@ sudo bash /srv/bench/app/deploy/deploy.sh
 It repeats the safe sequence: pull, dependencies, check, **backup (a failed backup stops everything)**, migrate, build, restart the API, check it, restart
 the website, check it. A short pause of a few seconds happens at each restart. To deploy another branch: `sudo BRANCH=release bash /srv/bench/app/deploy/deploy.sh`.
 
+## Releasing the account type, events, partnerships and plans
+
+This release adds a column to the user table (the account type), new tables (events, partnerships, orders and alerts) and three monthly plans. Do it in this order:
+
+1. **Back up first.** `deploy.sh` does it for you and stops if the backup fails.
+2. **Migrate right before the new code goes live.** The new sign-up writes `account_type`, and the old code does not know that column: on a migrated database the OLD code fails every sign-up (the column has no default the old code can fill). So never run `migrate` by hand ahead of time and leave the old code running. Use `sudo bash /srv/bench/app/deploy/deploy.sh`: it migrates, seeds, builds and restarts in one go, so the gap is a few seconds. If you must migrate by hand, restart the API at once after it.
+3. **Plans: `seed_plans` runs inside `deploy.sh`.** It only creates what is missing and never overwrites prices you edited. The new plans arrive **switched off**: Starter (personal, 50.00 QAR a month, 5 cards), Professional (company, 19.00 QAR per seat per month) and Growth (company, 100.00 QAR per seat per month). Nobody can see or buy them yet.
+4. **Turn on the `network` feature switch** in the staff area: Feature switches > `network` > on (the people network, events and partnerships need it). Nothing of the network shows while it is off.
+5. **Switch the new plans on, one at a time.** Staff area > Billing > Plans > Edit the plan. Check the price, the card limit, the minimum seats and the feature lines, tick Active, save. The plan shows on the billing page of a matching workspace at once (personal workspaces see Starter, companies see Professional and Growth) with "/ month", and the period it sells is one calendar month, renewing every month. Switch a plan off again the same way: people who already bought it keep their paid month and the renewal.
+6. **Smoke test:** sign up a new account, check the account type shows in Staff > People, buy a plan with a Stripe test card, and check the invoice and the end date one month ahead.
+
 ## How to roll back
 
 Automatic: if the API or the website does not answer after the restart, `deploy.sh` puts the previous code and the previous website build back and
@@ -352,6 +369,42 @@ Everything created after the backup is lost, so take the newest file. Pictures: 
 New server entirely: repeat Steps 1 to 7 on it, put the same `.env` files back (`SECRET_KEY` must be identical, otherwise everyone is signed out and old export links stop working),
 restore the database and the pictures as above.
 
+## Monitoring, error ids and the restore drill
+
+**Which URL to watch.** Point an uptime monitor (UptimeRobot, Better Stack, any "HTTP(s) keyword" check, every 1 to 5 minutes) at
+`https://api.YOURDOMAIN/api/v1/health` and expect HTTP 200 with the keyword `"status": "ok"`. It answers 503 when the database is down.
+A second monitor on `https://app.YOURDOMAIN/` catches the web app. The public page `https://app.YOURDOMAIN/status` shows visitors
+"All systems working" or "Some features may be slow" from the same check.
+
+**Deeper check (private).** Put a long random string into `HEALTH_TOKEN` (`openssl rand -hex 24`) in the backend `.env`, restart, and monitor
+`https://api.YOURDOMAIN/api/v1/health/deep` with the custom header `X-Health-Token: THE-TOKEN` (UptimeRobot: paid plans allow custom headers).
+It checks database, cache, file folder write, the lead-webhook queue and whether the cron jobs report in; 503 means db, cache or storage is broken;
+`"status": "degraded"` (still 200) means a long webhook queue or a late job: use a keyword monitor on `"status": "ok"` to be told about both.
+With no `HEALTH_TOKEN` the URL does not exist. Set `APP_VERSION` (for example the git commit) to see which release is running.
+
+**Error ids.** Every answer has an `X-Request-ID` header and the server log line shows it in brackets: `grep REQUEST-ID /srv/bench/logs/*.log`.
+Ask people who report an error for the id (or send your own with `X-Request-ID`). Optional Sentry: `pip install sentry-sdk`, set `SENTRY_DSN`, restart
+(no personal data is sent; the request id is a tag). Without the package or the DSN nothing changes.
+
+**Backups.** The cron file already runs `deploy/backup_db.sh` (daily) and `backup_media.sh` (Sundays). Outside this server layout (containers, another host) use
+the portable commands and keep the dumps off the machine (`BACKUP_DIR`, `BACKUP_KEEP_DAYS`, default `/srv/bench/backups` and 14):
+
+```
+30 2 * * *  bench  cd /srv/bench/app/backend && .venv/bin/python manage.py backup_database
+45 3 * * 0  bench  cd /srv/bench/app/backend && .venv/bin/python manage.py backup_media
+```
+
+`backup_database` reads `DATABASE_URL`, never prints the password and does nothing (with a message) on SQLite. Preview with `--dry-run`.
+
+**Restore drill (monthly, and after every change of backup setup).**
+1. Run `sudo bash /srv/bench/app/deploy/restore_drill.sh` (newest dump) or restore by hand into a scratch database:
+   `createdb bench_scratch && pg_restore --no-owner -d bench_scratch FILE.dump`.
+2. Check: tables exist, `select count(*) from accounts_user;` and the cards table are close to the live numbers, the newest migration is in `django_migrations`,
+   and the dump is from the last 24 hours.
+3. Optional full test: start the app against the scratch database (`DATABASE_URL=postgres://.../bench_scratch`), open `/api/v1/health`, sign in with a test account.
+4. `dropdb bench_scratch`. Write the date and result in your log. A dump that has never been restored is not a backup.
+5. Copy at least one dump off the server each week (see `BACKUP_REMOTE` above) and test restoring from that copy once a quarter.
+
 ## Day to day
 
 | I want to | Command |
@@ -371,6 +424,47 @@ restore the database and the pictures as above.
 4. Company e-mails: set `EMAIL_LOGO_CHECK=1` in `.env` so a company logo that cannot be fetched is left out of its e-mails.
 5. nginx: copy `deploy/nginx/bench-api.conf` again and reload: uploaded PDFs under `/media/files/` are always downloaded and never shown inside the site. With a storage bucket set the same `Content-Disposition: attachment` header on `files/`.
 6. The web app must be rebuilt (`deploy.sh`): new pages, service worker version 2 (people see "Update available" once).
+
+## Wallet passes (Apple Wallet and Google Wallet)
+
+On a published card, the Save sheet shows "Add to Apple Wallet" and "Add to Google Wallet" only when the server is set up for
+that wallet. Nothing is shown for a wallet that is not set up, and the pass addresses answer 404 `wallet_not_configured`.
+A pass holds the name, title, company and a QR code of the card address (plus the e-mail, phone and web address only if the
+card's own vCard options show them). Draft, paused and suspended cards never produce a pass. Answers are cached for 5 minutes.
+
+### Apple Wallet (needs an Apple Developer Program membership, paid yearly)
+
+1. Sign in at developer.apple.com > Account. Under Membership details copy the **Team ID** (10 characters): this is `APPLE_TEAM_ID`.
+2. Certificates, Identifiers & Profiles > Identifiers > the plus button > **Pass Type IDs**. Pick an id such as
+   `pass.com.yourcompany.bench`. This is `APPLE_PASS_TYPE_ID` (letters, digits, dots, it must start with `pass.`).
+3. On the server, make a key and a certificate request (keep the key file private):
+   `openssl req -new -newkey rsa:2048 -nodes -keyout apple-pass.key -out apple-pass.csr -subj "/CN=BENCH pass"`
+4. Open your Pass Type ID > Create Certificate > upload `apple-pass.csr` > download the `.cer` file (for example `pass.cer`).
+5. Turn it into a PEM file: `openssl x509 -inform DER -in pass.cer -out apple-pass.pem`
+6. Download Apple's **WWDR intermediate certificate** (Apple PKI page, "Worldwide Developer Relations", the newest one that matches
+   your pass certificate, G4 at the time of writing) and turn it into PEM:
+   `openssl x509 -inform DER -in AppleWWDRCAG4.cer -out apple-wwdr.pem`
+7. Put the three files in a folder outside the code, for example `/srv/bench/secrets/`, `chmod 600` them, owner `bench`.
+8. In `/srv/bench/app/backend/.env` set `APPLE_PASS_TYPE_ID`, `APPLE_TEAM_ID`, `APPLE_PASS_CERT_PATH`, `APPLE_PASS_KEY_PATH`,
+   `APPLE_WWDR_CERT_PATH` (and `APPLE_PASS_KEY_PASSWORD` only if you protected the key with a password), then restart the API.
+9. Check: open `https://api.YOURDOMAIN/api/v1/public/cards/<card code>/wallet/apple.pkpass` on an iPhone: it should offer "Add".
+
+The certificate lasts about a year: put its end date in your calendar and repeat steps 3 to 5 before it ends. The pass is a
+snapshot: when the card changes, people can add the new pass again (Apple Wallet pass updates are not set up).
+
+### Google Wallet (free)
+
+1. Open the Google Pay & Wallet Console (pay.google.com/business/console), sign in, create an **issuer account**. The **Issuer ID**
+   shown there is `GOOGLE_WALLET_ISSUER_ID`.
+2. In Google Cloud Console pick or create a project, enable the **Google Wallet API**, then IAM > Service accounts > create one >
+   Keys > Add key > JSON. Save the file on the server (`chmod 600`, owner `bench`).
+3. Back in the Wallet Console > Users > invite the service account e-mail (it looks like `name@project.iam.gserviceaccount.com`)
+   as a user of the issuer account.
+4. In `/srv/bench/app/backend/.env` set `GOOGLE_WALLET_ISSUER_ID` and `GOOGLE_WALLET_SERVICE_ACCOUNT_FILE` (or `GOOGLE_WALLET_SERVICE_ACCOUNT_JSON`),
+   then restart the API.
+5. A new issuer account is in **demo mode**: only test users you add in the console can save passes. When you are ready, ask for
+   production access in the console (Google asks for the pass design and a short review).
+6. Check: `GET /api/v1/public/cards/<card code>/wallet/google` returns `{"url": "https://pay.google.com/gp/v/save/..."}`.
 
 ## Custom domains for companies (Enterprise)
 
@@ -397,3 +491,40 @@ Cloudflare on ports 80 and 443 in the firewall, otherwise the header can be forg
 `env.production.example`, `env.web.production.example` (settings), `systemd/` (services), `cron/bench-cron` (jobs), `nginx/` (web server), `deploy.sh`,
 `setup_server.sh`, `backup_db.sh`, `backup_media.sh`, `restore_drill.sh`, `check_bench.sh`, `alert_down.sh`, `run_job.sh`, `bench_lib.sh`,
 `PRODUCTION_READINESS.md` (what must be fixed before real customers).
+
+## Invoices and VAT
+
+Every payment gets a numbered invoice (`BN-2026-000123`: prefix, year, a counter that restarts each year, no gaps, never reused;
+numbers issued earlier as `INV-...` stay as they are). Owners and admins open it in Billing (View, then Print or save as PDF) and can save
+a legal name, address and tax number to print as the buyer. Set the seller side in `backend/.env`:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `INVOICE_PREFIX` | `BN` | first part of every new invoice number |
+| `INVOICE_SELLER_NAME` | `COMPANY_NAME` | legal name printed as the seller |
+| `INVOICE_SELLER_ADDRESS` | `Doha, Qatar` | seller address |
+| `INVOICE_SELLER_TAX_ID` | empty | seller VAT / tax number (not printed when empty) |
+| `INVOICE_VAT_RATE` | `0` | VAT in percent. `0` = no VAT line and the page is called "Invoice". Above 0 the page is a "Tax invoice" and every price is treated as VAT-inclusive: VAT = price x rate / (100 + rate). The rate is fixed on each invoice when it is paid, so changing it never alters old invoices |
+
+### All periodic jobs the app needs
+
+`deploy/cron/bench-cron` already holds every line; the full table above explains each. In short: every minute `deliver_webhooks`, `sync_crm`,
+`fetch_support_mail`, `support_tick`; hourly `refresh_trending` (:10), `send_daily_summary` (:05), `check_custom_domains`; daily
+`send_renewal_reminders` (07:00), `expire_subscriptions`, `send_milestone_alerts`, the prune and cleanup jobs; Monday `send_weekly_reports`.
+
+## Company single sign-on (OpenID Connect)
+
+Customers register one redirect (callback) address at their identity provider: `<WEB_BASE_URL>/auth/sso/callback` (for example `https://app.example.com/auth/sso/callback`). The settings screen shows it with a copy button. The API calls the provider's discovery, token and key addresses from the server, so the API host needs outbound https; private and loopback addresses are refused. The client secret is encrypted with `CRM_ENCRYPTION_KEY` (or `SECRET_KEY`): changing that key makes saved SSO secrets unreadable, and owners must enter them again. Throttle scope: `auth_sso`.
+
+## Releasing the new plan set (monthly and yearly plans, extra cards, extras on one card)
+
+Run `python manage.py migrate`. billing 0012 adds the columns and the `SubscriptionExtra` table; billing 0013 is a data migration. Nothing is deleted and no subscription is ended. What 0013 does:
+
+- Every `Plan` row gets `price_month_minor` and `price_year_minor` from the old fields (a yearly plan: year = `price_minor`, month = `monthly_price_minor`; a monthly plan: month = `price_minor`, year empty; free and Enterprise: none). The old fields stay and are kept in step when staff edit prices.
+- Every `Subscription` gets `interval` ("month" when its paid period is 45 days or shorter, else "year") and `extra_cards` 0.
+- Every `Extra` gets `price_year_minor` = `price_minor` and a PLACEHOLDER `price_month_minor` = `price_minor` / 10. Set the real monthly prices in the staff Catalogue page before Professional customers buy extras.
+- `professional` and `starter` are REPLACED by the new flat personal plans (they were switched-off company/per-seat and 5-card monthly plans: if staff had switched them on and someone subscribed, check those subscriptions by hand). `enterprise` now includes every feature and extra. `team` is created when missing (35 QAR a seat a month, 350 a year, 5 to 50 seats). `free` gets no features.
+- `personal`, `business`, `company` and `growth` become inactive (retired): not listed, not sold to new buyers; customers keep their plan until the period ends and can renew. Their prices are not touched. The `card` plan (per-card purchases) is left as it is.
+- Behaviour that changes for everybody on deploy: an account WITHOUT a subscription row, and the free week, no longer have any paid feature (events, store, network, team, brand, webhooks, full analytics) and no extras; people on the retired plans keep every feature. Enterprise and Team cards report card mode `plan` instead of `company`. An Individual account type can no longer add products (403 `store_not_for_individual`): tell sellers to change the account type in Settings.
+- Stripe: add-ons (extra cards, an extra on a card) are paid by a one-off Checkout (webhook `checkout.session.completed`, metadata `addon`) and then added as a recurring line to the subscription with `proration_behavior=none`. Nothing to configure; the webhook endpoint already receives `checkout.session.completed`. A monthly plan needs no new Stripe product: lines are made with `price_data`.
+- Run `python manage.py seed_plans` only on a fresh database; on a running one the migration is enough (`seed_plans --reset` would overwrite staff-edited prices).

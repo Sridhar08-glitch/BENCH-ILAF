@@ -39,12 +39,13 @@
 .problem .steptext em { color: var(--warn); }
 @keyframes bc-spin { to { transform: rotate(360deg); } }
 
+.vsteps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .marks { display: flex; flex-direction: column; gap: 8px; }
 .marks h3 { font-size: 13px; margin: 0; }
 .markrow { display: flex; flex-wrap: wrap; gap: 6px; }
 .pvnote { color: var(--mute); font-size: 12.5px; }
 
-@media (max-width: 900px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 900px) { .steps, .vsteps { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) {
   .current .stepmark::after { animation: none; }
   .tab { transition: none; }

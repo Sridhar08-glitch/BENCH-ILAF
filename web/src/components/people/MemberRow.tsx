@@ -15,7 +15,7 @@ import type { Member, Role } from "@/lib/types";
 import s from "./people.module.css";
 
 /** The grid of the list: member, role, department, status, card, views, actions. */
-export const COLS = "minmax(0,1.6fr) 118px 132px 96px 92px 84px minmax(170px,auto)";
+export const COLS = "minmax(190px,1.6fr) 104px 116px 88px 84px 60px minmax(150px,200px)";
 
 const STATUS_NAME: Record<Member["status"], MessageKey> = {
   invited: tk("team.statusInvited"), active: tk("team.statusActive"), suspended: tk("team.statusSuspended"),
@@ -30,7 +30,7 @@ const CARD_LABEL: Record<CardState, { t: MessageKey; c: string }> = {
 
 const statusClass = (st: Member["status"]) => (st === "active" ? "ok" : st === "invited" ? "warn" : "bad");
 
-export function MemberRow({ m, card, views, index, canChangeRole, canManage, selectable, checked, departments, resending, onCheck, onRole, onDepartment, onStatus, onResend, onReassign, onRemove }: {
+export function MemberRow({ m, card, views, index, canChangeRole, canManage, selectable, checked, departments, resending, onCheck, onRole, onDepartment, onStatus, onResend, onAccess, onReassign, onRemove }: {
   m: Member;
   card: CardState;
   /** How many times the member's card was opened, or null when there is no card. */
@@ -48,6 +48,8 @@ export function MemberRow({ m, card, views, index, canChangeRole, canManage, sel
   onDepartment: (id: string | null) => void;
   onStatus: (s: "active" | "suspended") => void;
   onResend: () => void;
+  /** Opens the extra-access dialog (owners and admins, for an employee of a company). */
+  onAccess?: () => void;
   onReassign: () => void;
   onRemove: () => void;
 }) {
@@ -67,11 +69,16 @@ export function MemberRow({ m, card, views, index, canChangeRole, canManage, sel
         <Check checked={checked} onChange={onCheck} label={t("team.selectName", { name })} disabled={!selectable} />
         <Avatar name={name} url={m.user?.photo_url} />
         <div style={{ minWidth: 0 }}>
-          <b dir="auto">{name}</b>
+          <b dir="auto" style={{ overflowWrap: "anywhere" }}>{name}</b>
           <div className="hint ltr" style={{ overflowWrap: "anywhere" }}>{m.email}</div>
           {m.role === "employee" && m.status === "active" && typeof m.share_contacts === "boolean" && (
             <div style={{ marginBlockStart: 4 }}>
               <span className={`pill ${m.share_contacts ? "accent" : ""}`} title={t(m.share_contacts ? "team.sharesHint" : "team.privateHint")}>{t(m.share_contacts ? "team.sharesContacts" : "team.privateContacts")}</span>
+            </div>
+          )}
+          {m.role === "employee" && (m.permissions?.length ?? 0) > 0 && (
+            <div style={{ marginBlockStart: 4 }}>
+              <span className="pill accent">{t("team.accessCount", { n: m.permissions?.length ?? 0 })}</span>
             </div>
           )}
           <div className="only-sm row" style={{ marginBlockStart: 4 }}>
@@ -115,6 +122,7 @@ export function MemberRow({ m, card, views, index, canChangeRole, canManage, sel
           <details className={ops.menu}>
             <summary className="btn ghost sm" aria-label={t("team.moreFor", { name })}>{t("team.more")}</summary>
             <div className={ops.menuBody}>
+              {onAccess && <button type="button" onClick={(e) => { closeMenu(e); onAccess(); }}>{t("team.access")}</button>}
               {m.card_id && <button type="button" onClick={(e) => { closeMenu(e); onReassign(); }}>{t("team.reassign")}</button>}
               {m.status !== "invited" && (
                 <button type="button" onClick={(e) => { closeMenu(e); onStatus(m.status === "suspended" ? "active" : "suspended"); }}>{m.status === "suspended" ? t("team.restore") : t("team.suspend")}</button>

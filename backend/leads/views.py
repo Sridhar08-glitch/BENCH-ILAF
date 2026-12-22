@@ -3,6 +3,7 @@ from datetime import date, datetime, time, timedelta, timezone as dt_tz
 
 from django.db.models import Count, Prefetch, Q
 from django.conf import settings
+from django.utils import timezone
 from django.http import StreamingHttpResponse
 from django.http import Http404
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -15,13 +16,15 @@ from ilaf.errors import ApiError, validation_error
 from ilaf.i18n import localise_message
 from ilaf.utils import clean_line, clean_multiline, iso, sane_date
 from cards.features import validate_lead_settings
-from workspaces.access import MANAGER_ROLES, active_membership, commerce_cards, get_workspace_and_member, refuse_if_pending_deletion
+from workspaces.access import MANAGER_ROLES, active_membership, commerce_cards, get_workspace_and_member, has_permission, refuse_if_pending_deletion
 
 from operations import audit
 from workspaces.models import Member
 from workspaces.sharing import card_shares_with_company
 
 from . import workflow
+from .met import coordinates_json, read_met
+from .organise import read_organise
 from .models import Lead, LeadNote
 
 
@@ -45,6 +48,14 @@ def lead_json(lead):
         "channel": lead.channel,
         "tag": lead.tag,
         "event_name": lead.event_name,
+        "category": lead.category,
+        "industry": lead.industry,
+        "interest": lead.interest,
+        "requirements": lead.requirements,
+        "follow_up_at": iso(lead.follow_up_at),
+        "saved_card_id": str(lead.saved_card_id) if lead.saved_card_id else None,
+        **coordinates_json(lead),
+        "met_at": iso(lead.met_at or lead.created_at),
         "meeting_times": lead.meeting_times or [],
         "status": lead.status,
         "assignee": person_json(lead.assignee) if lead.assignee_id else None,
@@ -84,6 +95,26 @@ def scoped_leads(member, params):
     source = params.get("source")
     if source:
         qs = qs.filter(source=source)
+    if params.get("met") in ("1", "true", "yes"):
+        # Only contacts that say where they were met (a place or a position): for the map view.
+        qs = qs.filter(Q(met_lat__isnull=False) | ~Q(met_place=""))
+    category = (params.get("category") or "").strip()
+    if category:
+        qs = qs.filter(category__iexact=category)
+    industry = (params.get("industry") or "").strip()
+    if industry:
+        qs = qs.filter(industry__iexact=industry)
+    follow_up = params.get("follow_up")
+    if follow_up in ("pending", "overdue", "today", "none"):
+        now = timezone.now()
+        if follow_up == "none":
+            qs = qs.filter(follow_up_at__isnull=True)
+        else:
+            qs = qs.filter(follow_up_at__isnull=False).exclude(status__in=workflow.CLOSED_STATUSES)
+            if follow_up == "overdue":
+                qs = qs.filter(follow_up_at__lt=now)
+            elif follow_up == "today":
+                qs = qs.filter(follow_up_at__date=now.date())
     assignee = params.get("assignee")
     if assignee == "me":
         qs = qs.filter(assignee_id=member.id)
@@ -103,8 +134,11 @@ def scoped_leads(member, params):
     if q:
         qs = qs.filter(
             Q(name__icontains=q) | Q(email__icontains=q) | Q(phone__icontains=q)
-            | Q(company__icontains=q) | Q(note__icontains=q)
+            | Q(company__icontains=q) | Q(note__icontains=q) | Q(category__icontains=q) | Q(industry__icontains=q)
+            | Q(interest__icontains=q) | Q(requirements__icontains=q)
         )
+    if follow_up in ("pending", "overdue", "today"):
+        return qs.order_by("follow_up_at", "-id")
     return qs.order_by("-created_at", "-id")
 
 
@@ -183,6 +217,10 @@ class WorkspaceLeadsView(APIView):
                 serializers.EmailField().run_validation(values["email"])
             except DRFValidationError:
                 errors["email"] = ["Enter a valid email address."]
+        met, met_errors = read_met(data)
+        errors.update(met_errors)
+        organise, organise_errors = read_organise(data)
+        errors.update(organise_errors)
         if errors:
             raise validation_error(errors)
         card = None
@@ -205,8 +243,8 @@ class WorkspaceLeadsView(APIView):
                 return Response(lead_json(existing), status=200)
         lead = Lead.objects.create(
             card=card, workspace=workspace, card_name=(card.name if card else "")[:120], source=source,
-            tag=tag, event_name=event_name, client_ref=client_ref,
-            shared_with_company=card_shares_with_company(card), **values,
+            tag=tag, event_name=event_name, client_ref=client_ref, **met,
+            shared_with_company=card_shares_with_company(card), **values, **organise,
         )
         workflow.note_created(lead, request.user)
         return Response(lead_json(lead), status=201)
@@ -225,7 +263,7 @@ CSV_HEADER = [
     "id", "channel", "assignee", "assignee_email", "consent", "consented_at",
 ]
 # Added after the older columns (and after internal_notes) so that no earlier column changes its place.
-CSV_EXTRA_HEADER = ["tag", "event_name"]
+CSV_EXTRA_HEADER = ["tag", "event_name", "met_place", "met_lat", "met_lng", "met_at", "category", "industry", "interest", "requirements", "follow_up_at"]
 
 
 class _Echo:
@@ -274,7 +312,13 @@ class LeadsCsvView(APIView):
                 ]
                 if with_notes:
                     row.append(_csv_safe(" | ".join(f"{n.author_name or 'Someone'}: {n.body}" for n in lead.notes.all())))
-                row += [_csv_safe(lead.tag), _csv_safe(lead.event_name)]
+                row += [
+                    _csv_safe(lead.tag), _csv_safe(lead.event_name), _csv_safe(lead.met_place),
+                    lead.met_lat if lead.met_lat is not None else "", lead.met_lng if lead.met_lng is not None else "",
+                    iso(lead.met_at or lead.created_at),
+                    _csv_safe(lead.category), _csv_safe(lead.industry), _csv_safe(lead.interest), _csv_safe(lead.requirements),
+                    iso(lead.follow_up_at) or "",
+                ]
                 yield writer.writerow(row)
 
         response = StreamingHttpResponse(lines(), content_type="text/csv; charset=utf-8")
@@ -336,10 +380,15 @@ class LeadDetailView(APIView):
         ser = LeadPatchSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
         data = ser.validated_data
-        if not data:
-            raise validation_error({"status": ["Send a status or an assignee."]})
+        organise, organise_errors = read_organise(request.data if isinstance(request.data, dict) else {})
+        if organise_errors:
+            raise validation_error(organise_errors)
+        if not data and not organise:
+            raise validation_error({"status": ["Send a status, an assignee, a category or a follow-up date."]})
+        if organise:
+            workflow.set_organise(lead, organise, request.user)
         if "assignee_id" in data:
-            if member.role not in MANAGER_ROLES:
+            if not has_permission(member, "view_leads"):
                 raise ApiError("forbidden", "Only an owner or admin can assign leads.", 403)
             if not workflow.is_company(lead):
                 raise validation_error({"assignee_id": ["Leads can only be assigned inside a company."]})
@@ -383,7 +432,7 @@ class LeadBulkView(APIView):
         assignee = None
         status = None
         if action == "assign":
-            if member.role not in MANAGER_ROLES:
+            if not has_permission(member, "view_leads"):
                 raise ApiError("forbidden", "Only an owner or admin can assign leads.", 403)
             if workspace.kind != "company":
                 raise validation_error({"assignee_id": ["Leads can only be assigned inside a company."]})
@@ -451,7 +500,11 @@ class LeadAssigneesView(APIView):
     """The people a lead can be handed to (managers) - active members of the company."""
 
     def get(self, request, workspace_id):
-        workspace, member = lead_access(request.user, workspace_id, MANAGER_ROLES)
+        workspace, member = get_workspace_and_member(request.user, workspace_id, MANAGER_ROLES, permission="view_leads")
+        if workspace.deletion_due_at is not None:
+            raise ApiError(
+                "workspace_pending_deletion", "This company is scheduled for deletion and its contacts are closed for now.", 403
+            )
         rows = Member.objects.filter(workspace=workspace, status="active").order_by("full_name", "email")
         return Response([{**person_json(m), "role": m.role} for m in rows])
 
@@ -472,3 +525,75 @@ class LeadSettingsView(APIView):
             raise validation_error({k: [str(m) for m in v] for k, v in detail.items()})
         workspace.save(update_fields=["lead_settings"])
         return Response(workspace.lead_settings)
+
+
+class LeadFacetsView(APIView):
+    """The categories and industries in use on the contacts this person can see, with a count each: for the filter menus and the
+    suggestions when typing a category."""
+
+    def get(self, request, workspace_id):
+        _, member = lead_access(request.user, workspace_id)
+        base = workflow.visible_leads(member)
+        out = {}
+        for field, key in (("category", "categories"), ("industry", "industries")):
+            rows = base.exclude(**{field: ""}).values(field).annotate(n=Count("id")).order_by("-n", field)[:50]
+            out[key] = [{"name": r[field], "count": r["n"]} for r in rows]
+        return Response(out)
+
+
+class SaveProfileView(APIView):
+    """Save a BENCH profile as a contact in one step: `{"card": "<public code or address>"}`, plus optional category, industry, interest,
+    requirements, note and follow_up_at. Only what the profile shows publicly is copied (name, company, title, phone and e-mail
+    the card owner chose to put in the saved contact). Saving the same profile twice returns the contact already saved."""
+
+    def post(self, request, workspace_id):
+        from cards.slugs import resolve_card
+        from cards.vcard import PHONE_KINDS, _digits, _number, validate_vc
+        import re
+
+        workspace, member = lead_access(request.user, workspace_id)
+        data = request.data if isinstance(request.data, dict) else {}
+        key = data.get("card")
+        if not isinstance(key, str) or not key.strip():
+            raise validation_error({"card": ["Choose the profile to save."]})
+        key = key.strip().rstrip("/").rsplit("/", 1)[-1]
+        profile = resolve_card(key)
+        if profile is None or profile.status != "published" or profile.staff_hold:
+            raise validation_error({"card": ["We could not find that profile."]})
+        if profile.workspace_id == workspace.id and (profile.owner_id == request.user.id or (member.role == "employee" and profile.member_id == member.id)):
+            raise validation_error({"card": ["That is your own profile."]})
+        existing = scoped_leads(member, {}).filter(saved_card=profile).first()
+        if existing is not None:
+            return Response(lead_json(existing), status=200)
+        organise, errors = read_organise(data)
+        note = ""
+        if isinstance(data.get("note"), str):
+            try:
+                note = clean_multiline(data["note"], 2000)
+            except DRFValidationError as exc:
+                errors["note"] = [str(m) for m in exc.detail]
+        met, met_errors = read_met(data)
+        errors.update(met_errors)
+        if errors:
+            raise validation_error(errors)
+        vc = validate_vc(profile.vc)
+        items = [i for i in profile.items.all() if i.on and (i.value or "").strip()]
+        phone = email = ""
+        if vc["phones"]:
+            for item in items:
+                if item.kind in PHONE_KINDS and _digits(item.value) and not item.value.lower().startswith("http"):
+                    phone = _number(item.value)[:40]
+                    break
+        if vc["emails"]:
+            for item in items:
+                if item.kind == "Email":
+                    email = re.sub(r"^mailto:", "", item.value, flags=re.I)[:254]
+                    break
+        holder = commerce_cards(member).first() if member.role == "employee" else None
+        lead = Lead.objects.create(
+            card=holder, workspace=workspace, card_name=(holder.name if holder else "")[:120], source="bench_profile",
+            name=(profile.name or "")[:120], company=(profile.company or "")[:120], email=email, phone=phone, note=note,
+            saved_card=profile, consented_at=None, shared_with_company=card_shares_with_company(holder), **met, **organise,
+        )
+        workflow.note_created(lead, request.user)
+        return Response(lead_json(lead), status=201)

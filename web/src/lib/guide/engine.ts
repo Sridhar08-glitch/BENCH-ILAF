@@ -1,6 +1,7 @@
 // The guide engine: pure functions that turn guides (data), the context (facts) and the person's saved marks
 // into what the checklist shows. No React, no network.
 import { tk } from "@/lib/i18n";
+import { hrefVisible } from "@/lib/planFeatures";
 import { GUIDES } from "./guides";
 import { ALL_DONE, FOLLOW_UPS, SUGGESTIONS, type Suggestion } from "./whatnext";
 import type {
@@ -120,9 +121,10 @@ function applies(step: Step, ctx: GuideContext): boolean {
   return !step.appliesWhen || evaluate(step.appliesWhen, ctx);
 }
 
-export function guideView(guide: Guide, ctx: GuideContext, progress: ProgressItem[]): GuideView {
+/** `features`: the plan's feature keys; a step whose screen the plan lacks (team, brand ...) is left out. Omitted: all steps. */
+export function guideView(guide: Guide, ctx: GuideContext, progress: ProgressItem[], features?: readonly string[]): GuideView {
   const steps: StepView[] = guide.steps
-    .filter((s) => applies(s, ctx))
+    .filter((s) => applies(s, ctx) && hrefVisible(s.route, features))
     .map((step) => {
       const mark = stateOf(progress, guide.id, step.id);
       const auto = step.doneWhen ? evaluate(step.doneWhen, ctx) : false;
@@ -144,8 +146,8 @@ export function guideView(guide: Guide, ctx: GuideContext, progress: ProgressIte
   };
 }
 
-export function viewFor(audience: Audience, ctx: GuideContext, progress: ProgressItem[]): GuideView {
-  return guideView(GUIDES[audience], ctx, progress);
+export function viewFor(audience: Audience, ctx: GuideContext, progress: ProgressItem[], features?: readonly string[]): GuideView {
+  return guideView(GUIDES[audience], ctx, progress, features);
 }
 
 /** Ids of the steps that are done now but were not before (so "what next" can react to a change). */

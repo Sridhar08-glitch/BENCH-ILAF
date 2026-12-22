@@ -156,4 +156,10 @@ export const shell: Messages<typeof en> = {
   "shell.kwSignIn": "كلمة المرور الأمان التحقق بخطوتين غوغل تسجيل الدخول",
   "shell.kwPrivacy": "البيانات تصدير حذف الخصوصية",
   "shell.kwVerified": "نطاق بريد الشركة توثيق ثقة تسجيل",
+  "shell.navProducts": "المنتجات",
+  "shell.barProducts": "المنتجات",
+  "shell.kwProducts": "متجر كتالوج أصناف مخزون أسعار بيع",
+  "shell.navHub": "مركز الشبكة",
+  "shell.barHub": "المركز",
+  "shell.kwHub": "مركز الشبكة فعاليات شراكات اكتشاف أعمال تكاملات",
 };

@@ -1,0 +1,9 @@
+/* Stars of a rating: amber when filled, a soft outline when empty. They sit on card pages of any colourway, so only currentColor and one amber are used. */
+.stars { display: inline-flex; align-items: center; gap: 1px; vertical-align: middle; }
+.stars svg { width: var(--star, 14px); height: var(--star, 14px); flex: none; }
+.on { fill: #f5a524; stroke: #f5a524; }
+.off { fill: none; stroke: currentColor; opacity: 0.35; }
+.line { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.2; }
+.line b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.line small { opacity: 0.7; font-size: 12px; }
+.big { --star: 20px; }

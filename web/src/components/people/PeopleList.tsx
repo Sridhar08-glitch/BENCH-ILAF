@@ -26,6 +26,7 @@ import type { DepartmentFilter } from "@/lib/ops/departments";
 import { NO_FILTERS, cardViews, filterPeople, resendResult, roleCounts, splitResend, type PeopleFilters, type RoleFilter } from "@/lib/people/people";
 import { cardState, freeSeats, statusCounts, type StatusFilter } from "@/lib/team/team";
 import type { BulkResult, Member, Role } from "@/lib/types";
+import { AccessDialog } from "./AccessDialog";
 import { FloatingBar } from "./FloatingBar";
 import { COLS, MemberRow } from "./MemberRow";
 import { ResendDialog } from "./ResendDialog";
@@ -43,11 +44,11 @@ const ROLE_FILTERS: { id: RoleFilter; label: MessageKey }[] = [
 ];
 
 export function PeopleList({ initialDept = "all", onInvite }: { initialDept?: DepartmentFilter; onInvite: () => void }) {
-  const { current, isManager, has } = useWs();
+  const { current, isManager, has, permitted } = useWs();
   const { t, number } = useI18n();
   const qc = useQueryClient();
   const toast = useToast();
-  const members = useMembers(current.id, isManager);
+  const members = useMembers(current.id, permitted("manage_team"));
   const cards = useCards(isManager ? current.id : "");
   const departments = useDepartments(current.id, isManager && current.kind === "company" && has("departments"));
   const sub = current.subscription;
@@ -60,6 +61,7 @@ export function PeopleList({ initialDept = "all", onInvite }: { initialDept?: De
   const [bulkResult, setBulkResult] = useState<BulkResult | null>(null);
   const [removing, setRemoving] = useState<Member | null>(null);
   const [reassigning, setReassigning] = useState<Member | null>(null);
+  const [accessing, setAccessing] = useState<Member | null>(null);
   const [dialogErr, setDialogErr] = useState<unknown>(null);
 
   const list = useMemo(() => members.data ?? [], [members.data]);
@@ -158,7 +160,7 @@ export function PeopleList({ initialDept = "all", onInvite }: { initialDept?: De
     <>
       <div className="g2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))" }}>
         <div className="panel card">
-          <div className="head"><h2><span className="chip accent"><Icon name="crown" size="s" /></span>{t("team.seats")}</h2><Link className="btn ghost sm" href="/app/billing">{t("team.buySeats")}</Link></div>
+          <div className="head"><h2><span className="chip accent"><Icon name="crown" size="s" /></span>{t("team.seats")}</h2>{isManager && <Link className="btn ghost sm" href="/app/billing">{t("team.buySeats")}</Link>}</div>
           <div className="usage">
             <div className="l"><span>{t("team.seatsUsed")}</span><b>{t("team.seatsOf", { used: number(sub.seats_used), total: number(sub.seats_total) })}</b></div>
             <div className="t"><i style={{ width: `${pct}%` }} /></div>
@@ -228,8 +230,8 @@ export function PeopleList({ initialDept = "all", onInvite }: { initialDept?: De
             card={cardState(m, cards.data)}
             views={cardViews(m, cards.data)}
             canChangeRole={isOwner}
-            canManage={isOwner || m.role !== "admin"}
-            selectable={memberSelectable(m, isOwner)}
+            canManage={isManager && (isOwner || m.role !== "admin")}
+            selectable={isManager && memberSelectable(m, isOwner)}
             checked={selected.includes(m.id)}
             departments={deptList}
             resending={resend.isPending && resend.variables === m.id}
@@ -238,12 +240,14 @@ export function PeopleList({ initialDept = "all", onInvite }: { initialDept?: De
             onDepartment={(id) => setDept.mutate({ id: m.id, dept: id })}
             onStatus={(st) => update.mutate({ id: m.id, status: st })}
             onResend={() => resend.mutate(m.id)}
+            onAccess={isManager && m.role === "employee" && current.kind === "company" ? () => setAccessing(m) : undefined}
             onReassign={() => { setDialogErr(null); setReassigning(m); }}
             onRemove={() => { setDialogErr(null); setRemoving(m); }}
           />
         ))}
       </div>
 
+      {accessing && <AccessDialog member={accessing} onClose={() => setAccessing(null)} onSaved={() => { setAccessing(null); refresh(); }} />}
       <FloatingBar count={selected.length} actions={bar} onAction={onBar} onClear={() => setSelected([])} />
 
       {bulk === "resend" && (

@@ -122,3 +122,39 @@ class StaffCatalogueTests(BackOfficeCase):
         self.assertEqual(rows["gallery"]["cards"], 0)
         self.assertEqual(res.data["total_revenue_minor"], 9800 + 12000 + 3000 + 8000)
         self.assertEqual(APIClient().get(self.url_extras + "/report").status_code, 401)
+
+
+class StaffPlanEditTests(BackOfficeCase):
+    def url(self, code):
+        return API + f"staff/plans/{code}"
+
+    def test_the_plan_set_is_seeded(self):
+        from billing.models import Plan
+
+        for code, month, year, active in (
+            ("professional", 1900, 19000, True), ("starter", 5000, 50000, True), ("team", 3500, 35000, True),
+            ("growth", 10000, None, False), ("company", 490, 3900, False),
+        ):
+            plan = Plan.objects.get(code=code)
+            self.assertEqual((plan.price_month_minor, plan.price_year_minor, plan.active), (month, year, active), code)
+        codes = {p["code"] for p in APIClient().get(API + "plans").data}
+        self.assertFalse({"growth", "company", "personal", "business", "card", "free"} & codes)
+
+    def test_admin_edits_a_plan_and_it_is_logged(self):
+        from billing.models import Plan
+
+        res = self.admin.client.patch(self.url("professional"), {"price_minor": 25000, "features": ["One line", " Two "], "max_cards": 3}, format="json")
+        self.assertEqual(res.status_code, 200, res.data)
+        plan = Plan.objects.get(code="professional")
+        self.assertEqual((plan.price_minor, plan.features, plan.max_cards), (25000, ["One line", "Two"], 3))
+        self.assertEqual(res.data["price_change"]["from"], 19000)
+        self.assertEqual(plan.price_year_minor, 25000)  # the old field and the yearly price stay in step
+        self.assertIn("professional", {p["code"] for p in APIClient().get(API + "plans").data})
+
+    def test_only_admin_writes_and_bad_values_are_refused(self):
+        self.assertEqual(self.support.client.patch(self.url("starter"), {"price_minor": 1}, format="json").status_code, 403)
+        self.assertEqual(self.ro.client.patch(self.url("starter"), {"price_minor": 1}, format="json").status_code, 403)
+        self.assertEqual(self.admin.client.patch(self.url("starter"), {"price_minor": -1}, format="json").status_code, 400)
+        self.assertEqual(self.admin.client.patch(self.url("starter"), {"features": [""]}, format="json").status_code, 400)
+        self.assertEqual(self.admin.client.patch(self.url("free"), {"active": False}, format="json").status_code, 400)
+        self.assertEqual(self.admin.client.patch(self.url("nope"), {"name": "X"}, format="json").status_code, 404)

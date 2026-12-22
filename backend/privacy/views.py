@@ -9,9 +9,10 @@ from accounts.services import confirm_identity, require_recent_auth
 from ilaf.errors import ApiError, validation_error
 from ilaf.throttles import DataDownloadThrottle
 from ilaf.utils import iso
+from operations import audit
 from workspaces.access import get_workspace_and_member
 
-from . import services
+from . import commerce, services
 from .models import DataRequest
 
 ACCOUNT_CONFIRM_WORD = "DELETE"
@@ -126,3 +127,21 @@ class RestoreCompanyView(APIView):
         ws, _ = get_workspace_and_member(request.user, workspace_id, ("owner",))
         services.restore_company(ws, request.user, request)
         return Response({"workspace_id": str(ws.id), "restored": True})
+
+
+class EraseContactView(APIView):
+    """The owner's tool for a customer's or attendee's erasure request: POST {phone and/or email, confirm: true}.
+    Answers with counts of what was erased, never with the person's details."""
+
+    def post(self, request, workspace_id):
+        ws, _ = get_workspace_and_member(request.user, workspace_id, ("owner", "admin"))
+        data = _data(request)
+        phone = str(data.get("phone") or "").strip()[:40]
+        email = str(data.get("email") or "").strip().lower()[:254]
+        if not (commerce.phone_key(phone) or email):
+            raise validation_error({"contact": ["Enter a phone number or an e-mail address."]})
+        if data.get("confirm") is not True:
+            raise validation_error({"confirm": ["Confirm that you want to erase this person's data."]})
+        counts = commerce.erase_contact(ws, phone=phone, email=email)
+        audit.log(request, ws, "privacy.contact_erased", "contact", "", "", {"counts": counts})
+        return Response({"erased": True, "counts": counts})

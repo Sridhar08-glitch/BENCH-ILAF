@@ -11,8 +11,9 @@ import { RoleTourCard } from "@/components/guide/RoleTour";
 import { Icon } from "@/components/Icon";
 import { ActivityStrip } from "@/components/home/ActivityStrip";
 import { EmployeeHome } from "@/components/home/EmployeeHome";
-import { EnterpriseTeaser, PersonalUpsell } from "@/components/home/PlanCards";
+import { CompanySetup, EnterpriseTeaser, HomeStore, PersonalUpsell, PlanChecklist, TrialUpgrade } from "@/components/home/PlanCards";
 import { KpiCard } from "@/components/home/KpiCard";
+import { SuggestedConnections } from "@/components/network/SuggestedConnections";
 import { NeedsYou } from "@/components/home/NeedsYou";
 import { SetupCard } from "@/components/home/SetupCard";
 import { Welcome } from "@/components/home/Welcome";
@@ -21,6 +22,7 @@ import { contactChips, initialsOf } from "@/components/home/kpi";
 import { useQuery } from "@tanstack/react-query";
 import { designsApi } from "@/lib/designs/api";
 import { useFlags } from "@/lib/flags";
+import { hasNoPaidFeatures } from "@/lib/planFeatures";
 import { announce } from "@/lib/guide/api";
 import { useAnalytics, useCards, useChangeRequests, useLeads, usePlans } from "@/lib/hooks";
 import { platformName } from "@/lib/card/catalogue";
@@ -41,8 +43,8 @@ export default function OverviewPage() {
 }
 
 function ManagerHome({ kind }: { kind: Exclude<PlanKind, "employee"> }) {
-  const { user, current, isManager, isCompany } = useWs();
-  const sections = homeSections(kind);
+  const { user, current, isManager, isCompany, can } = useWs();
+  const sections = homeSections(kind, user.account_type);
   const { t, number, date } = useI18n();
   const [days, setDays] = useState(30);
   const analytics = useAnalytics(current.id, days);
@@ -55,6 +57,10 @@ function ManagerHome({ kind }: { kind: Exclude<PlanKind, "employee"> }) {
   const plan = plans.data?.find((p) => p.code === sub.plan_code);
   const first = user.full_name.split(" ")[0];
   const manager = isManager && isCompany;
+  // People you may know: for business accounts only (the card hides itself while Network is off or has nobody to suggest).
+  const suggestions = (user.account_type === "company" || user.account_type === "enterprise" || user.account_type === "home_business") && can("network") && can("suggestions");
+  // A free trial has no paid features: its panels are not shown, one calm card points to the plans instead.
+  const trial = hasNoPaidFeatures(current.subscription.feature_keys);
   // The very first contact is worth a nudge; the guide shows it once.
   const leadCount = leads.data?.count;
   useEffect(() => {
@@ -79,7 +85,7 @@ function ManagerHome({ kind }: { kind: Exclude<PlanKind, "employee"> }) {
 
   return (
     <div className={`view ${s.page}`}>
-      <Welcome firstName={first} fullName={user.full_name} sub={heroSub} waiting={waiting} cards={cards.data ?? []} isCompany={manager} />
+      <Welcome firstName={first} fullName={user.full_name} sub={heroSub} waiting={waiting} cards={cards.data ?? []} isCompany={manager} team={can("team")} brand={can("brand")} />
       <RoleTourCard />
       <ActivityStrip chips={contactChips(leads.data?.results ?? [])} />
 
@@ -90,8 +96,14 @@ function ManagerHome({ kind }: { kind: Exclude<PlanKind, "employee"> }) {
         <NeedsYou />
       </div>
 
-      {sections.personalUpsell && <PersonalUpsell />}
-      {sections.enterpriseTeaser && <EnterpriseTeaser />}
+      {suggestions && <SuggestedConnections />}
+
+      {trial && <TrialUpgrade accountType={user.account_type} />}
+      {sections.homeStore && can("store") && <HomeStore />}
+      {!trial && sections.companySetup && <CompanySetup enterprise={user.account_type === "enterprise"} />}
+      {!trial && sections.personalUpsell && <PersonalUpsell />}
+      {(kind === "company" || kind === "enterprise") && <PlanChecklist kind={kind} />}
+      {!trial && sections.enterpriseTeaser && <EnterpriseTeaser />}
 
       {analytics.isLoading ? (
         <DotsLoader label={t("dash.homeLoading")} />

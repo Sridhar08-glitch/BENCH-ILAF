@@ -8,12 +8,14 @@ import { ErrorBox, SkeletonBlocks, useToast } from "@/components/app/ui";
 import { ApiError } from "@/lib/api";
 import { isolate } from "@/lib/crm/bidi";
 import { crm } from "@/lib/crm/api";
-import { STATUSES, describeActivity } from "@/lib/crm/leads";
+import { STATUSES, describeActivity, whatsappUrl } from "@/lib/crm/leads";
 import type { Person } from "@/lib/crm/types";
 import { apiErrorText, apiFieldText } from "@/lib/i18n/api-error";
 import { useI18n } from "@/lib/i18n/client";
 import { reachedBy } from "@/lib/leads";
+import { mapLink } from "@/lib/scan/places";
 import type { LeadStatus } from "@/lib/types";
+import { LeadOrganise } from "./LeadOrganise";
 import s from "./crm.module.css";
 
 interface Props {
@@ -86,7 +88,8 @@ export function LeadDrawer({ id, ws, canAssign, people, onClose }: Props) {
                   <dt>{t("contacts.colReachedBy")}</dt><dd>{reachedBy(l, t)}</dd>
                   {l.company && <><dt>{t("contacts.factCompany")}</dt><dd dir="auto">{l.company}</dd></>}
                   {l.email && <><dt>{t("contacts.factEmail")}</dt><dd><a className="ltr" href={`mailto:${l.email}`}>{l.email}</a></dd></>}
-                  {l.phone && <><dt>{t("contacts.factPhone")}</dt><dd><a className="ltr" href={`tel:${l.phone.replace(/[^\d+]/g, "")}`}>{l.phone}</a></dd></>}
+                  {l.phone && <><dt>{t("contacts.factPhone")}</dt><dd><a className="ltr" href={`tel:${l.phone.replace(/[^\d+]/g, "")}`}>{l.phone}</a>{whatsappUrl(l.phone) && <> <a className={s.wa} href={whatsappUrl(l.phone) ?? undefined} target="_blank" rel="noopener noreferrer"><Icon name="chat" size="s" />{t("contacts.whatsapp")}</a></>}</dd></>}
+                  {(l.met_place || l.met_lat != null) && <><dt>{t("contacts.factMet")}</dt><dd dir="auto">{[l.met_place, l.met_at ? when(l.met_at) : ""].filter(Boolean).join(" · ")}{l.met_lat != null && l.met_lng != null && <> <a href={mapLink(l.met_lat, l.met_lng)} target="_blank" rel="noopener noreferrer">{t("contacts.mapOpen")}</a></>}</dd></>}
                   {(l.meeting_times?.length ?? 0) > 0 && <><dt>{t("contacts.factTimes")}</dt><dd dir="auto">{l.meeting_times?.join(", ")}</dd></>}
                   {l.note && <><dt>{t("contacts.factMessage")}</dt><dd dir="auto">{l.note}</dd></>}
                   <dt>{t("contacts.factConsent")}</dt><dd>{l.consented_at ? t("contacts.consentAgreed", { date: when(l.consented_at) }) : t("contacts.consentTeam")}</dd>
@@ -118,6 +121,20 @@ export function LeadDrawer({ id, ws, canAssign, people, onClose }: Props) {
                   <span dir="auto">{l.assignee ? l.assignee.name : t("contacts.nobody")}</span>
                 )}
                 {canAssign && l.assignee && <span className="hint">{t("contacts.emailedOnAssign", { name: isolate(l.assignee.name) })}</span>}
+              </section>
+
+              <section className={s.sec}>
+                <h3>{t("contacts.secOrganise")}</h3>
+                <LeadOrganise
+                  lead={l}
+                  ws={ws}
+                  onSaved={(d) => {
+                    qc.setQueryData(["lead", id], d);
+                    refresh();
+                    void qc.invalidateQueries({ queryKey: ["lead-facets", ws] });
+                    void qc.invalidateQueries({ queryKey: ["analytics"] });
+                  }}
+                />
               </section>
 
               <section className={s.sec}>

@@ -279,6 +279,7 @@ def save_lead(card, source, fields, data, consent=True):
         workflow.note_created(lead)
     except Exception:  # the timeline and the webhook queue must never lose the lead
         pass
+    workflow.auto_assign(lead)
     sent = notify_lead(card, lead)
     try:
         workflow.note_emailed(lead, sent)

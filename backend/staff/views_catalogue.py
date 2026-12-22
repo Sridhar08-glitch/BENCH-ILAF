@@ -12,7 +12,7 @@ from rest_framework.response import Response
 
 from billing import purchases
 from billing.entitlements import purchase_live
-from billing.models import CardExtra, CardPurchase, Extra
+from billing.models import CardExtra, CardPurchase, Extra, SubscriptionExtra
 from ilaf.errors import ApiError, validation_error
 
 from . import services
@@ -22,7 +22,8 @@ from .permissions import StaffView
 CODE_RE = re.compile(r"^[a-z][a-z0-9_]{1,39}$")
 KINDS_ALLOWED = ("section", "limit_pack", "feature")
 EDITABLE = (
-    "name_en", "name_ar", "description_en", "description_ar", "price_minor", "currency", "interval", "limit_value", "limit_unit",
+    "name_en", "name_ar", "description_en", "description_ar", "price_minor", "price_month_minor", "price_year_minor", "currency",
+    "interval", "limit_value", "limit_unit",
     "applies_to", "active", "sort_order",
 )
 MAX_PRICE = 10_000_000
@@ -53,11 +54,29 @@ def clean(data, creating, current=None):
     text("description_en", 200)
     text("description_ar", 200)
     text("limit_unit", 20)
-    if creating or "price_minor" in data:
-        if _int(data.get("price_minor"), 0, MAX_PRICE):
-            out["price_minor"] = data["price_minor"]
+    # price_minor is the price per card per year; price_year_minor is the same number under its new name. Sending either sets both.
+    if "price_year_minor" in data:
+        if _int(data["price_year_minor"], 0, MAX_PRICE):
+            out["price_year_minor"] = data["price_year_minor"]
         else:
+            errors["price_year_minor"] = ["Enter the price in minor units (a whole number, zero or more)."]
+    if "price_month_minor" in data:
+        if data["price_month_minor"] is None or _int(data["price_month_minor"], 0, MAX_PRICE):
+            out["price_month_minor"] = data["price_month_minor"]
+        else:
+            errors["price_month_minor"] = ["Enter the price in minor units (a whole number, zero or more), or leave it empty."]
+    if creating or "price_minor" in data or "price_year_minor" in data:
+        if "price_minor" in data:
+            if _int(data.get("price_minor"), 0, MAX_PRICE):
+                out["price_minor"] = data["price_minor"]
+            else:
+                errors["price_minor"] = ["Enter the price in minor units (a whole number, zero or more)."]
+        elif "price_year_minor" in out:
+            out["price_minor"] = out["price_year_minor"]
+        elif creating:
             errors["price_minor"] = ["Enter the price in minor units (a whole number, zero or more)."]
+        if "price_year_minor" not in out and "price_minor" in out:
+            out["price_year_minor"] = out["price_minor"]
     if creating or "currency" in data:
         raw = data.get("currency", "QAR")
         if isinstance(raw, str) and len(raw.strip()) == 3 and raw.strip().isalpha():
@@ -169,16 +188,19 @@ class ExtraDetailView(StaffView):
         services.log(request, "extra.updated", "extra", extra.code, extra.name_en, {"changes": changed})
         price_changed = "price_minor" in changed
         buyers = 0
-        if price_changed:
+        if price_changed or "price_month_minor" in changed or "price_year_minor" in changed:
             if extra.kind == "base":
                 buyers = CardPurchase.objects.filter(status="active").count()
             else:
                 buyers = CardExtra.objects.filter(extra=extra, started_at__isnull=False, ends_at__isnull=True).values("purchase").distinct().count()
+                buyers += SubscriptionExtra.objects.filter(extra=extra, ends_at__isnull=True).count()
         counts, _ = usage()
         return Response({
             **row_json(extra, counts),
             "price_change": {"from": changed["price_minor"]["from"], "to": changed["price_minor"]["to"], "applies": "next_renewal", "existing_buyers": buyers}
             if price_changed else None,
+            # The monthly and yearly prices of the extra on a subscription plan, when they changed: {field: {from, to}}.
+            "price_changes": {k: changed[k] for k in ("price_month_minor", "price_year_minor") if k in changed},
         })
 
 

@@ -56,4 +56,6 @@ export const cardx = {
   // ---- verified company badge
   "cardx.verified": "Verified company",
   "cardx.verifiedTip": "Verified company: {domain}",
+  "cardx.verifiedPerson": "Verified person",
+  "cardx.verifiedPersonTip": "This person proved their e-mail address.",
 } satisfies Record<string, string>;

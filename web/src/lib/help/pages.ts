@@ -22,6 +22,21 @@ export const PAGE_NAMES: Record<string, MessageKey> = {
   "/app/settings/privacy": tk("settings.privacyData"),
   "/app/settings/notifications": tk("settings.weeklyReport"),
   "/app/settings/integrations": tk("settings.integrations"),
+  "/app/settings/company": tk("security.companyTitle"),
+  "/app/products": tk("shell.navProducts"),
+  "/app/orders": tk("commerce.navOrders"),
+  "/app/kitchen": tk("commerce.ktNav"),
+  "/app/products/tables": tk("commerce.tbNav"),
+  "/app/customers": tk("commerce.navCustomers"),
+  "/app/reviews": tk("commerce.rvNav"),
+  "/app/members": tk("commerce.mbNav"),
+  "/app/events": tk("network.evTitle"),
+  "/app/partnerships": tk("network.ptTitle"),
+  "/app/network": tk("shell.navNetwork"),
+  "/app/ecosystem": tk("shell.navHub"),
+  "/app/discover": tk("network.palDiscover"),
+  "/app/referrals": tk("referral.nav"),
+  "/app/support": tk("support.title"),
 };
 
 /** Every page an article may point at. A page outside this list is a broken link in the checks. */

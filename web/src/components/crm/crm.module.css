@@ -76,3 +76,14 @@
 .switchRow:first-of-type { border-block-start: 0; }
 .switchRow b { display: block; }
 .switchRow span.hint { display: block; margin-block-start: 2px; font-size: 13px; color: var(--mute); }
+
+/* organising a contact: the follow-up date row, the small pills on a contact row, and the pipeline numbers */
+.dateRow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dateLink { background: none; border: 0; padding: 0; color: var(--accent, inherit); font: inherit; text-decoration: underline; cursor: pointer; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: 4px; align-items: center; }
+.wa { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+.fuTiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.fuTile { display: block; padding: 12px 14px; border: 1px solid var(--line, rgba(128,128,128,.25)); border-radius: 12px; text-decoration: none; color: inherit; }
+.fuTile b { display: block; font-size: 26px; line-height: 1.1; }
+.fuTile span { font-size: 13px; opacity: .8; }
+.fuTile[data-tone="bad"] b { color: var(--bad, #c0392b); }

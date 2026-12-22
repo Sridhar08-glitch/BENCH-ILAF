@@ -150,12 +150,19 @@ export function describeEvent(e: Pick<AuditEvent, "action" | "target_label" | "d
         : t("company.evLeadsStatus", { n: Number(d.count ?? 0), to: word(LEAD_STATUS, str(d.status)) });
     case "lead.exported":
       return d.notes ? t("company.evLeadsExportedNotes", { n: Number(d.rows ?? 0) }) : t("company.evLeadsExported", { n: Number(d.rows ?? 0) });
+    case "qr.exported": return t("company.evQrExported", { who });
     case "webhook.created": return t("company.evWebhookCreated", { who });
     case "webhook.updated": return t("company.evWebhookUpdated", { who });
     case "webhook.deleted": return t("company.evWebhookDeleted", { who });
     case "webhook.secret_rotated": return t("company.evWebhookSecret", { who });
     case "company.security_changed":
       return d.require_google_signin ? t("company.evSecurityGoogle") : t("company.evSecurity");
+    case "sso.changed": return t("security.evSsoChanged");
+    case "sso.removed": return t("security.evSsoRemoved");
+    case "sso.identity_mismatch": return t("security.evSsoMismatch");
+    case "sso.identity_reset": return t("security.evSsoReset", { who });
+    case "sso.signed_in": return t("security.evSsoSignedIn");
+    case "marketplace.updated": return t("security.evMarketplace");
     case "company.require_2fa_changed": return d.require_2fa ? t("security.evRequireOn") : t("security.evRequireOff");
     case "company.reply_to_changed": return t("security.evReplyTo");
     case "domain.verified": return t("security.evDomainVerified", { domain: who });
@@ -166,6 +173,7 @@ export function describeEvent(e: Pick<AuditEvent, "action" | "target_label" | "d
     case "custom_domain.removed": return t("security.evCustomDomainRemoved", { domain: who });
     case "company.deletion_requested": return t("company.evDeletionRequested");
     case "company.deletion_cancelled": return t("company.evDeletionCancelled");
+    case "privacy.contact_erased": return t("company.evContactErased");
     case "design_request.created": return t("company.evDesignCreated");
     case "design_request.message": return t("company.evDesignMessage");
     case "design_request.status_changed": return t("company.evDesignStatus");

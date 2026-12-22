@@ -12,18 +12,20 @@ import { announce } from "@/lib/guide/api";
 import { LeadDrawer } from "@/components/crm/LeadDrawer";
 import { LEAD_TONE, LeadBoard } from "@/components/leads/LeadBoard";
 import { StatStrip } from "@/components/leads/StatStrip";
+import { PlacesView } from "@/components/leads/PlacesView";
 import ls from "@/components/leads/leads.module.css";
 import s from "@/components/crm/crm.module.css";
 import { Check, Dialog } from "@/components/ops/shared";
 import { isolate } from "@/lib/crm/bidi";
 import { crm } from "@/lib/crm/api";
-import { NO_FILTERS, SOURCES, STATUSES, bulkSummary, filterCount, leadQuery, rangeProblem, statusName, type LeadFilters, type Tab } from "@/lib/crm/leads";
+import { FOLLOW_UPS, NO_FILTERS, SOURCES, STATUSES, bulkSummary, filterCount, followUpState, leadQuery, rangeProblem, statusName, whatsappUrl, type LeadFilters, type Tab } from "@/lib/crm/leads";
 import type { Person } from "@/lib/crm/types";
 import { useDebounced } from "@/lib/icons-client";
 import { useCards } from "@/lib/hooks";
 import { ShareHint } from "@/components/app/ShareHint";
 import { showSharedBadge } from "@/lib/sharing/contacts";
-import { apiErrorText } from "@/lib/i18n/api-error";
+import { api } from "@/lib/api";
+import { apiErrorText, apiFieldText } from "@/lib/i18n/api-error";
 import { useI18n } from "@/lib/i18n/client";
 import { reachedBy } from "@/lib/leads";
 import { MAX_BULK, allSelected, pruneSelection, selectAll, toggleId } from "@/lib/ops/bulk";
@@ -35,7 +37,9 @@ const COLS = "26px minmax(0,1.6fr) minmax(0,.9fr) minmax(0,1fr) 140px";
 type Pending = { kind: "assign"; to: Person | null } | { kind: "status"; status: LeadStatus };
 
 export default function ContactsPage() {
-  const { current, isManager, isCompany } = useWs();
+  const { current, isManager, isCompany, permitted, role } = useWs();
+  // Owners, admins and employees ticked "view leads" work the company's contacts: assign, filter by person, export. Notes stay with owners and admins.
+  const canLeads = permitted("view_leads");
   const { t, number } = useI18n();
   const toast = useToast();
   const qc = useQueryClient();
@@ -50,7 +54,8 @@ export default function ContactsPage() {
   const [truncated, setTruncated] = useState(false);
   const [exportError, setExportError] = useState("");
   const [pending, setPending] = useState<Pending | null>(null);
-  const [view, setView] = useState<"table" | "board">("table");
+  const [view, setView] = useState<"table" | "board" | "map">("table");
+  const [savingProfile, setSavingProfile] = useState(false);
   const dq = useDebounced(f.q.trim(), 300);
 
   // Links from e-mails: ?assignee=me, ?assignee=none and ?lead=<id>.
@@ -58,16 +63,24 @@ export default function ContactsPage() {
     const p = new URLSearchParams(window.location.search);
     const a = p.get("assignee");
     if (a === "me") setTab("mine");
-    else if (a === "none" && isManager) setTab("unassigned");
+    else if (a === "none" && canLeads) setTab("unassigned");
     const id = p.get("lead");
     if (id) setOpenId(id);
-  }, [isManager]);
+    // The reminder e-mail links to ?follow_up=overdue.
+    const fu = p.get("follow_up");
+    if (fu === "overdue" || fu === "today" || fu === "pending" || fu === "none") setF((x) => ({ ...x, follow_up: fu }));
+  }, [canLeads]);
 
   const filters = useMemo(() => ({ ...f, q: dq }), [f, dq]);
   const query = leadQuery(filters, tab, page, PAGE);
   const leads = useQuery({ queryKey: ["lead-list", current.id, query], queryFn: () => crm.leads(current.id, query), placeholderData: (p) => p });
+  // The map view asks for the contacts that say where they were met (the newest 200), whatever page of the table is open.
+  const mapOn = view === "map";
+  const places = useQuery({ queryKey: ["lead-list", current.id, "map", { ...leadQuery(filters, tab, 0, 200), met: 1 }], queryFn: () => crm.leads(current.id, { ...leadQuery(filters, tab, 0, 200), met: 1 }), enabled: mapOn });
   const cards = useCards(current.id);
-  const people = useQuery({ queryKey: ["lead-assignees", current.id], queryFn: () => crm.assignees(current.id), enabled: isCompany && isManager, staleTime: 60_000 });
+  const facets = useQuery({ queryKey: ["lead-facets", current.id], queryFn: () => crm.leadFacets(current.id), staleTime: 60_000 });
+  const settings = useQuery({ queryKey: ["lead-settings", current.id], queryFn: () => api.leadSettings(current.id), enabled: isCompany && role === "employee", staleTime: 60_000 });
+  const people = useQuery({ queryKey: ["lead-assignees", current.id], queryFn: () => crm.assignees(current.id), enabled: isCompany && canLeads, staleTime: 60_000 });
   // The number on every status tile: contacts with that status for the same tab, card, source, person and dates (the status filter itself is left out).
   const counts = useQueries({
     queries: STATUSES.map((st) => {
@@ -141,13 +154,16 @@ export default function ContactsPage() {
 
   return (
     <div className="view">
-      <PageHead title={isManager ? t("contacts.title") : t("contacts.titleMine")} sub={t("contacts.sub")}>
+      <PageHead title={canLeads ? t("contacts.title") : t("contacts.titleMine")} sub={t("contacts.sub")}>
         <TourButton />
-        <AddContactMenu />
-        {isManager && <button type="button" className="btn ghost" data-guide="contacts-export" onClick={() => { setTruncated(false); setExportError(""); setExporting(true); }}><Icon name="download" size="s" />{t("contacts.exportCsv")}</button>}
+        <AddContactMenu onSaveProfile={() => setSavingProfile(true)} />
+        {canLeads && <button type="button" className="btn ghost" data-guide="contacts-export" onClick={() => { setTruncated(false); setExportError(""); setExporting(true); }}><Icon name="download" size="s" />{t("contacts.exportCsv")}</button>}
       </PageHead>
 
       <ShareHint />
+      {role === "employee" && isCompany && settings.data?.admin_sees_all && (
+        <div className="notice" role="note"><Icon name="lock" /><div className="grow">{t("contacts.adminAllNotice")}</div></div>
+      )}
 
       <StatStrip
         label={t("contacts.statsAria")}
@@ -163,9 +179,9 @@ export default function ContactsPage() {
 
       {isCompany && (
         <div className="seg" role="group" aria-label={t("contacts.view")} style={{ alignSelf: "flex-start" }} data-guide="contacts-tabs">
-          <button type="button" aria-pressed={tab === "all"} onClick={() => { setTab("all"); setPage(0); }}>{isManager ? t("contacts.tabAll") : t("contacts.tabAllMine")}</button>
-          <button type="button" aria-pressed={tab === "mine"} onClick={() => { setTab("mine"); setPage(0); }}>{isManager ? t("contacts.tabMine") : t("contacts.tabGiven")}</button>
-          {isManager && <button type="button" aria-pressed={tab === "unassigned"} onClick={() => { setTab("unassigned"); setPage(0); }}>{t("contacts.tabUnassigned")}</button>}
+          <button type="button" aria-pressed={tab === "all"} onClick={() => { setTab("all"); setPage(0); }}>{canLeads ? t("contacts.tabAll") : t("contacts.tabAllMine")}</button>
+          <button type="button" aria-pressed={tab === "mine"} onClick={() => { setTab("mine"); setPage(0); }}>{canLeads ? t("contacts.tabMine") : t("contacts.tabGiven")}</button>
+          {canLeads && <button type="button" aria-pressed={tab === "unassigned"} onClick={() => { setTab("unassigned"); setPage(0); }}>{t("contacts.tabUnassigned")}</button>}
         </div>
       )}
 
@@ -180,7 +196,7 @@ export default function ContactsPage() {
             {STATUSES.map((st) => <option key={st.k} value={st.k}>{t(st.t)}</option>)}
           </select>
         </label>
-        {isManager && isCompany && tab === "all" && (
+        {canLeads && isCompany && tab === "all" && (
           <label>{t("contacts.assignedTo")}
             <select value={f.assignee} onChange={(e) => set("assignee", e.target.value)}>
               <option value="">{t("contacts.anyone")}</option>
@@ -192,6 +208,20 @@ export default function ContactsPage() {
           <select value={f.source} onChange={(e) => set("source", e.target.value)}>
             <option value="">{t("contacts.allSources")}</option>
             {SOURCES.map((x) => <option key={x.k} value={x.k}>{t(x.t)}</option>)}
+          </select>
+        </label>
+        {(facets.data?.categories.length ?? 0) > 0 && (
+          <label>{t("contacts.category")}
+            <select value={f.category} onChange={(e) => set("category", e.target.value)}>
+              <option value="">{t("contacts.allCategories")}</option>
+              {facets.data?.categories.map((c) => <option key={c.name} value={c.name}>{c.name} ({c.count})</option>)}
+            </select>
+          </label>
+        )}
+        <label>{t("contacts.followUpFilter")}
+          <select value={f.follow_up} onChange={(e) => set("follow_up", e.target.value as LeadFilters["follow_up"])}>
+            <option value="">{t("contacts.fuAny")}</option>
+            {FOLLOW_UPS.map((x) => <option key={x.k} value={x.k}>{t(x.t)}</option>)}
           </select>
         </label>
         {(cards.data?.length ?? 0) > 1 && (
@@ -212,7 +242,7 @@ export default function ContactsPage() {
         <div className={s.bulk} role="region" aria-label={t("contacts.selectionActions")}>
           <b aria-live="polite">{t("contacts.nSelected", { n: picked.length })}</b>
           <span style={{ flex: 1 }} />
-          {isManager && isCompany && (
+          {canLeads && isCompany && (
             <select aria-label={t("contacts.assignSelectedAria")} value="" onChange={(e) => e.target.value && setPending({ kind: "assign", to: e.target.value === "none" ? null : (peopleList.find((p) => p.id === e.target.value) ?? null) })}>
               <option value="">{t("contacts.assignTo")}</option>
               <option value="none">{t("contacts.nobodyUnassign")}</option>
@@ -231,15 +261,18 @@ export default function ContactsPage() {
         <div className="seg" role="group" aria-label={t("contacts.viewAria")}>
           <button type="button" aria-pressed={view === "table"} onClick={() => setView("table")}>{t("contacts.viewTable")}</button>
           <button type="button" aria-pressed={view === "board"} onClick={() => setView("board")}>{t("contacts.viewBoard")}</button>
+          <button type="button" aria-pressed={mapOn} onClick={() => setView("map")}>{t("contacts.viewMap")}</button>
         </div>
-        <span className="hint">{t("contacts.count", { n: total })}</span>
+        <span className="hint">{t("contacts.count", { n: mapOn ? (places.data?.count ?? 0) : total })}</span>
       </div>
+
+      {mapOn && <PlacesView rows={places.data?.results ?? []} total={places.data?.count ?? 0} loading={places.isLoading} error={places.error} onRetry={() => void places.refetch()} onOpen={setOpenId} />}
 
       {boardOn && (
         <LeadBoard rows={rows} onOpen={setOpenId} onStatus={(id, status) => change.mutate({ id, status })} />
       )}
 
-      <div className="panel card" data-guide="contacts-list" hidden={boardOn && total <= PAGE}>
+      <div className="panel card" data-guide="contacts-list" hidden={mapOn || (boardOn && total <= PAGE)}>
         <div className="trow h" style={{ ["--cols" as string]: COLS }} hidden={boardOn}>
           <Check checked={allSelected(picked, ids)} indeterminate={picked.length > 0 && !allSelected(picked, ids)} onChange={(on) => setPicked(selectAll(ids, on))} label={t("contacts.selectAllPage")} />
           <span>{t("contacts.colContact")}</span><span className="hide-sm">{t("contacts.colReachedBy")}</span><span className="hide-sm">{t("contacts.assignedTo")}</span><span>{t("contacts.status")}</span>
@@ -277,7 +310,9 @@ export default function ContactsPage() {
         )}
       </div>
 
-      {openId && <LeadDrawer id={openId} ws={current.id} canAssign={isManager && isCompany} people={peopleList} onClose={() => setOpenId(null)} />}
+      {savingProfile && <SaveProfileDialog ws={current.id} onClose={() => setSavingProfile(false)} onSaved={(id) => { refresh(); void qc.invalidateQueries({ queryKey: ["lead-facets", current.id] }); setSavingProfile(false); setOpenId(id); }} />}
+
+      {openId && <LeadDrawer id={openId} ws={current.id} canAssign={canLeads && isCompany} people={peopleList} onClose={() => setOpenId(null)} />}
 
       {pending && (
         <Dialog
@@ -316,12 +351,16 @@ export default function ContactsPage() {
 const initials = (name: string) => name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
 /** "Add contact": the ways to put a contact in the list by hand. For now: scan a paper card (it opens inside Contacts). */
-function AddContactMenu() {
+function AddContactMenu({ onSaveProfile }: { onSaveProfile: () => void }) {
   const { t } = useI18n();
   return (
     <details className="addmenu" style={{ position: "relative" }}>
       <summary className="btn" style={{ listStyle: "none", cursor: "pointer" }} data-guide="contacts-add"><Icon name="adduser" size="s" />{t("contacts.addMenu")}</summary>
       <div className="panel card" style={{ position: "absolute", insetInlineEnd: 0, zIndex: 20, minWidth: 260, marginBlockStart: 6, padding: 8 }}>
+        <button type="button" className="btn ghost block" style={{ justifyContent: "flex-start", textAlign: "start" }} onClick={onSaveProfile}>
+          <Icon name="qr" size="s" />
+          <span><b style={{ display: "block" }}>{t("contacts.saveProfileMenu")}</b><small className="hint">{t("contacts.saveProfileHint")}</small></span>
+        </button>
         <Link href="/app/contacts/scan" className="btn ghost block" style={{ justifyContent: "flex-start", textAlign: "start" }}>
           <Icon name="scan" size="s" />
           <span><b style={{ display: "block" }}>{t("contacts.addScan")}</b><small className="hint">{t("contacts.addScanHint")}</small></span>
@@ -349,6 +388,7 @@ function LeadRow({ lead: l, checked, onCheck, onOpen, onStatus }: { lead: Lead; 
           <div className="hint"><bdi>{meta[0]}</bdi>{meta.slice(1).map((m) => <span key={m}> &middot; {m}</span>)}</div>
           <div className="only-sm hint" style={{ overflowWrap: "anywhere" }} dir="auto">{[l.company, l.email, l.phone].filter(Boolean).join(" · ")}</div>
           {l.assignee && <div className="only-sm hint">{t("contacts.assignedToName", { name: l.assignee.name })}</div>}
+          <RowPills lead={l} />
           {showSharedBadge(l, role, isCompany) && <div style={{ marginBlockStart: 2 }}><span className="pill accent" title={t("contacts.sharedBadgeTip")}>{t("contacts.sharedBadge")}</span></div>}
           {l.note && <div className="hint" style={{ overflowWrap: "anywhere" }} dir="auto">{t("contacts.quoted", { text: l.note })}</div>}
         </div>
@@ -363,5 +403,65 @@ function LeadRow({ lead: l, checked, onCheck, onOpen, onStatus }: { lead: Lead; 
         {STATUSES.map((st) => <option key={st.k} value={st.k}>{t(st.t)}</option>)}
       </select>
     </div>
+  );
+}
+
+/** The category, the follow-up date and a WhatsApp link under a contact's name. */
+function RowPills({ lead: l }: { lead: Lead }) {
+  const { t, date } = useI18n();
+  const wa = whatsappUrl(l.phone);
+  const state = l.status === "won" || l.status === "lost" ? "none" : followUpState(l.follow_up_at);
+  if (!l.category && state === "none" && !wa) return null;
+  const day = l.follow_up_at ? date(l.follow_up_at, { day: "numeric", month: "short" }) : "";
+  return (
+    <div className={s.pills}>
+      {l.category && <span className="pill accent" dir="auto">{l.category}</span>}
+      {state === "overdue" && <span className="pill bad">{t("contacts.fuPillOverdue", { date: day })}</span>}
+      {state === "today" && <span className="pill warn">{t("contacts.fuPillToday")}</span>}
+      {state === "later" && <span className="pill">{t("contacts.fuPillDue", { date: day })}</span>}
+      {wa && <a className={s.wa} href={wa} target="_blank" rel="noopener noreferrer" aria-label={t("contacts.whatsapp")}><Icon name="chat" size="s" />{t("contacts.whatsapp")}</a>}
+    </div>
+  );
+}
+
+/** Save a BENCH profile (its link or code) as a contact, with an optional category and follow-up date. */
+function SaveProfileDialog({ ws, onClose, onSaved }: { ws: string; onClose: () => void; onSaved: (id: string) => void }) {
+  const { t } = useI18n();
+  const toast = useToast();
+  const [card, setCard] = useState("");
+  const [category, setCategory] = useState("");
+  const [followUp, setFollowUp] = useState("");
+  const [error, setError] = useState("");
+  const save = useMutation({
+    mutationFn: () => crm.saveProfile(ws, { card: card.trim(), ...(category.trim() ? { category: category.trim() } : {}), ...(followUp ? { follow_up_at: followUp } : {}) }),
+    onSuccess: (lead) => {
+      toast(t("contacts.saveProfileDone"));
+      onSaved(lead.id);
+    },
+    onError: (e) => setError(apiFieldText(e, "card", t) ?? apiFieldText(e, "follow_up_at", t) ?? apiErrorText(e, t, "contacts.saveFailed")),
+  });
+  return (
+    <Dialog
+      title={t("contacts.saveProfileTitle")}
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" className="btn ghost" onClick={onClose}>{t("common.cancel")}</button>
+          <button type="button" className="btn" disabled={save.isPending || !card.trim()} onClick={() => { setError(""); save.mutate(); }}>{save.isPending ? t("contacts.working") : t("contacts.saveProfileAction")}</button>
+        </>
+      }
+    >
+      <p>{t("contacts.saveProfileText")}</p>
+      <label>{t("contacts.saveProfileField")}
+        <input value={card} onChange={(e) => setCard(e.target.value)} placeholder={t("contacts.saveProfilePlaceholder")} className="ltr" dir="ltr" autoComplete="off" autoFocus />
+      </label>
+      <label>{t("contacts.category")}
+        <input value={category} onChange={(e) => setCategory(e.target.value)} maxLength={40} placeholder={t("contacts.categoryPlaceholder")} dir="auto" />
+      </label>
+      <label>{t("contacts.followUp")}
+        <input type="date" value={followUp} onChange={(e) => setFollowUp(e.target.value)} />
+      </label>
+      {error && <span className="err" role="alert">{error}</span>}
+    </Dialog>
   );
 }

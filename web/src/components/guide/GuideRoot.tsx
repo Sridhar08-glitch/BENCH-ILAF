@@ -30,7 +30,7 @@ const PROMPT_SECONDS = 20;
 const allSteps: Step[] = Object.values(GUIDES).flatMap((g) => g.steps);
 
 export function GuideRoot() {
-  const { user, closed, suspended, has } = useWs();
+  const { user, closed, suspended, has, current } = useWs();
   const tourId = useMyRoleTour();
   const pathname = usePathname();
   const progressQ = useGuideProgress();
@@ -94,7 +94,7 @@ export function GuideRoot() {
     <>
       {welcome && !preview && <Welcome onClose={() => setWelcome(false)} />}
       {prompt && !welcome && <Prompt prompt={prompt} onClose={() => setPrompt(null)} />}
-      <RoleTourHost id={tourId} userKey={user.id} has={has} blocked={closed || suspended || preview} />
+      <RoleTourHost id={tourId} userKey={user.id} has={has} features={current.subscription.feature_keys} blocked={closed || suspended || preview} />
       {tour && <TourRunner tour={tour} onClose={() => setTour(null)} />}
       {!preview && <Highlight pathname={pathname} />}
     </>

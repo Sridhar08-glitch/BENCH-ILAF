@@ -9,6 +9,7 @@ import { fmtMs, fmtWhen, humanAction } from "@/lib/staff-admin/format";
 import { changeText, errorRateTone, fmtPercent, versusText } from "@/lib/staff-admin/health";
 import { BarChart, LineChart } from "./charts";
 import { Funnel, MoneyKpis, Revenue } from "./MoneyPanels";
+import { ACCOUNT_TYPES, ACCOUNT_TYPE_WORDS } from "@/lib/staff-admin/people";
 import { Await, Kpi, Pill, toneOf } from "./ui";
 
 const EVENT_LABEL = { signup: "Sign-up", card: "New card", upgrade: "Upgrade", support: "Support" } as const;
@@ -78,6 +79,9 @@ export default function Overview() {
                 <Kpi label="Open card reports" n={d.numbers.open_reports} color="var(--danger)" tone={d.numbers.open_reports ? "bad" : undefined} hint={`${d.numbers.deltas.reports_late} past the answer time`} />
                 <Kpi label="Open data requests" n={d.numbers.open_data_requests} color="var(--dot-blue)" hint={`${d.numbers.deltas.data_due_soon} due within 5 days`} />
                 {d.numbers.open_support_tickets != null && <Kpi label="Open support tickets" n={d.numbers.open_support_tickets} color="var(--dot-green)" />}
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 12 }} aria-label="People by account type">
+                {ACCOUNT_TYPES.map((t) => <Kpi key={t} label={`${ACCOUNT_TYPE_WORDS[t]} accounts`} n={d.account_types[t] ?? 0} color="var(--dot-blue)" />)}
               </div>
               <MoneyKpis m={d.money} />
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 14 }}>

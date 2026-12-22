@@ -20,6 +20,9 @@ const store = (): Storage | null => {
 
 const newRef = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `n-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
 
+/** What a form hands to `add`: the note itself; the workspace is added by the hook, and so is the event name unless one is given. */
+export type AddInput = Omit<NoteInput, "workspaceId">;
+
 export type AddResult = { ok: true; queued: boolean } | { ok: false; problem: NoteProblem | "duplicate" };
 
 export function useEventNotes(workspaceId: string) {
@@ -91,8 +94,8 @@ export function useEventNotes(workspaceId: string) {
   }, [sync]);
 
   const add = useCallback(
-    (input: Omit<NoteInput, "workspaceId" | "eventName">): AddResult => {
-      const full: NoteInput = { ...input, workspaceId, eventName };
+    (input: AddInput): AddResult => {
+      const full: NoteInput = { ...input, workspaceId, eventName: input.eventName ?? eventName };
       const problem = noteProblem(full);
       if (problem) return { ok: false, problem };
       const { list: next, added } = enqueue(latest.current, makeNote(full, newRef(), Date.now()));

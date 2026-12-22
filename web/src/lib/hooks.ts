@@ -31,6 +31,9 @@ export const useWorkspaceDetail = (ws: string) => useQuery({ queryKey: keys.work
 export const useCards = (ws: string) => useQuery({ queryKey: keys.cards(ws), queryFn: () => api.cards(ws), enabled: !!ws });
 export const useCard = (id: string) => useQuery({ queryKey: keys.card(id), queryFn: () => api.card(id), enabled: !!id });
 export const usePlans = () => useQuery({ queryKey: keys.plans, queryFn: api.plans, staleTime: 5 * 60_000 });
+/** What the workspace can buy on its plan (owner and admin only): seats, extra cards, extras of each card. */
+export const useBillingOptions = (ws: string, enabled = true) =>
+  useQuery({ queryKey: ["billing-options", ws] as const, queryFn: () => api.billingOptions(ws), enabled: !!ws && enabled });
 export const useInvoices = (ws: string) => useQuery({ queryKey: keys.invoices(ws), queryFn: () => api.invoices(ws), enabled: !!ws });
 export const useEnterpriseRequest = (ws: string, enabled = true) =>
   useQuery({ queryKey: keys.enterprise(ws), queryFn: () => api.enterpriseRequest(ws), enabled: !!ws && enabled });

@@ -47,6 +47,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { href: "/staff/support-view", label: "Support view", icon: "eye", group: "Customers", perm: "support" },
   { href: "/staff/abuse", label: "Abuse and safety", icon: "alert", group: "Trust and safety" },
   { href: "/staff/network", label: "Network", icon: "users", group: "Trust and safety", perm: "network" },
+  { href: "/staff/marketplace", label: "Marketplace", icon: "card", group: "Trust and safety" },
   { href: "/staff/data-requests", label: "Data requests", icon: "download", group: "Trust and safety" },
   { href: "/staff/applications", label: "Applications", icon: "mail", group: "Growth" },
   { href: "/staff/announcements", label: "Announcements", icon: "bell", group: "Growth" },

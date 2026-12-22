@@ -20,7 +20,7 @@ const GREETING = {
 
 const url = (u: string) => `url("${u.replace(/"/g, "%22")}")`;
 
-export function Welcome({ firstName, fullName, sub, waiting, cards, isCompany }: {
+export function Welcome({ firstName, fullName, sub, waiting, cards, isCompany, team = true, brand = true }: {
   firstName: string;
   fullName: string;
   /** the line under the greeting (views in the chosen period) */
@@ -29,6 +29,9 @@ export function Welcome({ firstName, fullName, sub, waiting, cards, isCompany }:
   waiting: number | null;
   cards: Pick<Card, "id" | "name" | "cover_url" | "photo_url">[];
   isCompany: boolean;
+  /** The plan has the team / brand switch (default yes): without it the invite and Brand buttons are not shown. */
+  team?: boolean;
+  brand?: boolean;
 }) {
   const { t } = useI18n();
   // The hour is read after mount: the server does not know this person's clock.
@@ -50,14 +53,14 @@ export function Welcome({ firstName, fullName, sub, waiting, cards, isCompany }:
         <h1 style={{ marginBlockStart: 12 }}>{greeting}</h1>
         <p>{sub}{waiting !== null && <> {t("dash.homeWaiting", { n: waiting })}</>}</p>
         <div className={s.acts}>
-          {isCompany ? (
+          {isCompany && team ? (
             <Link className={`btn ${s.btnPri}`} href="/app/people?invite=1"><Icon name="plus" size="s" />{t("dash.homeInvite")}</Link>
           ) : (
             <Link className={`btn ${s.btnPri}`} href="/app/cards"><Icon name="card" size="s" />{t("dash.editCards")}</Link>
           )}
-          {isCompany && <Link className={`btn ${s.btnGlass}`} href="/app/brand"><Icon name="brand" size="s" />{t("dash.homeBrand")}</Link>}
+          {isCompany && brand && <Link className={`btn ${s.btnGlass}`} href="/app/brand"><Icon name="brand" size="s" />{t("dash.homeBrand")}</Link>}
           <Link className={`btn ${s.btnGlass}`} href="/app/share"><Icon name="share" size="s" />{t("common.share")}</Link>
-          {isCompany && <Link className={`btn ${s.btnGlass}`} href="/app/cards"><Icon name="card" size="s" />{t("dash.editCards")}</Link>}
+          {isCompany && team && <Link className={`btn ${s.btnGlass}`} href="/app/cards"><Icon name="card" size="s" />{t("dash.editCards")}</Link>}
         </div>
       </div>
       <div className={s.collage} aria-hidden="true">

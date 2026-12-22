@@ -80,7 +80,7 @@ class AuthTests(ApiTestCase):
         self.assertEqual(res.status_code, 200)
         self.assertEqual(
             set(res.data),
-            {"id", "email", "full_name", "photo_url", "created_at", "email_verified", "has_password", "google_linked", "google_email", "language", "product_updates", "two_factor"},
+            {"id", "email", "full_name", "photo_url", "created_at", "email_verified", "show_verified_badge", "has_password", "google_linked", "google_email", "language", "account_type", "product_updates", "two_factor"},
         )
         res = person.client.patch(API + "auth/me", {"full_name": "Alice B"}, format="json")
         self.assertEqual(res.data["full_name"], "Alice B")

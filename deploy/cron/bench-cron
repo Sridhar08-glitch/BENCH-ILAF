@@ -36,12 +36,24 @@ D=/srv/bench/app/deploy
 # --- every hour: delete export files that were downloaded or whose 24 h link expired
 15 * * * *     bench  $J cleanup_data_exports cleanup_data_exports
 
+# --- every 10 minutes: event reminder e-mails (24 hours and 1 hour before the start, once per person; a missed run is caught up inside the windows)
+*/10 * * * *   bench  QUIET=1 $J send_event_reminders send_event_reminders
+
 # --- every hour: custom domains (Enterprise): re-check pending DNS records (a claim expires after 7 days), re-verify verified domains once a day,
 # mark a domain dns_broken and e-mail the owner when its records stay missing. No DNS write, only reads.
 25 * * * *     bench  QUIET=1 $J check_custom_domains check_custom_domains
 
 # --- every hour: the people network's Trending table (scores of the last 7 and 30 days) and the cleaning of its old events; does nothing while nobody is listed
 10 * * * *     bench  QUIET=1 $J refresh_trending refresh_trending
+25 * * * *     bench  QUIET=1 $J refresh_marketplace refresh_marketplace
+
+# --- every hour: shop mails. send_basket_reminders sends ONE reminder for a basket a buyer saved 2 to 24 hours ago (and deletes saved baskets older than 14 days);
+# send_order_followups thanks the buyer 3 days after delivery (rating link, optional discount code). Each goes out once; nobody who unsubscribed gets mail.
+20 * * * *     bench  QUIET=1 $J send_basket_reminders send_basket_reminders
+35 * * * *     bench  QUIET=1 $J send_order_followups send_order_followups
+
+# --- every day: send_membership_reminders e-mails members whose access ends within 3 days (once per end date; nothing for revoked or ended access, nothing without an e-mail address)
+10 7 * * *     bench  QUIET=1 $J send_membership_reminders send_membership_reminders
 
 # --- daily
 10 3 * * *     bench  $J purge_deleted_accounts purge_deleted_accounts
@@ -50,9 +62,11 @@ D=/srv/bench/app/deploy
 40 3 * * *     bench  $J prune_analytics prune_analytics
 50 3 * * *     bench  $J prune_api_idempotency prune_api_idempotency
 55 3 * * *     bench  $J prune_security prune_security
+45 3 * * *     bench  $J purge_expired_data purge_expired_data
 
 # --- every hour: the daily summary e-mail, sent in each person's own morning (7 to 11 local time); one per person per day
 5 * * * *      bench  QUIET=1 $J send_daily_summary send_daily_summary
+*/15 * * * *    bench  QUIET=1 $J send_follow_up_reminders send_follow_up_reminders
 55 3 * * *     bench  $J prune_back_office prune_back_office
 0 7 * * *      bench  $J send_renewal_reminders send_renewal_reminders
 

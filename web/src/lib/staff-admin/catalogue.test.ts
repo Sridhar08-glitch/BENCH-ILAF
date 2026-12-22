@@ -48,9 +48,10 @@ describe("a price change", () => {
     const f = { ...formOf(row), price: "70" };
     expect(priceChanged(row, f)).toBe(true);
     const w = priceWarning(row, f, money) ?? "";
-    expect(w).toContain("60.00 QAR to 70.00 QAR");
+    expect(w).toContain("yearly price from 60.00 QAR to 70.00 QAR");
     expect(w).toContain("12 cards have this extra");
     expect(w).toContain("until their next renewal");
+    expect(w).toContain("renewals pay it later");
   });
   it("says nobody is affected when no card has the extra, and stays silent when the price is the same", () => {
     expect(priceWarning({ ...row, cards: 0 }, { ...formOf(row), price: "70" }, money)).toContain("nobody is affected");
@@ -59,5 +60,27 @@ describe("a price change", () => {
   it("shows a limit in words", () => {
     expect(limitWord(row)).toBe("5 products");
     expect(limitWord({ limit_value: null, limit_unit: "" })).toBe("All");
+  });
+});
+
+describe("monthly and yearly price of an extra", () => {
+  it("reads both prices into the form and sends both", () => {
+    const r = { ...row, price_month_minor: 600, price_year_minor: 6000 };
+    const f = formOf(r);
+    expect(f.priceMonth).toBe("6.00");
+    expect(f.price).toBe("60.00");
+    expect(bodyOf(f, false)).toMatchObject({ price_month_minor: 600, price_year_minor: 6000, price_minor: 6000 });
+    expect(bodyOf({ ...f, priceMonth: "" }, false)).toMatchObject({ price_month_minor: null });
+  });
+  it("rejects a bad monthly price but allows it empty", () => {
+    expect(formProblems({ ...formOf(row), priceMonth: "x" }, false)).toContain("priceMonth");
+    expect(formProblems({ ...formOf(row), priceMonth: "" }, false)).toEqual([]);
+  });
+  it("warns about a monthly price change on its own", () => {
+    const r = { ...row, price_month_minor: 600, price_year_minor: 6000 };
+    expect(priceChanged(r, formOf(r))).toBe(false);
+    const w = priceWarning(r, { ...formOf(r), priceMonth: "7" }, money) ?? "";
+    expect(w).toContain("monthly price from 6.00 QAR to 7.00 QAR");
+    expect(priceChanged(row, { ...formOf(row), priceMonth: "5" })).toBe(true);
   });
 });

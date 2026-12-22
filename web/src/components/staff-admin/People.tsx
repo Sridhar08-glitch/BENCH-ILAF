@@ -8,7 +8,8 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/components/app/ui";
 import { Dialog } from "@/components/ops/shared";
-import { sa } from "@/lib/staff-admin/api";
+import { sa, type AccountType } from "@/lib/staff-admin/api";
+import { ACCOUNT_TYPES, ACCOUNT_TYPE_WORDS } from "@/lib/staff-admin/people";
 import { cardStatusWord } from "@/lib/staff-admin/card-data";
 import { fmtDay, fmtNumber, fmtWhen } from "@/lib/staff-admin/format";
 import { freeWeekWords, renewalTone, renewalWord } from "@/lib/staff-admin/billing";
@@ -75,6 +76,8 @@ export function UserDrawer({ id, onClose }: { id: string; onClose: () => void })
   const qc = useQueryClient();
   const toast = useToast();
   const [confirm, setConfirm] = useState(false);
+  const [newType, setNewType] = useState<AccountType | null>(null);
+  const [pick, setPick] = useState<AccountType | "">("");
   const q = useQuery({ queryKey: ["staff-user", id], queryFn: () => sa.user(id) });
   return (
     <Dialog title="Person" onClose={onClose} wide>
@@ -84,6 +87,16 @@ export function UserDrawer({ id, onClose }: { id: string; onClose: () => void })
             <div><h3 style={{ fontSize: 18 }}>{u.full_name || u.email}</h3><span className="sub">{u.email}</span></div>
             <dl style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: "6px 16px", margin: 0 }}>
               <dt className="hint">Sign-in methods</dt><dd style={{ margin: 0 }}>{[u.sign_in_methods.password && "Password", u.sign_in_methods.google && "Google"].filter(Boolean).join(" and ") || "None"}</dd>
+              <dt className="hint">Account type</dt>
+              <dd style={{ margin: 0 }}>
+                <span className="row">
+                  <b>{ACCOUNT_TYPE_WORDS[u.account_type] ?? u.account_type}</b>
+                  <select value={pick || u.account_type} onChange={(e) => setPick(e.target.value as AccountType)} aria-label="New account type">
+                    {ACCOUNT_TYPES.map((t) => <option key={t} value={t}>{ACCOUNT_TYPE_WORDS[t]}</option>)}
+                  </select>
+                  <RoleButton perm="plans" className="btn sm" disabled={!pick || pick === u.account_type} onClick={() => setNewType(pick || null)}>Change</RoleButton>
+                </span>
+              </dd>
               <dt className="hint">E-mail confirmed</dt><dd style={{ margin: 0 }}>{u.email_verified ? "Yes" : "No"}</dd>
               <dt className="hint">Language</dt><dd style={{ margin: 0 }}>{u.language ?? "Follows the browser"}</dd>
               <dt className="hint">Last signed in</dt><dd style={{ margin: 0 }}>{fmtWhen(u.last_sign_in)}</dd>
@@ -119,6 +132,10 @@ export function UserDrawer({ id, onClose }: { id: string; onClose: () => void })
               {u.sessions.map((s) => <div key={s.id} className="hint">Started {fmtWhen(s.started_at)}, renews until {fmtWhen(s.expires_at)}</div>)}
               <div style={{ marginBlockStart: 8 }}><RoleButton perm="signOutUser" className="btn danger sm" onClick={() => setConfirm(true)}>Sign out everywhere</RoleButton></div>
             </section>
+            {newType && (
+              <ReasonDialog title={`Change the account type to ${ACCOUNT_TYPE_WORDS[newType]}`} text="This changes what the person is offered (the Home page and its questions). Plans and workspaces stay as they are. The change is written to the audit log." confirm="Change" onClose={() => setNewType(null)}
+                onConfirm={async (reason) => { await sa.setAccountType(id, newType, reason); toast("Account type changed"); setPick(""); await qc.invalidateQueries(); }} />
+            )}
             {confirm && (
               <ReasonDialog title="Sign this person out everywhere" text="Every refresh token is revoked. Open pages stop working within an hour at the latest." confirm="Sign out" danger onClose={() => setConfirm(false)}
                 onConfirm={async (reason) => { const r = await sa.signOutUser(id, reason); toast(`${r.revoked} sessions ended`); await qc.invalidateQueries({ queryKey: ["staff-user", id] }); }} />

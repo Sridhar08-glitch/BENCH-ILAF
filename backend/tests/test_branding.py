@@ -351,8 +351,9 @@ class BrandFileTests(BrandingBase):
         person = self.signup("solo@example.com")
         for path, _, _ in self.slots:
             res = self.upload(path, png_upload((50, 50)), client=person.client, ws=person.ws)
-            self.assertEqual(res.status_code, 400, path)
-            self.assertEqual(res.data["error"]["code"], "validation_error")
+            # a personal workspace on the free week has no brand feature (403 plan_feature); with a plan it is a 400 anyway
+            self.assertIn(res.status_code, (400, 403), path)
+            self.assertIn(res.json()["error"]["code"], ("validation_error", "plan_feature"))
             self.assertEqual(person.client.delete(f"{API}workspaces/{person.ws}/{path}").status_code, 400)
 
     def test_upload_kind_needs_file_and_delete_resets_it(self):

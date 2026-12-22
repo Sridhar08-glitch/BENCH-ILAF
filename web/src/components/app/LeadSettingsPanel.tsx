@@ -11,6 +11,7 @@ import { useWs } from "@/components/app/WorkspaceContext";
 import { ApiError, api } from "@/lib/api";
 import { apiErrorText, apiFieldText } from "@/lib/i18n/api-error";
 import { useI18n } from "@/lib/i18n/client";
+import type { LeadSettings } from "@/lib/types";
 
 export function LeadSettingsPanel() {
   const { current, isManager, isCompany } = useWs();
@@ -26,7 +27,7 @@ export function LeadSettingsPanel() {
   }, [q.data]);
   if (!isManager) return null;
 
-  async function save(body: { privacy_url?: string; notify_admins?: boolean }) {
+  async function save(body: Partial<LeadSettings>) {
     setBusy(true);
     setErr("");
     try {
@@ -59,6 +60,26 @@ export function LeadSettingsPanel() {
           disabled={busy || q.isLoading}
           onChange={(v) => void save({ notify_admins: v })}
         />
+      )}
+      {isCompany && (
+        <ToggleRow
+          title={t("contacts.adminAllTitle")}
+          hint={t("contacts.adminAllHint")}
+          checked={q.data?.admin_sees_all ?? false}
+          disabled={busy || q.isLoading}
+          onChange={(v) => void save({ admin_sees_all: v })}
+        />
+      )}
+      {isCompany && (
+        <label>
+          {t("contacts.autoTitle")}
+          <select value={q.data?.auto_assign ?? "card_owner"} disabled={busy || q.isLoading} onChange={(e) => void save({ auto_assign: e.target.value as LeadSettings["auto_assign"] })}>
+            <option value="card_owner">{t("contacts.autoCardOwner")}</option>
+            <option value="round_robin">{t("contacts.autoRoundRobin")}</option>
+            <option value="off">{t("contacts.autoOff")}</option>
+          </select>
+          <span className="hint">{t("contacts.autoHint")}</span>
+        </label>
       )}
     </form>
   );

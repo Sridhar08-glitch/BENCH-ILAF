@@ -94,6 +94,11 @@ export async function registerUser(opts: { email?: string; name?: string; tag?: 
 
 /** Starts a plan through the development activation path (no card payment). */
 export async function activatePlan(user: TestUser, planCode: "personal" | "company", ws = user.ws, seats?: number) {
+  if (planCode === "personal") {
+    // The Personal plan is no longer sold: a personal workspace goes live by paying for a card (development path, no payment).
+    await api("POST", `workspaces/${ws}/card-purchases`, { token: user.access, body: { purpose: "individual", name: user.name, extras: [] } });
+    return;
+  }
   const { data } = await api<{ checkout_url: string }>("POST", `workspaces/${ws}/checkout`, {
     token: user.access,
     body: { plan_code: planCode, ...(seats ? { seats } : {}) },

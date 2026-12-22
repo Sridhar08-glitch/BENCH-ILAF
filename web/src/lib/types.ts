@@ -221,9 +221,22 @@ export interface PublicFeatures {
 export interface LeadSettings {
   privacy_url: string;
   notify_admins: boolean;
+  /** Who a new contact is given to when it arrives: nobody, the person holding the card, or the next employee in turn. */
+  auto_assign: "off" | "card_owner" | "round_robin";
+  /** Owners and admins see every contact captured on the company's cards, not only the shared or assigned ones. */
+  admin_sees_all?: boolean;
 }
 
+/** Extra access an owner or admin can give one employee of a company (owners and admins always have all of it). */
+export type AccessFlag = "edit_brand" | "view_leads" | "manage_team" | "view_billing";
+export const ACCESS_FLAGS: AccessFlag[] = ["edit_brand", "view_leads", "manage_team", "view_billing"];
+
 export type CardPatch = Partial<Omit<Card, "pack" | "id" | "workspace_id" | "owner" | "public_code" | "public_url" | "created_at" | "updated_at" | "stats" | "photo_url" | "cover_url" | "field_access" | "pending_changes" | "submitted_for_approval">>;
+
+/** The per-plan product switches (backend billing/features.py). */
+export type PlanFeatureKey = "store" | "events" | "network" | "suggestions" | "partnerships" | "analytics_full" | "team" | "brand" | "integrations_basic";
+
+export type AccountType = "individual" | "home_business" | "company" | "enterprise";
 
 export interface User {
   id: string;
@@ -233,11 +246,15 @@ export interface User {
   created_at: string;
   /** Sign-in methods: whether the address is proven, a password is set, and Google is linked. */
   email_verified?: boolean;
+  /** Verified profiles: show the "Verified person" badge on the personal card and in Discover (default true). */
+  show_verified_badge?: boolean;
   has_password?: boolean;
   google_linked?: boolean;
   google_email?: string | null;
   /** The language the person chose ("en", "ar"); null until they choose one. */
   language?: string | null;
+  /** What the person said they use BENCH for at sign-up; it picks the dashboard layout. */
+  account_type?: AccountType;
   /** The person agreed to product-update e-mails (announcements). Service e-mails never depend on it. */
   product_updates?: boolean;
   /** 2-step verification: whether it is on, and the company rule that asks for it (with its deadline). */
@@ -272,6 +289,16 @@ export interface Subscription {
   enterprise?: boolean;
   grandfathered?: boolean;
   features?: Partial<Record<EnterpriseFeature, boolean>>;
+  /** The product features the plan includes (billing.features on the server). Absent in an older answer: nothing is locked. */
+  feature_keys?: PlanFeatureKey[];
+  /** The plan period: one month or one year (null before any plan). */
+  interval?: "month" | "year" | null;
+  plan_name?: string;
+  /** Extra cards bought, and the number that applies from the next renewal (null: no change planned). */
+  extra_cards?: number;
+  extra_cards_next?: number | null;
+  /** Cards the plan lets the workspace have (plan cards x seats, plus extra cards). */
+  cards_allowed?: number;
 }
 
 export type CustomDomainStatus = "pending" | "verified" | "failed" | "expired" | "dns_broken";
@@ -325,6 +352,8 @@ export interface WorkspaceSummary {
   role: Role;
   card_count: number;
   subscription: Subscription;
+  /** The extra access flags this person holds in the company (all four for owners and admins). */
+  permissions?: AccessFlag[];
 }
 
 export type BrandMode = "brand" | "light" | "dark";
@@ -444,10 +473,29 @@ export interface Plan {
   per_seat: boolean;
   min_seats: number;
   features: string[];
+  /** Arabic name and feature lines set by staff; empty or absent means the English ones are shown. */
+  name_ar?: string;
+  features_ar?: string[];
+  /** The product features this plan includes; the pay screens list them as "Includes". */
+  feature_keys?: PlanFeatureKey[];
   /** false for the free trial plan and the retired Business plan: they are never offered for purchase. */
   purchasable?: boolean;
   /** Enterprise: no list price, the company asks for a quote. */
   by_quote?: boolean;
+  /** The new plan set (month and year prices, extra cards, extras). Absent on an older answer. */
+  price_month_minor?: number | null;
+  price_year_minor?: number | null;
+  intervals?: ("month" | "year")[];
+  extra_card_month_minor?: number | null;
+  extra_card_year_minor?: number | null;
+  /** null: no cap. */
+  max_seats?: number | null;
+  /** "all" or the codes of the extras the plan includes. */
+  included_extras?: "all" | string[];
+  /** Customers may buy extras on this plan (Professional). */
+  allow_extras?: boolean;
+  /** A retired plan: never offered. */
+  legacy?: boolean;
 }
 
 export interface Invoice {
@@ -457,6 +505,13 @@ export interface Invoice {
   currency: string;
   plan_code: string;
   paid_at: string;
+}
+
+/** What invoices print as the buyer. All three are optional. */
+export interface BillingProfile {
+  legal_name: string;
+  address: string;
+  tax_id: string;
 }
 
 export interface Member {
@@ -476,6 +531,8 @@ export interface Member {
   joined_at: string | null;
   /** Whether this employee shares their new contacts with the company (null for owners and admins). Only the employee can change it. */
   share_contacts?: boolean | null;
+  /** The extra access an owner or admin ticked for this employee (empty for everyone else). */
+  permissions?: AccessFlag[];
 }
 
 /** The caller's own place in a company: the employee's "share my new contacts with the company" switch. */
@@ -502,6 +559,19 @@ export interface Lead {
   /** Event mode: hot, warm or follow_up (empty when none). */
   tag?: string;
   event_name?: string;
+  /** How the contact is organised: a category ("Potential client"), the industry, what they want, and when to follow up (ISO date-time). */
+  category?: string;
+  industry?: string;
+  interest?: string;
+  requirements?: string;
+  follow_up_at?: string | null;
+  /** The BENCH card this contact was saved from, when it came from a profile. */
+  saved_card_id?: string | null;
+  /** Where we met: a place typed by the person, a position only when they chose "Use my location", and when. */
+  met_place?: string;
+  met_lat?: number | null;
+  met_lng?: number | null;
+  met_at?: string;
   channel?: string;
   meeting_times?: string[];
   status: LeadStatus;
@@ -556,6 +626,10 @@ export interface Analytics {
   /** Views by weekday (Monday first) and hour: 7 rows of 24. Zeros without full analytics; older answers may leave it out. */
   heatmap?: number[][];
   top_buttons: { kind: string; count: number }[];
+  /** Contacts waiting for a follow-up (with a date, not won or lost). Older answers leave it out. */
+  follow_ups?: { pending: number; overdue: number; today: number };
+  /** How the period's contacts moved through the stages: each stage counts the contacts that reached it or went past it. */
+  funnel?: { total: number; lost: number; stages: { key: "new" | "contacted" | "qualified" | "won"; count: number; rate: number }[] };
   cards: { card_id: string; name: string; views: number; saves: number; leads: number; leads_visible?: boolean }[];
 }
 
@@ -584,7 +658,11 @@ export interface PublicCardData {
   footer: boolean;
   /** Company cards only (see "Company branding" in the API contract). */
   brand: (BrandLook & { company_name: string; verified_domain?: string | null }) | null;
+  /** A personal card whose owner proved their e-mail address and chose to show it. Never set on company cards. */
+  owner_verified?: boolean;
   public_url: string;
+  /** Which "Add to Wallet" buttons work on this server for this card. */
+  wallet?: { apple: boolean; google: boolean };
   vcard_url: string;
   qr_url: string;
 }
@@ -618,6 +696,9 @@ export interface CommerceAccess {
   orders: boolean;
   bookings: boolean;
   extras: ExtraKind[];
+  /** The person runs a restaurant or cafe card: the kitchen board shows, with the cards it is for. */
+  restaurant?: boolean;
+  restaurant_cards?: { id: string; name: string }[];
 }
 
 /** The extras that can go under a card. */

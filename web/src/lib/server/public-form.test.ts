@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { REPORT_REASONS, seeOther, textFields } from "./public-form";
+import { REPORT_REASONS, openedAtNow, openedAtOf, seeOther, textFields } from "./public-form";
 
 describe("public form helpers", () => {
   it("keeps only text fields, trimmed and capped", () => {
@@ -12,6 +12,13 @@ describe("public form helpers", () => {
     expect(out.b).toHaveLength(1000);
     expect("file" in out).toBe(false);
     expect("missing" in out).toBe(false);
+  });
+  it("turns the hidden opened_at field into the number the API wants, 0 when it is missing or broken", () => {
+    expect(openedAtOf("1800000000000")).toBe(1800000000000);
+    expect(openedAtOf(undefined)).toBe(0);
+    expect(openedAtOf("soon")).toBe(0);
+    expect(openedAtOf("-5")).toBe(0);
+    expect(openedAtNow()).toBeGreaterThan(1_700_000_000_000);
   });
   it("lists the five report reasons the API accepts", () => {
     expect([...REPORT_REASONS]).toEqual(["spam", "fake", "offensive", "impersonation", "other"]);

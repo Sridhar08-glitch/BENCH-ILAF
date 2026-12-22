@@ -19,6 +19,7 @@ class NetworkHelpers:
         """A signed-in person with one published personal card. `p.card` is the card id, `p.uid` the user id."""
         name = name or email.split("@")[0].title()
         p = self.signup(email, name)
+        self.buy(p, "personal")  # a paid plan: the free week has no network
         data = self.published_card(p, name=name, **card)
         p.card = data["id"]
         p.user_obj = User.objects.get(email=email)

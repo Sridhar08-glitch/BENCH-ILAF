@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 // The browser that remembered itself for 30 days of "no second step" keeps this token in its own cookie; the API keeps only its hash.
 const DEVICE_COOKIE = "ilaf_dv";
 const DEVICE_MAX_AGE = 30 * 24 * 60 * 60;
-const SIGN_IN_ACTIONS = new Set(["login", "google", "restore", "accept-invite", "accept-invite-google"]);
+const SIGN_IN_ACTIONS = new Set(["login", "google", "sso-callback", "restore", "accept-invite", "accept-invite-google"]);
 
 async function forward(path: string, payload: unknown, lang: string, acceptLanguage: string, visitor: Record<string, string>, userAgent = ""): Promise<Response> {
   return fetch(`${API_SERVER_URL}/${path}`, {
@@ -68,6 +68,8 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ action: st
   else if (action === "login-mfa") path = "auth/login/mfa";
   else if (action === "register") path = "auth/register";
   else if (action === "google") path = "auth/google";
+  else if (action === "sso-start") path = "auth/sso/start";
+  else if (action === "sso-callback") path = "auth/sso/callback";
   else if (action === "restore") path = "auth/restore";
   else if (action === "accept-invite" || action === "accept-invite-google") {
     // The token travels in the body, so it never shows up in an API address or its logs.

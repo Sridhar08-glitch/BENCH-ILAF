@@ -24,7 +24,7 @@ CURRENCY = "QAR"
 FREE_ENDING_DAYS = 2
 
 # A subscription row whose plan costs money (Enterprise has price_minor 0 but is paid), as a filter on Subscription.
-PAID = Q(plan__price_minor__gt=0) | Q(plan_id=ENTERPRISE_PLAN_CODE)
+PAID = Q(plan__price_minor__gt=0) | Q(plan__price_month_minor__gt=0) | Q(plan__price_year_minor__gt=0) | Q(plan_id=ENTERPRISE_PLAN_CODE)
 
 
 def live_paid(now=None):
@@ -36,6 +36,11 @@ def live_paid(now=None):
 def owner_email_of(workspace_ref="workspace_id"):
     """A subquery: the e-mail of the owner of the workspace a row points to."""
     return Subquery(Member.objects.filter(workspace=OuterRef(workspace_ref), role="owner").order_by("joined_at", "invited_at").values("email")[:1])
+
+
+def owner_account_type_of(workspace_ref="workspace_id"):
+    """A subquery: the account type of the person who owns the workspace a row points to."""
+    return Subquery(Member.objects.filter(workspace=OuterRef(workspace_ref), role="owner").order_by("joined_at", "invited_at").values("user__account_type")[:1])
 
 
 def renewal_mode(sub):
@@ -106,10 +111,16 @@ def _arr_rows(now):
     payment for Enterprise (its price is set per customer). Only plans in QAR; a plan billed monthly counts twelve times."""
     last_paid = Payment.objects.filter(workspace=OuterRef("workspace_id")).exclude(source="manual").order_by("-paid_at").values("amount_minor")[:1]
     seats = Case(When(plan__per_seat=True, then=F("seats_total")), default=Value(1), output_field=IntegerField())
-    per_year = Case(When(plan__interval="month", then=Value(12)), default=Value(1), output_field=IntegerField())
+    # What one period costs at the subscription's own interval (the plan's interval prices, else the older single price), then
+    # twelve times for a monthly one. Extra cards are counted at the plan's extra-card price for that interval.
+    monthly = Coalesce(F("plan__price_month_minor"), F("plan__price_minor"))
+    yearly = Coalesce(F("plan__price_year_minor"), F("plan__price_minor"))
+    extra_month = Coalesce(F("plan__extra_card_month_minor"), Value(0))
+    extra_year = Coalesce(F("plan__extra_card_year_minor"), Value(0))
     value = Case(
         When(plan_id=ENTERPRISE_PLAN_CODE, then=Coalesce(Subquery(last_paid), Value(0))),
-        default=F("plan__price_minor") * seats * per_year, output_field=IntegerField(),
+        When(interval="month", then=(monthly * seats + extra_month * F("extra_cards")) * Value(12)),
+        default=yearly * seats + extra_year * F("extra_cards"), output_field=IntegerField(),
     )
     return (
         live_paid(now).filter(plan__currency=CURRENCY).annotate(yearly=value).values("plan_id", "plan__name")

@@ -18,6 +18,14 @@ export const SOURCES: { k: string; t: MessageKey }[] = [
   { k: "meeting_request", t: tk("contacts.sourceMeeting") },
   { k: "scanned_card", t: tk("contacts.sourceScanned") },
   { k: "event", t: tk("contacts.sourceEvent") },
+  { k: "bench_profile", t: tk("contacts.sourceProfile") },
+];
+
+export const FOLLOW_UPS: { k: NonNullable<LeadFilters["follow_up"]>; t: MessageKey }[] = [
+  { k: "overdue", t: tk("contacts.fuOverdue") },
+  { k: "today", t: tk("contacts.fuToday") },
+  { k: "pending", t: tk("contacts.fuPending") },
+  { k: "none", t: tk("contacts.fuNone") },
 ];
 
 export function statusName(k: string, t: TFunction): string {
@@ -35,9 +43,11 @@ export interface LeadFilters {
   card: string;
   from: string;
   to: string;
+  category: string;
+  follow_up: "" | "pending" | "overdue" | "today" | "none";
 }
 
-export const NO_FILTERS: LeadFilters = { q: "", status: "", source: "", assignee: "", card: "", from: "", to: "" };
+export const NO_FILTERS: LeadFilters = { q: "", status: "", source: "", assignee: "", card: "", from: "", to: "", category: "", follow_up: "" };
 
 /** How many filters (not counting the search box and the tab) are set. */
 export function filterCount(f: LeadFilters): number {
@@ -49,7 +59,8 @@ export function leadQuery(f: LeadFilters, tab: Tab, page: number, size: number):
   const assignee = tab === "mine" ? "me" : tab === "unassigned" ? "none" : f.assignee || undefined;
   return {
     q: f.q.trim() || undefined, status: f.status || undefined, source: f.source || undefined, assignee,
-    card_id: f.card || undefined, from: f.from || undefined, to: f.to || undefined, limit: size, offset: page * size,
+    card_id: f.card || undefined, from: f.from || undefined, to: f.to || undefined,
+    category: f.category || undefined, follow_up: f.follow_up || undefined, limit: size, offset: page * size,
   };
 }
 
@@ -78,9 +89,32 @@ export function describeActivity(a: LeadActivity, t: TFunction): string {
     case "emailed":
       if (d.reason === "assigned") return t("contacts.actEmailedTo", { to: isolateLtr(String(d.to ?? "")) });
       return d.recipients ? t("contacts.actHolderN", { n: Number(d.recipients) }) : t("contacts.actHolder");
+    case "follow_up_set":
+      return d.at ? t("contacts.actFollowUp", { who, date: isolate(String(d.at).slice(0, 10)) }) : t("contacts.actFollowUpCleared", { who });
+    case "details_changed":
+      return t("contacts.actDetails", { who });
     default:
       return a.kind;
   }
+}
+
+/** A WhatsApp chat link for a phone number, or null when the number is too short to be one. Digits only, country code included (a leading + or 00 is dropped). */
+export function whatsappUrl(phone: string): string | null {
+  const digits = phone.replace(/[^\d+]/g, "").replace(/^\+/, "").replace(/^00/, "").replace(/\D/g, "");
+  return digits.length >= 8 && digits.length <= 15 ? `https://wa.me/${digits}` : null;
+}
+
+/** "2026-12-27" from a stored date-time, for a date input; empty when there is none. */
+export function dateInputValue(iso: string | null | undefined): string {
+  return iso ? iso.slice(0, 10) : "";
+}
+
+/** Where a follow-up date stands: overdue (earlier than today), today, or later. Compared by day in UTC, the way the server sets a bare date (09:00 UTC). */
+export function followUpState(iso: string | null | undefined, now: Date = new Date()): "none" | "overdue" | "today" | "later" {
+  if (!iso) return "none";
+  const day = iso.slice(0, 10);
+  const today = now.toISOString().slice(0, 10);
+  return day < today ? "overdue" : day === today ? "today" : "later";
 }
 
 /** The sentence after a bulk run, for the toast. */

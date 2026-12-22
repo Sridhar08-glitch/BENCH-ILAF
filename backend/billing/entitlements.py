@@ -6,6 +6,9 @@ Who gets what:
 * a personal card with a live per-card purchase: the base card plus the live CardExtra rows (and their limit packs).
 * a personal workspace on a live legacy Personal or Business plan: everything is included while that plan is live (settings
   LEGACY_PLANS_INCLUDE_EXTRAS), so nobody loses a feature they paid for.
+* a card of a workspace on one of the plans sold today (Professional, Starter, Team, Enterprise) while the plan is live: mode "plan".
+  The plan's included_extras ("all" or a list of codes) are on, and so are the extras bought for that card on the subscription
+  (SubscriptionExtra, Professional). "all" means every extra with no limit; a list or a purchased extra carries its own limit.
 * a card on the free trial or without any payment: no extras.
 
 Callers use card_allows / limit_for / remaining / require_extra / require_capacity, never the tables.
@@ -16,7 +19,7 @@ from django.utils import timezone
 from ilaf.errors import ApiError
 
 from .catalogue import BASE_EXTRA_CODE, CARD_PLAN_CODE
-from .services import _sub_live, get_subscription, grace_delta, is_live, plan_is_paid
+from .services import SOLD_PLAN_CODES, _sub_live, get_subscription, grace_delta, is_live, plan_is_paid
 
 # Section kind -> the extra that unlocks it. "hours" and "map" belong to the base card.
 SECTION_EXTRA = {
@@ -32,7 +35,7 @@ UNITS = ("buttons",) + tuple(UNIT_EXTRA)
 # A cap staff may put on COMPANY cards later: {unit: number}. Empty = unlimited (every extra is included in the company price).
 COMPANY_LIMITS = {}
 
-MODES = ("company", "purchase", "legacy", "trial", "none")
+MODES = ("plan", "company", "purchase", "legacy", "trial", "none")
 
 
 def _now(now=None):
@@ -60,9 +63,19 @@ def legacy_live(workspace, now=None):
     return sub is not None and plan_is_paid(sub.plan) and sub.plan_id != CARD_PLAN_CODE and _sub_live(sub, now)
 
 
+def plan_sub(workspace, now=None):
+    """The live subscription when the workspace is on one of the plans sold today, else None."""
+    sub = get_subscription(workspace)
+    if sub is not None and sub.plan_id in SOLD_PLAN_CODES and _sub_live(sub, now):
+        return sub
+    return None
+
+
 def card_mode(card, now=None):
-    """company | purchase | legacy | trial | none (see the module text)."""
+    """plan | company | purchase | legacy | trial | none (see the module text)."""
     ws = card.workspace
+    if plan_sub(ws, now) is not None:
+        return "plan"
     if ws.kind == "company":
         return "company" if is_live(ws, now) else "none"
     if purchase_live(get_purchase(card), now):
@@ -77,14 +90,14 @@ def card_mode(card, now=None):
 
 
 def card_is_paid(card, now=None):
-    return card_mode(card, now) in ("company", "purchase", "legacy")
+    return card_mode(card, now) in ("plan", "company", "purchase", "legacy")
 
 
 def card_is_live(card, now=None):
     """Is this card online? A company card follows its company plan; a personal card follows its own purchase, a legacy plan or
     the free trial (the trial covers the workspace's first card only)."""
     mode = card_mode(card, now)
-    if mode in ("company", "purchase", "legacy"):
+    if mode in ("plan", "company", "purchase", "legacy"):
         return True
     if mode == "trial":
         first = card.workspace.cards.order_by("created_at", "id").values_list("id", flat=True).first()
@@ -104,9 +117,24 @@ def live_rows(card, now=None):
     return [r for r in rows if r.ends_at is None or r.ends_at > now]
 
 
+def plan_rows(card, now=None):
+    """The SubscriptionExtra rows that count now for this card (bought, started, not ended, subscription live)."""
+    from .models import SubscriptionExtra
+
+    now = _now(now)
+    sub = plan_sub(card.workspace, now)
+    if sub is None:
+        return []
+    rows = SubscriptionExtra.objects.filter(subscription=sub, card_id=card.pk).select_related("extra")
+    return [r for r in rows if r.is_live(now)]
+
+
 def card_allows(card, code, now=None):
     """May this card use the extra `code` (video, products, booking, gallery, event, team, page_styles, analytics, no_footer)?"""
     mode = card_mode(card, now)
+    if mode == "plan":
+        plan = plan_sub(card.workspace, now).plan
+        return plan.included_all() or code in plan.included_codes() or any(r.extra_id == code for r in plan_rows(card, now))
     if mode == "company":
         return True
     if mode in ("none", "trial"):
@@ -126,6 +154,17 @@ def _base_limit():
 def limit_for(card, unit, now=None):
     """The most this card may hold of `unit`: a number, or None for no limit (company and legacy cards, whose own hard caps still apply)."""
     mode = card_mode(card, now)
+    if mode == "plan":
+        plan = plan_sub(card.workspace, now).plan
+        if plan.included_all():
+            return COMPANY_LIMITS.get(unit)
+        if unit == "buttons":
+            return _base_limit()
+        from .models import Extra
+
+        included = Extra.objects.filter(code__in=plan.included_codes(), limit_unit=unit).exclude(limit_value=None)
+        total = sum(e.limit_value for e in included)
+        return total + sum(r.extra.limit_value for r in plan_rows(card, now) if r.extra.limit_unit == unit and r.extra.limit_value is not None)
     if mode == "company":
         return COMPANY_LIMITS.get(unit)
     if mode in ("none", "trial"):
@@ -177,6 +216,8 @@ def pack_for(unit):
 def extra_json(extra):
     return {
         "code": extra.code, "name_en": extra.name_en, "name_ar": extra.name_ar, "price_minor": extra.price_minor,
+        "price_month_minor": extra.price_month_minor,
+        "price_year_minor": extra.price_year_minor if extra.price_year_minor is not None else extra.price_minor,
         "currency": extra.currency, "interval": extra.interval, "limit_value": extra.limit_value, "limit_unit": extra.limit_unit,
     }
 
@@ -212,25 +253,61 @@ def require_capacity(card, unit, adding=1, current=None):
     )
 
 
+def buyable_on_plan(card, now=None):
+    """The extras this card could still buy on its subscription plan (Professional): active, not base, not already held, with the
+    price for the subscription's interval. Empty for every other mode."""
+    from .models import Extra
+
+    sub = plan_sub(card.workspace, now)
+    if sub is None or not sub.plan.allow_extras:
+        return []
+    held = {r.extra_id for r in plan_rows(card, now)} | set(sub.plan.included_codes())
+    out = []
+    for extra in Extra.objects.filter(active=True).exclude(kind="base").order_by("sort_order", "code"):
+        price = extra.price_for(sub.interval)
+        if extra.code in held or price is None:
+            continue
+        out.append({**extra_json(extra), "interval": sub.interval, "unit_price_minor": price})
+    return out
+
+
 def entitlements_json(card, now=None):
     """What the editor needs: which extras are on, and every limit with its counter and the pack to buy."""
     now = _now(now)
     mode = card_mode(card, now)
     purchase = get_purchase(card)
+    sub = plan_sub(card.workspace, now) if mode == "plan" else None
+    sells = mode == "purchase" or (sub is not None and sub.plan.allow_extras)
     limits = {}
     for unit in UNITS:
         limit = limit_for(card, unit, now)
         have = used(card, unit)
-        pack = pack_for(unit) if mode == "purchase" else None
+        pack = pack_for(unit) if sells else None
         limits[unit] = {
             "limit": limit, "used": have, "remaining": None if limit is None else max(limit - have, 0),
             "pack": extra_json(pack) if pack else None,
         }
     paid_until = purchase.paid_until if purchase and purchase.paid_until else None
+    if sub is not None:
+        paid_until = sub.ends_at
+    plan_part = None
+    if sub is not None:
+        # Only in "plan" mode: the plan, what it includes ("all" or a list of extra codes), what was bought for this card, what can still be bought.
+        plan_part = {
+            "code": sub.plan_id, "interval": sub.interval, "included": "all" if sub.plan.included_all() else sub.plan.included_codes(),
+            "allow_extras": sub.plan.allow_extras,
+            "bought": [
+                {"id": str(r.id), "code": r.extra_id, "interval": r.interval, "price_minor": r.price_minor, "currency": r.currency,
+                 "cancelled": r.cancelled_at is not None, "ends_at": r.ends_at.isoformat().replace("+00:00", "Z") if r.ends_at else None}
+                for r in plan_rows(card, now)
+            ],
+            "purchasable": buyable_on_plan(card, now),
+        }
     return {
-        "card_id": str(card.id), "mode": mode, "paid": mode in ("company", "purchase", "legacy"), "live": card_is_live(card, now),
-        "unlimited": mode in ("company", "legacy"),
+        "card_id": str(card.id), "mode": mode, "paid": mode in ("plan", "company", "purchase", "legacy"), "live": card_is_live(card, now),
+        "unlimited": mode in ("company", "legacy") or (sub is not None and sub.plan.included_all()),
         "extras": {code: card_allows(card, code, now) for code in GATED_CODES},
         "limits": limits,
         "paid_until": paid_until.isoformat().replace("+00:00", "Z") if paid_until else None,
+        "plan": plan_part,
     }

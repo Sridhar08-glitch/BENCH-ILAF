@@ -45,3 +45,11 @@ describe("cells", () => {
     expect(moreCompanies({ company_count: 1, companies: [{}] as never })).toBe(0);
   });
 });
+
+describe("account type filter", () => {
+  it("is sent only when chosen and counts as a filter", () => {
+    expect(peopleQuery(NO_FILTERS).account_type).toBeUndefined();
+    expect(peopleQuery({ ...NO_FILTERS, accountType: "home_business" }).account_type).toBe("home_business");
+    expect(anyFilter({ ...NO_FILTERS, accountType: "company" })).toBe(true);
+  });
+});

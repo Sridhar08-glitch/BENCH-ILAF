@@ -20,7 +20,8 @@ from . import weekly
 from .models import ReportPreference
 
 
-ALERT_NAMES = {"lead": "new lead e-mail alert", "milestone": "views milestone e-mail", "spike": "busy day e-mail alert"}
+ALERT_NAMES = {"lead": "new lead e-mail alert", "milestone": "views milestone e-mail", "spike": "busy day e-mail alert",
+               "order": "new order e-mail alert", "event": "new event registration e-mail alert"}
 
 
 def get_pref(user, workspace):

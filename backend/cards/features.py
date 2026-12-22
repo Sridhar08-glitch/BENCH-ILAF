@@ -115,7 +115,13 @@ def exchange_settings(card):
 
 
 def default_lead_settings():
-    return {"privacy_url": "", "notify_admins": False}
+    # auto_assign: who a new contact is given to when it arrives (company workspaces): off, card_owner (the person holding the card) or round_robin.
+    # admin_sees_all: owners and admins see every contact captured on the company's cards, not only the shared or assigned ones.
+    # Off by default (privacy first); employees are told on their contacts page when it is on.
+    return {"privacy_url": "", "notify_admins": False, "auto_assign": "card_owner", "admin_sees_all": False}
+
+
+AUTO_ASSIGN_MODES = ("off", "card_owner", "round_robin")
 
 
 def validate_lead_settings(data, base=None):
@@ -148,6 +154,16 @@ def validate_lead_settings(data, base=None):
             merged["notify_admins"] = data["notify_admins"]
         else:
             errors["notify_admins"] = ["Must be true or false."]
+    if "admin_sees_all" in data:
+        if isinstance(data["admin_sees_all"], bool):
+            merged["admin_sees_all"] = data["admin_sees_all"]
+        else:
+            errors["admin_sees_all"] = ["Must be true or false."]
+    if "auto_assign" in data:
+        if data["auto_assign"] in AUTO_ASSIGN_MODES:
+            merged["auto_assign"] = data["auto_assign"]
+        else:
+            errors["auto_assign"] = ["Choose off, card owner or round robin."]
     if errors:
         raise ValidationError(errors)
     return merged

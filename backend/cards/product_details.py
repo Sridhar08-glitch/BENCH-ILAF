@@ -258,6 +258,16 @@ def effective_max_qty(product):
     return min(limits) if limits else None
 
 
+LOW_STOCK = 5
+
+
+def stock_left(product):
+    """How many are left when that is a small number (1 to 5) and the product's own stock is what limits it; else None."""
+    if product.stock is None or has_value_stock(product) or not 0 < product.stock <= LOW_STOCK:
+        return None
+    return product.stock
+
+
 def public_product_json(product, request):
     """One product as a visitor sees it (the public card page, the products list and the details popup): the pictures, the long
     description, the options (no stock numbers, only sold out), the allowed quantity and whether it can be ordered at all."""
@@ -269,6 +279,9 @@ def public_product_json(product, request):
         "images": [{"id": i["id"], "url": i["url"], "is_cover": i["is_cover"]} for i in images],
         "long_description": product.long_description, "options": public_options(product),
         "min_qty": product.min_qty, "max_qty": effective_max_qty(product), "sku": product.sku,
-        "badge": product.badge, "meta": product.meta or {}, "order": product.order,
-        "sold_out": sold_out(product),
+        "badge": product.badge, "category": product.category, "tags": list(product.tags or []), "meta": product.meta or {}, "order": product.order,
+        "sold_out": sold_out(product), "stock_left": stock_left(product),
+        "kind": product.kind, "duration_days": product.duration_days,
+        "file_name": product.file_name if product.kind in ("digital", "free_download") else "",
+        "file_size": product.file_size if product.kind in ("digital", "free_download") else 0,
     }

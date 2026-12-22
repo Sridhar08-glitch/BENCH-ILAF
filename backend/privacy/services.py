@@ -29,9 +29,9 @@ from ilaf.utils import iso
 from leads.models import Lead
 from operations import audit
 from operations.models import AuditEvent
-from workspaces.models import CustomDomain, Member, Workspace
+from workspaces.models import CustomDomain, FormerMember, Member, Workspace
 
-from . import exporter
+from . import commerce, exporter
 from .models import DataRequest
 
 log = logging.getLogger(__name__)
@@ -456,6 +456,7 @@ def purge_workspace(workspace):
         from network import services as network_services
 
         network_services.erase_workspace(workspace)
+        shop_files = commerce.erase_workspace_data(workspace)  # orders, reviews, events, SSO secret...; before the cards go
         workspace.network_discover = False
         Lead.objects.filter(Q(workspace=workspace) | Q(card__workspace=workspace)).delete()
         Card.objects.filter(workspace=workspace).delete()
@@ -484,6 +485,7 @@ def purge_workspace(workspace):
             dr.completed_at = timezone.now()
             dr.save(update_fields=["status", "completed_at"])
     _delete_files(files)
+    commerce.delete_stored(shop_files)  # private product and members-only files, product pictures
     return owner_user
 
 
@@ -508,11 +510,13 @@ def purge_user(user):
         from network import services as network_services
 
         network_services.erase_user(user)
+        commerce.erase_user_extra(user)
         # The company keeps these leads; only the link to the person's card is cut.
         Lead.objects.filter(card__in=cards).exclude(workspace_id__in=owned_ids).update(card_name="Deleted card")
         Card.objects.filter(pk__in=[c.pk for c in cards]).delete()
         member_ids = [str(m) for m in Member.objects.filter(user=user).values_list("id", flat=True)]
         Member.objects.filter(user=user).delete()
+        FormerMember.objects.filter(user=user).delete()
         # Audit rows keep the actor id (the user row stays as an empty shell) but lose every name.
         AuditEvent.objects.filter(actor=user).update(actor_name="", actor_email="")
         for event in AuditEvent.objects.filter(target_type="member", target_id__in=member_ids):

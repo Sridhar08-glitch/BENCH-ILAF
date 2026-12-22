@@ -12,6 +12,9 @@ export interface Extra {
   description_ar: string;
   kind: ExtraKind;
   price_minor: number;
+  /** Monthly and yearly price (null = not sold for that interval); price_minor is the yearly one. */
+  price_month_minor?: number | null;
+  price_year_minor?: number | null;
   currency: string;
   interval: "year" | "one_time";
   limit_value: number | null;

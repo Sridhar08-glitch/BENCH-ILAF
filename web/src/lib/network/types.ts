@@ -22,6 +22,8 @@ export interface DiscoverPerson {
   city: string;
   country: string;
   tags: string[];
+  /** The person proved their e-mail address and chose to show the badge. */
+  verified?: boolean;
   trending_rank: number | null;
   connected: ConnectedState;
   listed_at: string;
@@ -164,3 +166,9 @@ export interface StaffListing {
   listed_at: string;
 }
 export interface StaffStats { listed: number; trending_eligible: number; connections: number; messages_7d: number; open_reports: number; banned: number }
+
+/** The answer to "ask in your own words": what was understood, and the people who fit with the reasons (industry, city, country, keyword). */
+export interface AskAnswer {
+  parsed: { industry: string; country: string; city: string; keywords: string[] };
+  results: (DiscoverPerson & { score: number; reasons: ("industry" | "city" | "country" | "keyword")[]; matched: string[] })[];
+}

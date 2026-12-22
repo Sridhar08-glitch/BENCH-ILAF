@@ -18,6 +18,7 @@ from django.db.models import Q
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 
+from accounts.services import owner_verified
 from analytics.models import Event
 
 from . import services
@@ -116,7 +117,7 @@ def refresh(now=None):
 
 
 # ---------------------------------------------------------------- the list
-def apply_filters(qs, params):
+def apply_filters(qs, params, public=False):
     industry = (params.get("industry") or "").strip().lower()
     if industry:
         qs = qs.filter(industry=industry)
@@ -132,8 +133,10 @@ def apply_filters(qs, params):
 
         for word in query.split()[:5]:
             plain = normalise(word)
-            cond = Q(card__name__icontains=word) | Q(card__title__icontains=word) | Q(card__company__icontains=word) | Q(headline__icontains=word)
-            if plain:
+            cond = Q(card__name__icontains=word) | Q(card__title__icontains=word) | Q(card__company__icontains=word)
+            if not public:  # the public page never shows the headline or tags, so it must not let people search them either
+                cond |= Q(headline__icontains=word)
+            if plain and not public:
                 cond |= Q(search_text__contains=plain)
             qs = qs.filter(cond)
     return qs
@@ -151,7 +154,7 @@ def result_json(listing, request, status, rank):
     return {
         **{k: v for k, v in services.card_summary(card, request).items() if k not in ("user_id",)},
         "headline": listing.headline, "industry": listing.industry, "city": listing.city, "country": listing.country,
-        "tags": list(listing.tags or []), "trending_rank": rank, "connected": status, "listed_at": services.iso(listing.listed_at),
+        "tags": list(listing.tags or []), "verified": owner_verified(card), "trending_rank": rank, "connected": status, "listed_at": services.iso(listing.listed_at),
     }
 
 

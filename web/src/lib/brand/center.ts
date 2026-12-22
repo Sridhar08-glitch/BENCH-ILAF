@@ -106,3 +106,13 @@ export function fieldMarks(rules: Pick<FieldRules, PlainField> | null | undefine
     return permission === "locked" || permission === "approval" ? [{ field, permission }] : [];
   });
 }
+
+// ---------------------------------------------------------------- the Verified company badge
+export type BadgeState = "none" | "waiting" | "verified";
+
+/** Where a company stands on the Verified company badge, from its proven e-mail domains: any verified one wins, else a confirmation still open, else not started. */
+export function badgeState(rows: readonly { status: string }[] | null | undefined): BadgeState {
+  const list = rows ?? [];
+  if (list.some((r) => r.status === "verified")) return "verified";
+  return list.some((r) => r.status === "pending") ? "waiting" : "none";
+}

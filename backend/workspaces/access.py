@@ -10,10 +10,28 @@ from .models import Member, Workspace
 
 MANAGER_ROLES = ("owner", "admin")
 ALL_ROLES = ("owner", "admin", "employee")
+# Extra access an owner or admin can tick for one employee of a company. Owners and admins always have all of it.
+PERMISSION_FLAGS = ("edit_brand", "view_leads", "manage_team", "view_billing")
 
 
-def get_workspace_and_member(user, workspace_id, roles=ALL_ROLES):
+def has_permission(member, flag):
+    """True for owners and admins, and for an employee of a company who was given `flag`. Plan features (billing.gate) apply on top."""
+    if member is None:
+        return False
+    if member.role in MANAGER_ROLES:
+        return True
+    return flag in (member.permissions or []) and member.workspace.kind == "company"
+
+
+def permissions_of(member):
+    """The flags this member holds, for the web app to show the matching screens."""
+    return [f for f in PERMISSION_FLAGS if has_permission(member, f)]
+
+
+def get_workspace_and_member(user, workspace_id, roles=ALL_ROLES, permission=None):
     """Return (workspace, member) for an active member, else 404 (not a member) or 403 (wrong role).
+
+    `permission` names one of PERMISSION_FLAGS: an employee who holds it passes even when `roles` is managers only.
 
     A non-member gets 404 so the existence of other people's workspaces is never revealed.
     """
@@ -25,7 +43,7 @@ def get_workspace_and_member(user, workspace_id, roles=ALL_ROLES):
         raise Http404
     refuse_if_pending_deletion(member)
     refuse_if_two_factor_missing(user, member)
-    if member.role not in roles:
+    if member.role not in roles and not (permission and has_permission(member, permission)):
         raise ApiError("forbidden", "You do not have permission to do that.", 403)
     return member.workspace, member
 

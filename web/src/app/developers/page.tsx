@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { APP_NAME } from "@/lib/config";
 import {
-  ENDPOINTS, ERROR_EXAMPLE, ETAG_EXAMPLE, IDEM_EXAMPLE, LIMIT_HEADERS, PAGE_EXAMPLE, PUBLIC_API_URL, QUICK_CURL,
+  ENDPOINTS, ERROR_EXAMPLE, ETAG_EXAMPLE, HOOK_EXAMPLE, IDEM_EXAMPLE, LIMIT_HEADERS, PAGE_EXAMPLE, PUBLIC_API_URL, QUICK_CURL,
 } from "@/lib/dev/examples";
 import { HEADERS, VERIFY_NODE, VERIFY_PYTHON } from "@/lib/crm/webhooks";
 import { getI18n } from "@/lib/i18n/server";
@@ -21,7 +21,7 @@ export default async function DevelopersPage() {
   const { t } = await getI18n();
   const nav = [
     ["quick", t("dev.g.navQuick")], ["auth", t("dev.g.navAuth")], ["errors", t("dev.g.navErrors")], ["limits", t("dev.g.navLimits")],
-    ["paging", t("dev.g.navPaging")], ["idem", t("dev.g.navIdem")], ["etag", t("dev.g.navEtag")], ["hooks", t("dev.g.navHooks")],
+    ["paging", t("dev.g.navPaging")], ["idem", t("dev.g.navIdem")], ["etag", t("dev.g.navEtag")], ["hooks", t("dev.g.navHooks")], ["zapier", t("dev.g.navZapier")],
     ["endpoints", t("dev.g.navEndpoints")], ["changelog", t("dev.g.navChange")],
   ];
   return (
@@ -58,6 +58,14 @@ export default async function DevelopersPage() {
         <h3>Python</h3><pre style={code}>{VERIFY_PYTHON}</pre>
       </section>
 
+      <section id="zapier">
+        <h2>{t("dev.g.zapTitle")}</h2>
+        <p>{t("dev.g.zapText")}</p>
+        <pre style={code}>{HOOK_EXAMPLE}</pre>
+        <p>{t("dev.g.zapPoll")}</p>
+        <p>{t("dev.g.zapApp")}</p>
+      </section>
+
       <section id="endpoints">
         <h2>{t("dev.g.epTitle")}</h2>
         <p>{t("dev.g.epText")}</p>
@@ -70,7 +78,7 @@ export default async function DevelopersPage() {
         ))}
       </section>
 
-      <section id="changelog"><h2>{t("dev.g.changeTitle")}</h2><ul><li>{t("dev.g.change1")}</li></ul></section>
+      <section id="changelog"><h2>{t("dev.g.changeTitle")}</h2><ul><li>{t("dev.g.change2")}</li><li>{t("dev.g.change1")}</li></ul></section>
     </main>
   );
 }

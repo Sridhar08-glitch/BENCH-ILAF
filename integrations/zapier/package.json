@@ -1,0 +1,22 @@
+{
+  "name": "cardfolio-zapier",
+  "version": "1.0.0",
+  "description": "Zapier app for the Cardfolio public API: new contacts, orders and event registrations, add a contact, change an order status.",
+  "main": "index.js",
+  "private": true,
+  "scripts": {
+    "test": "node --test .",
+    "validate": "zapier validate",
+    "push": "zapier push"
+  },
+  "engines": {
+    "node": ">=18",
+    "npm": ">=9"
+  },
+  "dependencies": {
+    "zapier-platform-core": "15.19.0"
+  },
+  "devDependencies": {
+    "zapier-platform-cli": "^15.19.0"
+  }
+}

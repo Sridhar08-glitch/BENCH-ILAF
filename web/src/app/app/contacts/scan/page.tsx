@@ -3,12 +3,18 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
 import { ErrorBox, PageHead, SkeletonBlocks, useToast } from "@/components/app/ui";
 import { useWs } from "@/components/app/WorkspaceContext";
 import { Weave, slot } from "@/components/ops/shared";
 import { api } from "@/lib/api";
+import { MetPlace, NO_MET, type MetValue } from "@/components/scan/MetPlace";
+import { crm } from "@/lib/crm/api";
+import { TAGS, type EventTag } from "@/lib/event/notes";
+import { useEventNotes } from "@/lib/event/use-notes";
+import { useDebounced } from "@/lib/icons-client";
+import { duplicateQuery } from "@/lib/scan/dupes";
 import { toApiItems } from "@/lib/card/buttons";
 import { keys, useCard } from "@/lib/hooks";
 import { tk, type MessageKey } from "@/lib/i18n";
@@ -44,6 +50,7 @@ function ScanInner() {
   const toast = useToast();
   const { t } = useI18n();
   const qc = useQueryClient();
+  const notes = useEventNotes(current.id);
   const cardId = useSearchParams().get("card") ?? "";
   const card = useCard(cardId);
   const [engine, setEngine] = useState<Engine>("checking");
@@ -56,6 +63,9 @@ function ScanInner() {
   const [error, setError] = useState("");
   const [diff, setDiff] = useState<FillChange[] | null>(null);
   const [busy, setBusy] = useState(false);
+  const [tag, setTag] = useState<EventTag>("");
+  const [noteText, setNoteText] = useState("");
+  const [met, setMet] = useState<MetValue>(NO_MET);
   const engineRef = useRef<OcrEngine | null>(null);
   const takeRef = useRef<HTMLInputElement>(null);
   const pickRef = useRef<HTMLInputElement>(null);
@@ -80,6 +90,9 @@ function ScanInner() {
     const p = parseCardText(text);
     setParsed(p);
     setFields(fieldsFrom(p));
+    setTag("");
+    setNoteText("");
+    setMet(NO_MET);
     setStage("review");
   }
 
@@ -142,18 +155,19 @@ function ScanInner() {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
-  async function createLead() {
+  // The contact goes through the same waiting list as event notes: it is saved on the phone first and sent as soon as there is a connection.
+  function createLead() {
     if (!fields.name.trim()) return toast(t("tools.scanNameFirst"));
-    setBusy(true);
-    try {
-      await api.addLead(current.id, { ...scanLead(fields, t), ...(cardId ? { card_id: cardId } : {}) });
-      void qc.invalidateQueries({ queryKey: ["leads", current.id] });
-      toast(t("tools.scanSavedContacts"));
-    } catch (e) {
-      toast(apiErrorText(e, t, "tools.scanSaveFailed"));
-    } finally {
-      setBusy(false);
-    }
+    const lead = scanLead(fields, t);
+    const r = notes.add({
+      name: lead.name, email: lead.email ?? "", phone: lead.phone ?? "", company: lead.company ?? "",
+      note: [noteText.trim(), lead.note].filter(Boolean).join("\n").slice(0, 2000),
+      tag, cardId: cardId || null, source: "scanned_card", eventName: "",
+      metPlace: met.place, metLat: met.pos?.lat ?? null, metLng: met.pos?.lng ?? null,
+    });
+    if (!r.ok) return toast(r.problem === "bad_email" ? t("growth.eventBadEmail") : t("tools.scanSaveFailed"));
+    toast(r.queued ? t("tools.scanSavedOffline") : t("tools.scanSavedContacts"));
+    again();
   }
 
   function askFill() {
@@ -178,6 +192,14 @@ function ScanInner() {
     } finally {
       setBusy(false);
     }
+  }
+
+  function again() {
+    setStage("start");
+    setParsed(null);
+    setImage(null);
+    setPasted("");
+    setError("");
   }
 
   const percent = Math.round((progress?.progress ?? 0) * 100);
@@ -248,12 +270,19 @@ function ScanInner() {
           addRow={addRow}
           removeRow={removeRow}
           onVcard={saveVcard}
-          onLead={() => void createLead()}
+          onLead={createLead}
+          wsId={current.id}
+          tag={tag}
+          setTag={setTag}
+          noteText={noteText}
+          setNoteText={setNoteText}
+          met={met}
+          setMet={setMet}
           onFill={cardId ? askFill : undefined}
           fillReady={!!card.data}
           fillError={cardId && card.error ? card.error : null}
           busy={busy}
-          onAgain={() => { setStage("start"); setParsed(null); setImage(null); setPasted(""); setError(""); }}
+          onAgain={again}
         />
       )}
 
@@ -292,10 +321,21 @@ interface ReviewProps {
   fillError: unknown;
   busy: boolean;
   onAgain: () => void;
+  wsId: string;
+  tag: EventTag;
+  setTag: (t: EventTag) => void;
+  noteText: string;
+  setNoteText: (v: string) => void;
+  met: MetValue;
+  setMet: (v: MetValue) => void;
 }
 
-function Review({ parsed, fields, setFields, image, setList, addRow, removeRow, onVcard, onLead, onFill, fillReady, fillError, busy, onAgain }: ReviewProps) {
+function Review({ parsed, fields, setFields, image, setList, addRow, removeRow, onVcard, onLead, onFill, fillReady, fillError, busy, onAgain, wsId, tag, setTag, noteText, setNoteText, met, setMet }: ReviewProps) {
   const { t } = useI18n();
+  const probe = useDebounced(JSON.stringify(duplicateQuery({ emails: fields.emails, phones: fields.phones })), 500);
+  const query = JSON.parse(probe ?? "null") as { email?: string; phone?: string } | null;
+  const dup = useQuery({ queryKey: ["lead-duplicates", wsId, probe], queryFn: () => crm.duplicates(wsId, query ?? {}), enabled: !!query, staleTime: 30_000, retry: false });
+  const matches = query ? (dup.data?.matches ?? []) : [];
   const text = (key: "name" | "title" | "company" | "address", label: string, field: FieldKey, alt?: string) => (
     <label>
       <span>{label}<Hint c={parsed.confidence} field={field} /></span>
@@ -338,6 +378,30 @@ function Review({ parsed, fields, setFields, image, setList, addRow, removeRow, 
         {list("websites", t("tools.scanFieldWebsite"), "website", "text", "company.com")}
         {text("address", t("tools.scanFieldAddress"), "address")}
         {list("social", t("tools.scanFieldSocial"), "social", "text", "https://linkedin.com/in/name")}
+        {matches.length > 0 && (
+          <div className="notice warn" role="status">
+            <Icon name="alert" />
+            <div className="grow">
+              <b>{t("tools.scanDupTitle")}</b>
+              <div>{t("tools.scanDupText")}</div>
+              {matches.map((m) => (
+                <div key={m.id}><Link href={`/app/contacts?lead=${m.id}`} target="_blank" rel="noopener"><bdi>{t("tools.scanDupOpen", { name: m.name })}</bdi></Link>{m.company ? <> &middot; <bdi>{m.company}</bdi></> : null}</div>
+              ))}
+            </div>
+          </div>
+        )}
+        <label>{t("growth.eventNote")}<textarea rows={3} dir="auto" maxLength={1500} value={noteText} onChange={(e) => setNoteText(e.target.value)} /></label>
+        <div>
+          <div className="hint" style={{ fontWeight: 700, marginBlockEnd: 6 }}>{t("tools.scanTagsHeading")}</div>
+          <div className="row" role="group" aria-label={t("growth.eventTag")}>
+            {TAGS.map((k) => (
+              <button key={k} type="button" className="chipb" aria-pressed={tag === k} onClick={() => setTag(tag === k ? "" : k)}>
+                {t(k === "hot" ? "growth.eventTagHot" : k === "warm" ? "growth.eventTagWarm" : "growth.eventTagFollow")}
+              </button>
+            ))}
+          </div>
+        </div>
+        <MetPlace value={met} onChange={setMet} />
         {parsed.leftover.length > 0 && <div className="hint" dir="auto">{t("tools.scanLeftover", { lines: parsed.leftover.join(" | ") })}</div>}
       </div>
 

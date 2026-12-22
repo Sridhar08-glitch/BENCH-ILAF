@@ -5,6 +5,7 @@ from django.db import models
 
 SCOPES = (
     "cards:read", "cards:write", "leads:read", "leads:write", "team:read", "team:write", "analytics:read",
+    "orders:read", "orders:write", "events:read",
 )
 
 SCOPE_HELP = {
@@ -15,6 +16,9 @@ SCOPE_HELP = {
     "team:read": "Read the team",
     "team:write": "Invite, suspend and remove employees",
     "analytics:read": "Read the analytics numbers",
+    "orders:read": "Read orders",
+    "orders:write": "Change the status of an order",
+    "events:read": "Read event registrations",
 }
 
 
@@ -61,3 +65,17 @@ class IdempotencyRecord(models.Model):
     class Meta:
         constraints = [models.UniqueConstraint(fields=["api_key", "idem_key"], name="one_idempotency_key_per_api_key")]
         indexes = [models.Index(fields=["created_at"])]
+
+
+class HookSubscription(models.Model):
+    """A REST-hook subscription (Zapier and similar). It owns a WebhookEndpoint, so the signed delivery queue, the retries
+    and the switch-off rule of the lead webhooks are the ones used here."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    api_key = models.ForeignKey(ApiKey, on_delete=models.CASCADE, related_name="hook_subscriptions")
+    endpoint = models.OneToOneField("leads.WebhookEndpoint", on_delete=models.CASCADE, related_name="hook_subscription")
+    event = models.CharField(max_length=40)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]

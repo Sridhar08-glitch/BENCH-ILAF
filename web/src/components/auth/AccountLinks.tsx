@@ -3,12 +3,13 @@
 // Pages reached from an e-mail: restore a scheduled account deletion, and download a data export.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { ApiError } from "@/lib/api";
+import { useEffect, useRef, useState } from "react";
+import { ApiError, api } from "@/lib/api";
 import { authApi, downloadExport, privacyApi } from "@/lib/account-api";
 import { apiErrorText } from "@/lib/i18n/api-error";
 import { useI18n } from "@/lib/i18n/client";
 import { formatSize } from "@/lib/privacy";
+import { verifyOutcome } from "@/lib/verified";
 
 export function RestoreByLink({ token }: { token: string }) {
   const { t } = useI18n();
@@ -121,6 +122,29 @@ export function DownloadData({ token }: { token: string }) {
           {dlError && <span className="err" role="alert">{dlError}</span>}
         </>
       )}
+    </div>
+  );
+}
+
+/** The page behind the verification e-mail: confirms the token once and says what happened. */
+export function VerifyEmailLink({ token }: { token: string }) {
+  const { t } = useI18n();
+  const [state, setState] = useState<"checking" | "verified" | "invalid" | "missing">(verifyOutcome(token, false) === "missing" ? "missing" : "checking");
+  // The link works once, so ask only once (React may run an effect twice in development).
+  const asked = useRef(false);
+  useEffect(() => {
+    if (state !== "checking" || asked.current) return;
+    asked.current = true;
+    api.confirmEmailVerification(token).then(() => setState("verified"), () => setState("invalid"));
+  }, [token, state]);
+  return (
+    <div className="pane">
+      {state === "checking" && <div className="notice" role="status"><div className="grow">{t("auth.verifyEmailChecking")}</div></div>}
+      {state === "verified" && <div className="notice" role="status"><div className="grow"><b>{t("auth.verifyEmailDone")}</b>{t("auth.verifyEmailDoneText")}</div></div>}
+      {(state === "invalid" || state === "missing") && (
+        <div className="notice bad" role="alert"><div className="grow">{t(state === "invalid" ? "auth.verifyEmailBad" : "auth.verifyEmailMissing")}</div></div>
+      )}
+      {state !== "checking" && <Link className="btn" href="/app/settings/sign-in">{t("auth.verifyEmailSettings")}</Link>}
     </div>
   );
 }

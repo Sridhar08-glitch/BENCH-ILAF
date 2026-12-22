@@ -10,13 +10,14 @@ from django.utils import timezone
 from rest_framework.response import Response
 
 from billing import enterprise
-from billing.models import Payment, Plan, Subscription
+from billing.features import FEATURE_KEYS, FEATURES, feature_catalogue
+from billing.models import Extra, Payment, Plan, Subscription
 from billing.services import (
-    ENTERPRISE_PLAN_CODE, FREE_PLAN_CODE, enterprise_allowed, enterprise_grandfathered, get_subscription, grace_for, grant_period, subscription_json,
+    ENTERPRISE_PLAN_CODE, FREE_PLAN_CODE, SOLD_PLAN_CODES, enterprise_allowed, enterprise_grandfathered, get_subscription, grace_for, grant_period, subscription_json,
 )
 from billing.views import plan_json
 from cards.models import Card
-from ilaf.errors import validation_error
+from ilaf.errors import ApiError, validation_error
 from ilaf.utils import iso
 from leads.models import Lead
 from workspaces import domains
@@ -47,10 +48,10 @@ class BillingView(StaffView):
 
     def get(self, request):
         counts = {r["plan_id"]: r["n"] for r in Subscription.objects.values("plan_id").annotate(n=Count("id")).order_by()}
-        plans = [{**plan_json(p), "active": p.active, "companies": counts.get(p.code, 0)} for p in Plan.objects.order_by("kind", "sort_order")]
+        plans = [{**plan_json(p), "active": p.active, "sort_order": p.sort_order, "companies": counts.get(p.code, 0)} for p in Plan.objects.order_by("kind", "sort_order")]
         grants = Payment.objects.filter(source="manual").select_related("workspace", "plan").order_by("-paid_at")[:20]
         return Response({
-            "summary": data.summary(), "plans": plans,
+            "summary": data.summary(), "plans": plans, "feature_catalogue": feature_catalogue(),
             "grants": [
                 {"company_id": str(g.workspace_id), "company": g.workspace.name, "kind": g.workspace.kind, "plan": g.plan.name, "seats": g.seats, "until": iso(g.period_end), "at": iso(g.paid_at)}
                 for g in grants
@@ -244,7 +245,7 @@ def subscription_panel(ws, now):
     if sub is None:
         return {**body, "plan": None, "payment_failed_at": None, "failed_invoice_id": "", "stripe_customer_id": "", "stripe_subscription_id": ""}
     return {
-        **body, "plan": sub.plan.name, "interval": sub.plan.interval, "payment_failed_at": iso(sub.payment_failed_at), "failed_invoice_id": sub.failed_invoice_id,
+        **body, "plan": sub.plan.name, "interval": sub.interval, "payment_failed_at": iso(sub.payment_failed_at), "failed_invoice_id": sub.failed_invoice_id,
         "stripe_customer_id": sub.stripe_customer_id, "stripe_subscription_id": sub.stripe_subscription_id,
     }
 
@@ -270,4 +271,177 @@ class CompanyBillingView(StaffView):
             "sharing": sharing_json(ws),
             "domain": domain_json(ws),
             "payments": [payment_json(p) for p in Payment.objects.filter(workspace=ws).select_related("workspace", "plan").order_by("-paid_at")[:10]],
+        })
+
+
+# ---------------------------------------------------------------- editing a plan
+PLAN_NAME_MAX = 80
+PLAN_PRICE_MAX = 10_000_000
+
+
+def _whole(value, low, high):
+    return isinstance(value, int) and not isinstance(value, bool) and low <= value <= high
+
+
+def _offered(out, plan):
+    """The intervals the plan is sold for after the edit (the new prices, else what the plan has)."""
+    month = out["price_month_minor"] if "price_month_minor" in out else plan.price_month_minor
+    year = out["price_year_minor"] if "price_year_minor" in out else plan.price_year_minor
+    sent = "price_month_minor" in out or "price_year_minor" in out
+    if month is None and year is None and not sent:
+        legacy = Plan(interval=out.get("interval", plan.interval), price_minor=out.get("price_minor", plan.price_minor),
+                      monthly_price_minor=out.get("monthly_price_minor", plan.monthly_price_minor))
+        return legacy.intervals() if legacy.price_minor else []
+    return [i for i, v in (("month", month), ("year", year)) if v is not None]
+
+
+def _keep_prices_in_step(plan, body, out, merged):
+    """The older fields (price_minor, monthly_price_minor, interval) stay in step with the interval prices, so every reader of the
+    old fields keeps working: editing the new prices updates them, and editing the old ones updates the new prices."""
+    new_sent = any(k in body for k in ("price_month_minor", "price_year_minor"))
+    old_sent = any(k in body for k in ("price_minor", "monthly_price_minor"))
+    uses_new = plan.price_month_minor is not None or plan.price_year_minor is not None
+    if old_sent and not new_sent and uses_new:
+        if "price_minor" in out:
+            target = "price_year_minor" if (out.get("interval", plan.interval) == "year" and plan.price_year_minor is not None) else "price_month_minor"
+            if target == "price_month_minor" and plan.price_month_minor is None and plan.price_year_minor is not None:
+                target = "price_year_minor"
+            out[target] = out["price_minor"]
+        if "monthly_price_minor" in out and plan.price_year_minor is not None:
+            out["price_month_minor"] = out["monthly_price_minor"]
+    if new_sent:
+        month = out["price_month_minor"] if "price_month_minor" in out else plan.price_month_minor
+        year = out["price_year_minor"] if "price_year_minor" in out else plan.price_year_minor
+        if "price_minor" not in body and (year is not None or month is not None):
+            out["price_minor"] = year if year is not None else month
+        elif year is None and month is None and "price_minor" not in body:
+            out["price_minor"] = 0  # taken off sale: no price left, the old field must not sell it either
+        if "monthly_price_minor" not in body:
+            out["monthly_price_minor"] = month if year is not None else None
+        if "interval" not in body and (year is not None or month is not None):
+            out["interval"] = "year" if year is not None else "month"
+
+
+class PlanDetailView(StaffView):
+    """Edit one plan: name, price, card limit, seats, the feature lines the pay screen lists, on or off and the order. The code and
+    the kind never change. A price change applies to new purchases at once; subscriptions already running keep their period."""
+
+    perm = "view"
+    write_roles = roles_for("plans")
+
+    def patch(self, request, code):
+        plan = Plan.objects.filter(code=code).first()
+        if plan is None:
+            raise ApiError("not_found", "Not found.", 404)
+        body = request.data if isinstance(request.data, dict) else {}
+        errors, out = {}, {}
+        if "name" in body:
+            name = body["name"].strip() if isinstance(body["name"], str) else ""
+            if not name or len(name) > PLAN_NAME_MAX:
+                errors["name"] = ["Give the plan a name of up to 80 characters."]
+            else:
+                out["name"] = name
+        if "name_ar" in body:
+            name_ar = body["name_ar"].strip() if isinstance(body["name_ar"], str) else None
+            if name_ar is None or len(name_ar) > PLAN_NAME_MAX:
+                errors["name_ar"] = ["Use an Arabic name of up to 80 characters, or leave it empty."]
+            else:
+                out["name_ar"] = name_ar
+        if "features_ar" in body:
+            lines = body["features_ar"]
+            if isinstance(lines, list) and len(lines) <= 20 and all(isinstance(x, str) and 0 < len(x.strip()) <= 160 for x in lines):
+                out["features_ar"] = [x.strip() for x in lines]
+            else:
+                errors["features_ar"] = ["Use up to 20 lines of up to 160 characters, none empty."]
+        for key, low, high in (("price_minor", 0, PLAN_PRICE_MAX), ("max_cards", 1, 100_000), ("min_seats", 1, 100_000), ("sort_order", 0, 1000)):
+            if key in body:
+                if _whole(body[key], low, high):
+                    out[key] = body[key]
+                else:
+                    errors[key] = ["Enter a whole number in the allowed range."]
+        if "monthly_price_minor" in body:
+            value = body["monthly_price_minor"]
+            if value is None or _whole(value, 0, PLAN_PRICE_MAX):
+                out["monthly_price_minor"] = value
+            else:
+                errors["monthly_price_minor"] = ["Enter a whole number, or leave it empty."]
+        if "interval" in body:
+            if body["interval"] in ("year", "month"):
+                out["interval"] = body["interval"]
+            else:
+                errors["interval"] = ["Choose year or month."]
+        # The prices by interval: None = the plan is not sold for that interval (extra cards: not offered).
+        for key in ("price_month_minor", "price_year_minor", "extra_card_month_minor", "extra_card_year_minor"):
+            if key in body:
+                value = body[key]
+                if value is None or _whole(value, 0, PLAN_PRICE_MAX):
+                    out[key] = value
+                else:
+                    errors[key] = ["Enter a whole number, or leave it empty."]
+        if "max_seats" in body:
+            value = body["max_seats"]
+            if value is None or _whole(value, 1, 100_000):
+                out["max_seats"] = value
+            else:
+                errors["max_seats"] = ["Enter a whole number, or leave it empty."]
+        if "included_extras" in body:
+            value = body["included_extras"]
+            known = set(Extra.objects.exclude(kind="base").values_list("code", flat=True))
+            if value == "all":
+                out["included_extras"] = "all"
+            elif isinstance(value, list) and len(set(value)) == len(value) and all(isinstance(c, str) and c in known for c in value):
+                out["included_extras"] = list(value)
+            else:
+                errors["included_extras"] = ["Use all, or a list of extras from the catalogue, each once."]
+        for key in ("per_seat", "active", "allow_extras"):
+            if key in body:
+                if isinstance(body[key], bool):
+                    out[key] = body[key]
+                else:
+                    errors[key] = ["Choose yes or no."]
+        if "features" in body:
+            lines = body["features"]
+            if isinstance(lines, list) and len(lines) <= 20 and all(isinstance(x, str) and 0 < len(x.strip()) <= 160 for x in lines):
+                out["features"] = [x.strip() for x in lines]
+            else:
+                errors["features"] = ["Use up to 20 lines of up to 160 characters, none empty."]
+        if "feature_keys" in body:
+            keys = body["feature_keys"]
+            if isinstance(keys, list) and all(isinstance(k, str) and k in FEATURES for k in keys) and len(set(keys)) == len(keys):
+                out["feature_keys"] = [k for k in FEATURE_KEYS if k in keys]  # catalogue order, so the audit diff is stable
+            else:
+                errors["feature_keys"] = ["Choose from the listed features, each once."]
+        merged = {k: out.get(k, getattr(plan, k)) for k in (
+            "price_month_minor", "price_year_minor", "extra_card_month_minor", "extra_card_year_minor", "max_seats", "min_seats", "per_seat",
+            "interval", "active", "price_minor", "monthly_price_minor",
+        )}
+        if not errors:
+            if merged["max_seats"] is not None and merged["max_seats"] < merged["min_seats"]:
+                errors["max_seats"] = ["The most seats cannot be less than the fewest seats."]
+            if (merged["extra_card_month_minor"] is not None or merged["extra_card_year_minor"] is not None) and merged["per_seat"]:
+                errors["extra_card_month_minor"] = ["Extra cards are for plans that are not per seat."]
+        if errors:
+            raise validation_error(errors)
+        _keep_prices_in_step(plan, body, out, merged)
+        if "interval" in out and out["interval"] not in _offered(out, plan):
+            raise validation_error({"interval": ["The default period must be one the plan is sold for."]})
+        if out.get("active") is True and plan.code in SOLD_PLAN_CODES and plan.code != ENTERPRISE_PLAN_CODE and not _offered(out, plan):
+            raise validation_error({"active": ["Set a monthly or a yearly price before switching this plan on."]})
+        if out.get("active") is False and plan.code == FREE_PLAN_CODE:
+            raise validation_error({"active": ["The free plan cannot be switched off."]})
+        before = {k: getattr(plan, k) for k in out}
+        for key, value in out.items():
+            setattr(plan, key, value)
+        plan.save()
+        changed = {k: {"from": before[k], "to": out[k]} for k in out if before[k] != out[k]}
+        services.log(request, "plan.updated", "plan", plan.code, plan.name, {"changes": changed})
+        price_keys = ("price_minor", "price_month_minor", "price_year_minor", "extra_card_month_minor", "extra_card_year_minor")
+        subscribers = Subscription.objects.filter(plan=plan, status="active").count() if any(k in changed for k in price_keys) else 0
+        counts = {r["plan_id"]: r["n"] for r in Subscription.objects.filter(plan=plan).values("plan_id").annotate(n=Count("id")).order_by()}
+        return Response({
+            **plan_json(plan), "active": plan.active, "sort_order": plan.sort_order, "companies": counts.get(plan.code, 0),
+            "price_change": {"from": changed["price_minor"]["from"], "to": changed["price_minor"]["to"], "running_subscriptions": subscribers} if "price_minor" in changed else None,
+            # Every price field that changed: {field: {from, to}} (month, year and extra-card prices as well).
+            "price_changes": {k: changed[k] for k in price_keys if k in changed},
+            "running_subscriptions": subscribers,
         })

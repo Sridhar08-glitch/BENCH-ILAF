@@ -97,6 +97,34 @@ def _totals(events, leads):
     }
 
 
+def funnel_json(leads):
+    """How the contacts of a period moved through the stages. Each stage counts the contacts that reached it or went past it
+    (a won contact was also contacted and qualified); `rate` is that count as a share of all contacts. Lost contacts are shown apart."""
+    counts = {row["status"]: row["n"] for row in leads.values("status").annotate(n=Count("id"))}
+    total = sum(counts.values())
+    won = counts.get("won", 0)
+    qualified = counts.get("qualified", 0) + won
+    contacted = counts.get("contacted", 0) + qualified
+    stages = [("new", total), ("contacted", contacted), ("qualified", qualified), ("won", won)]
+    return {
+        "total": total, "lost": counts.get("lost", 0),
+        "stages": [{"key": k, "count": n, "rate": round(n / total, 4) if total else 0} for k, n in stages],
+    }
+
+
+def follow_up_json(member):
+    """What is waiting for this person's follow-up: contacts with a date that are not won or lost."""
+    from leads import workflow
+
+    now = timezone.now()
+    open_ = workflow.visible_leads(member).filter(follow_up_at__isnull=False).exclude(status__in=workflow.CLOSED_STATUSES)
+    return open_.aggregate(
+        pending=Count("id"),
+        overdue=Count("id", filter=Q(follow_up_at__lt=now)),
+        today=Count("id", filter=Q(follow_up_at__date=now.date())),
+    )
+
+
 def lead_cards_of(member, cards):
     """Of these cards, the ones whose contacts this person may see (their own, and the company card for owners and admins). Views, scans
     and saves are counted on every card; the number of contacts only on these, plus the contacts an employee shared (breakdowns.lead_scope), so
@@ -228,6 +256,8 @@ class AnalyticsView(APIView):
                 .annotate(n=event_count()).order_by("-n")[:10]
             ] if full else [],
             "cards": card_rows,
+            "follow_ups": follow_up_json(member),
+            "funnel": funnel_json(leads),
         })
 
 

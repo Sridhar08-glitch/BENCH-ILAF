@@ -35,6 +35,13 @@ describe("the basket", () => {
     const one = setQty(addProduct(EMPTY_CART, p("a")).cart, "a", 500);
     expect(one.lines[0].qty).toBe(MAX_QTY);
   });
+  it("remembers digital kinds and keeps them when the basket is saved and read back", () => {
+    const line = addProduct(EMPTY_CART, { ...p("d"), kind: "digital" }).cart;
+    expect(line.lines[0].kind).toBe("digital");
+    expect(addProduct(EMPTY_CART, p("a")).cart.lines[0].kind).toBeUndefined();
+    expect(parseCart(JSON.stringify(line)).lines[0].kind).toBe("digital");
+    expect(parseCart(JSON.stringify({ lines: [{ ...line.lines[0], kind: "robot" }] })).lines[0].kind).toBeUndefined();
+  });
   it("ignores a product without a usable price", () => {
     const r = addProduct(EMPTY_CART, p("a", "free"));
     expect(r.cart.lines).toHaveLength(0);

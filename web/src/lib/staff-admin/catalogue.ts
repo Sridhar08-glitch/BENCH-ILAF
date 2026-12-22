@@ -24,8 +24,10 @@ export interface ExtraForm {
   description_en: string;
   description_ar: string;
   kind: Exclude<ExtraKind, "base">;
-  /** The price as typed, in QAR ("60" or "60.50"). */
+  /** The yearly price as typed, in QAR ("60" or "60.50"). */
   price: string;
+  /** The monthly price as typed; empty = not sold monthly. */
+  priceMonth: string;
   currency: string;
   interval: "year" | "one_time";
   /** Empty = no number (all, or not applicable). */
@@ -38,13 +40,13 @@ export interface ExtraForm {
 export const LIMIT_UNITS = ["buttons", "videos", "products", "bookings", "photos", "events", "people", "domains"] as const;
 
 export function emptyForm(): ExtraForm {
-  return { code: "", name_en: "", name_ar: "", description_en: "", description_ar: "", kind: "section", price: "", currency: "QAR", interval: "year", limit_value: "", limit_unit: "", active: true, sort_order: "100" };
+  return { code: "", name_en: "", name_ar: "", description_en: "", description_ar: "", kind: "section", price: "", priceMonth: "", currency: "QAR", interval: "year", limit_value: "", limit_unit: "", active: true, sort_order: "100" };
 }
 
 export function formOf(row: CatalogueRow): ExtraForm {
   return {
     code: row.code, name_en: row.name_en, name_ar: row.name_ar, description_en: row.description_en, description_ar: row.description_ar,
-    kind: row.kind === "base" ? "section" : row.kind, price: minorToText(row.price_minor), currency: row.currency, interval: row.interval,
+    kind: row.kind === "base" ? "section" : row.kind, price: minorToText(row.price_year_minor ?? row.price_minor), priceMonth: row.price_month_minor == null ? "" : minorToText(row.price_month_minor), currency: row.currency, interval: row.interval,
     limit_value: row.limit_value === null ? "" : String(row.limit_value), limit_unit: row.limit_unit, active: row.active, sort_order: String(row.sort_order),
   };
 }
@@ -61,7 +63,7 @@ export function textToMinor(raw: string): number | null {
   return Math.round(Number(text) * 100);
 }
 
-export type FormProblem = "code" | "name" | "price" | "limit" | "unit" | "order" | "currency";
+export type FormProblem = "code" | "name" | "price" | "priceMonth" | "limit" | "unit" | "order" | "currency";
 
 /** What is wrong with the form (an empty list means it can be sent). `creating` also checks the code. */
 export function formProblems(f: ExtraForm, creating: boolean): FormProblem[] {
@@ -69,6 +71,7 @@ export function formProblems(f: ExtraForm, creating: boolean): FormProblem[] {
   if (creating && !/^[a-z0-9][a-z0-9_-]{1,39}$/.test(f.code.trim())) out.push("code");
   if (!f.name_en.trim()) out.push("name");
   if (textToMinor(f.price) === null) out.push("price");
+  if (f.priceMonth.trim() !== "" && textToMinor(f.priceMonth) === null) out.push("priceMonth");
   if (f.limit_value.trim() !== "" && !/^\d{1,6}$/.test(f.limit_value.trim())) out.push("limit");
   if (f.limit_value.trim() !== "" && !f.limit_unit.trim()) out.push("unit");
   if (!/^\d{1,5}$/.test(f.sort_order.trim())) out.push("order");
@@ -80,26 +83,35 @@ export function formProblems(f: ExtraForm, creating: boolean): FormProblem[] {
 export function bodyOf(f: ExtraForm, creating: boolean) {
   const base = {
     name_en: f.name_en.trim(), name_ar: f.name_ar.trim(), description_en: f.description_en.trim(), description_ar: f.description_ar.trim(),
-    price_minor: textToMinor(f.price) ?? 0, currency: f.currency.trim().toUpperCase(), interval: f.interval,
+    price_minor: textToMinor(f.price) ?? 0, price_year_minor: textToMinor(f.price) ?? 0,
+    price_month_minor: f.priceMonth.trim() === "" ? null : textToMinor(f.priceMonth), currency: f.currency.trim().toUpperCase(), interval: f.interval,
     limit_value: f.limit_value.trim() === "" ? null : Number(f.limit_value), limit_unit: f.limit_value.trim() === "" ? "" : f.limit_unit.trim(),
     active: f.active, sort_order: Number(f.sort_order), applies_to: "personal" as const,
   };
   return creating ? { code: f.code.trim(), kind: f.kind, ...base } : base;
 }
 
-/** True when saving would change the price of an extra that cards already have. */
+/** True when saving would change the yearly or the monthly price of an extra that cards already have. */
 export function priceChanged(row: CatalogueRow, f: ExtraForm): boolean {
-  const next = textToMinor(f.price);
-  return next !== null && next !== row.price_minor;
+  const year = textToMinor(f.price);
+  const yearChanged = year !== null && year !== (row.price_year_minor ?? row.price_minor);
+  const month = f.priceMonth.trim() === "" ? null : textToMinor(f.priceMonth);
+  const monthChanged = (f.priceMonth.trim() === "" || month !== null) && month !== (row.price_month_minor ?? null);
+  return yearChanged || monthChanged;
 }
 
-/** The warning shown before saving a price: existing buyers keep their price until their card renews. */
+/** The warning shown before saving a price: it applies to new purchases now and to renewals later. */
 export function priceWarning(row: CatalogueRow, f: ExtraForm, currencyText: (minor: number) => string): string | null {
   if (!priceChanged(row, f)) return null;
-  const next = textToMinor(f.price) ?? row.price_minor;
+  const word = (m: number | null) => (m === null ? "not sold" : currencyText(m));
+  const year = textToMinor(f.price) ?? (row.price_year_minor ?? row.price_minor);
+  const month = f.priceMonth.trim() === "" ? null : textToMinor(f.priceMonth) ?? row.price_month_minor ?? null;
+  const parts: string[] = [];
+  if (year !== (row.price_year_minor ?? row.price_minor)) parts.push(`the yearly price from ${currencyText(row.price_year_minor ?? row.price_minor)} to ${currencyText(year)}`);
+  if (month !== (row.price_month_minor ?? null)) parts.push(`the monthly price from ${word(row.price_month_minor ?? null)} to ${word(month)}`);
   const buyers = row.cards;
   const who = buyers === 0 ? "No card has this extra yet, so nobody is affected." : `${buyers} ${buyers === 1 ? "card has" : "cards have"} this extra and keep${buyers === 1 ? "s" : ""} the old price until ${buyers === 1 ? "its" : "their"} next renewal.`;
-  return `The price changes from ${currencyText(row.price_minor)} to ${currencyText(next)}. New purchases pay the new price at once. ${who}`;
+  return `This changes ${parts.join(" and ")}. New purchases pay the new price now; renewals pay it later. ${who}`;
 }
 
 /** "5 products", "1 video" or "All" for the limit column. */

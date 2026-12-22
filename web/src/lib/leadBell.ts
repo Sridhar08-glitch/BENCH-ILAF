@@ -1,6 +1,9 @@
 // The new-contacts bell in the top bar: what the server says, and how the count and the label are shown.
 import { ApiError, errorFromResponse, waitingError } from "./api";
 import { runtimeT } from "./i18n";
+import { partnershipNotices, type InboxNotice } from "./partnerships/helpers";
+
+export { partnershipNotices };
 
 export type BellKind = "contact" | "meeting_request";
 
@@ -81,4 +84,10 @@ async function call<T>(method: "GET" | "POST", path: string): Promise<T> {
 export const bellApi = {
   get: (ws: string) => call<BellData>("GET", `workspaces/${ws}/lead-bell`),
   seen: (ws: string) => call<unknown>("POST", `workspaces/${ws}/lead-bell/seen`),
+};
+
+/** The in-app notices (partnership proposals reach the bell through them). 404 while Network is off for the account. */
+export const noticeApi = {
+  inbox: () => call<{ unread: number; results: InboxNotice[] }>("GET", "notifications/inbox"),
+  read: () => call<unknown>("POST", "notifications/inbox/read"),
 };

@@ -297,7 +297,8 @@ class CsvTests(LeadWorkflowCase):
 
         lead = self.lead_for(self.co, "Event Person")
         Lead.objects.filter(pk=lead.pk).update(tag="hot", event_name="=Expo 2026", client_ref="phone-ref-1", source="event")
-        for notes, expected in (({}, ["tag", "event_name"]), ({"notes": "1"}, ["internal_notes", "tag", "event_name"])):
+        MET = ["met_place", "met_lat", "met_lng", "met_at", "category", "industry", "interest", "requirements", "follow_up_at"]
+        for notes, expected in (({}, ["tag", "event_name"] + MET), ({"notes": "1"}, ["internal_notes", "tag", "event_name"] + MET)):
             res = self.owner.client.get(self.url("leads.csv"), notes)
             rows = list(csv.reader(io.StringIO(body(res).decode("utf-8-sig"))))
             self.assertEqual(rows[0][-len(expected):], expected)
@@ -306,7 +307,7 @@ class CsvTests(LeadWorkflowCase):
             self.assertEqual(rows[0][15], "consented_at")
             mine = next(r for r in rows[1:] if r[2] == "Event Person")
             self.assertEqual(mine[7], "event")
-            self.assertEqual(mine[-2:], ["hot", "'=Expo 2026"])
+            self.assertEqual(mine[-11:-9], ["hot", "'=Expo 2026"])
             self.assertNotIn("client_ref", rows[0])
             self.assertNotIn("phone-ref-1", ",".join(mine))
 

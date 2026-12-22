@@ -15,6 +15,8 @@ from ilaf.utils import clean_line, iso
 from operations import audit
 from workspaces.access import MANAGER_ROLES, get_workspace_and_member
 
+from leads.models import WebhookEndpoint
+
 from . import keys
 from .models import SCOPES, SCOPE_HELP, ApiKey
 
@@ -106,6 +108,7 @@ class ApiKeyRevokeView(APIView):
             key.revoked_at = timezone.now()
             key.revoked_by = request.user
             key.save(update_fields=["revoked_at", "revoked_by"])
+            WebhookEndpoint.objects.filter(hook_subscription__api_key=key).delete()  # its REST hooks stop with it
             audit.log(request, ws, "apikey.revoked", "api_key", key.id, key.name, {"prefix": key.prefix})
         return Response(key_json(key))
 

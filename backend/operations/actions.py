@@ -229,11 +229,31 @@ def member_set_role(request, workspace, actor, target, role, extra=None):
     target.role = role
     # The sharing switch belongs to employees: whoever changes role starts again with it off.
     target.share_contacts = False
-    target.save(update_fields=["role", "share_contacts"])
+    target.permissions = []  # extra access flags belong to employees only
+    target.save(update_fields=["role", "share_contacts", "permissions"])
     if before == "admin" and role == "employee":
         _end_sessions(target)
     audit.log(request, workspace, "member.role_changed", "member", target.id, target.full_name or target.email,
               {"email": target.email, "from": before, "to": role, **(extra or {})})
+
+
+def member_set_permissions(request, workspace, actor, target, flags):
+    """Tick or untick the extra access flags of one employee of a company. Owner and admin may do it; the log keeps who and what."""
+    from workspaces.access import PERMISSION_FLAGS
+
+    check_can_manage(actor, target)
+    if workspace.kind != "company" or target.role != "employee":
+        refuse("Extra access can only be given to an employee of a company.", "validation_error", 400)
+    if not isinstance(flags, list) or any(f not in PERMISSION_FLAGS for f in flags):
+        refuse("Choose from the list.", "validation_error", 400)
+    new = [f for f in PERMISSION_FLAGS if f in flags]
+    before = [f for f in (target.permissions or []) if f in PERMISSION_FLAGS]
+    if new == before:
+        return
+    target.permissions = new
+    target.save(update_fields=["permissions"])
+    audit.log(request, workspace, "member.permissions_changed", "member", target.id, target.full_name or target.email,
+              {"email": target.email, "from": before, "to": new})
 
 
 def member_set_department(request, workspace, actor, target, department, extra=None):
@@ -298,6 +318,14 @@ def member_remove(request, workspace, actor, target, card_policy="keep", reassig
              "reassigned_to": new_holder.email if new_holder else None, **(extra or {})},
         )
         user = target.user
+        if target.status != "invited":  # an invite nobody accepted was never an affiliation
+            from workspaces.models import FormerMember
+
+            FormerMember.objects.create(
+                workspace=workspace, user=user, email=target.email, full_name=target.full_name, title=target.title,
+                role=target.role, department_name=target.department.name if target.department_id else "", joined_at=target.joined_at,
+                left_by_name=(getattr(actor, "full_name", "") or getattr(actor, "email", "") or "")[:120], card_policy=card_policy,
+            )
         target.delete()
         if user is not None:
             from accounts.services import revoke_refresh_tokens

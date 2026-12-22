@@ -266,6 +266,8 @@ export interface HostProps {
   userKey: string | number;
   /** Which Enterprise features the plan has; omitted means all (the staff area). */
   has?: (feature: EnterpriseFeature) => boolean;
+  /** The plan's feature keys (store, team ...); omitted means all (the staff area). */
+  features?: readonly string[];
   /** True while a screen blocks the app (a closed or suspended workspace): the tour does not start. */
   blocked?: boolean;
 }
@@ -276,7 +278,7 @@ interface Run {
   start: number;
 }
 
-export function RoleTourHost({ id, userKey, has, blocked }: HostProps) {
+export function RoleTourHost({ id, userKey, has, features, blocked }: HostProps) {
   const progressQ = useGuideProgress();
   const { save } = useSaveChanges();
   const [run, setRun] = useState<Run | null>(null);
@@ -284,6 +286,8 @@ export function RoleTourHost({ id, userKey, has, blocked }: HostProps) {
   progressRef.current = progressQ.data;
   const hasRef = useRef(has);
   hasRef.current = has;
+  const featuresRef = useRef(features);
+  featuresRef.current = features;
   const blockedRef = useRef(blocked);
   blockedRef.current = blocked;
   const key = localKey(userKey);
@@ -306,7 +310,7 @@ export function RoleTourHost({ id, userKey, has, blocked }: HostProps) {
       } catch {
         /* storage blocked: begin at the start */
       }
-      const steps = stepsFor(want, hasRef.current);
+      const steps = stepsFor(want, hasRef.current, featuresRef.current);
       if (steps.length === 0) return;
       if (status !== "started") save([{ guide_id: ROLE_TOUR, step_id: want, state: "shown" }]);
       setRun({ id: want, steps, start: startIndex(steps, saved) });
@@ -352,8 +356,9 @@ export function RoleTourHost({ id, userKey, has, blocked }: HostProps) {
 
 /** The tour that fits the signed-in person (the same four kinds the Home page uses). */
 export function useMyRoleTour(): RoleTourId {
-  const { isManager, isCompany, has } = useWs();
-  return useMemo(() => roleTourFor(planKind({ isManager, isCompany, has })), [isManager, isCompany, has]);
+  const { isManager, isCompany, has, user } = useWs();
+  const accountType = user.account_type;
+  return useMemo(() => roleTourFor(planKind({ isManager, isCompany, has }), accountType), [isManager, isCompany, has, accountType]);
 }
 
 /** The "Take the tour" card on Home: shown until the tour is finished or put away. */
@@ -362,7 +367,10 @@ export function RoleTourCard() {
   const id = useMyRoleTour();
   const q = useGuideProgress();
   const { save } = useSaveChanges();
+  const { has, current } = useWs();
   if (!q.data) return null;
+  // Nothing left to show once the plan's missing screens are taken out: no card.
+  if (stepsFor(id, has, current.subscription.feature_keys).length <= 1) return null;
   const status = tourStatus(q.data, id);
   if (!tourCardVisible(status)) return null;
   return (

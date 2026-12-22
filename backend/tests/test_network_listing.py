@@ -214,7 +214,7 @@ class DiscoverTests(NetworkCase):
         row = next(r for r in res.data["results"] if r["card_id"] == self.ada.card)
         self.assertEqual(
             set(row),
-            {"card_id", "slug", "public_url", "name", "title", "company", "photo_url", "headline", "industry", "city", "country", "tags",
+            {"card_id", "slug", "public_url", "name", "title", "company", "photo_url", "headline", "industry", "city", "country", "tags", "verified",
              "trending_rank", "connected", "listed_at"},
         )
         self.assertEqual((row["name"], row["connected"], row["trending_rank"]), ("Ada Lovelace", "none", None))

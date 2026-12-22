@@ -21,9 +21,10 @@ import { ApiError, api } from "@/lib/api";
 import { keys } from "@/lib/hooks";
 import { apiErrorText, apiFieldText } from "@/lib/i18n/api-error";
 import { useI18n } from "@/lib/i18n/client";
+import { ACCOUNT_CHOICES } from "@/lib/account-types";
 
 export default function SettingsPage() {
-  const { user, isManager, isCompany } = useWs();
+  const { user, isManager, isCompany, can } = useWs();
   const isCompanyManager = isManager && isCompany;
   const { t } = useI18n();
   const qc = useQueryClient();
@@ -49,6 +50,34 @@ export default function SettingsPage() {
       <AccountHero title={t("settings.title")} sub={t("settings.sub")} facts={<><Fact>{user.email}</Fact>{isCompanyManager && <Fact tone="warn">{t("security.companyTitle")}</Fact>}</>} />
       <SettingsNav />
       <div className="g3" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,340px),1fr))" }}>
+        <div className="panel card">
+          <div className="head"><h2><span className="chip"><Icon name="home" size="s" /></span>{t("common.acctTypeLabel")}</h2></div>
+          <div className="pane">
+            <div className="typePick" role="radiogroup" aria-label={t("common.acctTypeLabel")}>
+              {ACCOUNT_CHOICES.map((c) => (
+                <label key={c.id} className={(user.account_type ?? "individual") === c.id ? "on" : ""}>
+                  <input
+                    type="radio"
+                    name="account_type"
+                    value={c.id}
+                    checked={(user.account_type ?? "individual") === c.id}
+                    onChange={async () => {
+                      try {
+                        await api.updateMe({ account_type: c.id });
+                        void qc.invalidateQueries({ queryKey: keys.me });
+                        toast(t("settings.profileSaved"));
+                      } catch (e) {
+                        toast(apiErrorText(e, t, "settings.saveFailed"));
+                      }
+                    }}
+                  />
+                  <b>{t(c.label)}</b>
+                  <small>{t(c.text)}</small>
+                </label>
+              ))}
+            </div>
+          </div>
+        </div>
         <form
           className="panel card"
           noValidate
@@ -135,8 +164,8 @@ export default function SettingsPage() {
           <div className="hint">{t("settings.reportsHint")}</div>
           <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
             <Link className="btn ghost sm" href="/app/settings/notifications">{t("settings.weeklyReport")}</Link>
-            {isCompanyManager && <Link className="btn ghost sm" href="/app/settings/integrations">{t("settings.integrations")}</Link>}
-            {isCompanyManager && <Link className="btn ghost sm" href="/app/settings/developers">{t("dev.title")}</Link>}
+            {isCompanyManager && can("integrations_basic") && <Link className="btn ghost sm" href="/app/settings/integrations">{t("settings.integrations")}</Link>}
+            {isCompanyManager && can("integrations_basic") && <Link className="btn ghost sm" href="/app/settings/developers">{t("dev.title")}</Link>}
           </div>
         </section>
         <ShareContactsCard />

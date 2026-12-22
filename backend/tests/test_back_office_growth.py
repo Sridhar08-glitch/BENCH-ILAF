@@ -196,9 +196,11 @@ class FlagTests(BackOfficeCase):
     def test_everything_that_exists_is_on_by_default(self):
         got = self.ask()
         self.assertEqual(set(got), set(flags.KNOWN))
-        # The people network ships switched off until staff turn it on; every other feature starts on.
+        # The people network and the public directory ship switched off until staff turn them on; every other feature starts on.
         self.assertFalse(got["network"])
-        self.assertTrue(all(v for k, v in got.items() if k != "network"))
+        self.assertFalse(got["public_directory"])
+        self.assertFalse(got["marketplace"])
+        self.assertTrue(all(v for k, v in got.items() if k not in ("network", "public_directory", "marketplace")))
         self.assertTrue(flags.flag_enabled("never_heard_of_it"))
         self.assertFalse(flags.flag_enabled("never_heard_of_it", default=False))
 
@@ -313,7 +315,7 @@ class AnalyticsAndBillingTests(BackOfficeCase):
 
     def test_only_admin_grants_a_plan_period_and_it_is_logged(self):
         before = Payment.objects.count()
-        body = {"company_id": self.ws, "plan_code": "company", "seats": 8, "reason": "Pilot customer before the first payment"}
+        body = {"company_id": self.ws, "plan_code": "team", "seats": 8, "reason": "Pilot customer before the first payment"}
         self.assertEqual(self.support.client.post(self.url("billing/grant"), body, format="json").status_code, 403)
         self.assertEqual(Payment.objects.count(), before)
         res = self.admin.client.post(self.url("billing/grant"), body, format="json")

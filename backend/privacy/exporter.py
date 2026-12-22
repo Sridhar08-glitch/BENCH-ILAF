@@ -7,6 +7,7 @@ import json
 import tempfile
 import zipfile
 from datetime import date, datetime, timedelta
+from decimal import Decimal
 from pathlib import PurePosixPath
 from uuid import UUID
 
@@ -21,9 +22,9 @@ from cards.models import Card
 from cards.services import public_url
 from leads.models import Lead, company_owned_leads
 from operations.models import AuditEvent
-from workspaces.models import CustomDomain, Member
+from workspaces.models import CustomDomain, FormerMember, Member
 
-SECRET_FIELDS = {"password", "invite_token", "ip_hash", "visitor_hash"}
+SECRET_FIELDS = {"password", "invite_token", "ip_hash", "visitor_hash", "token_hash", "client_secret_enc"}
 MAX_MEDIA_BYTES = 25 * 1024 * 1024
 
 
@@ -36,7 +37,7 @@ def _domain_dump(workspace):
 def _plain(value):
     if isinstance(value, (datetime, date)):
         return value.isoformat()
-    if isinstance(value, UUID):
+    if isinstance(value, (UUID, Decimal)):  # money and map positions are exported as exact text
         return str(value)
     if isinstance(value, FieldFile):
         return value.name or None
@@ -192,7 +193,8 @@ def build_user_export(user):
         "photo": user.photo.name or None, "created_at": user.created_at.isoformat(),
         "email_verified": user.email_verified,
         "google_linked": bool(user.google_sub), "google_email": user.google_email or None,
-        "has_password": user.has_usable_password(),
+        "has_password": user.has_usable_password(), "language": user.language or None,
+        "referral_code": user.referral_code, "show_verified_badge": user.show_verified_badge,
     }, "Your profile and sign-in methods")
     writer.json("workspaces.json", [
         {
@@ -201,6 +203,11 @@ def build_user_export(user):
         }
         for m in members
     ], "The workspaces you belong to and your role in each")
+    writer.json("former_memberships.json", [
+        {"workspace": r.workspace.name, "title": r.title, "role": r.role, "department": r.department_name,
+         "joined_at": _plain(r.joined_at), "left_at": _plain(r.left_at)}
+        for r in FormerMember.objects.filter(user=user).select_related("workspace")
+    ], "Companies you used to belong to, as the company recorded it")
     writer.json("cards.json", [card_dump(c) for c in cards], "Your cards with their buttons and design")
     writer.json("leads.json", [dump_row(lead) for lead in leads], "Contacts people left on cards you own")
     writer.json("analytics.json", analytics_summary(card_ids), "Visit totals for each of your cards (anonymous)")
@@ -217,6 +224,15 @@ def build_user_export(user):
     from network import services as network_services
 
     writer.json("network.json", network_services.export_for_user(user), "Your network listings, connections, messages you sent and received, and blocks")
+
+    from . import commerce
+
+    for path, (data, description) in commerce.user_extra_export(user).items():
+        writer.json(path, data, description)
+    # A shop on a personal workspace: its customers, attendees and members are the owner's data, so they are in this export.
+    for ws in {m.workspace_id: m.workspace for m in members if m.workspace.kind == "personal" and m.role == "owner"}.values():
+        for path, (data, description) in commerce.shop_export(ws).items():
+            writer.json(f"shop/{path}", data, description)
 
     writer.media(user.photo, "profile", "Your profile photo")
     for ws in {m.workspace_id: m.workspace for m in members if m.workspace.kind == "personal"}.values():
@@ -261,6 +277,14 @@ def build_workspace_export(workspace):
         [dump_row(e) for e in AuditEvent.objects.filter(workspace=workspace).order_by("created_at")],
         "The company activity log",
     )
+    from . import commerce
+
+    for path, (data, description) in commerce.shop_export(workspace).items():
+        writer.json(path, data, description)
+    writer.json("billing.json", commerce.billing_export(workspace), "Invoice details and the invoices issued to the company")
+    sso = commerce.sso_export(workspace)
+    if sso is not None:
+        writer.json("sso.json", sso, "Single sign-on settings (the secret is never exported)")
     for field in (workspace.logo, workspace.symbol, workspace.background, workspace.template_front, workspace.template_back):
         writer.media(field, "company", "Company picture")
     for card in cards:

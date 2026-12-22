@@ -13,6 +13,7 @@ import { TourButton } from "@/components/guide/TourButton";
 import { DepartmentsBoard } from "@/components/people/DepartmentsBoard";
 import { InviteDrawer } from "@/components/people/InviteDrawer";
 import { PeopleList } from "@/components/people/PeopleList";
+import { FormerMembers, TeamQrButton } from "@/components/people/TeamExtras";
 import { useDepartments } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n/client";
 import { departmentFromParam, parseView } from "@/lib/people/people";
@@ -27,7 +28,9 @@ export default function PeoplePage() {
 }
 
 function PeopleContent() {
-  const { current, isManager, isCompany, has } = useWs();
+  const { current, isManager, isCompany, has, permitted } = useWs();
+  // An employee with the "manage team" access sees the list and invites people; the rest stays with owners and admins.
+  const canTeam = permitted("manage_team");
   const { t } = useI18n();
   const router = useRouter();
   const pathname = usePathname();
@@ -52,7 +55,7 @@ function PeopleContent() {
   const openInvite = useCallback(() => go({ invite: "1" }), [go]);
   const closeInvite = useCallback(() => go({ invite: null }), [go]);
 
-  if (!isManager) {
+  if (!canTeam) {
     return (
       <div className="view">
         <PageHead title={t("team.peopleTitle")} sub={t("team.peopleSub")} />
@@ -70,24 +73,27 @@ function PeopleContent() {
       <PageHead title={t("team.peopleTitle")} sub={t("team.peopleSub")}>
         <div className={ps.headTools}>
           <TourButton />
-          {isCompany && (
+          {isCompany && isManager && (
             <div className="seg" role="group" aria-label={t("team.viewAria")}>
               <button type="button" aria-pressed={view === "list"} onClick={() => go({ view: null })}>{t("team.viewList")}</button>
               <button type="button" aria-pressed={view === "departments"} onClick={() => go({ view: "departments", dept: null })}>{t("team.viewDepartments")}</button>
             </div>
           )}
-          {view === "departments" && isCompany && !locked && (
+          {view === "departments" && isCompany && !locked && isManager && (
             <button type="button" className="btn ghost" data-guide="departments-main" onClick={() => go({ new: "1" })}><Icon name="plus" size="s" />{t("company.newDept")}</button>
           )}
+          {isCompany && isManager && <TeamQrButton />}
           <button type="button" className="btn" data-guide="team-invite" onClick={openInvite}><Icon name="adduser" size="s" />{t("team.guideInvite")}</button>
         </div>
       </PageHead>
 
-      {view === "departments" && isCompany ? (
+      {view === "departments" && isCompany && isManager ? (
         locked ? <LockedFeature feature="departments" variant="screen" /> : <DepartmentsBoard creating={params.get("new") === "1"} onCreatingDone={() => go({ new: null })} />
       ) : (
         <PeopleList key={initialDept} initialDept={initialDept} onInvite={openInvite} />
       )}
+
+      {view === "list" && <FormerMembers />}
 
       {inviting && <InviteDrawer onClose={closeInvite} />}
     </div>

@@ -47,23 +47,29 @@ class PlanTests(ApiTestCase):
     def test_plans_are_public_and_seeded(self):
         res = APIClient().get(API + "plans")
         self.assertEqual(res.status_code, 200)
+        # Only the plans sold today, cheapest first; the free trial and the retired plans are never listed.
+        self.assertEqual([p["code"] for p in res.data], ["professional", "starter", "team", "enterprise"])
         codes = {p["code"]: p for p in res.data}
-        self.assertEqual(set(codes), {"free", "personal", "business", "company", "enterprise", "card"})
-        self.assertEqual(codes["personal"]["price_minor"], 4900)
-        self.assertEqual(codes["business"]["max_cards"], 5)
-        self.assertTrue(codes["company"]["per_seat"])
-        self.assertEqual(codes["company"]["min_seats"], 5)
+        self.assertEqual((codes["professional"]["price_month_minor"], codes["professional"]["price_year_minor"]), (1900, 19000))
+        self.assertEqual((codes["starter"]["price_month_minor"], codes["starter"]["price_year_minor"]), (5000, 50000))
+        self.assertEqual((codes["team"]["price_month_minor"], codes["team"]["price_year_minor"]), (3500, 35000))
+        self.assertTrue(codes["team"]["per_seat"])
+        self.assertEqual((codes["team"]["min_seats"], codes["team"]["max_seats"]), (5, 50))
         self.assertEqual(
-            set(codes["personal"]),
-            {"code", "name", "kind", "interval", "price_minor", "monthly_price_minor", "yearly_saving_percent", "currency", "max_cards", "per_seat", "min_seats", "features", "purchasable", "by_quote", "legacy", "per_card"},
+            set(codes["starter"]),
+            {"code", "name", "kind", "interval", "intervals", "price_minor", "monthly_price_minor", "price_month_minor", "price_year_minor",
+             "yearly_saving_percent", "extra_card_month_minor", "extra_card_year_minor", "currency", "max_cards", "per_seat", "min_seats",
+             "max_seats", "included_extras", "allow_extras", "features", "name_ar", "features_ar", "feature_keys", "purchasable", "by_quote",
+             "legacy", "per_card"},
         )
         # Enterprise has no price: it is asked for, not bought.
         self.assertEqual(codes["enterprise"]["price_minor"], 0)
         self.assertFalse(codes["enterprise"]["purchasable"])
         self.assertTrue(codes["enterprise"]["by_quote"])
         self.assertEqual(codes["enterprise"]["kind"], "company")
-        self.assertFalse(codes["personal"]["purchasable"])  # no longer sold to new buyers
-        self.assertFalse(codes["personal"]["by_quote"])
+        for code in ("professional", "starter", "team"):
+            self.assertTrue(codes[code]["purchasable"], code)
+            self.assertFalse(codes[code]["by_quote"], code)
 
     def test_seed_plans_does_not_overwrite_edited_prices(self):
         Plan.objects.filter(code="personal").update(price_minor=1234)
@@ -90,7 +96,7 @@ class CheckoutTests(ApiTestCase):
         self.assertEqual(len(invoices), 1)
         self.assertEqual(invoices[0]["plan_code"], "personal")
         self.assertEqual(invoices[0]["amount_minor"], 4900)
-        self.assertTrue(invoices[0]["number"].startswith("INV-"))
+        self.assertTrue(invoices[0]["number"].startswith("BN-"))
 
     @override_settings(CARDS_DEV_ACTIVATE=False, STRIPE_SECRET_KEY="", DEBUG=True)
     def test_debug_without_stripe_key_also_activates(self):

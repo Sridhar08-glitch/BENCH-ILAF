@@ -12,6 +12,7 @@ from rest_framework.views import APIView
 
 from accounts.models import User
 from accounts.services import check_login_password, domain_allowed, tokens_for
+from billing.features import require_feature
 from billing.services import enterprise_allowed, is_live, require_company_plan, require_enterprise
 from cards.models import Card
 from ilaf.branding import merge_branding, normalize_branding
@@ -30,8 +31,8 @@ from security import services as security_services
 from operations.directory import directory_slug_problem
 from operations.models import Department
 
-from . import domains
-from .access import MANAGER_ROLES, get_workspace_and_member
+from . import domains, sso
+from .access import MANAGER_ROLES, PERMISSION_FLAGS, get_workspace_and_member, permissions_of
 from .models import Member, Workspace, default_brand
 from .services import (
     RESEND_GAP, invite_is_valid, invite_member, member_json, resend_available_at, seats_left,
@@ -58,6 +59,7 @@ class MyWorkspacesView(APIView):
             data.append({
                 "id": str(ws.id), "kind": ws.kind, "name": ws.name, "role": member.role,
                 "card_count": cards.count(), "subscription": subscription_for_member(ws, member),
+                "permissions": permissions_of(member) if ws.kind == "company" else [],
             })
         return Response(data)
 
@@ -184,10 +186,15 @@ class WorkspaceDetailView(APIView):
         return Response(workspace_json(ws, member, request))
 
     def patch(self, request, workspace_id):
-        ws, member = get_workspace_and_member(request.user, workspace_id, MANAGER_ROLES)
+        ws, member = get_workspace_and_member(request.user, workspace_id, MANAGER_ROLES, permission="edit_brand")
         ser = WorkspacePatchSerializer(data=request.data, partial=True)
         ser.is_valid(raise_exception=True)
         data = ser.validated_data
+        if member.role not in MANAGER_ROLES and (
+            set(data) - {"brand"} or set(data.get("brand") or {}) & {"directory_enabled", "directory_slug"}
+        ):
+            # An employee with "edit brand" changes the brand block only: the name, country, sign-in rules, domain, network and directory stay with owner and admin.
+            raise ApiError("forbidden", "You do not have permission to do that.", 403)
         security_before = (list(ws.allowed_email_domains or []), ws.require_google_signin)
         before = {"name": ws.name, "country": ws.country, "brand": dict(ws.brand or {}),
                   "directory_enabled": ws.directory_enabled, "directory_slug": ws.directory_slug}
@@ -199,6 +206,8 @@ class WorkspaceDetailView(APIView):
             ws.country = data["country"] or None
         if "brand" in data:
             require_company_plan(ws)
+            if ws.kind == "company":
+                require_feature(ws, "brand")  # the brand center is a plan feature (billing.features)
             brand = dict(ws.brand or default_brand())
             incoming = data["brand"]
             self._apply_directory(ws, member, incoming)
@@ -332,13 +341,13 @@ class WorkspaceDetailView(APIView):
 
 class LogoView(APIView):
     def delete(self, request, workspace_id):
-        ws, _ = get_workspace_and_member(request.user, workspace_id, MANAGER_ROLES)
+        ws, _ = get_workspace_and_member(request.user, workspace_id, MANAGER_ROLES, permission="edit_brand")
         _remove_file(ws, "logo")
         audit.log(request, ws, "brand.logo_changed", "workspace", ws.id, ws.name, {"picture": "logo", "removed": True})
         return Response(status=204)
 
     def post(self, request, workspace_id):
-        ws, _ = get_workspace_and_member(request.user, workspace_id, MANAGER_ROLES)
+        ws, _ = get_workspace_and_member(request.user, workspace_id, MANAGER_ROLES, permission="edit_brand")
         content = process_logo_png(request.FILES.get("file"), 600, f"{ws.id.hex[:8]}")
         old_name = ws.logo.name
         ws.logo.save(content.name, content, save=True)
@@ -382,7 +391,7 @@ class BrandFileView(APIView):
     artwork_part = None
 
     def post(self, request, workspace_id):
-        ws, _ = get_workspace_and_member(request.user, workspace_id, MANAGER_ROLES)
+        ws, _ = get_workspace_and_member(request.user, workspace_id, MANAGER_ROLES, permission="edit_brand")
         _require_company(ws)
         process = process_brand_symbol if self.symbol else process_brand_picture
         content = process(request.FILES.get("file"), self.max_px, f"{ws.id.hex[:8]}-{self.field}")
@@ -391,7 +400,7 @@ class BrandFileView(APIView):
         return Response({self.url_key: file_url(request, getattr(ws, self.field))})
 
     def delete(self, request, workspace_id):
-        ws, _ = get_workspace_and_member(request.user, workspace_id, MANAGER_ROLES)
+        ws, _ = get_workspace_and_member(request.user, workspace_id, MANAGER_ROLES, permission="edit_brand")
         _require_company(ws)
         _remove_file(ws, self.field)
         audit.log(request, ws, "brand.logo_changed", "workspace", ws.id, ws.name, {"picture": self.field, "removed": True})
@@ -464,7 +473,7 @@ class MyMembershipView(APIView):
 
 class MembersView(APIView):
     def get(self, request, workspace_id):
-        ws, _ = get_workspace_and_member(request.user, workspace_id, MANAGER_ROLES)
+        ws, _ = get_workspace_and_member(request.user, workspace_id, MANAGER_ROLES, permission="manage_team")
         members = ws.members.select_related("user", "department").prefetch_related("cards")
         return Response([member_json(m, request) for m in members])
 
@@ -497,7 +506,7 @@ def _require_team_workspace(workspace, member):
 
 class InvitesView(APIView):
     def post(self, request, workspace_id):
-        ws, member = get_workspace_and_member(request.user, workspace_id, MANAGER_ROLES)
+        ws, member = get_workspace_and_member(request.user, workspace_id, MANAGER_ROLES, permission="manage_team")
         ser = InvitesSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
         entries = ser.validated_data["invites"]
@@ -566,6 +575,10 @@ class MemberDetailView(APIView):
             raise validation_error({"status": ["Choose active or suspended."]})
         if target.id == actor.id and status == "suspended":
             raise ApiError("forbidden", "You cannot suspend yourself.", 403)
+        if "permissions" in data and (
+            not isinstance(data["permissions"], list) or any(f not in PERMISSION_FLAGS for f in data["permissions"])
+        ):
+            raise validation_error({"permissions": ["Choose from the list."]})
         department = None
         if "department_id" in data:
             if data["department_id"]:
@@ -581,6 +594,8 @@ class MemberDetailView(APIView):
                 actions.member_restore(request, ws, actor, target)
             if "department_id" in data and (department.id if department else None) != target.department_id:
                 actions.member_set_department(request, ws, actor, target, department)
+            if "permissions" in data:
+                actions.member_set_permissions(request, ws, actor, target, data["permissions"])
         target = ws.members.select_related("user", "department").prefetch_related("cards").get(pk=target.pk)
         return Response(member_json(target, request))
 
@@ -614,7 +629,7 @@ class ResendInviteView(APIView):
     def post(self, request, workspace_id, member_id):
         from django.http import Http404
 
-        ws, actor = get_workspace_and_member(request.user, workspace_id, MANAGER_ROLES)
+        ws, actor = get_workspace_and_member(request.user, workspace_id, MANAGER_ROLES, permission="manage_team")
         try:
             target = ws.members.get(pk=member_id)
         except (Member.DoesNotExist, ValueError):
@@ -648,7 +663,7 @@ class MembersImportView(APIView):
     MAX_ROWS = 500
 
     def post(self, request, workspace_id):
-        ws, member = get_workspace_and_member(request.user, workspace_id, MANAGER_ROLES)
+        ws, member = get_workspace_and_member(request.user, workspace_id, MANAGER_ROLES, permission="manage_team")
         _require_team_workspace(ws, member)
         upload = request.FILES.get("file")
         if upload is None:
@@ -755,6 +770,8 @@ class InviteAcceptView(APIView):
                 "google_signin_required",
                 "This company requires Google sign-in. Use the Continue with Google button.", 403,
             )
+        if sso.workspace_enforces(member.workspace):
+            raise sso.sso_required()
         if not domain_allowed(member.workspace, member.email):
             raise ApiError("domain_not_allowed", "Your email domain is not allowed to join this company.", 403)
         data = request.data if isinstance(request.data, dict) else {}
@@ -782,3 +799,16 @@ class InviteAcceptView(APIView):
         if gate is not None:
             return Response({**gate, "workspace_id": str(member.workspace_id)})
         return Response({**tokens_for(user, request), "workspace_id": str(member.workspace_id)})
+
+
+class FormerMembersView(APIView):
+    """People whose place in this company ended, newest first (owners and admins). Their own accounts are untouched."""
+
+    def get(self, request, workspace_id):
+        ws, _ = get_workspace_and_member(request.user, workspace_id, roles=MANAGER_ROLES)
+        rows = ws.former_members.all()[:200]
+        return Response({"results": [{
+            "id": str(r.id), "name": r.full_name or r.email, "email": r.email, "title": r.title, "role": r.role,
+            "department": r.department_name, "joined_at": iso(r.joined_at), "left_at": iso(r.left_at),
+            "left_by": r.left_by_name, "card_policy": r.card_policy, "has_account": r.user_id is not None,
+        } for r in rows]})

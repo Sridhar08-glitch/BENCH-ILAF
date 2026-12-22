@@ -103,7 +103,7 @@ class SummaryTests(BillingCase):
 
     def test_the_plans_table_has_the_sales_facts(self):
         plans = {p["code"]: p for p in self.get("billing")["plans"]}
-        self.assertEqual(set(plans), {"free", "personal", "business", "company", "enterprise", "card"})
+        self.assertEqual(set(plans), {"free", "personal", "business", "company", "enterprise", "card", "starter", "professional", "growth", "team"})
         self.assertFalse(plans["personal"]["purchasable"])  # no longer sold to new buyers
         self.assertFalse(plans["free"]["purchasable"])
         self.assertFalse(plans["business"]["purchasable"])
@@ -228,7 +228,7 @@ class GrantTests(BillingCase):
         self.assertTrue(AuditEvent.objects.filter(workspace_id=self.ws, action="plan.granted").exists())
 
     def test_grant_a_company_plan_still_works(self):
-        res = self.admin.client.post(self.url("billing/grant"), {"company_id": self.ws, "plan_code": "company", "seats": 8, "reason": "pilot customer"}, format="json")
+        res = self.admin.client.post(self.url("billing/grant"), {"company_id": self.ws, "plan_code": "team", "seats": 8, "reason": "pilot customer"}, format="json")
         self.assertEqual(res.status_code, 201)
 
     def test_a_reason_is_needed(self):

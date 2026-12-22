@@ -4,11 +4,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { isClosedForDeletion, isSuspendedCompany } from "@/lib/api";
 import { hasFeature } from "@/lib/enterprise";
+import { hasPlanFeature } from "@/lib/planFeatures";
 import { useWorkspaces, useMe, useWorkspaceDetail } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n/client";
 import { ErrorBox } from "./ui";
 import { BenchLoading } from "@/components/brand/BenchLoading";
-import type { EnterpriseFeature, Role, User, WorkspaceSummary } from "@/lib/types";
+import type { AccessFlag, EnterpriseFeature, PlanFeatureKey, Role, User, WorkspaceSummary } from "@/lib/types";
 
 interface Ctx {
   user: User;
@@ -27,6 +28,10 @@ interface Ctx {
   suspended: boolean;
   /** Whether the current company may use an Enterprise-only feature (the server decides; this only hides and locks the screens). */
   has: (feature: EnterpriseFeature) => boolean;
+  /** Whether the current plan includes a product feature (store, events, team ...). The server decides; this only locks screens. */
+  can: (feature: PlanFeatureKey) => boolean;
+  /** Whether this person holds an extra access flag: always for owners and admins, for an employee only when an owner or admin ticked it. */
+  permitted: (flag: AccessFlag) => boolean;
 }
 
 const WsContext = createContext<Ctx | null>(null);
@@ -93,6 +98,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     suspended: current.kind === "company" && isSuspendedCompany(detail.error),
     closingDue: current.role === "owner" && current.kind === "company" ? (detail.data?.deletion_due_at ?? null) : null,
     has: (feature) => hasFeature(current.subscription, feature),
+    can: (feature) => hasPlanFeature(current.subscription, feature),
+    permitted: (flag) => (current.role === "owner" || current.role === "admin") || (current.kind === "company" && (current.permissions ?? []).includes(flag)),
   };
   return <WsContext.Provider value={value}>{children}</WsContext.Provider>;
 }

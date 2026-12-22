@@ -3,9 +3,12 @@
 These models are loaded from the end of cards/models.py so they live in the `cards` app next to Card. Orders
 themselves live in the `orders` app.
 """
+import secrets
 import uuid
 
 from django.db import models
+
+from designs.models import PrivateStorage
 
 # ISO 4217 currency of a workspace country, for the default currency of a new product. QAR when the country is unknown.
 COUNTRY_CURRENCIES = {
@@ -21,6 +24,11 @@ SLOT_MINUTES = (15, 30, 45, 60)
 MIN_DAYS_AHEAD, MAX_DAYS_AHEAD = 7, 90
 MAX_BUFFER_MINUTES = 60
 DEFAULT_TIMEZONE = "Asia/Qatar"
+
+
+def product_file_name(instance, filename):
+    """Where a digital product's file lives inside the PRIVATE folder: a random name, never the buyer-facing name or extension."""
+    return f"product-files/{instance.card_id}/{secrets.token_hex(16)}"
 
 
 def default_currency(workspace):
@@ -41,8 +49,12 @@ class Product(models.Model):
     currency = models.CharField(max_length=3, default=DEFAULT_CURRENCY)
     image = models.ImageField(upload_to="products/", blank=True, null=True)
     badge = models.CharField(max_length=20, blank=True, default="")
+    # The group the shop shows this item under ("Drinks", "Shoes"); empty for items from before categories.
+    category = models.CharField(max_length=40, blank=True, default="")
     # Free details drawn by the section (beds, baths, size for listings; tags for a menu).
     meta = models.JSONField(default=dict, blank=True)
+    # Up to six dietary or highlight tags of a menu item, from the fixed list in orders/venue.py (vegan, halal, spicy, chef_special ...).
+    tags = models.JSONField(default=list, blank=True)
     on = models.BooleanField(default=True)
     order = models.PositiveIntegerField(default=0)
     # Null means unlimited; a number is reduced by every order and the item sells out at zero.
@@ -55,6 +67,16 @@ class Product(models.Model):
     min_qty = models.PositiveSmallIntegerField(default=1)
     max_qty = models.PositiveSmallIntegerField(null=True, blank=True)
     sku = models.CharField(max_length=40, blank=True, default="")
+    # What is sold: a physical item (the default), a digital file the owner releases after payment, a free download (a lead
+    # magnet, delivered at once) or a membership of `duration_days` days (access to the card's members-only posts).
+    KINDS = [("physical", "physical"), ("digital", "digital"), ("free_download", "free download"), ("membership", "membership")]
+    kind = models.CharField(max_length=14, choices=KINDS, default="physical")
+    # The one file of a digital or free product. It lives in the private folder and is served only through a download link.
+    file = models.FileField(upload_to=product_file_name, storage=PrivateStorage(), max_length=200, blank=True, null=True)
+    file_name = models.CharField(max_length=120, blank=True, default="")  # shown to the buyer
+    file_type = models.CharField(max_length=120, blank=True, default="")  # a safe content type from our own allow-list
+    file_size = models.PositiveIntegerField(default=0)
+    duration_days = models.PositiveSmallIntegerField(null=True, blank=True)  # membership only
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -132,3 +154,97 @@ class Booking(models.Model):
 
     def __str__(self):
         return f"{self.name} at {self.start_at:%Y-%m-%d %H:%M}"
+
+
+class StoreSettings(models.Model):
+    """How a card's shop takes orders: delivery fee, least order, pickup only, a note at checkout and a "closed" switch.
+    No row means the old behaviour (no fee, no minimum, open). Money is a decimal in the order's currency, like a product price."""
+
+    card = models.OneToOneField("cards.Card", on_delete=models.CASCADE, related_name="store_settings")
+    delivery_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    min_order = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    pickup_only = models.BooleanField(default=False)
+    checkout_note = models.CharField(max_length=200, blank=True, default="")
+    closed = models.BooleanField(default=False)
+    closed_message = models.CharField(max_length=200, blank=True, default="")
+    # Up to 6 Instagram post addresses (normalised) shown on the public card as plain embeds; no Instagram credentials involved.
+    instagram_posts = models.JSONField(default=list, blank=True)
+    # Restaurant and cafe mode (orders/venue.py). "shop" behaves exactly as before; "restaurant" adds order types, tables and a kitchen.
+    VENUE_MODES = [("shop", "shop"), ("restaurant", "restaurant or cafe")]
+    venue_mode = models.CharField(max_length=12, choices=VENUE_MODES, default="shop")
+    dine_in_enabled = models.BooleanField(default=False)
+    pickup_enabled = models.BooleanField(default=True)
+    delivery_enabled = models.BooleanField(default=True)
+    # Visitors may order from the table QR code (false: the QR menu can be read, the staff take the order).
+    table_ordering = models.BooleanField(default=True)
+    call_waiter_enabled = models.BooleanField(default=False)
+    prep_time_minutes = models.PositiveSmallIntegerField(default=0)
+    service_note = models.CharField(max_length=200, blank=True, default="")
+    # Refuse dine-in and pickup orders while the card's opening hours say it is closed.
+    enforce_hours = models.BooleanField(default=False)
+    # When the owner last had the kitchen board open (the order e-mail for dine-in tickets pauses while it is).
+    kitchen_seen_at = models.DateTimeField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Store settings of {self.card_id}"
+
+
+TABLE_NAME_MAX = 20
+MAX_TABLES_PER_CARD = 200
+TABLE_CODE_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"
+
+
+def new_table_code():
+    return "".join(secrets.choice(TABLE_CODE_ALPHABET) for _ in range(8))
+
+
+class Table(models.Model):
+    """A table of a restaurant card. Its QR code opens the card's menu with `?table=<code>`; the code is random, so tables cannot be guessed."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    card = models.ForeignKey("cards.Card", on_delete=models.CASCADE, related_name="tables")
+    name = models.CharField(max_length=TABLE_NAME_MAX)
+    code = models.CharField(max_length=12, default=new_table_code)
+    order = models.PositiveIntegerField(default=0)
+    active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["order", "created_at"]
+        constraints = [models.UniqueConstraint(fields=["card", "code"], name="cards_table_card_code_uniq")]
+
+    def __str__(self):
+        return self.name
+
+
+class TableRequest(models.Model):
+    """A diner asked for the waiter or the bill from the table QR menu. No personal data: only which table and what."""
+
+    KINDS = [("call_waiter", "call the waiter"), ("bill", "bring the bill")]
+    STATUSES = [("open", "open"), ("done", "done")]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    card = models.ForeignKey("cards.Card", on_delete=models.CASCADE, related_name="table_requests")
+    table = models.ForeignKey(Table, null=True, on_delete=models.SET_NULL, related_name="requests")
+    table_name = models.CharField(max_length=TABLE_NAME_MAX, blank=True, default="")
+    kind = models.CharField(max_length=12, choices=KINDS)
+    status = models.CharField(max_length=6, choices=STATUSES, default="open")
+    created_at = models.DateTimeField(auto_now_add=True)
+    handled_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        indexes = [models.Index(fields=["card", "status"], name="cards_tabreq_card_status_idx")]
+
+
+class TicketCounter(models.Model):
+    """The last ticket number given on one day of one card. One row per card and local day, raised with an UPDATE so two orders at the
+    same moment never get the same number."""
+
+    card = models.ForeignKey("cards.Card", on_delete=models.CASCADE, related_name="ticket_counters")
+    day = models.DateField()
+    last = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["card", "day"], name="cards_ticket_card_day_uniq")]

@@ -19,6 +19,7 @@ export const content = {
   "content.add": "Add",
   "content.enquire": "Enquire",
   "content.soldOut": "Sold out",
+  "content.onlyLeft": "Only {n} left",
   "content.beds": "Bedrooms",
   "content.baths": "Bathrooms",
   "content.size": "Size",

@@ -26,6 +26,9 @@ const SCOPE_TEXT: Record<string, MessageKey> = {
   "team:read": tk("dev.scTeamRead"),
   "team:write": tk("dev.scTeamWrite"),
   "analytics:read": tk("dev.scAnalyticsRead"),
+  "orders:read": tk("dev.scOrdersRead"),
+  "orders:write": tk("dev.scOrdersWrite"),
+  "events:read": tk("dev.scEventsRead"),
 };
 const STATUS_TEXT: Record<ApiKey["status"], MessageKey> = {
   active: tk("dev.statusActive"), revoked: tk("dev.statusRevoked"), expired: tk("dev.statusExpired"),

@@ -37,6 +37,28 @@
 .sum { display: flex; justify-content: space-between; align-items: baseline; font-size: 18px; padding-block-start: 4px; }
 .sum b { font-size: 24px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .pay { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); color: var(--mute); font-size: 13px; }
+/* the review form of a delivered order */
+.review { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 18px; background: var(--surface-2); min-width: 0; }
+.review h2 { font-size: 18px; letter-spacing: -.02em; margin: 0; }
+.review label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
+.review input, .review textarea { border-radius: 14px; padding: 12px 14px; font: inherit; width: 100%; }
+.review :global(.btn) { min-height: 48px; justify-content: center; }
+.picker { display: flex; gap: 4px; }
+.picker button { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--faint); cursor: pointer; }
+.picker button svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.picker button[data-on="true"] { color: #f5a524; }
+.picker button[data-on="true"] svg { fill: currentColor; }
+.picker button:focus-visible { outline: 2px solid var(--dot-blue); outline-offset: 2px; }
+.items { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.items legend { font-size: 13px; font-weight: 600; padding: 0; margin-block-end: 6px; }
+.itemRate { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.itemRate > span { min-width: 0; overflow-wrap: anywhere; }
+.itemRate .picker button { width: 32px; height: 32px; }
+.itemRate .picker button svg { width: 22px; height: 22px; }
+.thanks { color: var(--ok); font-size: 13px; font-weight: 600; margin: 0; }
+.fine { color: var(--mute); font-size: 12px; margin: 0; }
+.reply { display: flex; flex-direction: column; gap: 2px; padding-inline-start: 10px; border-inline-start: 3px solid var(--line); margin: 0; }
+.reply small { color: var(--mute); font-weight: 700; }
 .form { display: flex; flex-direction: column; gap: 14px; }
 .form input { border-radius: 14px; padding: 13px 15px; min-height: 48px; }
 .form :global(.btn) { min-height: 50px; justify-content: center; }
@@ -45,3 +67,9 @@
   .card, .truck, .steps li[data-now="true"]::before { animation: none; }
   .fill, .truck { transition: none; }
 }
+
+/* a restaurant ticket: the number of the day, large, and where it is served */
+.ticket { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 12px; border-radius: 14px; background: #f6f7f9; border: 1px solid #e3e5e9; text-align: center; }
+.ticket small { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #606060; }
+.ticket b { font-size: 44px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; color: #101114; font-variant-numeric: tabular-nums; }
+.ticket span { font-weight: 600; color: #101114; }

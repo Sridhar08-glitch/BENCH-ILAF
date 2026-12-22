@@ -4,6 +4,7 @@
 // the two buttons "Buy now" and "Add to cart". Full screen on a phone, a centred dialog on a wide screen. The seller's own
 // colours come from the card page (--pgbg, --pgfg, --pacc, --pon); the server prices the order again, so the totals shown
 // here are only a help for the visitor.
+import { productCategory } from "@/lib/commerce/catalog";
 import { useEffect, useMemo, useRef, useState } from "react";
 import c from "./ProductDialog.module.css";
 import { Icon } from "@/components/Icon";
@@ -14,6 +15,8 @@ import {
   type OptionGroup, type ProductDetail, type Selection,
 } from "@/lib/commerce/product-options";
 import { useI18n } from "@/lib/i18n/client";
+import { RatingLine } from "./Stars";
+import { fileSize, isDigitalKind, kindOf } from "@/lib/commerce/digital";
 
 /** What the visitor settled on: the product, the chosen option values, how many and what one costs with them. */
 export interface ProductChoice {
@@ -63,7 +66,9 @@ export function ProductDialog({ product, onClose, onAdd, onBuyNow, inline }: Pro
     };
   }, [inline]);
 
-  const soldOut = productSoldOut(product);
+  const kind = kindOf(product);
+  const digital = isDigitalKind(kind);
+  const soldOut = !digital && productSoldOut(product);
   const max = maxQty(product, sel);
   const lo = minQty(product);
   const buyable = canBuy(product, sel);
@@ -166,7 +171,19 @@ export function ProductDialog({ product, onClose, onAdd, onBuyNow, inline }: Pro
         </div>
 
         <div className={c.info}>
+          {productCategory(product) && <small className={c.cat} dir="auto" data-pd-category>{productCategory(product)}</small>}
           <h2 id="pd-title" dir="auto" className={c.title}>{product.title}</h2>
+          {product.rating && product.rating.count > 0 && (
+            <RatingLine rating={product.rating} label={t("commerce.rvAria", { avg: (Math.round(product.rating.average * 10) / 10).toFixed(1), n: String(product.rating.count) })} count={String(product.rating.count)} />
+          )}
+          {digital && (
+            <p className={c.note} data-kind-badge={kind}>
+              <span>
+                {kind === "membership" ? t("commerce.dgBadgeMembership", { n: number(product.duration_days ?? 0) }) : t("commerce.dgBadgeDigital")}
+                {kind !== "membership" && product.file_name ? ` · ${product.file_name}${product.file_size ? ` (${fileSize(product.file_size)})` : ""}` : ""}
+              </span>
+            </p>
+          )}
           <p className={c.price} aria-live="polite">
             <b>{money1(unit)}</b>
             {product.sku && <small>{t("commerce.pdSku", { sku: product.sku })}</small>}
@@ -212,19 +229,23 @@ export function ProductDialog({ product, onClose, onAdd, onBuyNow, inline }: Pro
             );
           })}
 
-          <div className={c.qtyRow}>
+          {!digital && <div className={c.qtyRow}>
             <span id="pd-qty-l">{t("commerce.pdQty")}</span>
             <span className={c.qty} role="group" aria-labelledby="pd-qty-l">
               <button type="button" onClick={() => step(-1)} disabled={!buyable || shownQty <= lo} aria-label={t("commerce.pdLess")}>−</button>
               <output aria-live="polite">{number(shownQty)}</output>
               <button type="button" onClick={() => step(1)} disabled={!buyable || shownQty >= max} aria-label={t("commerce.pdMore")}>+</button>
             </span>
-          </div>
+          </div>}
+          {digital ? (
+            <p className={c.note} data-digital-note><span>{kind === "free_download" ? t("commerce.dgNoteFree") : t("commerce.dgNotePaid")}</span></p>
+          ) : (
           <p className={c.note}>
             {lo > 1 && <span>{t("commerce.pdMinNote", { n: number(lo) })}</span>}
             {product.max_qty ? <span>{t("commerce.pdMaxNote", { n: number(product.max_qty) })}</span> : null}
             {max > 0 && max <= LOW_STOCK && <span className={c.low}>{t("commerce.pdLeft", { n: number(max) })}</span>}
           </p>
+          )}
 
           <div className={c.total}>
             <span>{t("commerce.pdTotal")}</span>

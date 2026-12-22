@@ -156,6 +156,29 @@ j.doe @ nextgen.example
     expect: { name: "Layla", nameConfidence: "low", phone: "0551234567", phoneConfidence: "medium" },
   },
   {
+    name: "conference badge with only a name and a company",
+    text: `OMAR HADDAD
+Qatar Airways`,
+    expect: { name: "OMAR HADDAD", company: "Qatar Airways" },
+  },
+  {
+    name: "badge with an Arabic name above the English name and a company",
+    text: `سارة المري
+Sara Al Marri
+Ooredoo`,
+    expect: { name: "Sara Al Marri", altName: "سارة المري", company: "Ooredoo" },
+  },
+  {
+    name: "two phones, office and mobile, with the country written two ways",
+    text: `Nasser Al Kuwari
+Operations Manager
+Barwa Real Estate
+Tel: +974 4400 1234
+Mob: 00974 6600 5678
+nasser@barwa.example`,
+    expect: { name: "Nasser Al Kuwari", title: "Operations Manager", company: "Barwa Real Estate", phoneCount: 2, email: "nasser@barwa.example" },
+  },
+  {
     name: "title above the name, direct line with extension",
     text: `Chief Executive Officer
 Hussain Al Sulaiti

@@ -16,7 +16,8 @@ import { Await, Kpi, NoRows, Pill, RoleButton, Table, td, useFail } from "./ui";
 const PROBLEM: Record<FormProblem, string> = {
   code: "The code needs 2 to 40 letters, digits, dashes or underscores (lower case).",
   name: "Give the extra an English name.",
-  price: "Enter a price in QAR, for example 60 or 60.50.",
+  price: "Enter the yearly price in QAR, for example 60 or 60.50.",
+  priceMonth: "The monthly price must be an amount in QAR, or empty when the extra is not sold monthly.",
   limit: "The limit must be a whole number, or empty for none.",
   unit: "Say what the limit counts (for example products).",
   order: "The order must be a whole number.",
@@ -44,7 +45,8 @@ function ExtraDialog({ row, onClose }: { row: CatalogueRow | null; onClose: () =
       if (creating) await sa.createExtra(body);
       else {
         const saved = await sa.updateExtra(row.code, body);
-        if (saved.price_change) toast(`Saved. The new price applies to new purchases now and to ${saved.price_change.existing_buyers} existing ${saved.price_change.existing_buyers === 1 ? "card" : "cards"} at renewal.`);
+        const buyers = saved.price_change?.existing_buyers ?? 0;
+        if (saved.price_change || (saved as { price_changes?: object }).price_changes && Object.keys((saved as { price_changes?: object }).price_changes ?? {}).length) toast(`Saved. The new price applies to new purchases now and to ${buyers} existing ${buyers === 1 ? "card" : "cards"} at renewal.`);
         else toast("Saved.");
       }
       if (creating) toast("Extra created.");
@@ -65,7 +67,7 @@ function ExtraDialog({ row, onClose }: { row: CatalogueRow | null; onClose: () =
     >
       <div style={{ display: "grid", gap: 10 }}>
         <div className="notice warn" role="note" data-price-warning>
-          <div className="grow"><b>Existing buyers keep their price until renewal.</b> A new price applies to new purchases at once, and to cards that already have this extra at their next renewal date.</div>
+          <div className="grow"><b>A price change applies to new purchases now and to renewals later.</b> Cards that already have this extra keep their old price until their next renewal date.</div>
         </div>
         {warning && <div className="notice bad" role="alert" data-price-change><div className="grow">{warning}</div></div>}
         {creating && (
@@ -83,7 +85,10 @@ function ExtraDialog({ row, onClose }: { row: CatalogueRow | null; onClose: () =
           <label>Description (Arabic)<input dir="rtl" value={f.description_ar} maxLength={200} onChange={(e) => set("description_ar", e.target.value)} /></label>
         </div>
         <div className="two">
-          <label>Price<input className="ltr" inputMode="decimal" value={f.price} aria-invalid={problems.includes("price")} onChange={(e) => set("price", e.target.value)} /><span className="hint">In {f.currency || "QAR"}, per card. Two decimals at most.</span></label>
+          <label>Yearly price<input className="ltr" inputMode="decimal" value={f.price} aria-invalid={problems.includes("price")} onChange={(e) => set("price", e.target.value)} /><span className="hint">In {f.currency || "QAR"}, per card per year. Two decimals at most.</span></label>
+          <label>Monthly price<input className="ltr" inputMode="decimal" value={f.priceMonth} placeholder="Not sold monthly" aria-invalid={problems.includes("priceMonth")} onChange={(e) => set("priceMonth", e.target.value)} /><span className="hint">Per card per month. Empty means the extra is only sold yearly.</span></label>
+        </div>
+        <div className="two">
           <label>Billed<select value={f.interval} onChange={(e) => set("interval", e.target.value as ExtraForm["interval"])}><option value="year">Every year, with the card</option><option value="one_time">One time</option></select></label>
         </div>
         <div className="two">
@@ -110,7 +115,7 @@ export function Catalogue() {
   return (
     <>
       <div className="notice warn" role="note" data-catalogue-banner>
-        <div className="grow"><b>Existing buyers keep their price until renewal.</b> Prices and limits you change here apply to new purchases at once. A card that already has an extra pays the old price until its own renewal date. Prices below are QAR per card per year.</div>
+        <div className="grow"><b>A price change applies to new purchases now and to renewals later.</b> A card that already has an extra pays the old price until its own renewal date. Prices below are QAR per card, monthly and yearly.</div>
       </div>
       <div className="row" style={{ justifyContent: "space-between" }}>
         <span className="hint">{list.data?.applies_note ?? "Extras are sold to personal workspaces. Company and Enterprise cards have everything included."}</span>
@@ -118,14 +123,15 @@ export function Catalogue() {
       </div>
       <Await q={list}>
         {(d) => d.extras.length === 0 ? <NoRows>No extras yet.</NoRows> : (
-          <Table head={["Order", "Code", "Name", "Kind", "Price", "Billed", "Limit", "Applies to", "Cards", "Yearly revenue", "Status", ""]}>
+          <Table head={["Order", "Code", "Name", "Kind", "Monthly", "Yearly", "Billed", "Limit", "Applies to", "Cards", "Yearly revenue", "Status", ""]}>
             {d.extras.map((e) => (
               <tr key={e.code} data-extra-row={e.code}>
                 <td style={td}>{e.sort_order}</td>
                 <td style={td}><code>{e.code}</code></td>
                 <td style={td}><b>{e.name_en}</b><div className="hint" dir="rtl" style={{ textAlign: "start" }}>{e.name_ar || "-"}</div></td>
                 <td style={td}>{e.kind}</td>
-                <td style={{ ...td, whiteSpace: "nowrap" }}>{qar(e.price_minor)}</td>
+                <td style={{ ...td, whiteSpace: "nowrap" }}>{e.price_month_minor == null ? "-" : qar(e.price_month_minor)}</td>
+                <td style={{ ...td, whiteSpace: "nowrap" }}>{qar(e.price_year_minor ?? e.price_minor)}</td>
                 <td style={td}>{e.interval === "year" ? "Yearly" : "One time"}</td>
                 <td style={td}>{limitWord(e)}</td>
                 <td style={td}>{e.applies_to}</td>

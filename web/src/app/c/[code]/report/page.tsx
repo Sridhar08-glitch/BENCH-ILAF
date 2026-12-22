@@ -7,7 +7,7 @@ import { getCustomHost } from "@/lib/server/custom-host";
 import { cardHref } from "@/lib/card-address";
 import { dirOf } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
-import { REPORT_REASONS } from "@/lib/server/public-form";
+import { REPORT_REASONS, openedAtNow } from "@/lib/server/public-form";
 import type { MessageKey } from "@/lib/i18n";
 
 // "Report this card": a small page with a plain form (no script needed). Never indexed.
@@ -59,6 +59,7 @@ export default async function ReportPage({ params, searchParams }: Props) {
           <div aria-hidden="true" style={{ position: "absolute", insetInlineStart: -9999, width: 1, height: 1, overflow: "hidden" }}>
             <input type="text" name="website" tabIndex={-1} autoComplete="off" />
           </div>
+          <input type="hidden" name="opened_at" value={openedAtNow()} />
           <div className="row"><button type="submit" className="btn">{t("bo.reportSend")}</button><Link className="btn ghost" href={back}>{t("bo.reportBack")}</Link></div>
         </form>
       )}

@@ -12,5 +12,6 @@ urlpatterns = [
     path("privacy/download/<str:token>", views.DownloadView.as_view()),
     path("privacy/delete-account", views.DeleteAccountView.as_view()),
     path("privacy/workspaces/<uuid:workspace_id>/delete", views.DeleteCompanyView.as_view()),
+    path("workspaces/<uuid:workspace_id>/privacy/erase-contact", views.EraseContactView.as_view()),
     path("privacy/workspaces/<uuid:workspace_id>/restore", views.RestoreCompanyView.as_view()),
 ]

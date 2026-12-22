@@ -29,14 +29,16 @@ import { clearOfflineData } from "@/lib/pwa/store";
 import { HelpMenu } from "@/components/guide/HelpMenu";
 import { LeadBell } from "./LeadBell";
 import { ChatLauncher } from "@/components/support/ChatLauncher";
-import { planKind } from "@/lib/plan";
+import { isHomeBusiness, planKind } from "@/lib/plan";
 import { CountrySelect } from "./CountrySelect";
 import { useSignOutGuard } from "./SignOutGuard";
 import { useStaffShortcut } from "./useStaffShortcut";
 import { NEW_COMPANY_EVENT } from "@/lib/guide/api";
 import { CommandPalette } from "./CommandPalette";
 import { ThemeToggle } from "./ThemeToggle";
-import { MANAGER_ONLY, barSplit, isNavActive, navItems, navSections, type NavItem } from "./nav";
+import { PlanFeatureLock } from "./PlanFeatureLock";
+import { planFeatureForPath } from "@/lib/planFeatures";
+import { barSplit, isManagerOnlyBlocked, isNavActive, navItems, navSections, type NavItem } from "./nav";
 import { destinations as paletteDestinations } from "./palette";
 import { normalizeTheme, readStoredTheme, saveTheme, type ThemePref } from "@/lib/theme";
 
@@ -57,11 +59,15 @@ export function Shell({ children, theme = "system" }: { children: React.ReactNod
 }
 
 function ShellInner({ children, theme: savedTheme }: { children: React.ReactNode; theme: ThemePref }) {
-  const { user, workspaces, current, setCurrent, isManager, isCompany, role, closed, closingDue, suspended, has } = useWs();
+  const { user, workspaces, current, setCurrent, isManager, isCompany, role, closed, closingDue, suspended, has, can } = useWs();
   // Menu entries that belong to the Enterprise plan show a lock on a company that does not have it; the page explains.
+  // A screen the plan's feature list leaves out (store, team ...) has no menu entry at all (nav.ts), so it needs no lock here.
   const locked = (n: Pick<NavItem, "lock">) => isCompany && n.lock !== undefined && !has(n.lock);
+  const features = current.subscription.feature_keys;
   const { t, locale } = useI18n();
   const pathname = usePathname();
+  // A screen the plan does not include (Plan.feature_keys) shows the explanation instead of itself.
+  const lockedFeature = ((key) => (key !== null && !can(key) ? key : null))(planFeatureForPath(pathname));
   const router = useRouter();
   const qc = useQueryClient();
   const toast = useToast();
@@ -75,9 +81,13 @@ function ShellInner({ children, theme: savedTheme }: { children: React.ReactNode
   // The Orders and Bookings pages show once the person has a shop or a booking page (and may have one), or already has orders or bookings.
   const commerce = useQuery({ queryKey: ["commerce-access", current.id], queryFn: () => api.commerceAccess(current.id), staleTime: 60000 }).data;
   // A feature the product team switched off for this company has no menu entry.
-  const items = navItems({ isManager, isCompany, directory: flags.directory, orders: commerce?.orders, bookings: commerce?.bookings, network: flags.network });
+  const homeBusiness = isHomeBusiness(planKind({ isManager, isCompany, has }), user.account_type);
+  const customers = isManager && can("store") && commerce?.orders === true;
+  // A manager with a restaurant or cafe card (restaurant mode on its shop) gets the kitchen board.
+  const restaurant = isManager && can("store") && commerce?.restaurant === true;
+  const items = navItems({ isManager, isCompany, homeBusiness, customers, restaurant, permissions: current.permissions, features, directory: flags.directory, orders: homeBusiness ? true : commerce?.orders, bookings: commerce?.bookings, network: flags.network });
   const sections = navSections(items);
-  const { bar: barItems, more: moreItems } = barSplit(items, { isManager, isCompany });
+  const { bar: barItems, more: moreItems } = barSplit(items, { isManager, isCompany, homeBusiness });
   const waiting = useChangeRequests(current.id, "pending", isManager && isCompany).data?.pending_count ?? 0;
   const designUnread = useQuery({ queryKey: ["design-requests-summary", current.id], queryFn: () => designsApi.summary(current.id), enabled: isManager && isCompany, refetchInterval: 60000 }).data;
   const designBadge = (designUnread?.unread ?? 0) + (designUnread?.in_review ?? 0);
@@ -114,8 +124,8 @@ function ShellInner({ children, theme: savedTheme }: { children: React.ReactNode
   // ---- the "jump to" search
   const [palette, setPalette] = useState(false);
   const jumpTo = useMemo(
-    () => paletteDestinations({ isManager, isCompany, directory: flags.directory, customDesigns: flags.custom_designs, orders: commerce?.orders, bookings: commerce?.bookings, network: flags.network }),
-    [isManager, isCompany, flags.directory, flags.custom_designs, commerce?.orders, commerce?.bookings, flags.network],
+    () => paletteDestinations({ isManager, isCompany, homeBusiness, customers, restaurant, directory: flags.directory, customDesigns: flags.custom_designs, orders: commerce?.orders, bookings: commerce?.bookings, network: flags.network, features }),
+    [features, isManager, isCompany, homeBusiness, customers, restaurant, flags.directory, flags.custom_designs, commerce?.orders, commerce?.bookings, flags.network],
   );
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -160,8 +170,8 @@ function ShellInner({ children, theme: savedTheme }: { children: React.ReactNode
 
   // An employee has no business on manager-only screens; send them to their card.
   useEffect(() => {
-    if (!isManager && (pathname === "/app" || MANAGER_ONLY.test(pathname))) router.replace("/app/cards");
-  }, [isManager, pathname, router]);
+    if (!isManager && (pathname === "/app" || isManagerOnlyBlocked(pathname, current.permissions))) router.replace("/app/cards");
+  }, [isManager, pathname, router, current.permissions]);
 
   // Someone with no shop has no Orders page: typing its address leads back to their cards.
   useEffect(() => {
@@ -299,7 +309,7 @@ function ShellInner({ children, theme: savedTheme }: { children: React.ReactNode
         {suspended ? <SuspendedPage /> : closed ? <ClosedPage /> : (
           <>
             {closingDue && <ClosedBanner due={closingDue} />}
-            <TwoFactorGate>{children}</TwoFactorGate>
+            <TwoFactorGate>{lockedFeature ? <PlanFeatureLock feature={lockedFeature} /> : children}</TwoFactorGate>
           </>
         )}
       </main>

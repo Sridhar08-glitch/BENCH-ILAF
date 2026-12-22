@@ -277,3 +277,76 @@ class UnsubscribeTests(ReportCase):
         mail.outbox.clear()
         self.run_cmd()
         self.assertEqual(self.to(), ["eve@example.com"])
+
+
+class ShopAndEventNumbersTests(ReportCase):
+    def setUp(self):
+        super().setUp()
+        res = self.owner.client.post(f"{API}workspaces/{self.ws}/company-card")
+        self.co_card = Card.objects.get(pk=res.data["id"])
+
+    def order(self, number, when=None, status="new", card=None, own=False):
+        from decimal import Decimal
+
+        from orders.models import Order
+
+        o = Order.objects.create(
+            number=number, card=self.card if own else self.co_card, workspace_id=self.ws, customer_name="Buyer", customer_phone="1",
+            total=Decimal("40.00"), subtotal=Decimal("40.00"), currency="QAR", status=status,
+        )
+        Order.objects.filter(pk=o.pk).update(created_at=when or self.mid)
+
+    def registration(self, email, when=None):
+        from events.models import Event, EventRegistration
+
+        event = Event.objects.filter(workspace_id=self.ws).first() or Event.objects.create(
+            workspace_id=self.ws, title="Open day", starts_at=timezone.now() + timedelta(days=9)
+        )
+        r = EventRegistration.objects.create(event=event, name="Guest", email=email, checkin_code=email[:1].upper() * 6)
+        EventRegistration.objects.filter(pk=r.pk).update(created_at=when or self.mid)
+
+    def test_orders_and_registrations_are_counted_for_the_week_and_the_week_before(self):
+        self.order("B-AAAAA1")
+        self.order("B-AAAAA2")
+        self.order("B-AAAAA3", status="cancelled")  # a cancelled order is not a sale
+        self.order("B-AAAAA4", when=self.week.window.start - timedelta(days=3))
+        self.registration("a@example.com")
+        self.registration("b@example.com")
+        data = weekly.company_data(self.owner_member, self.week)
+        shop = data["commerce"]
+        self.assertEqual((shop["orders"], shop["orders_prev"], shop["registrations"]), (2, 1, 2))
+        self.assertEqual(shop["order_value"], ["80.00 QAR"])
+        self.assertEqual(shop["changes"]["orders"], 100)
+
+    def test_the_company_mail_shows_the_shop_and_events_block_and_a_quiet_week_hides_it(self):
+        subject, text, html, _ = weekly.build(self.owner_member, "company", self.week)
+        self.assertNotIn("Event registrations", text)
+        self.order("B-AAAAA1")
+        self.registration("a@example.com")
+        subject, text, html, _ = weekly.build(self.owner_member, "company", self.week)
+        self.assertIn("Orders: 1", text)
+        self.assertIn("Event registrations: 1", text)
+        self.assertIn("Shop and events", html)
+
+    def test_an_employee_with_only_orders_still_gets_a_personal_report_without_event_numbers(self):
+        self.order("B-AAAAA1", own=True)
+        self.registration("a@example.com")
+        mail.outbox.clear()
+        self.run_cmd("--only", "personal")
+        self.assertEqual(self.to(), ["eve@example.com"])
+        self.assertIn("Orders: 1", mail.outbox[0].body)
+        self.assertNotIn("Event registrations", mail.outbox[0].body)
+
+    def test_the_report_follows_the_persons_language_and_the_switch(self):
+        from workspaces.models import Member
+
+        Member.objects.filter(pk=self.owner_member.pk).update(language="ar")
+        self.order("B-AAAAA1")
+        self.owner_member.refresh_from_db()
+        subject, text, html, _ = weekly.build(self.owner_member, "company", self.week)
+        self.assertIn("الطلبات", text)
+        self.assertNotIn("Orders:", text)
+        ReportPreference.objects.create(user=self.owner_member.user, workspace=self.owner_member.workspace, company_report=False, personal_report=False)
+        mail.outbox.clear()
+        self.run_cmd("--only", "company")
+        self.assertEqual(mail.outbox, [])

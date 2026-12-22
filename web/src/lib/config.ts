@@ -10,6 +10,9 @@ export const BRAND_WORDMARK = { ink: "/brand/bench-wordmark.png", white: "/brand
 export const APP_FULL_NAME = "Business Enhancement Network Cloud Hub";
 export const APP_TAGLINE = "Your business. One smart identity.";
 
+/** Where people report a security problem (shown on /security). Empty hides the line. */
+export const SECURITY_EMAIL = (process.env.NEXT_PUBLIC_SECURITY_EMAIL || "").trim();
+
 /** Company that makes the product (shown in the footer). */
 export const COMPANY_NAME = "iLAF Technologies";
 /** Short form of the company name, for tight places such as the quiet suffix on a public card. */

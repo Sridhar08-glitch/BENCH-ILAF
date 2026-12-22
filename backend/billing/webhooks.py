@@ -14,7 +14,7 @@ from django.utils import timezone
 from operations import audit
 from workspaces.models import Workspace
 
-from . import enterprise, notices, purchases
+from . import addons, enterprise, notices, purchases
 from .models import CardPurchase, Payment, Plan, Subscription
 from .services import activate, seats_used
 
@@ -44,6 +44,16 @@ def _workspace_plan_seats(metadata):
     except ValueError:
         seats = 1
     return workspace, plan, seats
+
+
+def _interval_cards(metadata):
+    """The interval and the extra cards a Checkout recorded in its metadata (None when it did not)."""
+    interval = metadata.get("interval") if metadata.get("interval") in ("year", "month") else None
+    try:
+        extra_cards = int(metadata["extra_cards"]) if metadata.get("extra_cards") not in (None, "") else None
+    except ValueError:
+        extra_cards = None
+    return interval, (extra_cards if extra_cards is None or extra_cards >= 0 else None)
 
 
 def _link_stripe(workspace, customer, subscription):
@@ -127,6 +137,8 @@ def on_session(session):
     if session.get("payment_status") != "paid":
         return
     metadata = dict(session.get("metadata") or {})
+    if addons.apply_session_addon(session):
+        return
     card_purchase = _card_purchase(metadata)
     if card_purchase is not None:
         on_card_session(card_purchase, session)
@@ -136,6 +148,7 @@ def on_session(session):
         log.warning("Stripe session %s has no usable metadata", session.get("id"))
         return
     recurring = session.get("mode") == "subscription"
+    interval, extra_cards = _interval_cards(metadata)
     activate(
         workspace, plan, seats,
         session_id=session.get("id"),
@@ -143,7 +156,7 @@ def on_session(session):
         amount_minor=session.get("amount_total"),
         currency=(session.get("currency") or plan.currency).upper(),
         source="stripe",
-        interval=metadata.get("interval") if metadata.get("interval") in ("year", "month") else None,
+        interval=interval, extra_cards=extra_cards,
     )
     if recurring:
         _link_stripe(workspace, session.get("customer"), session.get("subscription"))
@@ -189,9 +202,10 @@ def on_invoice_paid(invoice):
         log.warning("Stripe invoice %s has no workspace", invoice.get("id"))
         return
     paid_before = Payment.objects.filter(workspace=workspace).exists()
+    interval, extra_cards = _interval_cards(metadata) if sub is None else (None, None)  # a renewal keeps what the subscription has
     payment, created = activate(
         workspace, plan, seats,
-        invoice_id=invoice.get("id"),
+        invoice_id=invoice.get("id"), interval=interval, extra_cards=extra_cards,
         amount_minor=invoice.get("amount_paid"),
         currency=(invoice.get("currency") or plan.currency).upper(),
         source="stripe",
@@ -217,6 +231,7 @@ def on_payment_failed(invoice):
         invoice_id = invoice.get("id") or ""
         if purchase.failed_invoice_id != invoice_id:
             CardPurchase.objects.filter(pk=purchase.pk).update(payment_failed_at=purchase.payment_failed_at or timezone.now(), failed_invoice_id=invoice_id)
+            notices.send_card_payment_failed(purchase)  # Stripe retries the same invoice: one e-mail per invoice
         return
     sub = Subscription.objects.select_related("workspace", "plan").filter(
         stripe_subscription_id=invoice.get("subscription") or "-"

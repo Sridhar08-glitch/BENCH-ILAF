@@ -7,7 +7,7 @@ from rest_framework.views import APIView
 from ilaf.throttles import PublicReadThrottle
 from ilaf.utils import absolute_url
 
-from . import spec, views
+from . import spec, views, views_hooks
 
 
 class OpenApiView(APIView):
@@ -37,6 +37,13 @@ urlpatterns = [
     path("invites", views.InvitesView.as_view()),
     path("leads", views.LeadsView.as_view()),
     path("leads/<uuid:lead_id>", views.LeadDetailView.as_view()),
+    path("hooks", views_hooks.HooksView.as_view()),
+    path("hooks/sample/<str:event>", views_hooks.HookSampleView.as_view()),
+    path("hooks/<uuid:hook_id>", views_hooks.HookDetailView.as_view()),
+    path("orders", views_hooks.OrdersView.as_view()),
+    path("orders/<uuid:order_id>", views_hooks.OrderDetailView.as_view()),
+    path("orders/<uuid:order_id>/status", views_hooks.OrderStatusView.as_view()),
+    path("event-registrations", views_hooks.RegistrationsView.as_view()),
     path("analytics/summary", views.AnalyticsSummaryView.as_view()),
     path("analytics/cards", views.AnalyticsCardsView.as_view()),
     path("analytics/cards/<uuid:card_id>", views.AnalyticsCardView.as_view()),

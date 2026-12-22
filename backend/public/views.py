@@ -11,6 +11,7 @@ from rest_framework.views import APIView
 
 from analytics.models import Event
 from designs.services import public_custom_face
+from accounts.services import owner_verified
 from workspaces.services import brand_public_json
 from billing.entitlements import card_allows, card_is_live
 from ilaf.branding import normalize_branding
@@ -26,6 +27,7 @@ from ilaf.utils import (
     absolute_url, client_country, device_from_ua, file_url, visitor_hash,
 )
 from leads import services as lead_services
+from wallet.availability import wallet_flags
 
 SOURCES = ("nfc", "qr", "link", "email", "embed")
 
@@ -131,9 +133,11 @@ class PublicCardView(PublicBase):
                 "seo_indexable": card.seo_indexable,
                 "features": public_features(card),
                 "design": design, "footer": footer, "brand": brand,
+                "owner_verified": owner_verified(card),
                 "custom_face": public_custom_face(ws, design),
                 "pack": pack_json(design, ws),
                 "public_url": public_url(card),
+                "wallet": wallet_flags(card),
                 "vcard_url": absolute_url(request, f"{api_base}/vcard"),
                 "qr_url": absolute_url(request, f"{api_base}/qr.svg"),
             },

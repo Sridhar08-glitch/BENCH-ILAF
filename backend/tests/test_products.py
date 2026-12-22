@@ -30,7 +30,7 @@ class ProductCrudTests(ProductCase):
         product = self.add(description="Hot and strong", badge="New", meta={"tags": ["hot"], "size": "L"})
         self.assertEqual(
             set(product),
-            {"id", "section_id", "title", "description", "price", "currency", "image_url", "badge", "meta", "on", "order", "stock", "created_at", "updated_at", "images", "long_description", "options", "min_qty", "max_qty", "sku"},
+            {"id", "section_id", "title", "description", "price", "currency", "image_url", "badge", "category", "meta", "on", "order", "stock", "created_at", "updated_at", "images", "long_description", "options", "min_qty", "max_qty", "sku", "kind", "duration_days", "file", "tags"},
         )
         self.assertEqual((product["price"], product["currency"], product["on"], product["stock"]), ("12.50", "QAR", True, None))
         self.assertEqual(product["meta"], {"tags": ["hot"], "size": "L"})
@@ -108,7 +108,7 @@ class PlanRuleTests(ApiTestCase):
         self.assertEqual(self.person.client.get(url).status_code, 200)
         res = self.person.client.post(url, {"title": "x", "price": 1}, format="json")
         self.assertEqual(res.status_code, 403)
-        self.assertEqual(res.data["error"]["code"], "plan_limit")
+        self.assertEqual(res.json()["error"]["code"], "plan_feature")  # the free plan includes no store
         settings_url = f"{API}cards/{self.card['id']}/booking-settings"
         self.assertEqual(self.person.client.get(settings_url).status_code, 200)
         res = self.person.client.put(settings_url, {"enabled": True}, format="json")
@@ -135,7 +135,7 @@ class PublicProductsTests(ProductCase):
         self.assertEqual(res.status_code, 200, res.content)
         self.assertEqual(res.data["currency"], "QAR")
         self.assertEqual([(p["title"], p["sold_out"]) for p in res.data["products"]], [("Shown", False), ("Sold out", True)])
-        self.assertEqual(set(res.data["products"][0]), {"id", "section_id", "title", "description", "price", "currency", "image_url", "badge", "meta", "order", "sold_out", "images", "long_description", "options", "min_qty", "max_qty", "sku"})
+        self.assertEqual(set(res.data["products"][0]), {"id", "section_id", "title", "description", "price", "currency", "image_url", "badge", "category", "meta", "order", "sold_out", "images", "long_description", "options", "min_qty", "max_qty", "sku", "stock_left", "tags", "rating", "kind", "duration_days", "file_name", "file_size"})
 
     def test_draft_card_is_not_found(self):
         draft = self.make_card(self.person, name="Draft")

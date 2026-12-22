@@ -2,6 +2,9 @@ import type { ProductsSectionData, PublicProduct } from "@/lib/public-api";
 import { formatPrice, groupByCategory, listingFacts, productsOf } from "./helpers";
 import { Glyph, SectionHead } from "./Head";
 import { ProductBuy, ProductOpen } from "./ProductBuy";
+import { ProductFilter } from "./ProductFilter";
+import { productCategory } from "@/lib/commerce/catalog";
+import { RatingLine } from "@/components/commerce/Stars";
 import type { SectionContext } from "./types";
 import s from "./sections.module.css";
 
@@ -17,15 +20,22 @@ export function Products({ data, ctx }: { data: ProductsSectionData; ctx: Sectio
   const { t } = ctx;
   const title = data.title || t("content.defProducts");
   const layout = data.layout;
+  const filter = (
+    <ProductFilter
+      items={items.map((p) => ({ id: p.id, title: p.title, description: p.description ?? "", category: productCategory(p) }))}
+      labels={{ search: t("commerce.shopSearch"), all: t("commerce.shopAll"), none: t("commerce.shopNoMatch"), categories: t("commerce.shopCategories") }}
+    />
+  );
   const count = <span className={s.count}><Glyph d={BAG} />{t("content.items", { n: items.length })}</span>;
 
   if (layout === "menu") {
     return (
       <section className={s.sec} data-section="products" data-layout="menu">
         <SectionHead title={title} big right={count} />
+        {filter}
         <div className={`${s.panel} ${s.menu}`}>
           {groupByCategory(items).map((g) => (
-            <div key={g.category || "_"}>
+            <div key={g.category || "_"} data-group>
               {g.category && <div className={s.cat} dir="auto">{g.category}</div>}
               {g.items.map((p) => (
                 <div key={p.id} className={s.mi} data-product={p.id}>
@@ -33,11 +43,12 @@ export function Products({ data, ctx }: { data: ProductsSectionData; ctx: Sectio
                   <div className={s.body}>
                     <b dir="auto">{p.title}</b>
                     {p.description && <small dir="auto">{p.description}</small>}
+                    <Rating p={p} ctx={ctx} />
                     {p.badge && <span className={s.pick}>{p.badge}</span>}
                   </div>
                   <div className={s.side}>
                     <span className={`${s.price} ${s.mono}`}>{formatPrice(p.price, p.currency, ctx.locale)}</span>
-                    <ProductBuy code={ctx.code} product={p} label={t("content.add")} small soldOut={t("content.soldOut")} />
+                    <ProductBuy code={ctx.code} product={p} label={t("content.add")} small soldOut={t("content.soldOut")} left={p.stock_left ? t("content.onlyLeft", { n: p.stock_left }) : undefined} />
                   </div>
                 </div>
               ))}
@@ -52,6 +63,7 @@ export function Products({ data, ctx }: { data: ProductsSectionData; ctx: Sectio
     return (
       <section className={s.sec} data-section="products" data-layout="listings">
         <SectionHead title={title} right={count} />
+        {filter}
         {items.map((p) => {
           const f = listingFacts(p.meta);
           return (
@@ -64,6 +76,7 @@ export function Products({ data, ctx }: { data: ProductsSectionData; ctx: Sectio
               <div className={s.pb}>
                 <Price p={p} locale={ctx.locale} big />
                 <span className={s.name} dir="auto">{p.title}</span>
+                <Rating p={p} ctx={ctx} />
                 {(f.beds || f.baths || f.size) && (
                   <div className={s.facts}>
                     {f.beds && <span title={t("content.beds")}><Glyph d={BED} />{f.beds}</span>}
@@ -71,7 +84,7 @@ export function Products({ data, ctx }: { data: ProductsSectionData; ctx: Sectio
                     {f.size && <span title={t("content.size")}><Glyph d={AREA} />{f.size}</span>}
                   </div>
                 )}
-                <div><ProductBuy code={ctx.code} product={p} label={t("content.enquire")} small soldOut={t("content.soldOut")} /></div>
+                <div><ProductBuy code={ctx.code} product={p} label={t("content.enquire")} small soldOut={t("content.soldOut")} left={p.stock_left ? t("content.onlyLeft", { n: p.stock_left }) : undefined} /></div>
               </div>
             </div>
           );
@@ -84,6 +97,7 @@ export function Products({ data, ctx }: { data: ProductsSectionData; ctx: Sectio
   return (
     <section className={s.sec} data-section="products" data-layout={carousel ? "carousel" : "grid"}>
       <SectionHead title={title} big right={carousel ? <span className={s.swipe}>{t("content.swipe")}</span> : count} />
+      {filter}
       <div className={carousel ? s.carousel : s.grid}>
         {items.map((p) => (
           <div key={p.id} className={s.pd} data-product={p.id}>
@@ -95,14 +109,23 @@ export function Products({ data, ctx }: { data: ProductsSectionData; ctx: Sectio
             <div className={s.tx}>
               <b dir="auto">{p.title}</b>
               {p.description && <small dir="auto">{p.description}</small>}
+              <Rating p={p} ctx={ctx} />
               <Price p={p} locale={ctx.locale} />
-              <ProductBuy code={ctx.code} product={p} label={t("content.buy")} small soldOut={t("content.soldOut")} />
+              <ProductBuy code={ctx.code} product={p} label={t("content.buy")} small soldOut={t("content.soldOut")} left={p.stock_left ? t("content.onlyLeft", { n: p.stock_left }) : undefined} />
             </div>
           </div>
         ))}
       </div>
     </section>
   );
+}
+
+/** The stars of a product's reviews, or nothing when nobody rated it. */
+function Rating({ p, ctx }: { p: PublicProduct; ctx: SectionContext }) {
+  const r = p.rating;
+  if (!r || r.count < 1) return null;
+  const avg = (Math.round(r.average * 10) / 10).toFixed(1);
+  return <RatingLine rating={r} label={ctx.t("commerce.rvAria", { avg, n: String(r.count) })} count={String(r.count)} />;
 }
 
 function Price({ p, locale, big }: { p: PublicProduct; locale: string; big?: boolean }) {

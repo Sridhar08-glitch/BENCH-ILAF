@@ -9,7 +9,7 @@ test.describe("accounts", () => {
     await page.goto("/register");
     await page.getByLabel("Full name").fill("Rania Test");
     await page.getByLabel("Email").fill(email);
-    await page.getByLabel("Password").fill(PASSWORD);
+    await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
     await page.getByRole("button", { name: "Create account" }).click();
     await expect(page).toHaveURL(/\/app/);
     await expect(page.getByRole("link", { name: "Cards" }).first()).toBeVisible();
@@ -19,12 +19,12 @@ test.describe("accounts", () => {
     const user = await registerUser({ tag: "login" });
     await page.goto("/login");
     await page.getByLabel("Email").fill(user.email);
-    await page.getByLabel("Password").fill("not-the-password-1");
+    await page.getByLabel("Password", { exact: true }).fill("not-the-password-1");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page.getByRole("alert").first()).toBeVisible();
     await expect(page).toHaveURL(/\/login/);
 
-    await page.getByLabel("Password").fill(user.password);
+    await page.getByLabel("Password", { exact: true }).fill(user.password);
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/app/);
   });

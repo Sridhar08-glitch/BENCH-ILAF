@@ -106,11 +106,14 @@ def quote_request(req, staff_user, data):
     if not isinstance(note, str):
         raise validation_error({"note": ["Must be text."]})
     note = clean_line(note.replace("\r", " ").replace("\n", " "), 500) if note.strip() else ""
+    interval = data.get("interval", "year")
+    if interval not in ("year", "month"):
+        raise validation_error({"interval": ["Choose year or month."]})
     plan = enterprise_plan()
     req.quoted_seats = seats
     req.quoted_price_per_seat_minor = price
     req.currency = plan.currency if plan else req.currency
-    req.interval = "year"
+    req.interval = interval
     req.staff_note = note
     req.quoted_by = (staff_user.email or "")[:254]
     req.quoted_at = timezone.now()

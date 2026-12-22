@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Plan } from "@/lib/types";
 import { tweenValue } from "@/lib/useTween";
-import { bestSaving, effectiveInterval, hasMonthly, planTotal, renewalAction, renewalState, unitPrice } from "./plans";
+import { bestSaving, effectiveInterval, hasMonthly, planFeatures, planName, planTotal, renewalAction, renewalState, unitPrice } from "./plans";
 
 const plan = (o: Partial<Plan> = {}): Plan => ({
   code: "p", name: "P", kind: "personal", interval: "year", price_minor: 12000, currency: "QAR", max_cards: 1, per_seat: false, min_seats: 1, features: [], ...o,
@@ -18,6 +18,12 @@ describe("plan prices", () => {
     expect(effectiveInterval(plan({ monthly_price_minor: 1200 }), "month")).toBe("month");
     expect(unitPrice(plan({ monthly_price_minor: 1200 }), "month")).toBe(1200);
     expect(unitPrice(plan({ monthly_price_minor: 1200 }), "year")).toBe(12000);
+  });
+  it("keeps a monthly plan monthly at its own price", () => {
+    const m = plan({ interval: "month", price_minor: 5000 });
+    expect(effectiveInterval(m, "year")).toBe("month");
+    expect(unitPrice(m, "year")).toBe(5000);
+    expect(planTotal(plan({ interval: "month", price_minor: 1900, per_seat: true }), "year", 3)).toBe(5700);
   });
   it("multiplies by seats only for a seat plan", () => {
     expect(planTotal(plan({ per_seat: true, monthly_price_minor: 500 }), "month", 4)).toBe(2000);
@@ -58,5 +64,18 @@ describe("tweenValue", () => {
     expect(tweenValue(100, 200, 2)).toBe(200);
     expect(tweenValue(200, 100, 0.5)).toBeGreaterThan(100);
     expect(tweenValue(200, 100, 0.5)).toBeLessThan(200);
+  });
+});
+
+describe("Arabic plan texts", () => {
+  it("uses the Arabic name and lines in Arabic and falls back to English when empty", () => {
+    const p = plan({ name: "Gold", features: ["One"], name_ar: "ذهبي", features_ar: ["واحد"] });
+    expect(planName(p, "ar")).toBe("ذهبي");
+    expect(planFeatures(p, "ar")).toEqual(["واحد"]);
+    expect(planName(p, "en")).toBe("Gold");
+    expect(planFeatures(p, "en")).toEqual(["One"]);
+    const bare = plan({ name: "Gold", features: ["One"], name_ar: "", features_ar: [] });
+    expect(planName(bare, "ar")).toBe("Gold");
+    expect(planFeatures(bare, "ar")).toEqual(["One"]);
   });
 });

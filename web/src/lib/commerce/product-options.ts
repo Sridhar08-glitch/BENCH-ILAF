@@ -49,6 +49,16 @@ export interface ProductDetail {
   min_qty?: number | null;
   max_qty?: number | null;
   sku?: string | null;
+  /** What is sold (missing: physical), the membership length and the name and size of a download's file. */
+  kind?: import("./digital").ProductKind;
+  duration_days?: number | null;
+  file_name?: string;
+  file_size?: number;
+  /** The product's category, or the menu group older products kept in meta.category. */
+  category?: string | null;
+  meta?: Record<string, unknown> | null;
+  /** The stars from the buyers' reviews (public answers only). */
+  rating?: { average: number; count: number };
 }
 
 /** A choice per option group: group name -> value label. */

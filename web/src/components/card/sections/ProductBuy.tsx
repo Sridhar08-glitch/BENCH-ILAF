@@ -34,10 +34,12 @@ export interface AddToCartDetail {
 }
 
 /** The button on a product. It only announces the wish to buy; the cart (a separate client part) keeps the basket. */
-export function ProductBuy({ code, product, label, small, soldOut }: { code: string; product: PublicProduct; label: string; small?: boolean; soldOut?: string }) {
+export function ProductBuy({ code, product, label, small, soldOut, left }: { code: string; product: PublicProduct; label: string; small?: boolean; soldOut?: string; left?: string }) {
   const out = product.sold_out === true || (product.stock !== null && product.stock !== undefined && product.stock <= 0);
   if (out) return <span className={s.soldout}>{soldOut}</span>;
   return (
+    <>
+    {left && <span className={s.low} data-low-stock>{left}</span>}
     <button
       type="button"
       className={`${s.btn}${small ? ` ${s.sm}` : ""}`}
@@ -47,5 +49,6 @@ export function ProductBuy({ code, product, label, small, soldOut }: { code: str
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 7h12l1 13H5zM9 10V6a3 3 0 0 1 6 0v4" /></svg>
       {label}
     </button>
+    </>
   );
 }

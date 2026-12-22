@@ -53,12 +53,42 @@ class PublicLeadThrottle(IpThrottle):
     scope = "public_lead"
 
 
+class PublicVenueThrottle(IpThrottle):
+    """The table menu: a diner's page asks for the order status every few seconds, and a whole restaurant shares one address."""
+
+    scope = "public_venue"
+
+
+class PublicDiscountThrottle(IpThrottle):
+    scope = "public_discount"
+
+
+class PublicDownloadThrottle(IpThrottle):
+    scope = "public_download"
+
+
+class PublicReviewThrottle(IpThrottle):
+    scope = "public_review"
+
+
+class PublicLoyaltyThrottle(IpThrottle):
+    scope = "public_loyalty"
+
+
+class PublicBasketThrottle(IpThrottle):
+    scope = "public_basket"
+
+
 class SlugCheckThrottle(IpThrottle):
     scope = "slug_check"
 
 
 class DirectoryThrottle(IpThrottle):
     scope = "public_directory"
+
+
+class MarketplaceThrottle(IpThrottle):
+    scope = "public_marketplace"
 
 
 class SupportPublicThrottle(IpThrottle):
@@ -105,6 +135,10 @@ class SupportInboundThrottle(IpThrottle):
 
 class GoogleAuthThrottle(IpThrottle):
     scope = "auth_google"
+
+
+class SsoAuthThrottle(IpThrottle):
+    scope = "auth_sso"
 
 
 class DataDownloadThrottle(IpThrottle):
@@ -190,6 +224,10 @@ class PublicDemoRequestThrottle(IpThrottle):
 
 class PublicEmbedThrottle(IpThrottle):
     scope = "public_embed"
+
+
+class PublicWalletThrottle(IpThrottle):
+    scope = "public_wallet"
 
 
 class DomainResolveThrottle(IpThrottle):

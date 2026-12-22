@@ -1,6 +1,6 @@
 /* Network: Discover, My network (messages, requests, connections), the editor panel and the dialogs.
    Logical properties only (right-to-left safe), colours from the app tokens (light and dark), 44px touch targets. */
-.wrap { inline-size: 100%; max-inline-size: 1180px; margin-inline: auto; display: flex; flex-direction: column; gap: 18px; min-inline-size: 0; }
+.wrap { max-inline-size: 1180px; margin-inline: auto; display: flex; flex-direction: column; gap: 18px; min-inline-size: 0; }
 .narrow { max-inline-size: 760px; }
 .head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding-block-start: 4px; }
 .head h1 { display: inline-flex; align-items: center; gap: 10px; }
@@ -168,7 +168,7 @@
 .tagx { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border-radius: var(--pill); background: var(--surface-2); font-size: 13px; font-weight: 600; }
 .tagx button { border: 0; background: none; cursor: pointer; min-inline-size: 28px; min-block-size: 28px; border-radius: 50%; color: var(--mute); display: grid; place-items: center; }
 .tagx button:hover { background: var(--line); }
-.twocol { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.twocol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 10px; }
 .blockrow { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-block-start: 1px solid var(--line); }
 .blockrow .rowtxt { flex: 1; }
 
@@ -183,3 +183,11 @@
   .pcard { transition: none; }
   .pcard:hover { transform: none; }
 }
+
+/* "Ask in your own words" on Discover */
+.ask { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.ask h2 { margin: 0; font-size: 18px; }
+.ask p { margin: 0; color: var(--mute); }
+.askrow { display: flex; gap: 8px; flex-wrap: wrap; }
+.askrow input { flex: 1 1 260px; }
+.why { margin: 0; padding: 0 14px 10px; font-size: 13px; color: var(--mute); }

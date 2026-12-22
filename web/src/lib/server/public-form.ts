@@ -34,3 +34,14 @@ export async function postJson(path: string, body: unknown, headers: Headers, la
 export function seeOther(location: string): Response {
   return new Response(null, { status: 303, headers: { Location: location } });
 }
+
+/** When a form page was drawn, in milliseconds. The page puts it in a hidden field; the API refuses a form sent in under a few seconds. */
+export function openedAtNow(): number {
+  return Date.now();
+}
+
+/** The `opened_at` a posted form carried, as the number the API wants (0 when it is missing or broken, which the API refuses). */
+export function openedAtOf(value: string | undefined): number {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}

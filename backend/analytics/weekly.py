@@ -89,15 +89,47 @@ def personal_data(member, week):
     rows = breakdowns.people_rows(cards, week.window)
     totals, prev = breakdowns.totals_of(rows), breakdowns.totals_of(rows, "prev")
     links, _ = breakdowns.link_rows(cards, week.window)
+    from workspaces.access import commerce_orders
+
     return {
         "cards": cards.count(), "totals": totals, "prev": prev,
         "changes": {k: change(totals[k], prev[k]) for k in ("views", "scans", "saves", "link_clicks", "leads")},
         "top_link": links[0] if links else None,
+        "commerce": commerce_numbers(commerce_orders(member), week),
     }
 
 
+def commerce_numbers(orders, week, events=None):
+    """Shop orders (not cancelled) and event registrations of the week against the week before, for the report."""
+    from django.db.models import Sum
+
+    def count(qs):
+        return qs.filter(created_at__gte=week.window.start, created_at__lt=week.window.end).count()
+
+    def count_prev(qs):
+        return qs.filter(created_at__gte=week.window.prev_start, created_at__lt=week.window.start).count()
+
+    live = orders.exclude(status="cancelled")
+    value = {}
+    for row in live.filter(created_at__gte=week.window.start, created_at__lt=week.window.end).values("currency").annotate(total=Sum("total")):
+        value[row["currency"]] = row["total"]
+    out = {
+        "orders": count(live), "orders_prev": count_prev(live),
+        "order_value": [f"{v:,.2f} {c}" for c, v in sorted(value.items())],
+        "registrations": 0, "registrations_prev": 0,
+    }
+    if events is not None:
+        out["registrations"], out["registrations_prev"] = count(events), count_prev(events)
+    out["changes"] = {"orders": change(out["orders"], out["orders_prev"]), "registrations": change(out["registrations"], out["registrations_prev"])}
+    return out
+
+
 def has_activity(data):
-    return any(data["totals"].values()) or any(data["prev"].values())
+    shop = data.get("commerce") or {}
+    return (
+        any(data["totals"].values()) or any(data["prev"].values())
+        or bool(shop.get("orders") or shop.get("orders_prev") or shop.get("registrations") or shop.get("registrations_prev"))
+    )
 
 
 def company_data(member, week):
@@ -105,7 +137,7 @@ def company_data(member, week):
     cards = Card.objects.filter(workspace_id=ws.id)
     # The report is written for a person: it counts the contacts they may see (the company card's), not an employee's.
     from leads.workflow import visible_leads
-    from workspaces.access import commerce_cards
+    from workspaces.access import commerce_cards, commerce_orders
 
     rows = breakdowns.people_rows(cards, week.window, lead_cards=cards.filter(pk__in=commerce_cards(member).values("pk")))
     totals, prev = breakdowns.totals_of(rows), breakdowns.totals_of(rows, "prev")
@@ -114,7 +146,11 @@ def company_data(member, week):
     for r in mine.values("status").annotate(n=Count("id")):
         by_status[r["status"]] = r["n"]
     open_leads = mine.exclude(status__in=("won", "lost"))
+    from events.models import EventRegistration
+
+    shop = commerce_numbers(commerce_orders(member), week, EventRegistration.objects.filter(event__workspace_id=ws.id))
     return {
+        "commerce": shop,
         "company": ws.name, "cards": cards.count(), "totals": totals, "prev": prev,
         "changes": {k: change(totals[k], prev[k]) for k in ("views", "scans", "saves", "link_clicks", "leads")},
         "top_people": [
@@ -192,6 +228,27 @@ def _tiles(data, lang="en"):
     return f'<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:8px -6px 4px;">{rows}</table>'
 
 
+def _shop_section(data, lang, lines, with_events):
+    """The orders and event registrations block (HTML), and its lines for the text version. Empty when the shop and events were quiet."""
+    shop = data.get("commerce") or {}
+    if not (shop.get("orders") or shop.get("orders_prev") or (with_events and (shop.get("registrations") or shop.get("registrations_prev")))):
+        return ""
+    items = [(tr(lang, "Orders"), shop["orders"], shop["changes"]["orders"])]
+    lines += ["", tr(lang, "Orders: {value} ({change})", value=shop["orders"], change=_arrow(shop["changes"]["orders"], lang) or _no_earlier(lang))]
+    if shop["order_value"]:
+        lines.append(tr(lang, "Order value: {value}", value=tr(lang, ", ").join(shop["order_value"])))
+    if with_events:
+        items.append((tr(lang, "Event registrations"), shop["registrations"], shop["changes"]["registrations"]))
+        lines.append(tr(lang, "Event registrations: {value}", value=shop["registrations"]))
+    html = _h2(tr(lang, "Shop and events")) + (
+        '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 -6px;"><tr>'
+        + "".join(_tile(*it, lang=lang) for it in items) + "</tr></table>"
+    )
+    if shop["order_value"]:
+        html += f'<p style="margin:6px 0 0;font-size:14px;">{escape(tr(lang, "Order value: {value}", value=tr(lang, ", ").join(shop["order_value"])))}</p>'
+    return html
+
+
 def _button(text, url, lang="en"):
     side = "left" if is_rtl(lang) else "right"
     return (
@@ -251,6 +308,7 @@ def render_personal(member, week, data, unsub_url=None):
             f'<p style="margin:0;font-size:15px;">{escape(top["kind"])} - {escape(clicks)}</p>'
         )
         lines.append(tr(lang, "Most used button: {kind} ({clicks})", kind=top["kind"], clicks=clicks))
+    body += _shop_section(data, lang, lines, with_events=False)
     open_text = tr(lang, "Open your analytics")
     body += f'<p style="margin:22px 0 0;">{_button(open_text, settings.WEB_BASE_URL + "/app/analytics", lang)}</p>'
     lines += ["", f"{open_text}: {settings.WEB_BASE_URL}/app/analytics"]
@@ -292,6 +350,7 @@ def render_company(member, week, data, unsub_url=None):
             )
             lines.append(f"  {p['name']}: {tr(lang, '{views} views, {leads} leads', views=p['views'], leads=p['leads'])}")
         body += _h2(tr(lang, "Top people")) + f'<table role="presentation" width="100%" cellspacing="0" cellpadding="0">{rows}</table>'
+    body += _shop_section(data, lang, lines, with_events=True)
     chips = "".join(
         f'<td style="padding:4px;"><div style="border:1px solid {settings.BRAND_BORDER};border-radius:12px;padding:8px 12px;'
         f'text-align:center;"><div style="font-size:18px;font-weight:800;">{data["leads_by_status"][s]:,}</div>'

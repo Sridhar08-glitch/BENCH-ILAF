@@ -8,7 +8,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
 import { useWs } from "./WorkspaceContext";
 import { useI18n } from "@/lib/i18n/client";
-import { BELL_POLL_MS, bellApi, bellBadge, bellInterval, bellItemKey, bellKey, bellTotal, onContactsPage, type BellData, type BellItem } from "@/lib/leadBell";
+import { useFlags } from "@/lib/flags";
+import { BELL_POLL_MS, bellApi, bellBadge, bellInterval, bellItemKey, bellKey, bellTotal, noticeApi, onContactsPage, partnershipNotices, type BellData, type BellItem } from "@/lib/leadBell";
 import s from "./LeadBell.module.css";
 
 export function LeadBell() {
@@ -35,7 +36,20 @@ export function LeadBell() {
     refetchInterval: () => bellInterval(active, typeof document !== "undefined" && document.hidden),
   });
   const data = query.isError ? undefined : query.data;
-  const unread = bellTotal(data);
+  // Partnership proposals arrive as in-app notices; they are only asked for while Network is on (the answer is 404 otherwise).
+  const networkOn = useFlags(current.id).network === true;
+  const notices = useQuery({
+    queryKey: ["partnership-notices"],
+    queryFn: noticeApi.inbox,
+    enabled: active && networkOn,
+    retry: false,
+    staleTime: BELL_POLL_MS / 2,
+    refetchOnWindowFocus: true,
+    refetchInterval: () => bellInterval(active && networkOn, typeof document !== "undefined" && document.hidden),
+  });
+  const pending = notices.isError ? [] : partnershipNotices(notices.data?.results);
+  const [shownNotices, setShownNotices] = useState<ReturnType<typeof partnershipNotices>>([]);
+  const unread = bellTotal(data) + pending.length;
   const badge = bellBadge(unread);
 
   const seen = useMutation({
@@ -43,6 +57,10 @@ export function LeadBell() {
     onSuccess: () => qc.setQueryData<BellData>(bellKey(current.id), { unread: 0, latest: [], orders: 0, bookings: 0 }),
   });
   const markSeen = seen.mutate;
+  const noticesRead = useMutation({
+    mutationFn: noticeApi.read,
+    onSuccess: () => qc.setQueryData(["partnership-notices"], (d: { unread: number; results: { read: boolean }[] } | undefined) => (d ? { ...d, unread: 0, results: d.results.map((r) => ({ ...r, read: true })) } : d)),
+  });
 
   useEffect(() => {
     setOpen(false);
@@ -77,12 +95,14 @@ export function LeadBell() {
     if (!open) {
       setShown(data?.latest ?? []);
       setShownCounts({ orders: data?.orders ?? 0, bookings: data?.bookings ?? 0 });
-      if (unread > 0) markSeen();
+      setShownNotices(pending);
+      if (bellTotal(data) > 0) markSeen();
+      if (pending.length > 0) noticesRead.mutate();
     }
     setOpen((o) => !o);
   }
 
-  const label = badge ? t("shell.bell.labelCount", { n: unread }) : t("shell.bell.label");
+  const label = badge ? (pending.length > 0 ? t("network.ptBellLabel", { n: unread }) : t("shell.bell.labelCount", { n: unread })) : t("shell.bell.label");
   return (
     <div className={s.wrap} ref={wrap}>
       <button ref={button} type="button" className={`btn ghost sm ${s.btn}`} aria-haspopup="dialog" aria-expanded={open} aria-label={label} onClick={toggle}>
@@ -93,6 +113,21 @@ export function LeadBell() {
       {open && (
         <div className={s.pop} role="dialog" aria-label={t("shell.bell.title")}>
           <b className={s.head}>{t("shell.bell.title")}</b>
+          {shownNotices.length > 0 && (
+            <ul className={s.list}>
+              {shownNotices.map((n) => (
+                <li key={n.id}>
+                  <Link href="/app/partnerships" className={s.item} onClick={() => setOpen(false)}>
+                    <span className={s.dot} aria-hidden="true"><Icon name="users" size="s" /></span>
+                    <span className={s.text}>
+                      <span className={s.name}>{t(n.key)}</span>
+                      <span className={s.meta}>{relative(n.created_at)}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
           {(shownCounts.orders > 0 || shownCounts.bookings > 0) && (
             <ul className={s.list}>
               {shownCounts.orders > 0 && (
@@ -113,7 +148,7 @@ export function LeadBell() {
               )}
             </ul>
           )}
-          {shown.length === 0 && shownCounts.orders === 0 && shownCounts.bookings === 0 ? (
+          {shown.length === 0 && shownCounts.orders === 0 && shownCounts.bookings === 0 && shownNotices.length === 0 ? (
             <p className={s.empty}>{t("shell.bell.empty")}</p>
           ) : shown.length === 0 ? null : (
             <ul className={s.list}>

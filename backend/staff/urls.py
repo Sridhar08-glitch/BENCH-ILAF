@@ -47,6 +47,7 @@ urlpatterns = [
     path("staff/cards/<uuid:card_id>/look", look.CardLookView.as_view()),
     path("staff/users/<uuid:user_id>", c.UserDetailView.as_view()),
     path("staff/users/<uuid:user_id>/sign-out", c.UserSignOutView.as_view()),
+    path("staff/users/<uuid:user_id>/account-type", c.UserAccountTypeView.as_view()),
     # support view: the mirror pages are GET-only views of their own
     path("staff/support-view", sv.SupportViewStartView.as_view()),
     path("staff/support-view/history", sv.SupportViewHistoryView.as_view()),
@@ -88,6 +89,7 @@ urlpatterns = [
     path("staff/flags/<slug:key>", sy.FlagDetailView.as_view()),
     path("staff/billing", bl.BillingView.as_view()),
     path("staff/billing/grant", bl.BillingGrantView.as_view()),
+    path("staff/plans/<slug:code>", bl.PlanDetailView.as_view()),
     path("staff/billing/renewals", bl.BillingRenewalsView.as_view()),
     path("staff/billing/failed-payments", bl.BillingFailedView.as_view()),
     path("staff/billing/free-weeks", bl.BillingFreeWeeksView.as_view()),

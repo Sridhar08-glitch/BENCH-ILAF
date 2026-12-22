@@ -17,6 +17,7 @@ from ilaf.countries import country_or_none
 from ilaf.emails import send_brand_email
 from ilaf.errors import ApiError, validation_error
 from ilaf.i18n import DEFAULT_LANGUAGE, normalise_language, request_language, tr
+from leads import services as lead_services
 from ilaf.throttles import PublicCompanyLeadThrottle, PublicDemoRequestThrottle, PublicReadThrottle, PublicReportThrottle
 from operations.audit import ip_hash
 from public.views import card_state
@@ -58,14 +59,15 @@ class PublicReportView(PublicBase):
         card = resolve_card(key)
         if card is None or card_state(card) == "hidden":
             raise Http404
+        if _clean(data.get("website"), 100):
+            return Response({"ok": True}, status=201)
+        lead_services.check_not_too_fast(data)
         reason = data.get("reason")
         if reason not in ("spam", "fake", "offensive", "impersonation", "other"):
             raise validation_error({"reason": ["Choose a reason from the list."]})
         email = _clean(data.get("email"), 254)
         if email and not EMAIL.match(email):
             raise validation_error({"email": ["Enter a valid email address."]})
-        if _clean(data.get("website"), 100):
-            return Response({"ok": True}, status=201)
         who = ip_hash(request)
         since = timezone.now() - timedelta(days=1)
         if AbuseReport.objects.filter(card=card, reporter_hash=who, created_at__gte=since).exists():
@@ -85,6 +87,9 @@ class PublicCompanyLeadView(PublicBase):
 
     def post(self, request):
         data = request.data if isinstance(request.data, dict) else {}
+        if _clean(data.get("website"), 100):
+            return Response({"ok": True}, status=201)
+        lead_services.check_not_too_fast(data)
         fields = {}
         company, name, email = _clean(data.get("company"), 120), _clean(data.get("name"), 120), _clean(data.get("email"), 254)
         if not company:
@@ -101,8 +106,6 @@ class PublicCompanyLeadView(PublicBase):
             fields["country"] = ["Choose a country from the list."]
         if fields:
             raise validation_error(fields)
-        if _clean(data.get("website"), 100):
-            return Response({"ok": True}, status=201)
         who = ip_hash(request)
         since = timezone.now() - timedelta(days=1)
         if CompanyLead.objects.filter(email__iexact=email, created_at__gte=since).exists():
@@ -130,6 +133,9 @@ class PublicDemoRequestView(PublicBase):
 
     def post(self, request):
         data = request.data if isinstance(request.data, dict) else {}
+        if _plain(data.get("website"), 100):
+            return Response({"ok": True}, status=201)
+        lead_services.check_not_too_fast(data)
         fields = {}
         name, company, email = _plain(data.get("name"), 120), _plain(data.get("company"), 120), _plain(data.get("email"), 254)
         if not name:
@@ -158,8 +164,6 @@ class PublicDemoRequestView(PublicBase):
             fields["consent"] = ["Please tick the box to agree."]
         if fields:
             raise validation_error(fields)
-        if _plain(data.get("website"), 100):
-            return Response({"ok": True}, status=201)
         who = ip_hash(request)
         since = timezone.now() - timedelta(days=1)
         if DemoRequest.objects.filter(email__iexact=email, created_at__gte=since).exists():

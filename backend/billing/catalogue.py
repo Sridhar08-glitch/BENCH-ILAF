@@ -33,7 +33,7 @@ def seed(reset=False):
     for order, (code, name_en, name_ar, kind, price, limit, unit, desc_en, desc_ar) in enumerate(SEED, start=1):
         defaults = {
             "name_en": name_en, "name_ar": name_ar, "description_en": desc_en, "description_ar": desc_ar, "kind": kind,
-            "price_minor": price, "currency": "QAR", "interval": "year", "limit_value": limit, "limit_unit": unit,
+            "price_minor": price, "price_year_minor": price, "price_month_minor": round(price / 10), "currency": "QAR", "interval": "year", "limit_value": limit, "limit_unit": unit,
             "applies_to": "personal", "active": True, "sort_order": order,
         }
         if reset:
@@ -46,7 +46,8 @@ def seed(reset=False):
         code=CARD_PLAN_CODE,
         defaults={
             "name": "Card", "kind": "personal", "interval": "year", "price_minor": dict((r[0], r[4]) for r in SEED)["card"],
-            "currency": "QAR", "max_cards": 1000, "per_seat": False, "min_seats": 1, "active": True, "sort_order": 1,
+            "currency": "QAR", "max_cards": 1000, "per_seat": False, "min_seats": 1, "active": True, "sort_order": 14,
+            "price_year_minor": dict((r[0], r[4]) for r in SEED)["card"],
             "features": ["One digital card with its own renewal date", "Add extras to this card only"],
         },
     )

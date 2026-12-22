@@ -1,0 +1,40 @@
+"""Arabic wording of digital products, free downloads and memberships: the buyer's mails and the owner's messages."""
+
+TEXTS = {
+    "Thank you for your order {number} from {shop}.": "شكراً لطلبك {number} من {shop}.",
+    "Each link works for {days} days and up to {count} downloads.": "يعمل كل رابط لمدة {days} يوماً وحتى {count} مرات تنزيل.",
+    "Your download from {shop}": "تنزيلك من {shop}",
+    "Your download is ready": "تنزيلك جاهز",
+    "Download": "تنزيل",
+    "Your membership was extended until {date}.": "تم تمديد عضويتك حتى {date}.",
+    "Your membership is active until {date}.": "عضويتك فعّالة حتى {date}.",
+    "Your membership at {shop}": "عضويتك لدى {shop}",
+    "Your membership is active": "عضويتك فعّالة",
+    "Keep this e-mail: the button opens the members area. Do not share the link.": "احتفظ بهذه الرسالة: الزر يفتح منطقة الأعضاء. لا تشارك الرابط مع أحد.",
+    "Open the members area": "افتح منطقة الأعضاء",
+    "Your membership at {shop} ends soon": "عضويتك لدى {shop} توشك على الانتهاء",
+    "Time to renew your membership": "حان وقت تجديد عضويتك",
+    "Your membership ends on {date}.": "تنتهي عضويتك في {date}.",
+    "To renew, contact {shop} and ask for a new period. The shop's contact details are on the card.": "للتجديد، تواصل مع {shop} واطلب مدة جديدة. بيانات التواصل مع المتجر على البطاقة.",
+    "Open the card": "افتح البطاقة",
+    "You will get the download by e-mail after the shop confirms your payment.": "ستصلك رسالة بالتنزيل على بريدك الإلكتروني بعد أن يؤكد المتجر دفعك.",
+}
+
+ERRORS = {
+    "Choose a file.": "اختر ملفاً.",
+    "That file is empty.": "هذا الملف فارغ.",
+    "That file is too large. Use one under 25 MB.": "هذا الملف كبير جداً. استخدم ملفاً أقل من 25 ميغابايت.",
+    "Use a PDF, ZIP, EPUB, MP3, MP4, PNG, JPG, DOCX, XLSX, PPTX or TXT file.": "استخدم ملفاً من النوع PDF أو ZIP أو EPUB أو MP3 أو MP4 أو PNG أو JPG أو DOCX أو XLSX أو PPTX أو TXT.",
+    "The file does not match its type. Check that it opens correctly and try again.": "محتوى الملف لا يطابق نوعه. تأكد من أنه يُفتح بشكل صحيح وحاول مجدداً.",
+    "Send the post as an object.": "أرسل المنشور ككائن.",
+    "Give the post a title.": "أعطِ المنشور عنواناً.",
+    "A card can hold up to 200 members-only posts. Remove one first.": "يمكن أن تحمل البطاقة حتى 200 منشور للأعضاء فقط. احذف منشوراً أولاً.",
+    "Choose revoke, extend or resend.": "اختر إلغاء الوصول أو التمديد أو إعادة الإرسال.",
+    "This member has no e-mail address, or the access was revoked.": "ليس لهذا العضو عنوان بريد إلكتروني، أو أُلغي وصوله.",
+    "A cancelled or refunded order cannot get its download again.": "لا يمكن إعادة تنزيل طلب ملغى أو مسترد.",
+    "This order has no e-mail address. Ask the buyer for one in the note, or give the file another way.": "ليس لهذا الطلب عنوان بريد إلكتروني. اطلب من المشتري عنواناً في الملاحظة، أو سلّم الملف بطريقة أخرى.",
+    "Choose physical, digital, free download or membership.": "اختر منتجاً مادياً أو رقمياً أو تنزيلاً مجانياً أو عضوية.",
+    "Choose how many days the membership lasts (1 to 3650).": "اختر مدة العضوية بالأيام (من 1 إلى 3650).",
+    "Set the item to a digital product or a free download first.": "اضبط الصنف على منتج رقمي أو تنزيل مجاني أولاً.",
+    "Enter your email address: your download or members link is sent there.": "أدخل بريدك الإلكتروني: سيصلك التنزيل أو رابط الأعضاء عليه.",
+}

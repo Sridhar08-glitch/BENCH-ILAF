@@ -1,0 +1,62 @@
+/* Organiser pack, booth kit and door kiosk. Colours from the app tokens, logical properties only, 44px+ touch targets. */
+.page { display: flex; flex-direction: column; gap: 16px; min-inline-size: 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; }
+.tile { display: grid; gap: 4px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg, 18px); }
+.tile small { color: var(--mute); font-size: 13px; font-weight: 600; }
+.tile b { font-size: 28px; letter-spacing: -.03em; }
+.panel { display: grid; gap: 12px; padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg, 18px); min-inline-size: 0; }
+.panel h2 { font-size: 16px; }
+.hint { color: var(--mute); font-size: 13px; }
+.chart { display: flex; align-items: flex-end; gap: 4px; block-size: 160px; padding-block-start: 8px; overflow-x: auto; }
+.bar { flex: 1 0 14px; max-inline-size: 48px; min-block-size: 2px; background: var(--accent); border-radius: 6px 6px 0 0; }
+.bar[data-zero="true"] { background: var(--line); block-size: 2px; }
+.axis { display: flex; justify-content: space-between; color: var(--mute); font-size: 12px; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; }
+.list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 10px 0; border-block-start: 1px solid var(--line); min-inline-size: 0; overflow-wrap: anywhere; }
+.list li:first-child { border-block-start: 0; }
+.muted { color: var(--mute); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+
+.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.cardRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r, 14px); background: var(--surface); }
+.cardRow b { display: block; overflow-wrap: anywhere; }
+.cardRow span { color: var(--mute); font-size: 13px; }
+.field { display: grid; gap: 6px; font-weight: 700; font-size: 13px; max-inline-size: 420px; }
+.field select, .field input { inline-size: 100%; font-weight: 400; }
+
+/* Full-screen layers (QR, kiosk, sign preview) sit above the app shell. */
+.full { position: fixed; inset: 0; z-index: 400; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 88px 24px 80px; background: #fff; color: #101114; text-align: center; overflow-y: auto; }
+.full h1 { font-size: clamp(28px, 6vw, 56px); letter-spacing: -.04em; overflow-wrap: anywhere; }
+.full p { font-size: clamp(16px, 2.6vw, 24px); color: #4a4d57; overflow-wrap: anywhere; }
+.qrBox { inline-size: min(78vw, 62vh, 560px); aspect-ratio: 1; padding: 14px; background: #fff; border-radius: 20px; border: 2px solid #e6e7ea; }
+.qrBox img { display: block; inline-size: 100%; block-size: 100%; }
+.topBar { position: absolute; inset-block-start: 16px; inset-inline: 16px; display: flex; justify-content: space-between; gap: 12px; }
+@media (max-width: 480px) { .topBar .big { padding-inline: 14px; font-size: 15px; min-inline-size: 0; overflow-wrap: anywhere; } }
+.big { min-block-size: 56px; padding-inline: 28px; font-size: 18px; border-radius: 16px; border: 2px solid #101114; background: #101114; color: #fff; font-weight: 700; cursor: pointer; }
+.big[data-ghost="true"] { background: #fff; color: #101114; }
+.big:disabled { opacity: .5; cursor: default; }
+
+.sign { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 36px 24px; background: #fff; color: #101114; text-align: center; border: 1px dashed var(--line); border-radius: 18px; }
+.sign h2 { font-size: clamp(26px, 5vw, 44px); letter-spacing: -.04em; }
+.sign h3 { font-size: clamp(18px, 3.4vw, 28px); font-weight: 600; }
+.sign p { font-size: clamp(16px, 2.6vw, 22px); color: #4a4d57; }
+.signQr { inline-size: min(100%, 420px); aspect-ratio: 1; padding: 12px; background: #fff; }
+.signQr img { display: block; inline-size: 100%; block-size: 100%; }
+
+.kioskInput { inline-size: min(100%, 560px); min-block-size: 84px; font-size: clamp(32px, 7vw, 56px); letter-spacing: .2em; text-align: center; text-transform: uppercase; border: 3px solid #101114; border-radius: 20px; background: #fff; color: #101114; padding: 8px 16px; }
+.kioskForm { display: grid; justify-items: center; gap: 20px; inline-size: min(100%, 640px); }
+.kioskFields { display: grid; gap: 14px; inline-size: 100%; text-align: start; }
+.kioskFields label { display: grid; gap: 6px; font-weight: 700; font-size: 16px; }
+.kioskFields input { min-block-size: 60px; font-size: 20px; padding: 10px 16px; border-radius: 14px; border: 2px solid #c9cbd1; background: #fff; color: #101114; inline-size: 100%; }
+.welcome { display: grid; gap: 12px; justify-items: center; }
+.welcome h1 { font-size: clamp(40px, 9vw, 88px); }
+.bad { color: #b3261e; font-size: clamp(18px, 3vw, 26px); font-weight: 700; }
+.counter { position: absolute; inset-block-end: 16px; color: #4a4d57; font-size: 18px; }
+.waiting { inset-block-end: 48px; }
+
+@media print {
+  :global(body) * { visibility: hidden; }
+  .printable, .printable * { visibility: visible; }
+  .printable { position: absolute; inset: 0; border: 0; border-radius: 0; padding: 24mm 16mm; justify-content: center; }
+  .noPrint { display: none !important; }
+}

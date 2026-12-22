@@ -18,6 +18,7 @@ import { DomainTab } from "@/components/brand/DomainTab";
 import { LookTab, type LookGuard } from "@/components/brand/LookTab";
 import { RulesPanel } from "@/components/brand/RulesPanel";
 import { TemplatesPanel } from "@/components/brand/TemplatesPanel";
+import { VerifiedBadgeCard } from "@/components/brand/VerifiedBadgeCard";
 import { Dialog } from "@/components/ops/shared";
 import { BrandDots } from "@/components/app/BrandDots";
 import { BRAND_TABS, availableTabs, fieldMarks, parseBrandTab, tabHref, type BrandTab, type RulesView } from "@/lib/brand/center";
@@ -100,6 +101,8 @@ function Center({ ws }: { ws: WorkspaceDetail }) {
   return (
     <div className="view">
       <PageHead title={t("brand.centerTitle")} sub={t("brand.centerSub")} />
+
+      {company && isManager && <VerifiedBadgeCard wsId={ws.id} />}
 
       {tabs.length > 1 && (
         <div className={s.tabwrap}>

@@ -17,7 +17,7 @@ export interface LeadNote {
 
 export interface LeadActivity {
   id: string;
-  kind: "created" | "assigned" | "status_changed" | "note_added" | "emailed";
+  kind: "created" | "assigned" | "status_changed" | "note_added" | "emailed" | "follow_up_set" | "details_changed";
   actor: string | null;
   details: Record<string, unknown>;
   created_at: string;
@@ -32,11 +32,17 @@ export interface LeadQuery {
   q?: string;
   status?: string;
   source?: string;
+  category?: string;
+  industry?: string;
+  /** pending: has a date and is not won or lost; overdue: the date has passed; today; none: no date. */
+  follow_up?: "pending" | "overdue" | "today" | "none";
   /** A member id, "me" or "none". */
   assignee?: string;
   card_id?: string;
   from?: string;
   to?: string;
+  /** 1: only contacts that say where they were met (the map view). */
+  met?: number;
   limit?: number;
   offset?: number;
 }
@@ -204,6 +210,9 @@ export interface AlertPrefs {
   can_lead_email_all: boolean;
   milestone_email: boolean;
   spike_email: boolean;
+  order_email: boolean;
+  event_email: boolean;
+  review_email: boolean;
 }
 
 export interface ReportPreview {
@@ -212,4 +221,32 @@ export interface ReportPreview {
   subject: string;
   html: string;
   text: string;
+}
+
+/** What can be changed on a contact besides its status and who has it. `follow_up_at` is a date (2026-12-27) or null to clear it. */
+export interface LeadOrganise {
+  category?: string;
+  industry?: string;
+  interest?: string;
+  requirements?: string;
+  follow_up_at?: string | null;
+}
+
+export interface LeadFacets {
+  categories: { name: string; count: number }[];
+  industries: { name: string; count: number }[];
+}
+
+export interface FormerMember {
+  id: string;
+  name: string;
+  email: string;
+  title: string;
+  role: string;
+  department: string;
+  joined_at: string | null;
+  left_at: string;
+  left_by: string;
+  card_policy: string;
+  has_account: boolean;
 }

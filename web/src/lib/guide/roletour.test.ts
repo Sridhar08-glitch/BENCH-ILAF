@@ -19,6 +19,25 @@ describe("which tour", () => {
     expect(roleTourFor(planKind({ isManager: true, isCompany: true, has: has(true) }))).toBe("enterprise");
     expect(roleTourFor(planKind({ isManager: false, isCompany: true, has: has(true) }))).toBe("employee");
   });
+  it("follows the account type chosen at sign-up", () => {
+    expect(roleTourFor("personal", "home_business")).toBe("business");
+    expect(roleTourFor("personal", "company")).toBe("setup");
+    expect(roleTourFor("personal", "enterprise")).toBe("setup");
+    expect(roleTourFor("personal", "individual")).toBe("personal");
+    expect(roleTourFor("personal")).toBe("personal");
+    expect(roleTourFor("company", "enterprise")).toBe("enterprisestart");
+    expect(roleTourFor("company", "company")).toBe("company");
+    expect(roleTourFor("enterprise", "enterprise")).toBe("enterprise");
+    expect(roleTourFor("employee", "home_business")).toBe("employee");
+  });
+  it("gives each account type the steps it was promised", () => {
+    const ids = (t: keyof typeof ROLE_TOURS) => ROLE_TOURS[t].steps.map((s) => s.id);
+    expect(ids("business")).toEqual(expect.arrayContaining(["products", "whatsapp", "store", "orders"]));
+    expect(ids("setup")).toEqual(expect.arrayContaining(["setup", "quote"]));
+    expect(ids("enterprisestart")).toEqual(expect.arrayContaining(["invite", "brand", "quote", "structure", "integrations"]));
+    // an Enterprise start without the Enterprise features still has a useful tour (the locked steps drop out)
+    expect(stepsFor("enterprisestart", () => false).map((s) => s.id)).toEqual(["intro", "invite", "brand", "quote", "billing"]);
+  });
   it("knows its ids", () => {
     for (const id of ROLE_TOUR_IDS) expect(isRoleTourId(id)).toBe(true);
     expect(isRoleTourId("nope")).toBe(false);
@@ -160,5 +179,17 @@ describe("startTour", () => {
       g.CustomEvent = old.CE;
     }
     expect(seen).toEqual(["staff", null]);
+  });
+});
+
+describe("tour steps with the plan's features", () => {
+  it("leaves out the steps of screens the plan lacks and keeps the rest", () => {
+    const ids = (f?: string[]) => stepsFor("company", () => true, f).map((s) => s.id);
+    expect(ids(undefined)).toContain("invite");
+    expect(ids([])).not.toContain("invite");
+    expect(ids([])).not.toContain("brand");
+    expect(ids([])).toContain("share");
+    expect(ids(["team"])).toContain("invite");
+    expect(stepsFor("business", () => true, []).map((s) => s.id)).toEqual(["intro", "whatsapp", "share", "help"]);
   });
 });

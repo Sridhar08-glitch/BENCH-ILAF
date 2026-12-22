@@ -83,10 +83,12 @@ class MonthlyPlanTests(PlainCompanyCase):
 
     def test_plans_list_shows_monthly_price_and_saving(self):
         self.company_plan()
-        row = next(p for p in self.owner.client.get(API + "plans").data if p["code"] == "company")
-        self.assertEqual(row["monthly_price_minor"], 490)
+        from billing.views import plan_json  # the Company plan is retired: it is not in the public list, but staff still see its numbers
+
+        row = plan_json(Plan.objects.get(code="company"))
+        self.assertEqual((row["monthly_price_minor"], row["price_month_minor"]), (490, 490))
         self.assertEqual(row["yearly_saving_percent"], round(100 * (1 - 3900 / (490 * 12))))
-        free = next(p for p in self.owner.client.get(API + "plans").data if p["code"] == "free")
+        free = plan_json(Plan.objects.get(code="free"))
         self.assertIsNone(free["monthly_price_minor"])
         self.assertIsNone(free["yearly_saving_percent"])
 
@@ -101,7 +103,7 @@ class MonthlyPlanTests(PlainCompanyCase):
         self.assertEqual(invoices[0]["amount_minor"], 490 * 5)  # newest first
 
     def test_monthly_is_refused_when_the_plan_has_no_monthly_price(self):
-        Plan.objects.filter(code="company").update(monthly_price_minor=None)
+        Plan.objects.filter(code="company").update(monthly_price_minor=None, price_month_minor=None)
         res = self.owner.client.post(self.url("checkout"), {"plan_code": "company", "seats": 5, "interval": "month"}, format="json")
         self.assertEqual(res.status_code, 400)
 

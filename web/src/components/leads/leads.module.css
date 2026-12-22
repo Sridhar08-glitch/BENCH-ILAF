@@ -50,6 +50,13 @@ button.stat:hover { transform: translateY(-3px); box-shadow: var(--float); }
 .rowCard:hover { box-shadow: var(--float); transform: translateY(-1px); }
 .rowStack { display: flex; flex-direction: column; gap: 8px; }
 .rowHead { padding-inline: 12px; }
+/* Phones: the wide columns (marked hide-sm) are folded into the "only-sm" line, so the row is a name and one small column and never wider than the screen. */
+@media (max-width: 760px) {
+  .rowCard { grid-template-columns: minmax(0, 1fr) auto; }
+  .rowCard :global(.hide-sm) { display: none; }
+  .rowCard > * { min-width: 0; overflow-wrap: anywhere; }
+  .rowCard select { max-width: 140px; }
+}
 
 /* ---- orders: pipeline */
 .pipe { position: relative; padding: 18px 18px 14px; }
@@ -124,3 +131,10 @@ button.md:hover { transform: translateY(-2px); border-color: var(--line); }
   .share i, .line i, .line b, .bubble, .kcard, .rowCard, .slot, .dots i.now, .vstep.now i { animation: none !important; }
   .stat, .kcard, .slot, .node .bubble { transition: none; }
 }
+
+/* ---- "where we met": contacts grouped by place */
+.places { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+.place { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.placeHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.placeHead h3 { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
+.placeContacts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }

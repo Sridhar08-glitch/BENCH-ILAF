@@ -151,4 +151,10 @@ export const security: Messages<typeof en> = {
   "security.evCustomDomainVerified": "وثّق العنوان {domain}",
   "security.evCustomDomainBroken": "سجلات DNS الخاصة بـ {domain} مفقودة",
   "security.evCustomDomainRemoved": "أزال العنوان {domain}",
+  "security.evSsoChanged": "غيّر إعدادات تسجيل الدخول الموحّد",
+  "security.evSsoRemoved": "أزال اتصال تسجيل الدخول الموحّد",
+  "security.evSsoSignedIn": "سجّل الدخول عبر تسجيل الدخول الموحّد",
+  "security.evSsoMismatch": "رُفض دخول عبر تسجيل الدخول الموحّد: حساب المزوّد لا يطابق",
+  "security.evSsoReset": "أعاد ضبط ربط تسجيل الدخول الموحّد لـ {who}",
+  "security.evMarketplace": "غيّر قائمة المتجر في السوق",
 };

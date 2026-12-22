@@ -1,10 +1,13 @@
 from django.urls import path
 
-from . import bell_views, views, webhook_views
+from . import bell_views, met, views, webhook_views
 
 urlpatterns = [
     path("workspaces/<uuid:workspace_id>/leads", views.WorkspaceLeadsView.as_view()),
     path("workspaces/<uuid:workspace_id>/leads.csv", views.LeadsCsvView.as_view()),
+    path("workspaces/<uuid:workspace_id>/leads/duplicates", met.LeadDuplicatesView.as_view()),
+    path("workspaces/<uuid:workspace_id>/leads/facets", views.LeadFacetsView.as_view()),
+    path("workspaces/<uuid:workspace_id>/leads/from-profile", views.SaveProfileView.as_view()),
     path("workspaces/<uuid:workspace_id>/leads/bulk", views.LeadBulkView.as_view()),
     path("workspaces/<uuid:workspace_id>/lead-assignees", views.LeadAssigneesView.as_view()),
     path("workspaces/<uuid:workspace_id>/lead-settings", views.LeadSettingsView.as_view()),

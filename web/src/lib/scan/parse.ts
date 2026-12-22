@@ -290,7 +290,9 @@ export function parseCardText(input: string): ParsedCard {
   const rest = lines.map((l, i) => ({ l: cleanLine(l.replace(ADDR_LABEL, "")), i, hadLabel: ADDR_LABEL.test(l) })).filter((x) => !used.has(x.i) && !isNoise(x.l));
   const addrIdx = new Set<number>();
   rest.forEach((x, k) => {
-    const placeOnly = PLACES.test(x.l) && !COMPANY_RE.test(x.l) && !TITLE_RE.test(x.l);
+    // Two words, one of them a place and the other not ("Qatar Airways", "Ooredoo Qatar"), is a company on a badge, not an address.
+    const placeInName = !x.hadLabel && !/[,\d]/.test(x.l) && x.l.split(/\s+/).length === 2 && x.l.replace(new RegExp(PLACES.source, "giu"), "").trim().length >= 3;
+    const placeOnly = PLACES.test(x.l) && !placeInName && !COMPANY_RE.test(x.l) && !TITLE_RE.test(x.l);
     const zipLine = /\b(?:[A-Z]{2}\s)?\d{5}(?:-\d{4})?\b/.test(x.l) && LATIN.test(x.l);
     const numbered = /\d/.test(x.l) && /,/.test(x.l) && !COMPANY_RE.test(x.l) && !TITLE_RE.test(x.l);
     if (x.hadLabel || ADDRESS_RE.test(x.l) || placeOnly || zipLine || numbered) addrIdx.add(k);

@@ -364,11 +364,8 @@ class LegacyCustomerTests(ExtrasCase):
     def test_old_plans_are_hidden_for_new_buyers_but_current_customers_can_renew(self):
         with self.settings(LEGACY_PLANS_SELLABLE=False):
             plans = {p["code"]: p for p in APIClient().get(API + "plans").data}
-            self.assertEqual((plans["personal"]["legacy"], plans["personal"]["purchasable"]), (True, False))
-            self.assertEqual((plans["business"]["legacy"], plans["business"]["purchasable"]), (True, False))
-            self.assertTrue(plans["card"]["per_card"])
-            self.assertFalse(plans["card"]["purchasable"])
-            self.assertTrue(plans["company"]["purchasable"])
+            self.assertFalse({"personal", "business", "company", "growth", "card"} & set(plans))  # retired plans are never listed
+            self.assertTrue(plans["team"]["purchasable"])
             res = self.person.client.post(f"{API}workspaces/{self.person.ws}/checkout", {"plan_code": "personal"}, format="json")
             self.assertEqual(res.status_code, 400)
             self.assertEqual(self.person.client.post(f"{API}workspaces/{self.person.ws}/checkout", {"plan_code": "card"}, format="json").status_code, 400)

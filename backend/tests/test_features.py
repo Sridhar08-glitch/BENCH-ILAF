@@ -235,7 +235,7 @@ class CompanyNotifyTests(OpsTestCase):
         self.assertEqual(self.owner.client.patch(self.url("lead-settings"), {"privacy_url": "http://exa mple.com"}, format="json").status_code, 400)
         self.assertEqual(self.owner.client.patch(self.url("lead-settings"), {"notify_admins": "yes"}, format="json").status_code, 400)
         res = self.owner.client.patch(self.url("lead-settings"), {"privacy_url": ""}, format="json")
-        self.assertEqual(res.data, {"privacy_url": "", "notify_admins": False})
+        self.assertEqual(res.data, {"privacy_url": "", "notify_admins": False, "auto_assign": "card_owner", "admin_sees_all": False})
         self.assertEqual(APIClient().get(self.url("lead-settings")).status_code, 401)
 
 

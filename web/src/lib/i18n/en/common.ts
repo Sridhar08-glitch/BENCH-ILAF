@@ -52,4 +52,13 @@ export const common = {
   "common.by": "by",
   "common.listSeparator": ", ",
   "common.homeOf": "{app} home",
+  "common.acctTypeLabel": "How will you use BENCH?",
+  "common.acctTypeIndividual": "Individual",
+  "common.acctTypeIndividualText": "My own profile and digital card",
+  "common.acctTypeHome": "Home business",
+  "common.acctTypeHomeText": "Products, store link and orders",
+  "common.acctTypeCompany": "Company",
+  "common.acctTypeCompanyText": "Employee cards, leads and contacts",
+  "common.acctTypeEnterprise": "Enterprise",
+  "common.acctTypeEnterpriseText": "Many employees, events, integrations",
 } satisfies Record<string, string>;

@@ -2,6 +2,7 @@
 // They follow the contract sections "Sign in with Google", "Privacy and data" and "Google Wallet".
 import { ApiError, errorFromResponse, waitingError, type SignInResult } from "./api";
 import { runtimeT } from "./i18n";
+import type { SsoPerson, SsoSettings } from "./sso";
 import type { User } from "./types";
 
 export type DataRequestKind = "export" | "delete";
@@ -37,7 +38,7 @@ export interface Confirmation {
   credential?: string;
 }
 
-async function call<T>(method: "GET" | "POST" | "PATCH", path: string, body?: unknown, via: "proxy" | "session" = "proxy"): Promise<T> {
+async function call<T>(method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE", path: string, body?: unknown, via: "proxy" | "session" = "proxy"): Promise<T> {
   const url = via === "session" ? `/api/session/${path}` : `/api/proxy/${path}`;
   const init: RequestInit = { method, credentials: "same-origin" };
   if (body !== undefined) {
@@ -65,9 +66,21 @@ async function call<T>(method: "GET" | "POST" | "PATCH", path: string, body?: un
   return json as T;
 }
 
+export interface ReferralSummary {
+  code: string;
+  link: string;
+  reward_days: number;
+  counts: { signed_up: number; subscribed: number; rewarded: number; months_earned: number; waiting: number };
+  people: { first_name: string; status: "signed_up" | "subscribed" | "rewarded" | "waiting"; joined_at: string }[];
+}
+
+export const referralApi = {
+  get: () => call<ReferralSummary>("GET", "referrals"),
+};
+
 export const authApi = {
   /** Sign in (or sign up) with a Google ID token. Sets the session cookies on the server. */
-  google: (credential: string) => call<SignInResult>("POST", "google", { credential }, "session"),
+  google: (credential: string, ref?: string) => call<SignInResult>("POST", "google", { credential, ...(ref ? { ref } : {}) }, "session"),
   /** Bring back an account inside its deletion grace period: the e-mailed token, or password, or a Google sign-in. */
   restore: (body: { token: string } | { email: string; password: string } | { credential: string }) =>
     call<SignInResult>("POST", "restore", body, "session"),
@@ -78,6 +91,32 @@ export const authApi = {
     call<User>("POST", "auth/google/link", { ...(proof?.password ? { password: proof.password } : {}), credential }),
   unlinkGoogle: (proof?: Confirmation) => call<User>("POST", "auth/google/unlink", { ...proof }),
   setPassword: (new_password: string, proof?: Confirmation) => call<undefined>("POST", "auth/set-password", { new_password, ...proof }),
+};
+
+export interface SsoSaveBody {
+  issuer: string;
+  client_id: string;
+  /** Leave out to keep the saved secret. It is never sent back by the API. */
+  client_secret?: string;
+  domains: string[];
+  enabled: boolean;
+  jit_provisioning: boolean;
+  enforce: boolean;
+  allow_upn_fallback: boolean;
+}
+
+export const ssoApi = {
+  /** Start a company sign-in: the API answers with the identity provider's address, where the browser goes next. */
+  start: (email: string, binding: string) => call<{ authorize_url: string }>("POST", "sso-start", { email, binding }, "session"),
+  /** The provider sent the browser back with a code: finish the sign-in (sets the session cookies, or asks for the second step). */
+  finish: (code: string, state: string, binding: string) => call<SignInResult>("POST", "sso-callback", { code, state, binding }, "session"),
+  get: (ws: string) => call<SsoSettings>("GET", `workspaces/${ws}/sso`),
+  save: (ws: string, body: SsoSaveBody) => call<SsoSettings>("PUT", `workspaces/${ws}/sso`, body),
+  test: (ws: string) =>
+    call<{ ok: boolean; step: "discovery" | "keys" | "ok"; message: string; connection: SsoSettings }>("POST", `workspaces/${ws}/sso/test`, {}),
+  remove: (ws: string) => call<undefined>("DELETE", `workspaces/${ws}/sso`),
+  people: (ws: string) => call<SsoPerson[]>("GET", `workspaces/${ws}/sso/identities`),
+  resetPerson: (ws: string, userId: string) => call<undefined>("DELETE", `workspaces/${ws}/sso/identities/${userId}`),
 };
 
 export const privacyApi = {

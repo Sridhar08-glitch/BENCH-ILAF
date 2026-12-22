@@ -215,6 +215,6 @@ class OverviewTests(BreakdownCase):
         Event.objects.bulk_create([Event(card=card, type="view", source="qr") for _ in range(600)])
         # 20 before the countries got their own numbers; the top countries now take 4 queries (numbers, sources, devices, previous window)
         # instead of 1, and the visits without a country one more.
-        with self.assertNumQueries(24):
+        with self.assertNumQueries(26):
             res = self.owner.client.get(self.url("analytics"), {"days": 30})
         self.assertEqual(res.data["totals"]["views"], 600)

@@ -14,6 +14,7 @@ from rest_framework.views import APIView
 
 from accounts.models import User
 from cards.models import Card
+from billing.features import require_user_feature
 from ilaf.errors import ApiError, validation_error
 from notify.models import InAppNotice
 
@@ -76,7 +77,53 @@ class CardListingView(NetworkView):
 
 class DiscoverView(NetworkView):
     def get(self, request):
+        require_user_feature(request.user, "network")  # a plan feature (billing.features)
         return Response(discover.discover(request.user, request, request.query_params))
+
+
+class SuggestionsView(NetworkView):
+    """GET network/suggestions: up to 10 cards the person could connect with, each with a score and `reasons`."""
+
+    def get(self, request):
+        from . import suggest
+
+        require_user_feature(request.user, "suggestions")
+
+        return Response({"results": suggest.suggestions(request.user, request)})
+
+
+class AskView(NetworkView):
+    """GET network/ask?q=...: the listed people who fit a request written in plain words, best first, with `parsed` (what we understood)
+    and for each result `reasons` and `matched`. Needs the same switch as the suggestions."""
+
+    def get(self, request):
+        from . import ask
+
+        require_user_feature(request.user, "suggestions")
+        text = (request.query_params.get("q") or "").strip()
+        if not text:
+            raise validation_error({"q": ["Write what you are looking for."]})
+        if len(text) > 300:
+            raise validation_error({"q": ["Keep it under 300 characters."]})
+        return Response(ask.ask(request.user, request, text))
+
+
+class IntroDraftView(NetworkView):
+    """POST network/intro-draft {"card_id": "..."}: a short first message to a listed person, in the caller's language. Nothing is sent."""
+
+    def post(self, request):
+        from . import ask
+
+        require_user_feature(request.user, "suggestions")
+        try:
+            card_id = uuid.UUID(str(body_of(request).get("card_id")))
+        except ValueError:
+            raise validation_error({"card_id": ["Choose a person from the list."]})
+        listing = discover.eligible_listings().filter(card_id=card_id).exclude(card__owner=request.user).select_related("card").first()
+        if listing is None:
+            raise Http404
+        mine = Card.objects.filter(owner=request.user, is_company=False).order_by("-is_default", "created_at").first()
+        return Response({"text": ask.draft_intro(request.user, listing.card, mine)})
 
 
 # ---------------------------------------------------------------- connections
@@ -98,6 +145,7 @@ class ConnectionsView(NetworkView):
         return Response({"results": [services.connection_json(c, user, request) for c in rows]})
 
     def post(self, request):
+        require_user_feature(request.user, "network")
         data = body_of(request)
         connection, created, auto = services.request_connection(request.user, data.get("card_id"), data.get("message", ""), data.get("from_card_id"))
         connection = services.find_connection(request.user, connection.pk)

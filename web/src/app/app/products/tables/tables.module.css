@@ -1,0 +1,24 @@
+/* The tables screen and the A4 sheet of QR codes. The sheet is hidden on screen and is the only thing printed (see [data-print-area] in globals.css). */
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.row[data-active="false"] { opacity: .6; }
+.thumb { width: 64px; height: 64px; background: #fff; border-radius: var(--r-sm); padding: 2px; }
+.body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.body a { overflow-wrap: anywhere; font-size: 12px; }
+@media (max-width: 560px) {
+  .row { grid-template-columns: 56px minmax(0, 1fr) auto; }
+  .row label { grid-column: 2; }
+  .thumb { width: 56px; height: 56px; }
+}
+
+.sheet { display: none; }
+.cell { break-inside: avoid; page-break-inside: avoid; border: 1.5px solid #111; border-radius: 4mm; padding: 6mm 5mm; display: flex; flex-direction: column; align-items: center; gap: 2mm; text-align: center; color: #111; background: #fff; }
+.shop { font-size: 15pt; line-height: 1.2; overflow-wrap: anywhere; }
+.qr { width: 58mm; height: 58mm; }
+.scan { font-size: 12pt; }
+.table { font-size: 22pt; font-weight: 800; letter-spacing: .02em; }
+
+@media print {
+  .noPrint { display: none !important; }
+  .sheet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6mm; position: absolute; inset-block-start: 0; inset-inline: 0; padding: 0; }
+}

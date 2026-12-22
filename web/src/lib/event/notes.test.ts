@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  DUPLICATE_WINDOW_MS, MAX_NOTES, backoffMs, clearNotes, csvCell, due, enqueue, eventNames, isTransient, leadBody, loadEventName, loadNotes, makeNote, noteProblem,
+  DUPLICATE_WINDOW_MS, MAX_NOTES, backoffMs, clearNotes, csvCell, due, enqueue, eventNames, isTransient, leadBody, loadEventName, loadNotes, makeNote, noteProblem, position,
   retryRejected, saveEventName, saveNotes, summarise, syncDue, toCsv, trim, waiting, type EventNote, type SendResult,
 } from "./notes";
 
@@ -115,9 +115,48 @@ describe("transient failures", () => {
 describe("lead body", () => {
   it("is a lead with the event source, tag, event name and reference", () => {
     expect(leadBody(note({ tag: "warm", eventName: "Expo", cardId: "c9", email: "a@b.co" }, "ref-1"))).toEqual({
-      name: "Omar", email: "a@b.co", phone: "", company: "", note: "", card_id: "c9", source: "event", tag: "warm", event_name: "Expo", client_ref: "ref-1",
+      name: "Omar", email: "a@b.co", phone: "", company: "", note: "", card_id: "c9", source: "event", tag: "warm", event_name: "Expo", client_ref: "ref-1", met_at: "1970-01-01T00:00:01.000Z",
     });
     expect(leadBody(note({ cardId: null }, "r")).card_id).toBeUndefined();
+  });
+});
+
+describe("where we met and scanned cards", () => {
+  it("sends source, place and position only when they were given, and the time it was written", () => {
+    const plain = leadBody(note({}, "a", 5000));
+    expect(plain.met_place).toBeUndefined();
+    expect(plain.met_lat).toBeUndefined();
+    expect(plain.met_at).toBe("1970-01-01T00:00:05.000Z");
+    const scanned = leadBody(note({ source: "scanned_card", metPlace: "  Doha  Expo ", metLat: 25.2854321, metLng: 51.531 }, "b"));
+    expect(scanned).toMatchObject({ source: "scanned_card", met_place: "Doha Expo", met_lat: 25.285432, met_lng: 51.531 });
+  });
+  it("keeps a position only when both numbers are real and in range", () => {
+    expect(position(25, 51)).toEqual({ metLat: 25, metLng: 51 });
+    expect(position(91, 0)).toEqual({ metLat: null, metLng: null });
+    expect(position(0, -180.5)).toEqual({ metLat: null, metLng: null });
+    expect(position(10, null)).toEqual({ metLat: null, metLng: null });
+    expect(position(Number.NaN, 5)).toEqual({ metLat: null, metLng: null });
+    expect(position(-90, 180)).toEqual({ metLat: -90, metLng: 180 });
+  });
+  it("survives the phone's storage and tells a scan from a quick note of the same words", () => {
+    const store: Record<string, string> = {};
+    const mem = { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => void (store[k] = v) };
+    saveNotes(mem, [note({ source: "scanned_card", metPlace: "Hall 3", metLat: 1, metLng: 2 }, "s1")]);
+    const back = loadNotes(mem)[0];
+    expect(back).toMatchObject({ source: "scanned_card", metPlace: "Hall 3", metLat: 1, metLng: 2 });
+    const quick = note({}, "q1", 1500);
+    expect(enqueue([note({ source: "scanned_card" }, "s2", 1000)], quick).added).toBe(true);
+  });
+  it("sends a waiting scan when the connection is back, once, with its own time", async () => {
+    const list = [note({ source: "scanned_card", metPlace: "Hall 3" }, "s1", 7000)];
+    const sent: unknown[] = [];
+    const down: SendResult = { ok: false, permanent: false, error: "offline" };
+    const first = await syncDue(list, async () => down, 10_000);
+    expect(waiting(first)).toHaveLength(1);
+    const later = await syncDue(first, async (n) => (sent.push(leadBody(n)), { ok: true }), 10_000 + 60_000);
+    expect(waiting(later)).toHaveLength(0);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ source: "scanned_card", met_place: "Hall 3", met_at: "1970-01-01T00:00:07.000Z" });
   });
 });
 

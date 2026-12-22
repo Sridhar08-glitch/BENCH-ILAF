@@ -35,7 +35,7 @@ export default function NotificationsPage() {
   });
   const alerts = useQuery({ queryKey: ["alert-prefs", current.id], queryFn: () => crm.alertPrefs(current.id) });
   const saveAlert = useMutation({
-    mutationFn: (b: Partial<{ lead_email: boolean; lead_email_all: boolean; milestone_email: boolean; spike_email: boolean }>) => crm.updateAlertPrefs(current.id, b),
+    mutationFn: (b: Partial<{ lead_email: boolean; lead_email_all: boolean; milestone_email: boolean; spike_email: boolean; order_email: boolean; event_email: boolean; review_email: boolean }>) => crm.updateAlertPrefs(current.id, b),
     onSuccess: (d) => {
       qc.setQueryData(["alert-prefs", current.id], d);
       toast(t("common.saved"));
@@ -94,6 +94,18 @@ export default function NotificationsPage() {
             <div className={s.switchRow}>
               <div><b>{t("settings.alertMilestone")}</b><span className="hint">{t("settings.alertMilestoneHint")}</span></div>
               <Switch label={t("settings.alertMilestone")} checked={a.milestone_email} disabled={saveAlert.isPending} onChange={(on) => saveAlert.mutate({ milestone_email: on })} />
+            </div>
+            <div className={s.switchRow}>
+              <div><b>{t("settings.alertOrder")}</b><span className="hint">{t("settings.alertOrderHint")}</span></div>
+              <Switch label={t("settings.alertOrder")} checked={a.order_email} disabled={saveAlert.isPending} onChange={(on) => saveAlert.mutate({ order_email: on })} />
+            </div>
+            <div className={s.switchRow}>
+              <div><b>{t("settings.alertReview")}</b><span className="hint">{t("settings.alertReviewHint")}</span></div>
+              <Switch label={t("settings.alertReview")} checked={a.review_email} disabled={saveAlert.isPending} onChange={(on) => saveAlert.mutate({ review_email: on })} />
+            </div>
+            <div className={s.switchRow}>
+              <div><b>{t("settings.alertEvent")}</b><span className="hint">{t("settings.alertEventHint")}</span></div>
+              <Switch label={t("settings.alertEvent")} checked={a.event_email} disabled={saveAlert.isPending} onChange={(on) => saveAlert.mutate({ event_email: on })} />
             </div>
             <div className={s.switchRow}>
               <div><b>{t("settings.alertSpike")}</b><span className="hint">{t("settings.alertSpikeHint")}</span></div>

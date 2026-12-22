@@ -14,6 +14,7 @@
 .iconbtn { width: 32px; height: 32px; border-radius: var(--r-xs); border: 1px solid var(--line); background: var(--surface); color: var(--ink); display: grid; place-items: center; cursor: pointer; padding: 0; }
 .iconbtn:hover:not(:disabled) { background: var(--surface-2); }
 .iconbtn:disabled { opacity: .35; cursor: not-allowed; }
+@media (pointer: coarse) { .iconbtn { width: 40px; height: 40px; } }
 .copy { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; border-radius: var(--r-sm); background: var(--surface-2); animation: rise .25s both; }
 .copy > span { font-size: 12px; font-weight: 700; color: var(--mute); margin-inline-end: 4px; }
 .chip { position: relative; display: inline-flex; flex-direction: row; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 12px; font-weight: 700; cursor: pointer; color: var(--ink); }

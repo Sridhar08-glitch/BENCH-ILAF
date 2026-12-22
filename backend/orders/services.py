@@ -1,5 +1,6 @@
 """Placing an order from a card's products: checking the cart, taking stock, the number, the lead and the e-mails."""
 import re
+from urllib.parse import quote
 import uuid
 from decimal import Decimal, InvalidOperation
 
@@ -13,11 +14,12 @@ from cards.models import Product
 from workspaces.sharing import card_shares_with_company
 from ilaf.emails import send_brand_email
 from ilaf.errors import validation_error
-from ilaf.i18n import tr
-from ilaf.utils import clean_line, clean_multiline, iso
+from ilaf.i18n import normalise_language, tr
+from ilaf.utils import clean_line, clean_multiline, iso, run_after_response
 from leads import services as lead_services
 
-from .models import Order, new_number
+from . import digital, discounts, loyalty, store, venue
+from .models import POINTS_CODE, Order, new_number, phone_key
 
 MAX_LINES = 30
 MAX_QTY = 999
@@ -45,17 +47,18 @@ def _text(data, name, max_len, errors, multiline=False):
         return ""
 
 
-def clean_customer(data):
-    """Name, phone, optional e-mail, note, address and payment method of a public order."""
+def clean_customer(data, relaxed=False):
+    """Name, phone, optional e-mail, note, address and payment method of a public order. `relaxed` (a dine-in order at a table) makes the
+    name and the phone optional; a phone that is given must still be a valid one."""
     errors = {}
     name = _text(data, "name", 120, errors)
     phone = _text(data, "phone", 40, errors)
     email = _text(data, "email", 254, errors)
     note = _text(data, "note", 500, errors, multiline=True)
     address = _text(data, "address", 300, errors)
-    if not name and "name" not in errors:
+    if not name and "name" not in errors and not relaxed:
         errors["name"] = ["Enter your name."]
-    if not phone and "phone" not in errors:
+    if not phone and "phone" not in errors and not relaxed:
         errors["phone"] = ["Enter your phone number."]
     elif phone and not re.search(r"\d{6,}", re.sub(r"[\s\-().]", "", phone)):
         errors["phone"] = ["Enter a valid phone number."]
@@ -139,17 +142,31 @@ def place_order(card, data, request=None, lang="en"):
     A line may carry the chosen options ({"Colour": "Red"}). Its unit price is the product price plus the price change of each
     chosen value; stock goes down on each chosen value that has its own stock, else on the product. A one-line cart is the
     "Buy now" order."""
-    customer = clean_customer(data)
+    row = store.settings_of(card)
+    order_type, table = venue.resolve_order_type(card, row, data)
+    customer = clean_customer(data, relaxed=order_type == "dine_in")
+    pickup_time = venue.pickup_time_of(card, data) if order_type == "pickup" else ""
     lines = clean_lines(data)
     with transaction.atomic():
+        venue.check_open_for(card, row, order_type)
+        if table is not None:
+            venue.check_table_gap(table)
         products = _products_for(card, lines)
         items, currencies, subtotal = [], set(), Decimal("0")
         stock_left = {pid: p.stock for pid, p in products.items()}
         touched = set()
+        kinds = set()
         for product_id, qty, choice in lines:
             product = products.get(product_id)
             if product is None or not product.on:
                 raise validation_error({"items": ["One of the items is no longer available. Please refresh the page."]})
+            if product.kind != "physical":
+                # Digital goods and memberships are one per line and only on sale once they are complete (a file, or a number of days).
+                if qty != 1 or (product.kind in digital.FILE_KINDS and not product.file) or (product.kind == "membership" and not product.duration_days):
+                    raise validation_error({"items": ["One of the items is no longer available. Please refresh the page."]})
+                kinds.add(product.kind)
+            else:
+                kinds.add("physical")
             if qty < product.min_qty:
                 raise validation_error({"items": ["The quantity is below the least allowed for this item."]})
             if product.max_qty and qty > product.max_qty:
@@ -173,6 +190,8 @@ def place_order(card, data, request=None, lang="en"):
                 line["options"] = {g["name"]: v["label"] for g, v in picked}
             if product.sku:
                 line["sku"] = product.sku
+            if product.kind != "physical":
+                line["kind"] = product.kind
             items.append(line)
             if own:
                 for value in own:
@@ -183,27 +202,78 @@ def place_order(card, data, request=None, lang="en"):
                 touched.add(product_id)
         if len(currencies) > 1:
             raise validation_error({"items": ["Items in different currencies cannot be ordered together."]})
+        digital_only = kinds <= set(digital.NON_PHYSICAL)
+        if kinds & {"free_download", "membership"} and not customer["customer_email"]:
+            raise validation_error({"email": ["Enter your email address: your download or members link is sent there."]})
+        fee, keep_address = store.apply_rules(card, subtotal, data, digital_only=digital_only, order_type=order_type)  # the minimum is checked on the items, before any discount
+        discount_code, discount = discounts.apply_to_order(card, data, subtotal)
+        points_used = 0
+        if data.get("use_points") is True:
+            # One reward per order, never together with a discount code (the buyer picks the better of the two).
+            if discount_code:
+                raise validation_error({"use_points": ["Points cannot be used together with a discount code."]})
+            points_used, discount = loyalty.take_for_order(card, subtotal, phone_key(customer["customer_phone"]))
+            discount_code = POINTS_CODE
+        if not keep_address:
+            customer["address"] = ""
         for product_id in touched:
             product = products[product_id]
             product.stock = stock_left[product_id]
             product.save(update_fields=["stock", "options", "updated_at"])
+        ticket = venue.next_ticket(card) if venue.is_restaurant(row) else None
         order = None
         for _ in range(8):
             try:
                 with transaction.atomic():
                     order = Order.objects.create(
                         number=new_number(), card=card, workspace_id=card.workspace_id, card_name=(card.name or "")[:120],
-                        items=items, subtotal=subtotal, total=subtotal, currency=currencies.pop(),
-                        consented_at=timezone.now(), shared_with_company=card_shares_with_company(card), **customer,
+                        items=items, subtotal=subtotal, delivery_fee=fee, discount_code=discount_code, discount_amount=discount,
+                        total=subtotal - discount + fee, currency=currencies.pop(),
+                        consented_at=timezone.now(), lang=normalise_language(lang) or "", shared_with_company=card_shares_with_company(card), marketing_ok=data.get("marketing_ok") is True,
+                        points_used=points_used, order_type=order_type, table=table, table_name=table.name if table else "",
+                        ticket_number=ticket, pickup_time=pickup_time, **customer,
                     )
                 break
             except IntegrityError:
                 continue
         if order is None:
             raise validation_error({"items": ["Please try again in a moment."]})
-    _lead_for(card, order, data)
-    send_customer_receipt(order, lang)
+        loyalty.record_redeem(order)
+    try:
+        from .automation import mark_recovered
+
+        mark_recovered(order)
+    except Exception:
+        pass
+    if order.customer_phone or order.customer_email:  # a dine-in order may be anonymous: no contact to keep
+        _lead_for(card, order, data, source="download" if "free_download" in kinds else "order")
+    try:
+        digital.release(order)  # free downloads go out now; paid ones wait for the owner
+    except Exception:
+        pass
+    send_customer_receipt(order, lang, kinds)
+    try:
+        from notify.owner_mail import notify_new_order
+
+        run_after_response(notify_new_order, order.pk)  # the owner hears about it, after the buyer got their answer
+    except Exception:
+        pass
     return order
+
+
+def basket_subtotal(card, data):
+    """What the items of a basket cost right now (no stock is taken), for checking a discount code before the order is placed."""
+    lines = clean_lines(data)
+    products = {str(p.id): p for p in Product.objects.filter(card=card, pk__in=[pid for pid, _, _ in lines])}
+    subtotal, currency = Decimal("0"), None
+    for product_id, qty, choice in lines:
+        product = products.get(product_id)
+        if product is None or not product.on:
+            raise validation_error({"items": ["One of the items is no longer available. Please refresh the page."]})
+        picked = resolve_choice(product, choice)
+        subtotal += (Decimal(product.price) + sum((Decimal(v["price_delta"]) for _, v in picked), Decimal("0"))) * qty
+        currency = currency or product.currency
+    return subtotal, currency
 
 
 def summary_lines(order):
@@ -213,7 +283,7 @@ def summary_lines(order):
     ]
 
 
-def _lead_for(card, order, data):
+def _lead_for(card, order, data, source="order"):
     """The buyer lands in the contacts list and rings the bell like any visitor who shared their details."""
     note = f"Order {order.number}: " + ", ".join(summary_lines(order)) + f". Total {order.currency} {money(order.total)}."
     if order.note:
@@ -223,26 +293,67 @@ def _lead_for(card, order, data):
         "note": note,
     }
     try:
-        lead_services.save_lead(card, "order", fields, data)
+        lead_services.save_lead(card, source, fields, data)
     except Exception:  # the order is saved; a contacts problem must not undo it
         pass
 
 
-def send_customer_receipt(order, lang="en"):
+def send_customer_receipt(order, lang="en", kinds=()):
     """E-mail the buyer what they ordered and where to follow it. Never raises; nothing without an address."""
     if not order.customer_email:
         return
     try:
         lines = [tr(lang, "Order number: {value}", value=order.number)]
         lines += summary_lines(order)
+        if order.discount_amount:
+            lines.append(tr(lang, "Discount ({code}): {value}", code=order.discount_code, value=f"-{order.currency} {money(order.discount_amount)}"))
+        if order.delivery_fee:
+            lines.append(tr(lang, "Delivery fee: {value}", value=f"{order.currency} {money(order.delivery_fee)}"))
         lines.append(tr(lang, "Total: {value}", value=f"{order.currency} {money(order.total)}"))
         lines.append(tr(lang, "Payment: {value}", value=tr(lang, PAYMENT_LABELS[order.payment_method])))
         if order.address:
             lines.append(tr(lang, "Delivery address: {value}", value=order.address))
+        if "digital" in kinds or "membership" in kinds:
+            lines.append(tr(lang, "You will get the download by e-mail after the shop confirms your payment."))
         send_brand_email(
             order.customer_email, tr(lang, "Your order {number}", number=order.number), tr(lang, "Order received"), lines,
             button_text=tr(lang, "Follow your order"), button_url=f"{settings.WEB_BASE_URL}/order/{order.number}", lang=lang,
         )
+    except Exception:
+        pass
+
+
+STATUS_MAIL = {
+    "confirmed": ("Order {number} is confirmed", "Your order is confirmed", "{shop} has confirmed your order."),
+    "ready": ("Order {number} is ready", "Your order is ready", "Your order from {shop} is ready."),
+    "delivered": ("Order {number} was delivered", "Your order was delivered", "Your order from {shop} was delivered. Thank you!"),
+    "cancelled": ("Order {number} was cancelled", "Your order was cancelled", "{shop} cancelled your order."),
+}
+
+
+def send_status_update(order_id, status):
+    """E-mail the buyer that the owner moved their order to confirmed, ready, delivered or cancelled. Never raises; nothing without
+    an address or for the other statuses. The language is the one the buyer saw the card in (English when unknown)."""
+    try:
+        order = Order.objects.select_related("card").get(pk=order_id)
+        if not order.customer_email or status not in STATUS_MAIL:
+            return
+        lang = normalise_language(order.lang) or "en"
+        subject, heading, line = STATUS_MAIL[status]
+        shop = (order.card.name if order.card_id else order.card_name) or tr(lang, "The seller")
+        lines = [tr(lang, line, shop=shop), tr(lang, "Order number: {value}", value=order.number)]
+        lines += summary_lines(order)
+        lines.append(tr(lang, "Total: {value}", value=f"{order.currency} {money(order.total)}"))
+        button = tr(lang, "Follow your order")
+        url = f"{settings.WEB_BASE_URL}/order/{order.number}"
+        if status == "delivered":
+            # The phone in the link opens the status page straight away, where the buyer can rate the order.
+            points = loyalty.order_points(order)
+            if points and points["earned"]:
+                lines.append(tr(lang, "You earned {points} points. Your balance is {balance} points.", points=points["earned"], balance=points["balance"]))
+            lines.append(tr(lang, "How was it? Rate your order with the button below."))
+            button, url = tr(lang, "Rate your order"), f"{url}?phone={quote(order.customer_phone)}"
+        send_brand_email(order.customer_email, tr(lang, subject, number=order.number), tr(lang, heading), lines, button_text=button, button_url=url, lang=lang)
     except Exception:
         pass
 
@@ -264,9 +375,24 @@ def public_json(order):
     return {
         "number": order.number, "status": order.status, "payment_status": order.payment_status,
         "payment_method": order.payment_method, "pay_url": order.pay_url or None,
-        "items": order.items, "subtotal": money(order.subtotal), "total": money(order.total), "currency": order.currency,
+        "items": order.items, "subtotal": money(order.subtotal), "delivery_fee": money(order.delivery_fee),
+        "discount_code": order.discount_code, "discount_amount": money(order.discount_amount),
+        "total": money(order.total), "currency": order.currency,
         "card_name": order.card.name if order.card_id else order.card_name, "created_at": iso(order.created_at),
+        "customer_name": order.customer_name, "address": order.address, "note": order.note,  # for the buyer's printed receipt
+        "points": loyalty.order_points(order),
+        "downloads": [digital.grant_json(g) for g in order.download_grants.select_related("product")],
+        "waiting_digital": digital.waiting(order),
+        **venue.order_fields(order), **_venue_public(order),
     }
+
+
+def _venue_public(order):
+    """For a restaurant ticket: the wording to use and the prep time the owner shows ("ready in about N min")."""
+    if order.ticket_number is None or order.card_id is None:
+        return {}
+    row = store.settings_of(order.card)
+    return {"restaurant": True, "prep_time_minutes": row.prep_time_minutes}
 
 
 def order_json(order):
@@ -277,10 +403,14 @@ def order_json(order):
         "card_name": order.card.name if order.card_id else order.card_name,
         "customer_name": order.customer_name, "customer_phone": order.customer_phone, "customer_email": order.customer_email,
         "note": order.note, "address": order.address, "items": order.items,
-        "subtotal": money(order.subtotal), "total": money(order.total), "currency": order.currency,
+        "subtotal": money(order.subtotal), "delivery_fee": money(order.delivery_fee), "total": money(order.total),
+        "discount_code": order.discount_code, "discount_amount": money(order.discount_amount),
+        "currency": order.currency,
         "payment_method": order.payment_method, "payment_status": order.payment_status, "pay_url": order.pay_url or None,
+        "marketing_ok": bool(order.marketing_ok), "points_used": order.points_used,
+        "downloads": [digital.grant_json(g) for g in order.download_grants.all()],
         "status": order.status, "consented_at": iso(order.consented_at), "shared_with_company": bool(order.shared_with_company),
-        "created_at": iso(order.created_at), "updated_at": iso(order.updated_at),
+        "created_at": iso(order.created_at), "updated_at": iso(order.updated_at), **venue.order_fields(order),
     }
 
 

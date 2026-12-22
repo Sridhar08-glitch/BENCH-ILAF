@@ -7,7 +7,8 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/components/app/ui";
 import { Dialog } from "@/components/ops/shared";
-import { sa, type BillingPlan, type BillingSummary } from "@/lib/staff-admin/api";
+import { sa, type BillingData, type BillingPlan, type BillingSummary } from "@/lib/staff-admin/api";
+import { PLAN_PROBLEM, extrasWord, isRetired, planBodyOf, planFormOf, planProblems, pricesWord, savingHint, seatsWord, type PlanForm } from "@/lib/staff-admin/plans";
 import { cleanQuery, daysWord, qar, qarShort, renewalTone, renewalWord, stripeLink } from "@/lib/staff-admin/billing";
 import { fmtDay, fmtWhen } from "@/lib/staff-admin/format";
 import { Catalogue } from "./Catalogue";
@@ -233,20 +234,155 @@ function PaymentsTab() {
   );
 }
 
-function PlansTab({ plans, summary }: { plans: BillingPlan[]; summary: BillingSummary }) {
-  const arr = new Map(summary.active_by_plan.map((p) => [p.plan_code, p]));
+/** One price row of the plan editor: a switch (offered or not) and the amount in QAR. */
+function PriceField({ label, on, value, onOn, onValue, bad, hint }: { label: string; on: boolean; value: string; onOn: (v: boolean) => void; onValue: (v: string) => void; bad?: boolean; hint?: string }) {
   return (
-    <Table head={["Code", "Plan", "Kind", "Price", "Per seat", "Min seats", "Cards", "For sale", "By quote", "Active", "Subscriptions", "Live paid"]}>
-      {plans.map((p) => (
-        <tr key={p.code}>
-          <td style={td}><code>{p.code}</code></td><td style={td}><b>{p.name}</b></td><td style={td}>{p.kind}</td>
-          <td style={td}>{p.by_quote ? "By quote (set per customer)" : p.price_minor === 0 ? "Free" : `${qar(p.price_minor)} per ${p.interval}`}</td>
-          <td style={td}>{p.per_seat ? "Yes" : "No"}</td><td style={td}>{p.min_seats}</td><td style={td}>{p.max_cards}</td>
-          <td style={td}>{p.purchasable ? <Pill tone="ok">Yes</Pill> : <Pill>No</Pill>}</td><td style={td}>{p.by_quote ? "Yes" : "No"}</td>
-          <td style={td}>{p.active ? <Pill tone="ok">Yes</Pill> : <Pill>No</Pill>}</td><td style={td}>{p.companies}</td><td style={td}>{arr.get(p.code)?.subscriptions ?? 0}</td>
-        </tr>
-      ))}
-    </Table>
+    <label>
+      {label}
+      <span className="row" style={{ gap: 8 }}>
+        <input type="checkbox" checked={on} onChange={(e) => onOn(e.target.checked)} aria-label={`${label}: offered`} />
+        <input className="ltr" inputMode="decimal" value={value} disabled={!on} aria-invalid={bad} placeholder={on ? "0.00" : "Not offered"} onChange={(e) => onValue(e.target.value)} />
+      </span>
+      {hint && <span className="hint">{hint}</span>}
+    </label>
+  );
+}
+
+function PlanDialog({ plan, catalogue, onClose }: { plan: BillingPlan; catalogue: BillingData["feature_catalogue"]; onClose: () => void }) {
+  const qc = useQueryClient();
+  const toast = useToast();
+  const fail = useFail();
+  const extrasList = useQuery({ queryKey: ["staff-catalogue", "list"], queryFn: sa.extras });
+  const [f, setF] = useState<PlanForm>(() => planFormOf(plan));
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const retired = isRetired(plan);
+  const opts = { byQuote: plan.by_quote, retired };
+  const problems = planProblems(f, opts);
+  const set = <K extends keyof PlanForm>(k: K, v: PlanForm[K]) => setF((x) => ({ ...x, [k]: v }));
+  const hint = savingHint(f);
+  const pickable = (extrasList.data?.extras ?? []).filter((e) => e.kind !== "base");
+
+  async function save() {
+    if (problems.length) return setErr(PLAN_PROBLEM[problems[0]]);
+    setBusy(true);
+    setErr("");
+    try {
+      const saved = await sa.updatePlan(plan.code, planBodyOf(f, opts));
+      const n = Object.keys(saved.price_changes ?? {}).length;
+      toast(n > 0 || saved.price_change ? `Saved. New prices apply to new purchases now; ${saved.running_subscriptions ?? saved.price_change?.running_subscriptions ?? 0} running subscription(s) keep their period.` : "Saved.");
+      await qc.invalidateQueries({ queryKey: ["staff-billing"] });
+      onClose();
+    } catch (e) {
+      setErr(fail(e));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog
+      title={`Edit ${plan.name}`}
+      onClose={onClose}
+      wide
+      footer={<><button type="button" className="btn ghost" onClick={onClose}>Cancel</button><button type="button" className="btn" disabled={busy} onClick={() => void save()}>{busy ? "Saving..." : "Save"}</button></>}
+    >
+      <div style={{ display: "grid", gap: 10 }}>
+        <div className="notice warn" role="note"><div className="grow"><b>Code <code>{plan.code}</code> and kind ({plan.kind}) cannot change.</b> A new price applies to new purchases at once. Subscriptions already running keep their paid period.</div></div>
+        {retired && <div className="notice" role="note" data-retired><div className="grow"><b>Retired plan.</b> It is never shown or sold. Only the on or off switch can be changed; people who have it keep it until it ends.</div></div>}
+        {!retired && (
+          <>
+            <div className="two">
+              <label>Name (English)<input value={f.name} maxLength={80} onChange={(e) => set("name", e.target.value)} /></label>
+              <label>Name (Arabic)<input dir="rtl" lang="ar" value={f.nameAr} maxLength={80} onChange={(e) => set("nameAr", e.target.value)} /><span className="hint">Shown when the page is in Arabic. Empty shows the English name.</span></label>
+            </div>
+            {plan.by_quote ? (
+              <div className="notice" role="note"><div className="grow"><b>Sold by quote.</b> No list price: a staff member sets the seats and the price for each customer in Enterprise requests.</div></div>
+            ) : (
+              <>
+                <div className="two">
+                  <PriceField label={`Monthly price (QAR${f.perSeat ? ", per seat" : ""})`} on={f.monthOn} value={f.month} onOn={(v) => set("monthOn", v)} onValue={(v) => set("month", v)} bad={problems.includes("month")} />
+                  <PriceField label={`Yearly price (QAR${f.perSeat ? ", per seat" : ""})`} on={f.yearOn} value={f.year} onOn={(v) => set("yearOn", v)} onValue={(v) => set("year", v)} bad={problems.includes("year")} hint={hint} />
+                </div>
+                {!f.perSeat && (
+                  <div className="two">
+                    <PriceField label="Extra card, monthly (QAR)" on={f.extraMonthOn} value={f.extraMonth} onOn={(v) => set("extraMonthOn", v)} onValue={(v) => set("extraMonth", v)} bad={problems.includes("extraMonth")} hint="Switch off: extra cards are not offered at this interval." />
+                    <PriceField label="Extra card, yearly (QAR)" on={f.extraYearOn} value={f.extraYear} onOn={(v) => set("extraYearOn", v)} onValue={(v) => set("extraYear", v)} bad={problems.includes("extraYear")} />
+                  </div>
+                )}
+              </>
+            )}
+            <label style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><input type="checkbox" checked={f.perSeat} onChange={(e) => set("perSeat", e.target.checked)} />Priced per seat (one card per seat)</label>
+            <div className="two">
+              <label>Cards included<input className="ltr" inputMode="numeric" value={f.maxCards} onChange={(e) => set("maxCards", e.target.value)} /><span className="hint">Per seat for per-seat plans.</span></label>
+              <label>Sort order<input className="ltr" inputMode="numeric" value={f.order} onChange={(e) => set("order", e.target.value)} /></label>
+            </div>
+            <div className="two">
+              <label>Minimum seats<input className="ltr" inputMode="numeric" value={f.minSeats} onChange={(e) => set("minSeats", e.target.value)} /></label>
+              <label>Maximum seats<input className="ltr" inputMode="numeric" value={f.maxSeats} placeholder="No cap" aria-invalid={problems.includes("seats")} onChange={(e) => set("maxSeats", e.target.value)} /><span className="hint">Empty means no cap.</span></label>
+            </div>
+            <label>Feature lines, English (one per line, shown on the price list)<textarea rows={6} value={f.features} onChange={(e) => set("features", e.target.value)} /></label>
+            <label>Feature lines, Arabic<textarea dir="rtl" lang="ar" rows={6} value={f.featuresAr} onChange={(e) => set("featuresAr", e.target.value)} /><span className="hint">One per line, same meaning as the English lines. Empty shows the English lines.</span></label>
+            <fieldset style={{ display: "grid", gap: 6, border: 0, padding: 0, margin: 0 }}>
+              <legend><b>Extras included in this plan</b></legend>
+              <label style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><input type="radio" name="extras" checked={f.extras === "all"} onChange={() => set("extras", "all")} />All extras</label>
+              <label style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><input type="radio" name="extras" checked={f.extras === "none"} onChange={() => set("extras", "none")} />None</label>
+              <label style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><input type="radio" name="extras" checked={f.extras === "pick"} onChange={() => set("extras", "pick")} />Pick from the list</label>
+              {f.extras === "pick" && (
+                <div style={{ display: "grid", gap: 4, paddingInlineStart: 24 }} aria-invalid={problems.includes("pick")}>
+                  {pickable.map((e) => (
+                    <label key={e.code} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                      <input type="checkbox" checked={f.extrasPick.includes(e.code)} onChange={(ev) => set("extrasPick", ev.target.checked ? [...f.extrasPick, e.code] : f.extrasPick.filter((c) => c !== e.code))} />
+                      <span><b>{e.name_en}</b> <code>{e.code}</code></span>
+                    </label>
+                  ))}
+                  {pickable.length === 0 && <span className="hint">No extras in the catalogue yet.</span>}
+                </div>
+              )}
+              {f.extras !== "all" && <label style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><input type="checkbox" checked={f.allowExtras} onChange={(e) => set("allowExtras", e.target.checked)} />Customers may buy extras on this plan</label>}
+            </fieldset>
+            <fieldset style={{ display: "grid", gap: 6, border: 0, padding: 0, margin: 0 }}>
+              <legend><b>Product features this plan includes</b></legend>
+              <span className="hint">Switched off here means the server refuses it for every workspace on this plan (the screen shows a lock). Reading and removing stay possible.</span>
+              {catalogue.map((c) => (
+                <label key={c.key} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                  <input type="checkbox" checked={f.keys.includes(c.key)} onChange={(e) => set("keys", e.target.checked ? [...f.keys, c.key] : f.keys.filter((k) => k !== c.key))} />
+                  <span><code>{c.key}</code> {c.description}</span>
+                </label>
+              ))}
+            </fieldset>
+          </>
+        )}
+        <label style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><input type="checkbox" checked={f.active} onChange={(e) => set("active", e.target.checked)} />On sale (switch off to hide it from new customers; current subscribers keep it)</label>
+        {err && <span className="err" role="alert">{err}</span>}
+      </div>
+    </Dialog>
+  );
+}
+
+function PlansTab({ plans, summary, catalogue }: { plans: BillingPlan[]; summary: BillingSummary; catalogue: BillingData["feature_catalogue"] }) {
+  const arr = new Map(summary.active_by_plan.map((p) => [p.plan_code, p]));
+  const [edit, setEdit] = useState<BillingPlan | null>(null);
+  return (
+    <>
+      <Table head={["Code", "Plan", "Kind", "Prices", "Extra card", "Seats", "Cards", "Extras", "For sale", "Active", "Subscriptions", "Live paid", "Features", ""]}>
+        {[...plans].sort((a, b) => Number(isRetired(a)) - Number(isRetired(b))).map((p) => (
+          <tr key={p.code} data-plan-row={p.code}>
+            <td style={td}><code>{p.code}</code></td>
+            <td style={td}><b>{p.name}</b> {isRetired(p) && <Pill>Retired</Pill>}</td>
+            <td style={td}>{p.kind}</td>
+            <td style={td}>{pricesWord(p, qar)}</td>
+            <td style={td}>{p.extra_card_month_minor == null && p.extra_card_year_minor == null ? "-" : [p.extra_card_month_minor != null ? `${qar(p.extra_card_month_minor)} / month` : "", p.extra_card_year_minor != null ? `${qar(p.extra_card_year_minor)} / year` : ""].filter(Boolean).join(", ")}</td>
+            <td style={td}>{seatsWord(p)}</td><td style={td}>{p.max_cards}{p.per_seat ? " per seat" : ""}</td>
+            <td style={td}>{extrasWord(p)}</td>
+            <td style={td}>{p.purchasable && p.active ? <Pill tone="ok">Yes</Pill> : <Pill>No</Pill>}</td>
+            <td style={td}>{p.active ? <Pill tone="ok">Yes</Pill> : <Pill>No</Pill>}</td><td style={td}>{p.companies}</td><td style={td}>{arr.get(p.code)?.subscriptions ?? 0}</td>
+            <td style={td}>{p.feature_keys.length === catalogue.length ? "All" : p.feature_keys.length === 0 ? "None" : `${p.feature_keys.length} of ${catalogue.length}: ${p.feature_keys.join(", ")}`}</td>
+            <td style={td}><RoleButton perm="plans" className="btn ghost sm" onClick={() => setEdit(p)}>Edit</RoleButton></td>
+          </tr>
+        ))}
+      </Table>
+      {edit && <PlanDialog plan={edit} catalogue={catalogue} onClose={() => setEdit(null)} />}
+    </>
   );
 }
 
@@ -271,7 +407,7 @@ export default function Billing() {
             {tab === "failed" && <FailedTab />}
             {tab === "free" && <FreeWeeksTab />}
             {tab === "payments" && <PaymentsTab />}
-            {tab === "plans" && <PlansTab plans={d.plans} summary={d.summary} />}
+            {tab === "plans" && <PlansTab plans={d.plans} summary={d.summary} catalogue={d.feature_catalogue} />}
             {tab === "catalogue" && <Catalogue />}
             {tab === "grants" && (d.grants.length === 0 ? <NoRows>None yet.</NoRows> : (
               <Table head={["Company", "Plan", "Seats", "Until", "Granted"]}>

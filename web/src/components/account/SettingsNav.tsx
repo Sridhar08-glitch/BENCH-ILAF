@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useWs } from "@/components/app/WorkspaceContext";
 import { useI18n } from "@/lib/i18n/client";
 import { tk, type MessageKey } from "@/lib/i18n";
+import { hrefVisible } from "@/lib/planFeatures";
 import s from "./account.module.css";
 
 interface Tab {
@@ -24,13 +25,15 @@ const TABS: Tab[] = [
   { href: "/app/settings/integrations", label: tk("settings.integrations"), managersOnly: true },
   { href: "/app/settings/developers", label: tk("dev.title"), managersOnly: true },
   { href: "/app/settings/privacy", label: tk("settings.privacyData") },
+  { href: "/app/referrals", label: tk("referral.nav") },
 ];
 
 export function SettingsNav() {
   const { t } = useI18n();
   const pathname = usePathname();
-  const { isManager, isCompany } = useWs();
-  const show = TABS.filter((x) => !x.managersOnly || (isManager && isCompany));
+  const { isManager, isCompany, current } = useWs();
+  // Integrations and Developers need the integrations switch of the plan; without it the tabs are not shown.
+  const show = TABS.filter((x) => (!x.managersOnly || (isManager && isCompany)) && hrefVisible(x.href, current.subscription.feature_keys));
   return (
     <nav className={s.tabs} aria-label={t("settings.title")}>
       {show.map((x) => (

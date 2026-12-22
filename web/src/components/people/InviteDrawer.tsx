@@ -21,11 +21,11 @@ import type { Member, Role } from "@/lib/types";
 import s from "./people.module.css";
 
 export function InviteDrawer({ onClose }: { onClose: () => void }) {
-  const { current, isManager, has } = useWs();
+  const { current, isManager, has, permitted } = useWs();
   const { t, number } = useI18n();
   const qc = useQueryClient();
   const toast = useToast();
-  const members = useMembers(current.id, isManager);
+  const members = useMembers(current.id, permitted("manage_team"));
   const departments = useDepartments(current.id, isManager && current.kind === "company" && has("departments"));
   const sub = current.subscription;
   const isOwner = current.role === "owner";

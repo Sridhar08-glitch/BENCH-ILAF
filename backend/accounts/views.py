@@ -20,13 +20,15 @@ from ilaf.emails import send_brand_email
 from ilaf.errors import ApiError, validation_error
 from ilaf.images import process_avatar
 from ilaf.i18n import SUPPORTED_LANGUAGES, from_accept_language, language_or_default, normalise_language, request_language, tr
-from ilaf.throttles import ForgotThrottle, LoginThrottle, RegisterThrottle, ResetThrottle
+from ilaf.throttles import ForgotThrottle, LoginThrottle, RegisterThrottle, ResetThrottle, UserApiThrottle
 from ilaf.utils import clean_line, file_url, iso, run_after_response
 from security import services as security
 
 from security.models import Session
+from workspaces import sso
 
-from .models import PasswordResetToken, User
+from . import referrals
+from .models import ACCOUNT_TYPES, EmailVerificationToken, PasswordResetToken, User
 from .services import check_login_password, create_account, google_required_for, revoke_refresh_tokens, sign_in_blocker, tokens_for
 
 
@@ -38,10 +40,12 @@ def user_json(user, request):
         "photo_url": file_url(request, user.photo),
         "created_at": iso(user.created_at),
         "email_verified": user.email_verified,
+        "show_verified_badge": user.show_verified_badge,
         "has_password": user.has_usable_password(),
         "google_linked": bool(user.google_sub),
         "google_email": user.google_email or None,
         "language": user.language or None,
+        "account_type": user.account_type,
         "product_updates": user.product_updates,
         "two_factor": security.two_factor_status(user),
     }
@@ -59,6 +63,8 @@ class RegisterSerializer(serializers.Serializer):
     password = serializers.CharField(max_length=128, trim_whitespace=False)
     full_name = serializers.CharField(max_length=120)
     language = serializers.ChoiceField(choices=["", "en", "ar"], required=False, default="")
+    account_type = serializers.ChoiceField(choices=[c for c, _ in ACCOUNT_TYPES], required=False, default="individual")
+    ref = serializers.CharField(max_length=40, required=False, allow_blank=True, default="")
 
     def validate_full_name(self, value):
         value = clean_line(value, 120)
@@ -81,10 +87,20 @@ class RegisterView(APIView):
         if User.objects.filter(email__iexact=email).exists():
             raise ApiError("email_taken", "An account with this email already exists.", 409)
         try:
-            user = create_account(email, data["password"], data["full_name"], language=data["language"] or from_accept_language(request.META.get("HTTP_X_LANGUAGE")) or "")
+            user = create_account(email, data["password"], data["full_name"], language=data["language"] or from_accept_language(request.META.get("HTTP_X_LANGUAGE")) or "", account_type=data["account_type"])
         except IntegrityError:
             raise ApiError("email_taken", "An account with this email already exists.", 409)
+        referrals.attach_referrer(user, data["ref"])  # a wrong or own code is ignored without a word
         return Response({"user": user_json(user, request), **tokens_for(user, request)}, status=201)
+
+
+class ReferralsView(APIView):
+    """The signed-in person's referral code, share link, counts and the first names of the people they invited."""
+
+    throttle_classes = [UserApiThrottle]
+
+    def get(self, request):
+        return Response(referrals.summary(request.user))
 
 
 class LoginView(APIView):
@@ -109,6 +125,8 @@ class LoginView(APIView):
                 "Your company requires you to sign in with Google. Use the Continue with Google button.",
                 403,
             )
+        if sso.enforced_for(user):
+            raise sso.sso_required()
         gate = security.sign_in_gate(request, user, "password", data)
         if gate is not None:
             return Response(gate)
@@ -158,11 +176,21 @@ class MeView(APIView):
                     raise validation_error({"language": ["Choose one of the available languages."]})
             request.user.language = code
             request.user.save(update_fields=["language"])
+        if "account_type" in data:
+            if data["account_type"] not in dict(ACCOUNT_TYPES):
+                raise validation_error({"account_type": ["Choose one of the account types."]})
+            request.user.account_type = data["account_type"]
+            request.user.save(update_fields=["account_type"])
         if "product_updates" in data:
             if not isinstance(data["product_updates"], bool):
                 raise validation_error({"product_updates": ["Choose yes or no."]})
             request.user.product_updates = data["product_updates"]
             request.user.save(update_fields=["product_updates"])
+        if "show_verified_badge" in data:
+            if not isinstance(data["show_verified_badge"], bool):
+                raise validation_error({"show_verified_badge": ["Choose yes or no."]})
+            request.user.show_verified_badge = data["show_verified_badge"]
+            request.user.save(update_fields=["show_verified_badge"])
         return Response(user_json(request.user, request))
 
 
@@ -249,6 +277,65 @@ class ResetPasswordView(APIView):
             record.user.save(update_fields=["password", "email_verified"])
             PasswordResetToken.objects.filter(user=record.user, used_at__isnull=True).update(used_at=timezone.now())
             revoke_refresh_tokens(record.user)  # whoever held the old password is signed out everywhere
+        return Response(status=204)
+
+
+class VerifyEmailRequestView(APIView):
+    """Send the signed-in person a link that proves their e-mail address (Verified profiles). 204 when sent."""
+
+    throttle_classes = [ForgotThrottle]
+
+    def post(self, request):
+        user = request.user
+        if user.email_verified:
+            raise ApiError("email_already_verified", "Your e-mail address is already verified.", 409)
+        token = secrets.token_urlsafe(32)
+        # Only the newest link works: older unused ones are retired when a new one is issued.
+        EmailVerificationToken.objects.filter(user=user, used_at__isnull=True).update(used_at=timezone.now())
+        EmailVerificationToken.objects.create(user=user, email=user.email, token_hash=EmailVerificationToken.hash_token(token))
+        lang = normalise_language(user.language) or request_language(request)
+        run_after_response(
+            send_brand_email,
+            user.email,
+            tr(lang, "Verify your {product} e-mail address", product=settings.PRODUCT_NAME),
+            tr(lang, "Verify your e-mail address"),
+            [
+                tr(lang, "Confirm that this e-mail address is yours. This link works for {hours} hours.",
+                   hours=settings.EMAIL_VERIFY_LIFETIME_HOURS),
+                tr(lang, "If you did not ask for this, you can ignore this email."),
+            ],
+            tr(lang, "Verify my e-mail"),
+            f"{settings.WEB_BASE_URL}/verify-email?token={token}",
+            lang=lang,
+        )
+        return Response(status=204)
+
+
+class VerifyEmailConfirmView(APIView):
+    """Turn a verification link into a verified e-mail address. The link is the proof, so no sign-in is needed."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [ResetThrottle]
+
+    def post(self, request):
+        data = request.data if isinstance(request.data, dict) else {}
+        token = str(data.get("token") or "")
+        record = (
+            EmailVerificationToken.objects.select_related("user")
+            .filter(token_hash=EmailVerificationToken.hash_token(token), used_at__isnull=True).first()
+            if token else None
+        )
+        expiry = timedelta(hours=settings.EMAIL_VERIFY_LIFETIME_HOURS)
+        if (
+            record is None or timezone.now() - record.created_at > expiry or not record.user.is_active
+            or record.user.email.lower() != record.email.lower()
+        ):
+            raise validation_error({"token": ["This verification link is invalid or has expired."]})
+        with transaction.atomic():
+            record.user.email_verified = True
+            record.user.save(update_fields=["email_verified"])
+            EmailVerificationToken.objects.filter(user=record.user, used_at__isnull=True).update(used_at=timezone.now())
         return Response(status=204)
 
 

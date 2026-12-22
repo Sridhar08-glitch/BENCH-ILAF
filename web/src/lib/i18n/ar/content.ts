@@ -20,6 +20,7 @@ export const content: Messages<typeof en> = {
   "content.add": "أضف",
   "content.enquire": "استفسر",
   "content.soldOut": "نفد",
+  "content.onlyLeft": "متبقٍ {n} فقط",
   "content.beds": "غرف النوم",
   "content.baths": "الحمّامات",
   "content.size": "المساحة",

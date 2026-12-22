@@ -4,8 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { qrModules } from "@/lib/card/qr";
-import type { EventTag } from "@/lib/event/notes";
-import type { AddResult } from "@/lib/event/use-notes";
+import type { AddInput, AddResult } from "@/lib/event/use-notes";
 import { useI18n } from "@/lib/i18n/client";
 import { qrSvg } from "@/lib/qr/render";
 import { DEFAULT_STYLE, scanGuard, type QrStyle } from "@/lib/qr/style";
@@ -74,7 +73,7 @@ interface Props {
   offlineCards: boolean;
   onClose: () => void;
   notes: {
-    add: (input: { name: string; company: string; email: string; phone: string; note: string; tag: EventTag; cardId: string | null }) => AddResult;
+    add: (input: AddInput) => AddResult;
     eventName: string;
     setEventName: (v: string) => void;
     waitingCount: number;

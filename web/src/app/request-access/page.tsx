@@ -3,6 +3,7 @@ import { AuthShell } from "@/components/auth/AuthShell";
 import { getI18n } from "@/lib/i18n/server";
 import { COMPANY_SIZES } from "@/lib/staff-admin/sizes";
 import { countryOptions } from "@/lib/countries";
+import { openedAtNow } from "@/lib/server/public-form";
 
 // "Request access / talk to us": a plain form (no script needed) that creates an application on the staff board.
 type Props = { searchParams: Promise<{ sent?: string; error?: string }> };
@@ -47,6 +48,7 @@ export default async function RequestAccessPage({ searchParams }: Props) {
         <div aria-hidden="true" style={{ position: "absolute", insetInlineStart: -9999, width: 1, height: 1, overflow: "hidden" }}>
           <input type="text" name="website" tabIndex={-1} autoComplete="off" />
         </div>
+        <input type="hidden" name="opened_at" value={openedAtNow()} />
         <button type="submit" className="btn">{t("bo.accessSend")}</button>
       </form>
     </AuthShell>

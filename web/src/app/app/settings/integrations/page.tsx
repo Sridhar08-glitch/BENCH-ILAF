@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/guide/EmptyState";
 import { TourButton } from "@/components/guide/TourButton";
 import s from "@/components/crm/crm.module.css";
 import { CrmConnectors } from "@/components/integrations/CrmConnectors";
+import { ZapierCard } from "@/components/integrations/ZapierCard";
 import { Dialog, Weave, slot } from "@/components/ops/shared";
 import { ApiError } from "@/lib/api";
 import { crm } from "@/lib/crm/api";
@@ -177,6 +178,8 @@ function IntegrationsPageContent() {
       </div>
 
       <CrmConnectors ws={current.id} />
+
+      <ZapierCard />
 
       <div className="g2" style={{ gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)" }}>
         <div className="panel card" data-guide="integrations-connect">

@@ -1,7 +1,8 @@
 // The sidebar and bottom-bar items of the signed-in app, as plain data, so the rules (who sees what) can be tested without a screen.
 // Shell.tsx draws what this file returns; palette.ts lists the same screens (and some settings inside them) for the Ctrl+K search.
 import { tk, type MessageKey } from "@/lib/i18n";
-import type { EnterpriseFeature } from "@/lib/types";
+import { hrefVisible } from "@/lib/planFeatures";
+import type { AccessFlag, EnterpriseFeature } from "@/lib/types";
 
 export type NavGroupId = "work" | "sales" | "brand" | "insights" | "account";
 
@@ -34,6 +35,16 @@ export interface NavInput {
   bookings?: boolean;
   /** The "network" flag (Discover, Connect, Chat): off unless the product team switched it on. */
   network?: boolean;
+  /** A home business account: its products get their own screen. */
+  homeBusiness?: boolean;
+  /** A manager whose plan has the store feature and who sells: the Customers screen (always there for a home business). */
+  customers?: boolean;
+  /** A manager whose plan has the store feature and who runs a restaurant or cafe card: the Kitchen board. */
+  restaurant?: boolean;
+  /** The extra access an employee of a company was given; each flag adds its screen to the employee's menu. */
+  permissions?: AccessFlag[];
+  /** The plan's feature keys (store, events, team ...): an entry whose feature is missing is left out. undefined (loading, or none sent): all show. */
+  features?: readonly string[];
 }
 
 const GROUP_LABEL: Record<NavGroupId, MessageKey> = {
@@ -58,6 +69,7 @@ export function navItems(input: NavInput): NavItem[] {
         { href: "/app/cards", label: tk("shell.navCards"), bar: tk("shell.barCards"), icon: "card", group: "work" },
         ...(isCompany ? [{ href: "/app/people", label: tk("shell.navPeople"), bar: tk("shell.barPeople"), icon: "users", group: "work" as const, alsoActive: ["/app/team", "/app/departments"] }] : []),
         { href: "/app/share", label: tk("shell.navShare"), bar: tk("shell.barShare"), icon: "share", group: "work" },
+        { href: "/app/ecosystem", label: tk("shell.navHub"), bar: tk("shell.barHub"), icon: "globe", group: "work", alsoActive: ["/app/events", "/app/partnerships"] },
         { href: "/app/network", label: tk("shell.navNetwork"), bar: tk("shell.barNetwork"), icon: "users", group: "work", hiddenBy: "network", badge: "network", alsoActive: ["/app/discover"] },
         { href: "/app/contacts", label: tk("shell.navContacts"), bar: tk("shell.barContacts"), icon: "adduser", group: "sales" },
         { href: "/app/orders", label: tk("commerce.navOrders"), bar: tk("commerce.barOrders"), icon: "gem", group: "sales", hiddenBy: "orders" },
@@ -71,6 +83,21 @@ export function navItems(input: NavInput): NavItem[] {
         { href: "/app/orders", label: tk("commerce.navOrders"), bar: tk("commerce.barOrders"), icon: "gem", group: null, hiddenBy: "orders" },
         { href: "/app/bookings", label: tk("commerce.navBookings"), bar: tk("commerce.barBookings"), icon: "clock", group: null, hiddenBy: "bookings" },
       ];
+  if (isManager && input.homeBusiness) {
+    const at = items.findIndex((n) => n.href === "/app/orders");
+    items.splice(at < 0 ? items.length : at, 0, { href: "/app/products", label: tk("shell.navProducts"), bar: tk("shell.barProducts"), icon: "gem", group: "sales" });
+  }
+  if (isManager && (input.homeBusiness || input.customers)) {
+    const at = items.findIndex((n) => n.href === "/app/orders");
+    items.splice(at < 0 ? items.length : at + 1, 0, { href: "/app/customers", label: tk("commerce.navCustomers"), bar: tk("commerce.barCustomers"), icon: "users", group: "sales" });
+    const after = items.findIndex((n) => n.href === "/app/customers");
+    items.splice(after + 1, 0, { href: "/app/reviews", label: tk("commerce.rvNav"), bar: tk("commerce.rvBar"), icon: "star", group: "sales" });
+    items.splice(after + 2, 0, { href: "/app/members", label: tk("commerce.mbNav"), bar: tk("commerce.mbBar"), icon: "crown", group: "sales" });
+  }
+  if (isManager && input.restaurant) {
+    const at = items.findIndex((n) => n.href === "/app/orders");
+    items.splice(at < 0 ? items.length : at + 1, 0, { href: "/app/kitchen", label: tk("commerce.ktNav"), bar: tk("commerce.ktBar"), icon: "utensils", group: "sales" });
+  }
   if (isManager && isCompany) {
     items.push(
       { href: "/app/brand", label: tk("shell.navBrandCenter"), bar: tk("shell.barBrand"), icon: "brand", group: "brand", badge: "brand", alsoActive: ["/app/fields", "/app/requests"] },
@@ -79,9 +106,17 @@ export function navItems(input: NavInput): NavItem[] {
   }
   if (isManager) items.push({ href: "/app/analytics", label: tk("shell.navAnalytics"), bar: tk("shell.barStats"), icon: "chart", group: "insights" });
   if (isManager && isCompany) items.push({ href: "/app/activity", label: tk("shell.navActivity"), bar: tk("shell.barActivity"), icon: "clock", group: "insights", lock: "activity_log" });
+  if (!isManager && isCompany) {
+    // Extra access ticked by an owner or admin: the employee gets the matching screen, nothing more.
+    const has = (f: AccessFlag) => (input.permissions ?? []).includes(f);
+    if (has("manage_team")) items.push({ href: "/app/people", label: tk("shell.navPeople"), bar: tk("shell.barPeople"), icon: "users", group: null, alsoActive: ["/app/team"] });
+    if (has("edit_brand")) items.push({ href: "/app/brand", label: tk("shell.navBrandCenter"), bar: tk("shell.barBrand"), icon: "brand", group: null });
+    if (has("view_billing")) items.push({ href: "/app/billing", label: tk("shell.navBilling"), bar: tk("shell.barPlan"), icon: "crown", group: null });
+  }
   if (isManager) items.push({ href: "/app/billing", label: tk("shell.navBilling"), bar: tk("shell.barPlan"), icon: "crown", group: "account" });
   items.push({ href: "/app/settings", label: tk("shell.navSettings"), bar: tk("shell.barSettings"), icon: "settings", group: "account" });
-  return items.filter((n) => (n.hiddenBy === "directory" ? input.directory : n.hiddenBy === "orders" ? input.orders !== false : n.hiddenBy === "bookings" ? input.bookings !== false : n.hiddenBy === "network" ? input.network === true : true));
+  items.push({ href: "/app/referrals", label: tk("referral.nav"), bar: tk("referral.bar"), icon: "star", group: "account" });
+  return items.filter((n) => hrefVisible(n.href, input.features)).filter((n) => (n.hiddenBy === "directory" ? input.directory : n.hiddenBy === "orders" ? input.orders !== false : n.hiddenBy === "bookings" ? input.bookings !== false : n.hiddenBy === "network" ? input.network === true : true));
 }
 
 export interface NavSection {
@@ -111,19 +146,31 @@ export function isNavActive(pathname: string, item: Pick<NavItem, "href" | "also
 const BAR_PINS = {
   company: ["/app", "/app/cards", "/app/people", "/app/brand"],
   personal: ["/app", "/app/cards", "/app/share", "/app/contacts"],
+  homeBusiness: ["/app", "/app/cards", "/app/products", "/app/orders"],
 } as const;
 
 /** The phone bar holds up to five slots: with five items or fewer they all show; else four pinned items and "More". */
-export function barSplit(items: NavItem[], input: Pick<NavInput, "isManager" | "isCompany">): { bar: NavItem[]; more: NavItem[] } {
+export function barSplit(items: NavItem[], input: Pick<NavInput, "isManager" | "isCompany" | "homeBusiness">): { bar: NavItem[]; more: NavItem[] } {
   if (items.length <= 5) return { bar: items, more: [] };
   if (!input.isManager) return { bar: items.slice(0, 4), more: items.slice(4) };
-  const pins: readonly string[] = input.isCompany ? BAR_PINS.company : BAR_PINS.personal;
+  const pins: readonly string[] = input.isCompany ? BAR_PINS.company : input.homeBusiness ? BAR_PINS.homeBusiness : BAR_PINS.personal;
   const bar = pins.map((p) => items.find((i) => i.href === p)).filter((i): i is NavItem => !!i);
+  // A pinned screen the plan leaves out is gone: the next items take its place so the bar stays full.
+  for (const i of items) if (bar.length < pins.length && !bar.includes(i)) bar.push(i);
+  // A pinned screen the plan leaves out is gone: the next items take its place so the bar stays full.
+  for (const i of items) if (bar.length < pins.length && !bar.includes(i)) bar.push(i);
   return { bar, more: items.filter((i) => !bar.includes(i)) };
 }
 
 /** Screens a member who is not a manager must not open: they are sent to their card. */
-export const MANAGER_ONLY = /^\/app\/(analytics|team|people|brand|billing|departments|fields|directory|activity|requests)/;
+export const MANAGER_ONLY = /^\/app\/(analytics|team|people|brand|billing|departments|fields|directory|activity|requests|events|ecosystem)/;
+
+/** Whether a screen is closed to this person: a manager-only screen is open to an employee who holds the matching extra access. */
+export function isManagerOnlyBlocked(pathname: string, permissions: readonly AccessFlag[] = []): boolean {
+  if (!MANAGER_ONLY.test(pathname)) return false;
+  const opens: [RegExp, AccessFlag][] = [[/^\/app\/(people|team)(\/|$)/, "manage_team"], [/^\/app\/brand(\/|$)/, "edit_brand"], [/^\/app\/billing(\/|$)/, "view_billing"]];
+  return !opens.some(([re, flag]) => re.test(pathname) && permissions.includes(flag));
+}
 
 /**
  * The items that show a lock in the menu for this plan: a company's items that need an Enterprise feature it does not have

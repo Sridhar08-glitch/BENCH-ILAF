@@ -288,6 +288,7 @@ export const company = {
   "company.evLeadsStatus": "{n, plural, one {Set # contact} other {Set # contacts}} to {to}",
   "company.evLeadsExported": "{n, plural, one {Downloaded # contact} other {Downloaded # contacts}} as a spreadsheet",
   "company.evLeadsExportedNotes": "{n, plural, one {Downloaded # contact} other {Downloaded # contacts}} as a spreadsheet, with internal notes",
+  "company.evQrExported": "{who} downloaded the QR codes of the team",
   "company.evWebhookCreated": "Added the webhook {who}",
   "company.evWebhookUpdated": "Changed the webhook {who}",
   "company.evWebhookDeleted": "Deleted the webhook {who}",
@@ -296,6 +297,7 @@ export const company = {
   "company.evSecurityGoogle": "Changed the company sign-in rules (Google sign-in required)",
   "company.evDeletionRequested": "Asked to delete the company",
   "company.evDeletionCancelled": "Cancelled the company deletion",
+  "company.evContactErased": "Erased the data of one customer or attendee",
 
   "company.actPublish": "Publish",
   "company.actUnpublish": "Unpublish",

@@ -205,7 +205,8 @@ def check_can_create(workspace, member):
     else:
         sub = get_subscription(workspace)
         # A card bought on its own (billing/purchases.py) never counts against the limit of the free first card or of an old plan.
-        limit = sub.plan.max_cards if live and sub is not None and sub.plan_id != "card" else 1
+        # The plan's own cards plus the extra cards the owner bought (billing: POST .../billing/extra-cards).
+        limit = sub.plan.max_cards + sub.extra_cards if live and sub is not None and sub.plan_id != "card" else 1
         if workspace.cards.filter(purchase__isnull=True).count() >= limit:
             raise ApiError(
                 "plan_limit",

@@ -52,7 +52,7 @@ class AlertPrefsView(APIView):
         workspace, member = get_workspace_and_member(request.user, workspace_id)
         data = _body(request)
         errors = {}
-        for key in ("lead_email", "lead_email_all", "milestone_email", "spike_email"):
+        for key in ("lead_email", "lead_email_all", "milestone_email", "spike_email", "order_email", "event_email", "review_email"):
             if key in data and not isinstance(data[key], bool):
                 errors[key] = ["Must be true or false."]
         if errors:
@@ -60,7 +60,7 @@ class AlertPrefsView(APIView):
         if "lead_email_all" in data and not alerts.is_manager(member):
             raise ApiError("forbidden", "Only an owner or admin of a company can ask for all company leads.", 403)
         pref = alerts.get_pref(request.user, workspace)
-        for key in ("lead_email", "lead_email_all", "milestone_email", "spike_email"):
+        for key in ("lead_email", "lead_email_all", "milestone_email", "spike_email", "order_email", "event_email", "review_email"):
             if key in data:
                 setattr(pref, key, data[key])
         pref.save()

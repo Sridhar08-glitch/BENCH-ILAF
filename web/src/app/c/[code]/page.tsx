@@ -1,10 +1,17 @@
+import { hrefFor } from "@/lib/card/href";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { fetchPublicCard } from "@/lib/public-api";
+import { fetchPublicCard, type HoursDay } from "@/lib/public-api";
 import { resolveItemIcons } from "@/lib/server/icons";
 import { APP_NAME, WEB_URL } from "@/lib/config";
 import { CardMarkup } from "@/components/card/CardMarkup";
 import { Sections, visibleSections } from "@/components/card/sections/Sections";
+import { UpcomingEvents } from "@/components/card/sections/UpcomingEvents";
+import { InstagramPosts } from "@/components/card/sections/InstagramPosts";
+import { fetchInstagramPosts } from "@/lib/commerce/instagram";
+import { Reviews } from "@/components/card/sections/Reviews";
+import { fetchPublicReviews } from "@/lib/commerce/reviews";
+import { fetchUpcomingEvents } from "@/lib/events/api";
 import { splitTail } from "@/lib/library/tail";
 import { normalizeDesign } from "@/lib/library";
 import { buildInput, drawPage, renderTab, withoutScriptTabs } from "@/lib/library/render";
@@ -19,6 +26,7 @@ import { lookupOwnCard } from "@/lib/server/card-lookup";
 import type { EventSource } from "@/lib/types";
 import type { CardPageData } from "@/lib/library/types";
 import { I18nBoundary } from "@/lib/i18n/Boundary";
+import { showPersonBadge } from "@/lib/verified";
 import { cardLocale, dirOf, normaliseCardLanguage, type Locale } from "@/lib/i18n/config";
 import { getI18n, getRequestLanguage } from "@/lib/i18n/server";
 import { mostlyArabic } from "@/lib/card/bidi";
@@ -133,14 +141,22 @@ export default async function CardPage({ params, searchParams }: Props) {
   };
   const input = buildInput(pageData, "live");
   // The rich blocks under the card (video, products, hours, booking, team, gallery, event, map), in the owner's order.
+  const sectionCtx = { t: i18n.t, locale, code: data.canonical, publicUrl: card.public_url, name: card.name, videoUrl: card.video_url ?? null, posterUrl: card.video_poster_url ?? null };
+  // The owner's next public events (at most three) and the shop's Instagram posts (plain embeds, no Instagram keys) are fetched together,
+  // each one once (the shop answer is shared through React cache). Each call catches its own failure: only its own block stays away.
+  const [upcoming, igPosts, shopReviews] = await Promise.all([fetchUpcomingEvents(data.canonical, 3), fetchInstagramPosts(data.canonical), fetchPublicReviews(data.canonical)]);
+  const igItem = card.items.find((i) => i.kind === "Instagram" && i.value.trim());
+  const igFollow = igItem ? hrefFor("Instagram", igItem.value) : null;
   const sections = (
-    <Sections
-      sections={card.sections}
-      ctx={{ t: i18n.t, locale, code: data.canonical, publicUrl: card.public_url, name: card.name, videoUrl: card.video_url ?? null, posterUrl: card.video_poster_url ?? null }}
-    />
+    <>
+      <Sections sections={card.sections} ctx={sectionCtx} />
+      <InstagramPosts posts={igPosts} ctx={sectionCtx} followHref={igFollow} />
+      <Reviews data={shopReviews} ctx={sectionCtx} />
+      <UpcomingEvents events={upcoming} ctx={sectionCtx} card={data.canonical} />
+    </>
   );
   const out = drawPage(input, data2, "live");
-  const hasExtras = visibleSections(card.sections, card.video_url ?? null).length > 0;
+  const hasExtras = visibleSections(card.sections, card.video_url ?? null).length > 0 || upcoming.length > 0 || igPosts.length > 0 || (shopReviews?.reviews.length ?? 0) > 0;
   // Without scripts the Save contact button is a plain link to the contact file; with scripts a tap opens the sheet instead.
   const html = withoutScriptTabs(input, out.html).replace(
     /<button type="button" class="sv" data-save>([\s\S]*?)<\/button>/,
@@ -171,15 +187,19 @@ export default async function CardPage({ params, searchParams }: Props) {
     <PublicCard
       code={data.canonical}
       pack={pack}
+      wallet={card.wallet}
       source={source}
       contact={{ name: card.name, title: card.title, company: card.company, publicUrl: card.public_url, vcardUrl: card.vcard_url, photoUrl: card.photo_url }}
       pageVars={out.pageVars}
       kinds={input.items.map((i) => i.kind)}
+      whatsapp={whatsappOf(input.items)}
       tabs={tabs}
       features={card.features}
       verifiedDomain={card.brand?.verified_domain ?? null}
+      ownerVerified={showPersonBadge(card)}
       play={design.intro !== 0}
       sections={sections}
+      hours={hoursOf(card.sections)}
       after={split && split.tail ? <CardMarkup html={`<div class="pg" style="padding-top:0">${split.tail}</div>`} pageVars={out.pageVars} wrapClass={out.wrapClass} /> : null}
     >
       <CardMarkup html={split ? split.main : html} pageVars={out.pageVars} wrapClass={out.wrapClass} fullHeight />
@@ -191,4 +211,17 @@ export default async function CardPage({ params, searchParams }: Props) {
     </p>
     </div>
   );
+}
+
+/** The opening hours of the card's hours block (for the restaurant menu), or null without one. */
+function hoursOf(sections: { kind: string; data: unknown }[] | undefined): { timezone: string; days: HoursDay[] } | null {
+  const hit = (sections ?? []).find((s) => s.kind === "hours");
+  const data = hit?.data as { timezone?: string; days?: HoursDay[] } | undefined;
+  return data && Array.isArray(data.days) && data.days.length > 0 ? { timezone: data.timezone || "Asia/Qatar", days: data.days } : null;
+}
+
+/** The seller's WhatsApp link: the first switched-on WhatsApp button with a number. */
+function whatsappOf(items: { kind: string; value: string; on?: boolean }[]): string | null {
+  const item = items.find((i) => i.kind === "WhatsApp" && i.on !== false && i.value.trim());
+  return item ? hrefFor("WhatsApp", item.value) : null;
 }

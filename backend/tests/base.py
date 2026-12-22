@@ -19,8 +19,8 @@ BIG_RATES = {
     key: "100000/min"
     for key in (
         "auth_login", "auth_register", "auth_forgot", "auth_reset", "invite_accept", "public_read",
-        "public_event", "public_lead", "slug_check", "resolve_link", "public_directory", "auth_google",
-        "data_download",
+        "public_event", "public_lead", "slug_check", "resolve_link", "public_directory", "public_marketplace", "auth_google", "auth_sso",
+        "data_download", "public_discount", "public_review", "public_loyalty", "public_basket", "public_wallet", "public_download",
     )
 }
 
@@ -91,10 +91,11 @@ class ApiTestCase(TestCase):
             client.credentials(HTTP_AUTHORIZATION=f"Bearer {access}")
         return client
 
-    def signup(self, email="alice@example.com", name="Alice Anderson"):
-        """Register through the API. Returns a SimpleNamespace(client, user, ws, access, refresh)."""
+    def signup(self, email="alice@example.com", name="Alice Anderson", account_type="home_business"):
+        """Register through the API. Returns a SimpleNamespace(client, user, ws, access, refresh). The account type is Home business
+        by default so the shop tests may sell (an Individual account cannot add products: store_not_for_individual)."""
         res = APIClient().post(
-            API + "auth/register", {"email": email, "password": self.password, "full_name": name}, format="json"
+            API + "auth/register", {"email": email, "password": self.password, "full_name": name, "account_type": account_type}, format="json"
         )
         assert res.status_code == 201, res.content
         client = self.client_for(res.data["access"])
@@ -104,9 +105,10 @@ class ApiTestCase(TestCase):
             refresh=res.data["refresh"], email=email,
         )
 
-    def buy(self, person, plan_code="personal", ws=None, seats=None):
-        """Buy a plan through the checkout (the tests keep the old Personal and Business plans on sale: LEGACY_PLANS_SELLABLE)."""
-        body = {"plan_code": plan_code}
+    def buy(self, person, plan_code="personal", ws=None, seats=None, **extra):
+        """Buy a plan through the checkout (the tests keep the old Personal and Business plans on sale: LEGACY_PLANS_SELLABLE).
+        `extra` goes into the request: interval="month" | "year", extra_cards=2."""
+        body = {"plan_code": plan_code, **extra}
         if seats:
             body["seats"] = seats
         res = person.client.post(f"{API}workspaces/{ws or person.ws}/checkout", body, format="json")
@@ -186,6 +188,11 @@ class ApiTestCase(TestCase):
             f"{API}invites/{token}/accept", {"password": password, "full_name": full_name}, format="json"
         )
         assert res.status_code == 200, res.content
+        # A person who joins a company by invite is an employee of a company, so their own account type is Company (an Individual
+        # account cannot add products: store_not_for_individual).
+        from accounts.models import User
+
+        User.objects.filter(email=member["email"]).update(account_type="company")
         return SimpleNamespace(
             client=self.client_for(res.data["access"]), ws=res.data["workspace_id"], access=res.data["access"],
             email=member["email"], token=token,

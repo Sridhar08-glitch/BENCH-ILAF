@@ -1,5 +1,6 @@
 // Pure helpers of the sections under a card: ordering, opening-hours maths, the countdown, prices and the calendar
 // file. No React and no browser globals, so the same code runs on the server, in the browser and in tests.
+import { productCategory } from "@/lib/commerce/catalog";
 import { SECTION_KINDS, type EventSectionData, type HoursDay, type PublicProduct, type PublicSection, type SectionKind } from "@/lib/public-api";
 
 /** The sections to draw, in the owner's order; anything the page cannot draw (unknown kind, no data) is left out. */
@@ -197,7 +198,7 @@ export function categoryOf(meta: Record<string, unknown> | null | undefined): st
 export function groupByCategory(products: readonly PublicProduct[]): { category: string; items: PublicProduct[] }[] {
   const groups = new Map<string, PublicProduct[]>();
   for (const p of products) {
-    const c = categoryOf(p.meta);
+    const c = productCategory(p);
     if (!groups.has(c)) groups.set(c, []);
     groups.get(c)!.push(p);
   }

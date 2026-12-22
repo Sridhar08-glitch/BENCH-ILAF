@@ -329,7 +329,15 @@ class MemberRestoreView(MemberSuspendView):
 
 # ---------------------------------------------------------------- leads
 class LeadsView(PublicApiView):
-    required_scopes = {"GET": "leads:read"}
+    required_scopes = {"GET": "leads:read", "POST": "leads:write"}
+
+    def post(self, request):
+        """Add a contact by hand (source "zapier"). It belongs to the company; send an Idempotency-Key to make retries safe."""
+        from .views_hooks import create_lead_for
+
+        lead = create_lead_for(request, self.workspace, json_body(request))
+        audit.log(request, self.workspace, "lead.created", "lead", lead.id, lead.name, {"via": request.user.key.prefix, "source": lead.source})
+        return Response(lead_out(company_leads(self.workspace).get(pk=lead.pk)), status=201)
 
     def get(self, request):
         qs = company_leads(self.workspace)
@@ -350,7 +358,7 @@ class LeadsView(PublicApiView):
             qs = qs.filter(assignee__email__iexact=params["assignee_email"].strip())
         if params.get("email"):
             qs = qs.filter(email__iexact=params["email"].strip())
-        for name, lookup in (("created_after", "created_at__gte"), ("created_before", "created_at__lt")):
+        for name, lookup in (("created_after", "created_at__gte"), ("since", "created_at__gt"), ("created_before", "created_at__lt")):
             if params.get(name):
                 from django.utils.dateparse import parse_datetime
 

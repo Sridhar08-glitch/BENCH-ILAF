@@ -8,6 +8,7 @@ from datetime import datetime, time, timedelta, timezone as dt_tz
 from django.conf import settings
 from django.db.models import Q
 from django.http import Http404, StreamingHttpResponse
+from django.utils import timezone
 from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -16,12 +17,12 @@ from cards import booking_mail, booking_slots
 from cards.models import BookingSettings
 from ilaf.errors import validation_error
 from ilaf.i18n import request_language
-from ilaf.utils import clean_multiline, iso
+from ilaf.utils import clean_multiline, iso, run_after_response
 from leads.views import _csv_safe, _date, _Echo, lead_access
 from operations import audit
-from orders import services as order_services
+from orders import automation as order_automation, digital as order_digital, discounts as order_discounts, loyalty as order_loyalty, services as order_services, store as order_store
 from orders.models import Order
-from workspaces.access import commerce_bookings, commerce_cards, commerce_orders
+from workspaces.access import MANAGER_ROLES, commerce_bookings, commerce_cards, commerce_orders
 
 ORDER_STATUSES = tuple(k for k, _ in Order.STATUSES)
 PAYMENT_STATUSES = tuple(k for k, _ in Order.PAYMENT_STATUSES)
@@ -64,7 +65,7 @@ def _day_bounds(params):
 # ---------------------------------------------------------------- orders
 def scoped_orders(member, params):
     qs = commerce_orders(member)
-    qs = _card_filter(qs.select_related("card"), params, member)
+    qs = _card_filter(qs.select_related("card").prefetch_related("download_grants__product"), params, member)
     statuses = [x for x in (params.get("status") or "").split(",") if x]
     if statuses:
         qs = qs.filter(status__in=statuses)
@@ -143,16 +144,48 @@ class OrderDetailView(APIView):
         if changes:
             for name, (_, value) in changes.items():
                 setattr(order, name, value)
-            order.save(update_fields=list(changes) + ["updated_at"])
+            fields = list(changes)
+            if "status" in changes and changes["status"][1] == "delivered":
+                order.delivered_at = timezone.now()
+                fields.append("delivered_at")
+            order.save(update_fields=fields + ["updated_at"])
             audit.log(
                 request, workspace, "order.updated", "order", order.id, order.number,
                 {name: {"from": old, "to": new} for name, (old, new) in changes.items() if name != "note"} | ({"note": True} if "note" in changes else {}),
             )
+            if "status" in changes and changes["status"][1] == "cancelled":
+                order_discounts.give_back_use(order)  # the code's use goes back once: a cancelled order is final
+                order_loyalty.give_back_points(order)  # the points it spent go back once
+            if "status" in changes and changes["status"][1] == "delivered":
+                order_loyalty.earn_for_order(order)  # points for the money spent, once per order
+            if "status" in changes or "payment_status" in changes:
+                order_digital.release(order)  # downloads and memberships go out once the order is paid or confirmed; a cancelled order loses them
+            if "status" in changes and order.customer_email:
+                run_after_response(order_services.send_status_update, order.pk, changes["status"][1])
         return Response(order_services.order_json(order))
 
 
+class OrdersReportView(APIView):
+    """Sales numbers for owners and admins over the last 7, 30 or 90 days (`?days=`), across the orders they may see."""
+
+    def get(self, request, workspace_id):
+        _, member = lead_access(request.user, workspace_id, roles=MANAGER_ROLES)
+        try:
+            days = int(request.query_params.get("days", 30))
+        except (TypeError, ValueError):
+            days = 0
+        if days not in order_store.REPORT_DAYS:
+            raise validation_error({"days": ["Choose 7, 30 or 90 days."]})
+        report = order_store.sales_report(commerce_orders(member), days)
+        report["baskets"] = order_automation.basket_counts(
+            commerce_cards(member), datetime.combine(
+                datetime.now(dt_tz.utc).date() - timedelta(days=days - 1), time.min, tzinfo=dt_tz.utc),
+        )
+        return Response(report)
+
+
 ORDERS_CSV_HEADER = [
-    "number", "created_at", "card", "customer_name", "phone", "email", "address", "items", "subtotal", "total", "currency",
+    "number", "created_at", "card", "customer_name", "phone", "email", "address", "items", "subtotal", "discount_code", "discount_amount", "delivery_fee", "total", "currency",
     "payment_method", "payment_status", "status", "note", "id",
 ]
 
@@ -180,7 +213,7 @@ class OrdersExportView(APIView):
                     order.number, iso(order.created_at), _csv_safe(order.card.name if order.card_id else order.card_name),
                     _csv_safe(order.customer_name), _csv_safe(order.customer_phone), _csv_safe(order.customer_email),
                     _csv_safe(order.address), _csv_safe("; ".join(order_services.summary_lines(order))),
-                    order_services.money(order.subtotal), order_services.money(order.total), order.currency,
+                    order_services.money(order.subtotal), _csv_safe(order.discount_code), order_services.money(order.discount_amount), order_services.money(order.delivery_fee), order_services.money(order.total), order.currency,
                     order.payment_method, order.payment_status, order.status, _csv_safe(order.note), order.id,
                 ])
 
@@ -286,8 +319,11 @@ class CommerceAccessView(APIView):
         cards = commerce_cards(member)
         has_shop = Product.objects.filter(card__in=cards).exists() or CardSection.objects.filter(card__in=cards, kind="products").exists()
         has_booking = BookingSettings.objects.filter(card__in=cards).exists() or CardSection.objects.filter(card__in=cards, kind="booking").exists()
+        # The cards of this person that run a restaurant or cafe: they get the kitchen board (web /app/kitchen).
+        venues = list(cards.filter(store_settings__venue_mode="restaurant").order_by("created_at").values("id", "name")) if "products" in allowed else []
         return Response({
             "orders": ("products" in allowed and has_shop) or commerce_orders(member).exists(),
             "bookings": ("booking" in allowed and has_booking) or commerce_bookings(member).exists(),
             "extras": allowed,
+            "restaurant": bool(venues), "restaurant_cards": [{"id": str(v["id"]), "name": v["name"]} for v in venues],
         })

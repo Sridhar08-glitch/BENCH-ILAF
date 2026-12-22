@@ -22,3 +22,12 @@ backend/private_files/
 backend/dev-backups/
 design-lab/
 web/.lab/
+
+# Local logs, demo logins and scratch files
+*.log
+*.err
+backend/dev_demo_credentials.txt
+backend/dev_staff_code.py
+check-leads.mjs
+check-looks.mjs
+long.html

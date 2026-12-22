@@ -50,6 +50,7 @@
 .tx small { font-size: 12px; color: var(--sx-mut); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .price { font-weight: 700; font-size: 13px; color: var(--pacc); }
 .soldout { font-size: 11px; font-weight: 700; color: var(--sx-mut); }
+.low { font-size: 11px; font-weight: 700; color: var(--pacc); margin-inline-end: 8px; }
 .carousel { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 8px; margin-inline: -2px; scrollbar-width: none; }
 .carousel::-webkit-scrollbar { display: none; }
 .carousel .pd { flex: 0 0 64%; scroll-snap-align: start; }
@@ -152,3 +153,47 @@
 .open { position: absolute; inset: 0; z-index: 1; width: 100%; background: transparent; border: 0; padding: 0; margin: 0; cursor: pointer; border-radius: inherit; }
 .open:focus-visible { outline: 2px solid var(--pacc); outline-offset: -2px; }
 .pd .btn, .mi .btn, .listing .btn, .soldout { position: relative; z-index: 2; }
+
+/* upcoming events under the card */
+.evList { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.evRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; }
+.evText { display: grid; gap: 2px; min-width: 0; }
+.evText b { overflow-wrap: anywhere; }
+.evText small { color: var(--sx-mut); font-size: 12px; overflow-wrap: anywhere; }
+.evRow .btn { flex: none; }
+
+/* Instagram posts under the products */
+.igList { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 12px; }
+.igItem { display: grid; gap: 8px; padding: 8px; overflow: hidden; }
+.igFrame { display: block; width: 100%; aspect-ratio: 2 / 3; max-height: 760px; border: 0; border-radius: 10px; background: transparent; }
+.igLink { justify-self: center; font-size: 13px; color: inherit; opacity: 0.8; text-decoration: underline; padding: 4px 8px; }
+
+/* Reviews of the shop (see Reviews.tsx) */
+.rvList { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.rvItem { display: grid; gap: 6px; padding: 12px 14px; min-width: 0; }
+.rvTop { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 13px; }
+.rvTop small { color: var(--sx-mut); font-size: 11px; margin-inline-start: auto; }
+.rvHead { font-size: 14px; overflow-wrap: anywhere; }
+.rvText { margin: 0; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-line; }
+.rvReply { display: grid; gap: 2px; padding-inline-start: 10px; border-inline-start: 3px solid var(--sx-hair); }
+.rvReply small { color: var(--sx-mut); font-size: 11px; font-weight: 700; }
+.rvReply p { margin: 0; font-size: 13px; overflow-wrap: anywhere; white-space: pre-line; }
+
+/* Category chips and the search box of a products section (see ProductFilter). */
+.sec [data-product][hidden], .sec [data-group][hidden] { display: none !important; }
+.filter { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.search input {
+  width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 14px; border: 0; font: inherit; font-size: 14px;
+  color: var(--pgfg); background: var(--sx-panel); box-shadow: inset 0 0 0 1px var(--sx-hair);
+}
+.search input::placeholder { color: var(--sx-mut); }
+.search input:focus-visible { outline: 2px solid var(--pacc); outline-offset: 2px; }
+.srOnly { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding-block-end: 2px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 0; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+  color: var(--pgfg); background: var(--sx-panel); box-shadow: inset 0 0 0 1px var(--sx-hair);
+}
+.chip[aria-pressed="true"] { background: var(--pacc); color: var(--pon); box-shadow: none; }
+.chip:focus-visible { outline: 2px solid var(--pacc); outline-offset: 2px; }

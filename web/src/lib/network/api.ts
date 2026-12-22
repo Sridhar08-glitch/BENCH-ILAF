@@ -3,7 +3,7 @@ import { errorFromResponse } from "@/lib/api";
 import { call } from "@/lib/designs/api";
 import { discoverParams } from "./filters";
 import type {
-  BlockedPerson, Connection, ConnectionStatus, Conversation, DiscoverPage, DiscoverQuery, EventsAnswer, Listing, Message, MessagePage, NetworkSettings, ReportBody,
+  AskAnswer, BlockedPerson, Connection, ConnectionStatus, Conversation, DiscoverPage, DiscoverQuery, EventsAnswer, Listing, Message, MessagePage, NetworkSettings, ReportBody,
 } from "./types";
 
 export const PAGE_SIZE = 24;
@@ -26,6 +26,10 @@ export const netApi = {
   saveListing: (cardId: string, b: Listing) => call<Listing>(`cards/${cardId}/listing`, { method: "PUT", body: b }),
   setCompanyDiscover: (ws: string, on: boolean) => call<{ network_discover: boolean }>(`workspaces/${ws}`, { method: "PATCH", body: { network_discover: on } }),
 
+  /** Ask for a contact in plain words: what we understood, and the listed people who fit. */
+  ask: (q: string) => call<AskAnswer>("network/ask", { query: { q } }),
+  /** A short first message to a listed person (nothing is sent). */
+  introDraft: (card_id: string) => call<{ text: string }>("network/intro-draft", { method: "POST", body: { card_id } }),
   connect: (card_id: string, message?: string) => call<{ id: string; status: string }>("network/connections", { method: "POST", body: message ? { card_id, message } : { card_id } }),
   connections: (status: ConnectionStatus) => call<{ results: Connection[] }>("network/connections", { query: { status } }),
   accept: (id: string) => call<unknown>(`network/connections/${id}/accept`, { method: "POST" }),

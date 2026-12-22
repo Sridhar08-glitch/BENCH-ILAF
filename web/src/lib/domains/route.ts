@@ -95,8 +95,8 @@ export function decideMain(input: Pick<RouteInput, "pathname" | "search" | "sign
 const STATIC_FIRST = new Set(["_next", "card-library", "card-fonts", "og-fonts", "company-packs", "brand", "sw.js", "sw-rules.js", "manifest.webmanifest", "favicon.ico", "robots.txt"]);
 /** Pages of the Bench site that must not be served under a company's name: the dashboard, sign-in, staff area, legal and tools. */
 const MAIN_ONLY = new Set([
-  "app", "staff", "login", "register", "forgot", "reset", "join", "restore", "data-download", "verify-domain", "request-access",
-  "contact", "developers", "terms", "privacy", "preview", "order", "unsubscribe", "offline", "signup", "logout", "admin", "pricing",
+  "app", "staff", "auth", "login", "register", "forgot", "reset", "join", "restore", "data-download", "verify-domain", "verify-email", "request-access",
+  "contact", "developers", "directory", "marketplace", "terms", "privacy", "preview", "order", "download", "m", "unsubscribe", "offline", "signup", "logout", "admin", "pricing",
 ]);
 /** The only /api routes a visitor of a card needs. Everything else (/api/proxy, /api/session, ...) is the dashboard's. */
 const API_OK = new Set(["icons", "brand-info"]);

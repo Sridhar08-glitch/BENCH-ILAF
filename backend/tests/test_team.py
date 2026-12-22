@@ -50,6 +50,7 @@ class CompanyBrandTests(ApiTestCase):
     def test_logo_upload(self):
         owner = self.signup()
         ws = owner.client.post(API + "workspaces", {"name": "Acme"}, format="json").data["id"]
+        self.buy(owner, "company", ws=ws)
         res = owner.client.post(f"{API}workspaces/{ws}/logo", {"file": png_upload((1500, 700))}, format="multipart")
         self.assertEqual(res.status_code, 200)
         self.assertTrue(res.data["logo_url"].endswith(".png"))
@@ -197,8 +198,8 @@ class InviteFlowTests(ApiTestCase):
         owner = self.signup()
         ws = owner.client.post(API + "workspaces", {"name": "NoPlan"}, format="json").data["id"]
         res = owner.client.post(f"{API}workspaces/{ws}/invites", {"invites": [{"email": "a@b.co"}]}, format="json")
-        self.assertEqual(res.status_code, 402)
-        self.assertEqual(res.data["error"]["code"], "subscription_required")
+        self.assertEqual(res.status_code, 403)  # no plan = the free plan: no team feature
+        self.assertEqual(res.json()["error"]["code"], "plan_feature")
         self.buy(owner, "personal")
         res = owner.client.post(f"{API}workspaces/{owner.ws}/invites", {"invites": [{"email": "a@b.co"}]}, format="json")
         self.assertEqual(res.status_code, 400)
@@ -355,4 +356,4 @@ class CsvImportTests(ApiTestCase):
         eve = self.join(self.invite(owner, ws, "eve@example.com"))
         self.assertEqual(self.upload(eve, ws, "email\nx@example.com\n").status_code, 403)
         empty_ws = owner.client.post(API + "workspaces", {"name": "NoPlan"}, format="json").data["id"]
-        self.assertEqual(self.upload(owner, empty_ws, "email\nx@example.com\n").status_code, 402)
+        self.assertEqual(self.upload(owner, empty_ws, "email\nx@example.com\n").status_code, 403)  # the free plan has no team feature

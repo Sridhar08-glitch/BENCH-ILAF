@@ -14,6 +14,7 @@ import { countryName } from "@/lib/countries";
 import { NO_BILLING_FILTERS, announceHref, billingFilterQuery, exportQuery, seatsNearlyFull, storeAnnounceSelection, togglePage, type BillingFilters } from "@/lib/staff-admin/companies";
 import { DOMAIN_WORDS, domainTone, renewalTone, renewalWord } from "@/lib/staff-admin/billing";
 import { fmtDay } from "@/lib/staff-admin/format";
+import { ACCOUNT_TYPE_WORDS } from "@/lib/staff-admin/people";
 import { Await, NoRows, Page, Pager, Pill, ReasonDialog, RoleButton, td, toneOf, useCan, useDebounced, useFail } from "./ui";
 
 export const STATUS_WORDS: Record<string, string> = {
@@ -155,7 +156,7 @@ export default function Companies() {
                       </span>
                     </td>
                     <td style={td}>{c.domain_status ? <Pill tone={domainTone(c.domain_status)}>{DOMAIN_WORDS[c.domain_status] ?? c.domain_status}</Pill> : "-"}</td>
-                    <td style={td}>{c.owner_email}</td>
+                    <td style={td}>{c.owner_email}{c.owner_account_type && <small style={{ display: "block" }}>{ACCOUNT_TYPE_WORDS[c.owner_account_type]}</small>}</td>
                     <td style={td}>{fmtDay(c.created_at)}</td>
                   </tr>
                 ))}

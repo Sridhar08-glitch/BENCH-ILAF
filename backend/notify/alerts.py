@@ -24,8 +24,8 @@ from workspaces.models import Member
 
 from .models import AlertPreference, LeadAlertState
 
-KINDS = ("lead", "milestone", "spike")
-FIELD_OF_KIND = {"lead": "lead_email", "milestone": "milestone_email", "spike": "spike_email"}
+KINDS = ("lead", "milestone", "spike", "order", "event", "review")
+FIELD_OF_KIND = {"lead": "lead_email", "milestone": "milestone_email", "spike": "spike_email", "order": "order_email", "event": "event_email", "review": "review_email"}
 LEAD_WINDOW = timedelta(minutes=5)
 MILESTONES = (100, 500, 1000, 5000, 10000)
 SPIKE_FACTOR = 3
@@ -60,6 +60,9 @@ def prefs_json(pref, member):
         "can_lead_email_all": manager,
         "milestone_email": pref.milestone_email,
         "spike_email": pref.spike_email,
+        "order_email": pref.order_email,
+        "event_email": pref.event_email,
+        "review_email": pref.review_email,
     }
 
 

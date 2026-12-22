@@ -41,7 +41,7 @@ test.describe("my data and my account", () => {
 
     // Inside the grace period the person can sign in and bring everything back.
     await page.getByLabel("Email").fill(user.email);
-    await page.getByLabel("Password").fill(user.password);
+    await page.getByLabel("Password", { exact: true }).fill(user.password);
     await page.getByRole("button", { name: "Sign in" }).click();
     await page.getByRole("button", { name: "Restore my account" }).click();
     await expect(page).toHaveURL(/\/app/);

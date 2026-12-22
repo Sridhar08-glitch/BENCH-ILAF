@@ -105,3 +105,53 @@ describe("fold", () => {
     expect(fold("أحمد إبراهيم آمنة")).toBe("احمد ابراهيم امنة");
   });
 });
+
+describe("palette: Network hub, Events and Partnerships", () => {
+  it("lists the hub and Events for managers whatever the network switch says", () => {
+    expect(ids()).toEqual(expect.arrayContaining(["hub", "events"]));
+    expect(ids({ network: true })).toEqual(expect.arrayContaining(["hub", "events"]));
+    const by = Object.fromEntries(destinations(base).map((d) => [d.id, d.href]));
+    expect(by.hub).toBe("/app/ecosystem");
+    expect(by.events).toBe("/app/events");
+  });
+  it("keeps them from employees and lists Partnerships only with the network switch", () => {
+    expect(ids({ isManager: false })).not.toEqual(expect.arrayContaining(["hub"]));
+    expect(ids({ isManager: false })).not.toContain("events");
+    expect(ids()).not.toContain("partnerships");
+    expect(ids({ network: true })).toContain("partnerships");
+  });
+  it("finds them by plain words", () => {
+    expect(find("events")[0]).toBe("events");
+    expect(find("network hub")).toContain("hub");
+  });
+});
+
+describe("palette restaurant screens", () => {
+  it("lists the kitchen board and the tables only for a restaurant", () => {
+    expect(ids({ restaurant: true })).toEqual(expect.arrayContaining(["kitchen", "tables"]));
+    expect(ids()).not.toContain("kitchen");
+    expect(ids({ isManager: false, restaurant: true })).not.toContain("tables");
+  });
+  it("finds them by their words", () => {
+    expect(find("kitchen", { restaurant: true })).toContain("kitchen");
+    expect(find("qr", { restaurant: true })).toContain("tables");
+  });
+});
+
+describe("palette with the plan's features", () => {
+  const FREE: string[] = [];
+  it("lists everything with no feature list", () => {
+    expect(ids({ network: true, homeBusiness: true, features: undefined })).toEqual(ids({ network: true, homeBusiness: true }));
+  });
+  it("a free trial lists no store, event, team, brand, network, partnership or hub destination", () => {
+    const list = ids({ network: true, homeBusiness: true, restaurant: true, customers: true, features: FREE });
+    for (const gone of ["people", "invite", "departments", "brand", "look", "domain", "rules", "templates", "hub", "events", "network", "discover", "messages", "partnerships", "products", "orders", "kitchen", "tables", "customers", "reviews", "members", "bookings"]) expect(list).not.toContain(gone);
+    expect(list).toEqual(expect.arrayContaining(["home", "cards", "share", "contacts", "analytics", "billing", "settings"]));
+  });
+  it("Starter lists the store and events but not people or brand", () => {
+    const list = ids({ homeBusiness: true, features: ["store", "events", "analytics_full"] });
+    expect(list).toEqual(expect.arrayContaining(["products", "orders", "events", "hub"]));
+    expect(list).not.toContain("people");
+    expect(list).not.toContain("brand");
+  });
+});

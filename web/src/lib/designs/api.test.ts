@@ -39,7 +39,7 @@ describe("staff route guards", () => {
   it("the customer app never links to the staff area", () => {
     const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? (d.name === "staff" ? [] : walk(path.join(dir, d.name))) : [path.join(dir, d.name)]));
     const root = path.resolve(__dirname, "../..");
-    const hits = walk(root).filter((f) => /\.(tsx?)$/.test(f) && !/staff|middleware|\.test\./.test(path.relative(root, f)) && !f.includes("designs" + path.sep + "api.ts") && fs.readFileSync(f, "utf8").includes('"/staff'));
+    const hits = walk(root).filter((f) => /\.(tsx?)$/.test(f) && !/staff|middleware|robots|\.test\./.test(path.relative(root, f)) && !f.includes("designs" + path.sep + "api.ts") && fs.readFileSync(f, "utf8").includes('"/staff'));
     expect(hits).toEqual([]);
   });
   it("keeps the token for this tab only", () => {

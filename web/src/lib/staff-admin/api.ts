@@ -3,7 +3,7 @@ import { errorFromResponse } from "@/lib/api";
 import { call, staffToken } from "@/lib/designs/api";
 import type { StaffAuditRow, StaffMe } from "@/lib/designs/api";
 import type { StaffRole } from "./roles";
-import type { PackGrant, StaffCompanyPack, StaffPackDesign } from "@/lib/types";
+import type { PackGrant, PlanFeatureKey, StaffCompanyPack, StaffPackDesign } from "@/lib/types";
 import type { CatalogueList, CatalogueRow, SavedExtra, UsageReport } from "./catalogue";
 
 type Q = Record<string, string | undefined>;
@@ -27,6 +27,9 @@ export async function downloadFile(path: string, query: Q, filename: string): Pr
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/** The kind of account a person chose: individual, home_business, company or enterprise. */
+export type AccountType = "individual" | "home_business" | "company" | "enterprise";
+
 export interface Paged<T> { count: number; page: number; pages: number; page_size: number; results: T[] }
 
 export interface Company {
@@ -39,10 +42,12 @@ export interface Company {
   /** Plan facts of the companies list. auto_renew: auto (Stripe charges again), manual (off), cancels (switched off, runs to its end), none (no paid plan). */
   auto_renew?: "auto" | "manual" | "cancels" | "none"; payment_failed?: boolean; enterprise?: boolean; grandfathered?: boolean; grandfathered_until?: string | null;
   plan_ends_at?: string | null; domain_status?: string | null;
+  /** The account type of the company owner (companies list). */
+  owner_account_type?: AccountType | "";
 }
 export interface CompanyDetail extends Company {
   suspended: boolean; suspended_at: string | null; suspended_reason: string; deletion_due_at: string | null; country: string; country_guessed: boolean; plan_ends_at: string | null;
-  owner: { email: string; full_name: string; last_sign_in: string | null } | null;
+  owner: { email: string; full_name: string; last_sign_in: string | null; account_type: AccountType | null } | null;
   /** Where the company is found on the web (its own domain or its directory page), or "". */
   public_address: string;
   /** Card views per day for the last 14 days, oldest first. */
@@ -93,6 +98,8 @@ export interface Overview {
   email: { sent: number; failed: number; resent: number };
   /** Conversion funnel (7 and 30 days), revenue per month in QAR, renewals due and failed payments. */
   money: MoneyBlock;
+  /** People per account type (customers only). */
+  account_types: Record<AccountType, number>;
   numbers: {
     companies: number; active_cards: number; views_today: number; new_companies_week: number; open_reports: number; open_data_requests: number; open_support_tickets: number | null;
     deltas: { companies_4w: number; active_cards_4w: number; views_yesterday: number; new_companies_prev_week: number; reports_late: number; data_due_soon: number };
@@ -111,12 +118,12 @@ export interface SearchResult {
 }
 export interface PlanCell { plan: string | null; plan_code: string | null; state: "live" | "expired" | "none" }
 export interface PersonRow {
-  id: string; email: string; full_name: string; email_verified: boolean; created_at: string; last_sign_in: string | null; staff_role: string; is_active: boolean;
+  id: string; email: string; full_name: string; email_verified: boolean; created_at: string; last_sign_in: string | null; staff_role: string; account_type: AccountType; is_active: boolean;
   status: "active" | "disabled" | "deletion_pending"; deletion_due_at: string | null; two_step: boolean; country: string;
   personal: PlanCell; cards: number; cards_published: number; company_count: number;
   companies: (PlanCell & { id: string; name: string; role: string; suspended: boolean })[];
 }
-export interface PeoplePage { count: number; offset: number; limit: number; results: PersonRow[]; plans: { code: string; name: string; kind: string }[] }
+export interface PeoplePage { count: number; offset: number; limit: number; results: PersonRow[]; plans: { code: string; name: string; kind: string }[]; account_types: AccountType[] }
 /** One row of the card list: the card plus how many open abuse reports it has. */
 export interface CardListRow extends CardRow { open_reports: number }
 export interface CardStatusCounts { all: number; active: number; reported: number; suspended: number; draft: number }
@@ -126,7 +133,7 @@ export interface CardDrawer {
   history: { at: string; text: string; who: string; kind: string; details?: Record<string, unknown> }[];
 }
 export interface UserDetail {
-  id: string; email: string; full_name: string; language: string | null; created_at: string; email_verified: boolean; is_active: boolean; staff_role: string; product_updates: boolean;
+  id: string; email: string; full_name: string; language: string | null; created_at: string; email_verified: boolean; is_active: boolean; staff_role: string; account_type: AccountType; product_updates: boolean;
   sign_in_methods: { password: boolean; google: boolean }; last_sign_in: string | null; deletion_due_at: string | null;
   sessions: { id: string; started_at: string; expires_at: string }[];
   /** The person's own workspace: the free week (running or ended) or the paid plan. */
@@ -209,6 +216,20 @@ export interface Flag {
 export interface BillingPlan {
   code: string; name: string; kind: string; interval: string; price_minor: number; currency: string; per_seat: boolean; max_cards: number; min_seats: number;
   active: boolean; purchasable: boolean; by_quote: boolean; companies: number;
+  features: string[]; name_ar: string; features_ar: string[]; monthly_price_minor: number | null; sort_order: number;
+  /** The product features the plan includes (see PlanFeatureKey). */
+  feature_keys: PlanFeatureKey[];
+  /** The plan set with a monthly and a yearly price (null = not offered). */
+  price_month_minor: number | null; price_year_minor: number | null;
+  extra_card_month_minor: number | null; extra_card_year_minor: number | null;
+  max_seats: number | null; included_extras: "all" | string[]; allow_extras: boolean;
+  /** A retired plan: never offered, editable only on or off. */
+  legacy?: boolean;
+}
+export type PlanPatch = Partial<Pick<BillingPlan, "name" | "price_minor" | "monthly_price_minor" | "interval" | "max_cards" | "min_seats" | "per_seat" | "active" | "sort_order" | "features" | "name_ar" | "features_ar" | "feature_keys">>;
+export interface SavedPlan extends BillingPlan {
+  price_change: { from: number; to: number; running_subscriptions: number } | null;
+  price_changes?: Record<string, { from: number | null; to: number | null }>; running_subscriptions?: number;
 }
 export interface BillingSummary {
   currency: string;
@@ -223,6 +244,8 @@ export interface BillingSummary {
 }
 export interface BillingData {
   summary: BillingSummary; plans: BillingPlan[];
+  /** Every feature switch with the plain description staff see next to its checkbox. */
+  feature_catalogue: { key: PlanFeatureKey; description: string; label: string }[];
   grants: { company_id: string; company: string; kind: string; plan: string; seats: number; until: string; at: string }[];
 }
 export interface BillingWho { workspace_id: string; company: string; kind: "company" | "personal" }
@@ -310,6 +333,7 @@ export const sa = {
   suspendCard: (id: string, reason: string) => send<CardRow>("POST", `staff/cards/${id}/suspend`, { reason }),
   restoreCard: (id: string, reason: string) => send<CardRow>("POST", `staff/cards/${id}/restore`, { reason }),
   user: (id: string) => get<UserDetail>(`staff/users/${id}`),
+  setAccountType: (id: string, accountType: AccountType, reason?: string) => send<{ id: string; account_type: AccountType }>("POST", `staff/users/${id}/account-type`, { account_type: accountType, reason }),
   signOutUser: (id: string, reason?: string) => send<{ revoked: number }>("POST", `staff/users/${id}/sign-out`, { reason }),
   // support view
   supportCurrent: () => get<{ session: SupportSession | null }>("staff/support-view"),
@@ -361,6 +385,7 @@ export const sa = {
   companyBilling: (id: string) => get<CompanyBilling>(`staff/companies/${id}/billing`),
   extras: () => get<CatalogueList>("staff/extras"),
   extrasReport: () => get<UsageReport>("staff/extras/report"),
+  updatePlan: (code: string, b: PlanPatch | Record<string, unknown>) => send<SavedPlan>("PATCH", `staff/plans/${encodeURIComponent(code)}`, b),
   createExtra: (b: Record<string, unknown>) => send<CatalogueRow>("POST", "staff/extras", b),
   updateExtra: (code: string, b: Record<string, unknown>) => send<SavedExtra>("PATCH", `staff/extras/${encodeURIComponent(code)}`, b),
   grantPlan: (b: { company_id: string; plan_code?: string; seats?: number; reason: string }) => send<{ company: string; plan: string; seats: number; until: string }>("POST", "staff/billing/grant", b),

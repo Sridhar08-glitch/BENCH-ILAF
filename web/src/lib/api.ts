@@ -4,9 +4,11 @@ import type { LiveAnswer } from "@/lib/live/feed";
 import { noteThrottle, parseRetryAfter, secondsLeft } from "@/lib/throttle";
 // Browser calls go to this app's /api/proxy, which adds the signed-in token. One error type carries
 // the contract's error fields (code, message, fields).
+import type { BillingOptions, BoughtExtra } from "@/lib/billing/options";
 import type {
   Analytics, AuditPage, BulkResult, Card, CardPatch, ChangeRequest, CommerceAccess, ChangeStatus, CustomDomainInfo, Department, DepartmentDesign, DomainCheckResult, EnterpriseRequest, FieldRules, Invoice, Lead,
-  LeadSettings, LeadStatus, Member, MyMembership, MandatoryButton, Plan, Role, Subscription, User, WorkspaceDetail, WorkspaceSummary, Brand, BrandArtwork, DesignTemplate, TemplateBody, CompanyPack,
+  AccessFlag, LeadSettings, LeadStatus, Member, MyMembership, MandatoryButton, Plan, Role, Subscription, User, WorkspaceDetail, WorkspaceSummary, Brand, BrandArtwork, DesignTemplate, TemplateBody, CompanyPack,
+  AccountType, BillingProfile,
 } from "./types";
 
 export class ApiError extends Error {
@@ -224,10 +226,10 @@ export type SignInResult = { user: User } | { mfa_required: true; mfa_token: str
 export const api = {
   // auth
   login: (email: string, password: string) => session<SignInResult>("login", { email, password }),
-  register: (email: string, password: string, full_name: string, language?: string) => session<{ user: User }>("register", { email, password, full_name, ...(language ? { language } : {}) }),
+  register: (email: string, password: string, full_name: string, language?: string, account_type?: AccountType, ref?: string) => session<{ user: User }>("register", { email, password, full_name, ...(language ? { language } : {}), ...(account_type ? { account_type } : {}), ...(ref ? { ref } : {}) }),
   logout: () => session<{ ok: true }>("logout"),
   me: () => request<User>("auth/me"),
-  updateMe: (b: { full_name?: string; language?: string | null; product_updates?: boolean }) => request<User>("auth/me", { method: "PATCH", body: b }),
+  updateMe: (b: { full_name?: string; language?: string | null; product_updates?: boolean; account_type?: AccountType; show_verified_badge?: boolean }) => request<User>("auth/me", { method: "PATCH", body: b }),
   uploadMyPhoto: (file: File) => {
     const f = new FormData();
     f.append("file", file);
@@ -236,6 +238,9 @@ export const api = {
   removeMyPhoto: () => request<User>("auth/me/photo", { method: "DELETE" }),
   forgot: (email: string) => request<void>("auth/forgot", { method: "POST", body: { email } }),
   /** Asks for a new confirmation e-mail for the signed-in address. */
+  /** Verified profiles: e-mail the signed-in person a link that proves their address, and confirm it from the link. */
+  requestEmailVerification: () => request<void>("auth/verify-email/request", { method: "POST", body: {} }),
+  confirmEmailVerification: (token: string) => request<void>("auth/verify-email/confirm", { method: "POST", body: { token } }),
   resendVerification: () => request<void>("auth/resend-verification", { method: "POST", body: {} }),
   reset: (token: string, password: string) => request<void>("auth/reset", { method: "POST", body: { token, password } }),
   /** The server stores the fresh tokens the API returns in the cookies, so the person stays signed in on this device. */
@@ -253,13 +258,27 @@ export const api = {
 
   // plans and billing
   plans: () => request<Plan[]>("plans"),
-  checkout: (ws: string, plan_code: string, seats?: number, interval: "year" | "month" = "year") =>
-    request<{ checkout_url: string }>(`workspaces/${ws}/checkout`, { method: "POST", body: { plan_code, seats, interval } }),
+  checkout: (ws: string, plan_code: string, seats?: number, interval: "year" | "month" = "year", extra_cards?: number) =>
+    request<{ checkout_url: string }>(`workspaces/${ws}/checkout`, { method: "POST", body: { plan_code, seats, interval, extra_cards } }),
+  /** What the workspace can buy on its plan: seats, extra cards and the extras of each card, with prices. Owner and admin. */
+  billingOptions: (ws: string) => request<BillingOptions>(`workspaces/${ws}/billing/options`),
+  /** Add extra cards now (charged in full for the period). With a payment page it answers a checkout_url, else the subscription. */
+  buyExtraCards: (ws: string, quantity: number) =>
+    request<{ checkout_url?: string | null }>(`workspaces/${ws}/billing/extra-cards`, { method: "POST", body: { quantity } }),
+  /** Owner: lower the number of extra cards from the next renewal. */
+  setExtraCards: (ws: string, extra_cards: number) => request<Subscription>(`workspaces/${ws}/billing/extra-cards`, { method: "PUT", body: { extra_cards } }),
+  buyPlanExtra: (ws: string, card_id: string, extra_code: string, interval?: "year" | "month") =>
+    request<{ id?: string; checkout_url?: string | null }>(`workspaces/${ws}/billing/extras`, { method: "POST", body: { card_id, extra_code, interval } }),
+  cancelPlanExtra: (ws: string, id: string) => request<BoughtExtra>(`workspaces/${ws}/billing/extras/${id}`, { method: "DELETE" }),
   /** Owner only: switch the automatic renewal off (the paid period keeps running) or on again. Answers the subscription. */
   setRenewal: (ws: string, auto_renew: boolean) =>
     request<Subscription>(`workspaces/${ws}/subscription/renewal`, { method: "POST", body: { auto_renew } }),
   subscription: (ws: string) => request<Subscription>(`workspaces/${ws}/subscription`),
   invoices: (ws: string) => request<Invoice[]>(`workspaces/${ws}/invoices`),
+  /** The printable invoice of one payment as an HTML page (in the account language). Owner and admin only. */
+  invoiceDocument: (ws: string, paymentId: string) => request<string>(`workspaces/${ws}/invoices/${paymentId}/document`, { text: true }),
+  billingProfile: (ws: string) => request<BillingProfile>(`workspaces/${ws}/billing-profile`),
+  saveBillingProfile: (ws: string, body: BillingProfile) => request<BillingProfile>(`workspaces/${ws}/billing-profile`, { method: "PUT", body }),
   billingPortal: (ws: string) => request<{ url: string }>(`workspaces/${ws}/billing-portal`, { method: "POST" }),
   enterpriseRequest: (ws: string) => request<{ request: EnterpriseRequest | null }>(`workspaces/${ws}/enterprise-request`),
   requestEnterprise: (ws: string, b: { seats_wanted: number; message?: string; phone?: string }) =>
@@ -331,6 +350,8 @@ export const api = {
   inviteMembers: (ws: string, invites: MemberInvite[]) => request<Member[]>(`workspaces/${ws}/invites`, { method: "POST", body: { invites } }),
   updateMember: (ws: string, id: string, b: { role?: Role; status?: "active" | "suspended" }) =>
     request<Member>(`workspaces/${ws}/members/${id}`, { method: "PATCH", body: b }),
+  updateMemberPermissions: (ws: string, id: string, permissions: AccessFlag[]) =>
+    request<Member>(`workspaces/${ws}/members/${id}`, { method: "PATCH", body: { permissions } }),
   updateMemberDepartment: (ws: string, id: string, department_id: string | null) =>
     request<Member>(`workspaces/${ws}/members/${id}`, { method: "PATCH", body: { department_id } }),
   removeMember: (ws: string, id: string, o: { card?: CardPolicy; reassign_to?: string | null } = {}) =>
@@ -377,7 +398,7 @@ export const api = {
     request<{ count: number; results: Lead[] }>(`workspaces/${ws}/leads`, { query: q }),
   leadSettings: (ws: string) => request<LeadSettings>(`workspaces/${ws}/lead-settings`),
   updateLeadSettings: (ws: string, body: Partial<LeadSettings>) => request<LeadSettings>(`workspaces/${ws}/lead-settings`, { method: "PATCH", body }),
-  addLead: (ws: string, body: { name: string; email?: string; phone?: string; company?: string; note?: string; card_id?: string; source?: "scanned_card" | "event"; tag?: string; event_name?: string; client_ref?: string }) =>
+  addLead: (ws: string, body: { name: string; email?: string; phone?: string; company?: string; note?: string; card_id?: string; source?: "scanned_card" | "event"; tag?: string; event_name?: string; client_ref?: string; met_place?: string; met_lat?: number; met_lng?: number; met_at?: string }) =>
     request<Lead>(`workspaces/${ws}/leads`, { method: "POST", body }),
   updateLead: (id: string, status: LeadStatus) => request<Lead>(`leads/${id}`, { method: "PATCH", body: { status } }),
   leadsCsv: (ws: string) => request<string>(`workspaces/${ws}/leads.csv`, { text: true }),

@@ -4,7 +4,7 @@
 // No account and no upload. The card stays in the browser; only the request form at step 3 is sent, and only the look and colour
 // travel with it. "Create this card for free" takes the look and the name to the sign-up page.
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BrandDots, DotsLoader } from "@/components/app/BrandDots";
 import { CardView } from "@/components/card/CardView";
 import { Scaled, Thumb } from "@/components/editor/design/Preview";
@@ -227,6 +227,7 @@ function RequestStep({ typed, top, accent, sent, onSent, onBack }: { typed: Demo
   const [form, setForm] = useState<DemoForm>(() => ({
     ...EMPTY_FORM, name: typed.name, company: typed.company, email: /@/.test(typed.contact) ? typed.contact : "",
   }));
+  const opened = useRef(Date.now()); // when the page was opened: the API refuses a form sent faster than a person could fill it
   const [bad, setBad] = useState<DemoFormField[]>([]);
   const [busy, setBusy] = useState(false);
   const [general, setGeneral] = useState<MessageKey | null>(null);
@@ -241,7 +242,7 @@ function RequestStep({ typed, top, accent, sent, onSent, onBack }: { typed: Demo
     const hp = (new FormData(e.currentTarget).get("website") as string | null) ?? "";
     setBusy(true);
     try {
-      const res = await fetch("/demo/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...requestBody(form, { top, accent }, locale), website: hp }) });
+      const res = await fetch("/demo/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...requestBody(form, { top, accent }, locale), website: hp, opened_at: opened.current }) });
       if (res.ok) onSent();
       else setGeneral(res.status === 429 ? tk("demo.errSlow") : res.status === 400 ? tk("demo.errFields") : tk("demo.errSend"));
     } catch {

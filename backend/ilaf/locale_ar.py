@@ -77,6 +77,11 @@ TEXTS = {
         "تلقينا طلبًا لإعادة تعيين كلمة المرور. هذا الرابط صالح لمدة {hours} ساعة.",
     "If you did not ask for this, you can ignore this email.": "إذا لم تطلب ذلك، يمكنك تجاهل هذه الرسالة.",
     "Choose a new password": "اختيار كلمة مرور جديدة",
+    "Verify your {product} e-mail address": "تأكيد بريدك الإلكتروني على {product}",
+    "Verify your e-mail address": "تأكيد عنوان بريدك الإلكتروني",
+    "Confirm that this e-mail address is yours. This link works for {hours} hours.":
+        "أكّد أن عنوان البريد هذا لك. هذا الرابط صالح لمدة {hours} ساعة.",
+    "Verify my e-mail": "تأكيد بريدي الإلكتروني",
     # ------------------------------------------------------------ lead e-mails
     "Meeting request from {name}": "طلب اجتماع من {name}",
     "{name} would like to meet": "{name} يرغب في الاجتماع بك",
@@ -213,6 +218,13 @@ TEXTS = {
     "Leads by status: {list}": "العملاء المحتملون حسب الحالة: {list}",
     "Open leads nobody owns yet: {value}": "عملاء محتملون مفتوحون بلا مسؤول: {value}",
     "Changes waiting for approval: {value}": "تعديلات بانتظار الموافقة: {value}",
+    "Shop and events": "المتجر والفعاليات",
+    "Orders": "الطلبات",
+    "Orders: {value} ({change})": "الطلبات: {value} ({change})",
+    "Order value: {value}": "قيمة الطلبات: {value}",
+    "Event registrations": "التسجيلات في الفعاليات",
+    "Event registrations: {value}": "التسجيلات في الفعاليات: {value}",
+    "A new lead was assigned to you automatically.": "تم إسناد عميل محتمل جديد إليك تلقائيًا.",
     "Needs you": "بانتظار إجرائك",
     "Open analytics": "فتح التحليلات",
     "{company} this week": "{company} هذا الأسبوع",
@@ -494,8 +506,24 @@ for _key, _value in _ALERT_TEXTS.items():
     TEXTS.setdefault(_key, _value)
 PLURALS.update(_ALERT_PLURALS)
 
+from .locale_ar_contacts import PLURALS as _CONTACT_PLURALS, TEXTS as _CONTACT_TEXTS  # noqa: E402
+
+for _key, _value in _CONTACT_TEXTS.items():
+    TEXTS.setdefault(_key, _value)
+PLURALS.update(_CONTACT_PLURALS)
+
 from .locale_ar_network import PATTERNS as _NETWORK_PATTERNS, TEXTS as _NETWORK_TEXTS  # noqa: E402
 
 for _key, _value in _NETWORK_TEXTS.items():
     TEXTS.setdefault(_key, _value)
 PATTERNS.extend(_NETWORK_PATTERNS)
+
+from .locale_ar_events import TEXTS as _EVENT_TEXTS  # noqa: E402
+
+for _key, _value in _EVENT_TEXTS.items():
+    TEXTS.setdefault(_key, _value)
+
+from .locale_ar_shop import TEXTS as _SHOP_TEXTS  # noqa: E402
+
+for _key, _value in _SHOP_TEXTS.items():
+    TEXTS.setdefault(_key, _value)
