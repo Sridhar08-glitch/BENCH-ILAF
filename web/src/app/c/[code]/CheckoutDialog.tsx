@@ -105,7 +105,7 @@ export function CheckoutDialog({ code, source, sellerName, whatsapp, cart, onCar
   const basketKey = JSON.stringify(orderItems(cart));
   const appliedCode = applied?.code ?? "";
 
-  async function usePoints() {
+  async function applyPoints() {
     if (!phoneOk(form.phone)) return setPointsError(t("commerce.errPhone"));
     setPointsBusy(true);
     setPointsError("");
@@ -313,7 +313,7 @@ export function CheckoutDialog({ code, source, sellerName, whatsapp, cart, onCar
                   <button type="button" className="btn ghost" onClick={() => setPointsOn(false)}>{t("commerce.pointsRemove")}</button>
                 </>
               ) : (
-                <button type="button" className="btn ghost" disabled={pointsBusy || !!applied} onClick={() => void usePoints()}>{pointsBusy ? t("commerce.discountChecking") : t("commerce.pointsUse")}</button>
+                <button type="button" className="btn ghost" disabled={pointsBusy || !!applied} onClick={() => void applyPoints()}>{pointsBusy ? t("commerce.discountChecking") : t("commerce.pointsUse")}</button>
               )}
             </div>
           )}

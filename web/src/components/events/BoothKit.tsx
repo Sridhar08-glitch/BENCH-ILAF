@@ -80,7 +80,7 @@ export function BoothKit({ id }: { id: string }) {
           {!ev.public && <p className={s.hint}>{t("network.evbEventPrivate")}</p>}
           <div><button type="button" className="btn" onClick={() => window.print()}><Icon name="download" size="s" />{t("network.evbPrint")}</button></div>
         </div>
-        <div className={`${s.sign} ${s.printable}`}>
+        <div className={`${s.sign} ${s.printable}`} data-print-area>
           <h2 dir="auto">{ev.title}</h2>
           <h3 dir="auto">{current.name}</h3>
           <div className={s.signQr}>{signSrc ? <img src={signSrc} alt={t("network.evbSignQrAlt")} /> : null}</div>

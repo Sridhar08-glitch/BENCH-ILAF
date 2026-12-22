@@ -55,8 +55,7 @@
 .waiting { inset-block-end: 48px; }
 
 @media print {
-  :global(body) * { visibility: hidden; }
-  .printable, .printable * { visibility: visible; }
+  /* the rest of the page is hidden by the [data-print-area] print rule in globals.css (a module may not hold a selector without a local class) */
   .printable { position: absolute; inset: 0; border: 0; border-radius: 0; padding: 24mm 16mm; justify-content: center; }
   .noPrint { display: none !important; }
 }

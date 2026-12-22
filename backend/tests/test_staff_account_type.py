@@ -15,6 +15,8 @@ class StaffAccountTypeTests(StaffTestCase):
         self.reader = self.make_staff("reader@ilaf.test", "read_only")
         self.alice = self.signup("alice@example.com", "Alice Anderson")
         self.bob = self.signup("bob@example.com", "Bob Baker")
+        # signup() registers people as home businesses, so these tests set the type they mean.
+        User.objects.filter(email="alice@example.com").update(account_type="individual")
         User.objects.filter(email="bob@example.com").update(account_type="home_business")
 
     def test_people_list_and_detail_show_the_type(self):
