@@ -1,0 +1,42 @@
+/* The matching game on the "cannot reach the service" screen. Every selector holds a local class (CSS modules refuse anything else). */
+.wrap { display: flex; flex-direction: column; align-items: center; inline-size: 100%; margin-block-start: 8px; }
+.play { font: inherit; font-weight: 700; font-size: 14px; padding: 9px 18px; border-radius: 999px; border: 1px dashed rgba(128, 128, 128, .5); background: transparent; color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: border-color .2s, background .2s; }
+.play:hover { border-color: #3b82f6; background: rgba(59, 130, 246, .08); }
+.play:focus-visible, .again:focus-visible, .ghost:focus-visible, .seg button:focus-visible, .tile:focus-visible { outline: 3px solid #3b82f6; outline-offset: 2px; }
+.dots { display: inline-flex; gap: 3px; }
+.dots i { inline-size: 8px; block-size: 8px; border-radius: 50%; display: block; }
+.dots i:nth-child(1) { background: #ff6b35; }
+.dots i:nth-child(2) { background: #3b82f6; }
+.dots i:nth-child(3) { background: #10b981; }
+
+.game { inline-size: min(560px, 100%); display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.modes { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; }
+.seg { display: inline-flex; border: 1px solid rgba(128, 128, 128, .4); border-radius: 999px; overflow: hidden; }
+.seg button { font: inherit; font-weight: 600; font-size: 12.5px; border: 0; background: transparent; color: inherit; padding: 7px 14px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: #101114; color: #fff; }
+.ghost { font: inherit; font-weight: 700; font-size: 12.5px; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(128, 128, 128, .4); background: transparent; color: inherit; cursor: pointer; }
+.ghost:hover { border-color: currentColor; }
+.stats { display: flex; justify-content: center; gap: 22px; font-size: 13px; opacity: .8; font-variant-numeric: tabular-nums; }
+.stats b { opacity: 1; }
+
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; inline-size: 100%; }
+.tile { aspect-ratio: 3 / 4; perspective: 800px; border: 0; background: none; padding: 0; cursor: pointer; border-radius: 14px; -webkit-tap-highlight-color: transparent; }
+.in { display: block; position: relative; inline-size: 100%; block-size: 100%; transition: transform .5s; transform-style: preserve-3d; }
+.tile[data-up="true"] .in { transform: rotateY(180deg); }
+.back, .face { position: absolute; inset: 0; border-radius: 14px; overflow: hidden; display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.back { background: #101114; display: flex; align-items: center; justify-content: center; }
+.d { display: flex; gap: 4px; }
+.d i { inline-size: 9px; block-size: 9px; border-radius: 50%; display: block; }
+.d i:nth-child(1) { background: #ff6b35; }
+.d i:nth-child(2) { background: #3b82f6; }
+.d i:nth-child(3) { background: #10b981; }
+.face { transform: rotateY(180deg); background: #000; border: 1px solid rgba(128, 128, 128, .35); }
+.face img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: top; }
+.tile[data-done="true"] .face { box-shadow: 0 0 0 3px #10b981 inset; }
+
+.hint { margin: 0; font-size: 12.5px; opacity: .7; text-align: center; }
+.win { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; background: rgba(16, 185, 129, .14); color: #0b7a57; border-radius: 16px; padding: 14px 18px; font-weight: 600; inline-size: 100%; }
+.again { font: inherit; font-weight: 700; font-size: 14px; padding: 9px 20px; border-radius: 999px; border: 1px solid #101114; background: #101114; color: #fff; cursor: pointer; transition: background .2s, border-color .2s; }
+.again:hover { background: #3b82f6; border-color: #3b82f6; }
+
+@media (prefers-reduced-motion: reduce) { .in { transition: none; } }

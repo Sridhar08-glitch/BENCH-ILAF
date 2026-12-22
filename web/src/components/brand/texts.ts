@@ -6,6 +6,23 @@ export interface BenchTexts {
   loading: string;
   errTitle: string;
   errBody: string;
+  offlineTitle: string;
+  offlineBody: string;
+  /** The little matching game on the "cannot reach the service" screen. */
+  playLabel: string;
+  playHint: string;
+  movesWord: string;
+  timeWord: string;
+  bestWord: string;
+  easyLabel: string;
+  fullLabel: string;
+  newGame: string;
+  playAgain: string;
+  /** "{n}", "{moves}" and "{secs}" are replaced by the numbers. */
+  winText: string;
+  /** "{n}" is the card's number. */
+  cardBack: string;
+  cardFace: string;
   missingTitle: string;
   missingBody: string;
   retry: string;
@@ -20,6 +37,20 @@ export const BENCH_TEXTS: Record<Locale, BenchTexts> = {
     loading: "Loading",
     errTitle: "Something went wrong",
     errBody: "Please try again. If it keeps happening, tell our support team.",
+    offlineTitle: "We cannot reach the service",
+    offlineBody: "BENCH could not connect to the server. Check your connection and try again in a moment.",
+    playLabel: "Play while you wait",
+    playHint: "Flip two cards and find the pairs",
+    movesWord: "Moves",
+    timeWord: "Time",
+    bestWord: "Best",
+    easyLabel: "Easy · 6 pairs",
+    fullLabel: "Full · 8 pairs",
+    newGame: "New game",
+    playAgain: "Play again",
+    winText: "All {n} designs matched in {moves} moves and {secs} seconds.",
+    cardBack: "Card {n}, face down",
+    cardFace: "Bench card design",
     missingTitle: "Page not found",
     missingBody: "This page does not exist, or it has moved.",
     retry: "Try again",
@@ -31,6 +62,20 @@ export const BENCH_TEXTS: Record<Locale, BenchTexts> = {
     loading: "جارٍ التحميل",
     errTitle: "حدث خطأ ما",
     errBody: "يرجى المحاولة مرة أخرى. وإذا استمرت المشكلة، فأبلغ فريق الدعم لدينا.",
+    offlineTitle: "تعذّر الوصول إلى الخدمة",
+    offlineBody: "تعذّر على BENCH الاتصال بالخادم. تحقق من اتصالك وحاول مرة أخرى بعد قليل.",
+    playLabel: "العب أثناء الانتظار",
+    playHint: "اقلب بطاقتين وابحث عن الأزواج",
+    movesWord: "الحركات",
+    timeWord: "الوقت",
+    bestWord: "الأفضل",
+    easyLabel: "سهل · 6 أزواج",
+    fullLabel: "كامل · 8 أزواج",
+    newGame: "لعبة جديدة",
+    playAgain: "العب مجددًا",
+    winText: "تمت مطابقة جميع التصاميم ({n}) في {moves} حركة و{secs} ثانية.",
+    cardBack: "البطاقة {n}، الوجه لأسفل",
+    cardFace: "تصميم بطاقة Bench",
     missingTitle: "الصفحة غير موجودة",
     missingBody: "هذه الصفحة غير موجودة أو تم نقلها.",
     retry: "حاول مرة أخرى",

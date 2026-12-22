@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useSyncExternalStore } from "react";
 import { APP_NAME } from "@/lib/config";
 import { BenchLogoImages } from "./BenchLoading";
+import { OfflineGame } from "./OfflineGame";
 import { benchTexts } from "./texts";
 import s from "./bench-states.module.css";
 
@@ -29,7 +30,8 @@ function Scattered() {
 }
 
 export interface BenchErrorProps {
-  kind?: "error" | "notFound";
+  /** `offline`: the service cannot be reached (the backend is down or the connection is lost). */
+  kind?: "error" | "notFound" | "offline";
   /** `screen` fills the window, `panel` sits in the main area of a frame that stays (the sidebar). */
   variant?: "screen" | "panel";
   /** The short code the server gives an error (never the message). */
@@ -48,7 +50,8 @@ export function BenchError({ kind = "error", variant = "screen", digest, onRetry
   const pageLang = usePageLang();
   const tx = benchTexts(lang ?? pageLang);
   const missing = kind === "notFound";
-  const title = missing ? tx.missingTitle : tx.errTitle;
+  const offline = kind === "offline";
+  const title = missing ? tx.missingTitle : offline ? tx.offlineTitle : tx.errTitle;
   const root = `${s.root} ${variant === "panel" ? s.panel : `${s.screen} ${s.errScreen}`}${tone === "light" ? ` ${s.light}` : tone === "staff" ? ` ${s.staff}` : ""}`;
   return (
     <div className={root} role="alert" data-bench-error={kind} lang={lang}>
@@ -60,14 +63,15 @@ export function BenchError({ kind = "error", variant = "screen", digest, onRetry
         {variant === "screen" && <span aria-hidden="true"><BenchLogoImages /></span>}
         <Scattered />
         <h1 className={s.errTitle}>{title}</h1>
-        <p className={s.errBody}>{missing ? tx.missingBody : tx.errBody}</p>
+        <p className={s.errBody}>{missing ? tx.missingBody : offline ? tx.offlineBody : tx.errBody}</p>
         <div className={s.actions}>
           {onRetry && !missing && (
             <button type="button" className={s.btn} onClick={onRetry}>{tx.retry}</button>
           )}
-          <Link className={onRetry && !missing ? s.btnGhost : s.btn} href={homeHref}>{tx.home}</Link>
+          {!offline && <Link className={onRetry && !missing ? s.btnGhost : s.btn} href={homeHref}>{tx.home}</Link>}
           <Link className={s.btnGhost} href="/contact">{tx.support}</Link>
         </div>
+        {offline && <OfflineGame tx={tx} />}
         {digest && (
           <p className={s.ref}>{tx.refWord}: <bdi dir="ltr">{digest}</bdi></p>
         )}
