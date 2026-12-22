@@ -1,5 +1,6 @@
 "use client";
 
+import { FloatField } from "@/components/ui/FloatField";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
@@ -93,19 +94,17 @@ export function BookingForm({ ed, section, onChange, disabled }: SectionFormProp
             <div><b>{t("commerce.bookingOn")}</b><div className="hint">{t("commerce.bookingOnHint")}</div></div>
             <Switch checked={s.enabled} disabled={disabled} label={t("commerce.bookingOn")} onChange={(enabled) => change({ enabled })} />
           </div>
-          <label>
-            {t("content.timezone")}
+          <FloatField label={t("content.timezone")}>
             <select className="ltr" value={s.timezone} disabled={disabled} onChange={(e) => change({ timezone: e.target.value })}>
               {zones.map((z) => <option key={z} value={z}>{z}</option>)}
             </select>
-          </label>
+          </FloatField>
           <div className="two">
-            <label>
-              {t("commerce.slotLength")}
+            <FloatField label={t("commerce.slotLength")}>
               <select value={s.slot_minutes} disabled={disabled} onChange={(e) => change({ slot_minutes: Number(e.target.value) })}>
                 {SLOT_CHOICES.map((m) => <option key={m} value={m}>{t("commerce.minutes", { n: number(m) })}</option>)}
               </select>
-            </label>
+            </FloatField>
             <label>
               {t("commerce.buffer")}
               <input className="ltr" type="number" min={0} max={BUFFER_MAX} step={5} value={s.buffer_minutes} disabled={disabled}

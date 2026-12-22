@@ -2,6 +2,7 @@
 
 // The Enterprise card of the billing page. Enterprise has no price list: the owner asks, our team sets the seats and the
 // price for the company, and the owner accepts and pays (then it renews every year like the other plans).
+import { FloatField } from "@/components/ui/FloatField";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
@@ -95,18 +96,15 @@ export function EnterpriseCard({ plan, onError }: { plan: Plan; onError: (e: unk
             <div className="notice warn" role="status"><Icon name="alert" /><div className="grow"><b>{t("billing.entDeclined")}</b>{request.staff_note && t("billing.entNote", { note: request.staff_note })}</div></div>
           )}
           {isCurrent && <div className="hint">{t("billing.entAskAgain")}</div>}
-          <label>
-            {t("billing.entSeatsLabel", { min: floor })}
+          <FloatField label={t("billing.entSeatsLabel", { min: floor })}>
             <input type="number" min={floor} max={10000} value={wanted} onChange={(e) => setSeats(Math.max(floor, parseInt(e.target.value || "0", 10) || floor))} />
-          </label>
-          <label>
-            {t("billing.entMessage")}
+          </FloatField>
+          <FloatField label={t("billing.entMessage")}>
             <textarea rows={3} maxLength={1000} value={message} onChange={(e) => setMessage(e.target.value)} />
-          </label>
-          <label>
-            {t("billing.entPhone")}
+          </FloatField>
+          <FloatField label={t("billing.entPhone")}>
             <input type="tel" className="ltr" maxLength={40} value={phone} onChange={(e) => setPhone(e.target.value)} />
-          </label>
+          </FloatField>
           <button type="button" className="btn" disabled={send.isPending || open} onClick={() => send.mutate()}>
             {send.isPending ? t("billing.oneMoment") : t("billing.entRequest")}
           </button>

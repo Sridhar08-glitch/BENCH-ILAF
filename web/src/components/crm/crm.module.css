@@ -87,3 +87,9 @@
 .fuTile b { display: block; font-size: 26px; line-height: 1.1; }
 .fuTile span { font-size: 13px; opacity: .8; }
 .fuTile[data-tone="bad"] b { color: var(--bad, #c0392b); }
+
+.askBlock { display: flex; flex-direction: column; gap: 10px; }
+.askBlock > b { font-size: 15px; }
+.remind { border-radius: 14px; padding: 12px 14px; font-size: 13px; background: var(--surface-2); color: var(--mute); }
+.remind[data-on="1"] { background: var(--tint-orange); color: var(--accent-ink); }
+.saveRow { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }

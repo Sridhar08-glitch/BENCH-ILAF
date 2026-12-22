@@ -1,5 +1,6 @@
 "use client";
 
+import { FloatField } from "@/components/ui/FloatField";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -249,10 +250,9 @@ function ScanInner() {
 
           <div className="panel card">
             <div className="head"><h2><span className="chip"><Icon name="copy" size="s" /></span>{t("tools.scanPasteHeading")}</h2></div>
-            <label>
-              {t("tools.scanTextFromCard")}
+            <FloatField label={t("tools.scanTextFromCard")}>
               <textarea rows={8} dir="auto" value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder={t("tools.scanPastePh")} />
-            </label>
+            </FloatField>
             <div className="row">
               <button type="button" className="btn" disabled={!pasted.trim()} onClick={() => { setError(""); review(pasted); }}>{t("tools.scanReadText")}</button>
             </div>
@@ -390,7 +390,9 @@ function Review({ parsed, fields, setFields, image, setList, addRow, removeRow, 
             </div>
           </div>
         )}
-        <label>{t("growth.eventNote")}<textarea rows={3} dir="auto" maxLength={1500} value={noteText} onChange={(e) => setNoteText(e.target.value)} /></label>
+        <FloatField label={t("growth.eventNote")}>
+          <textarea rows={3} dir="auto" maxLength={1500} value={noteText} onChange={(e) => setNoteText(e.target.value)} />
+        </FloatField>
         <div>
           <div className="hint" style={{ fontWeight: 700, marginBlockEnd: 6 }}>{t("tools.scanTagsHeading")}</div>
           <div className="row" role="group" aria-label={t("growth.eventTag")}>

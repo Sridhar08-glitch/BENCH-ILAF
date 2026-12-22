@@ -23,8 +23,16 @@
 @media (min-width: 640px) { .modal { place-items: center; padding: 20px; } }
 .dialog { background: #fff; color: #070707; width: 100%; max-width: 440px; border-radius: 16px 16px 0 0; padding: 20px 18px 22px; display: flex; flex-direction: column; gap: 12px; max-height: 92dvh; overflow-y: auto; font-family: var(--font-ui); }
 @media (min-width: 640px) { .dialog { border-radius: 16px; } }
-.dialog h2 { font-size: 18px; }
+.dialog h2 { font-size: 20px; letter-spacing: -.01em; }
 .dialog p { color: #606060; }
+/* the visitor's forms: the label sits inside the box and the box is big enough for a thumb (the same look as the app's FloatField) */
+.dialog { border-radius: 28px 28px 0 0; padding: 22px 20px 24px; }
+@media (min-width: 640px) { .dialog { border-radius: 24px; } }
+.dialog label:not([class]) { position: relative; display: block; font-size: 14px; font-weight: 400; color: inherit; }
+.dialog label:not([class]) > span:first-child { position: absolute; inset-inline-start: 16px; top: 9px; z-index: 1; font-size: 11px; font-weight: 600; color: #666b75; pointer-events: none; }
+.dialog label:not([class]) :is(input:not([type=checkbox]):not([type=radio]), textarea) { min-height: 54px; padding: 22px 14px 7px; font-size: 16px; font-weight: 500; }
+.dialog label:not([class]) textarea { padding-top: 26px; min-height: 96px; }
+.dialog :is(button[type=submit]) { min-height: 50px; padding-inline: 26px; font-size: 15px; }
 .hp { position: absolute; inset-inline-start: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .toast { position: fixed; inset-inline: 0; inset-block-end: 22px; display: flex; justify-content: center; z-index: 60; pointer-events: none; }
 .toast span { background: #070707; color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 600; font-family: var(--font-ui); box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }

@@ -1,5 +1,6 @@
 "use client";
 
+import { FloatField } from "@/components/ui/FloatField";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -98,7 +99,9 @@ export default function SettingsPage() {
           <label>{t("settings.fullName")}<input dir="auto" autoComplete="name" aria-invalid={!!profile.formState.errors.full_name} {...profile.register("full_name")} />
             {profile.formState.errors.full_name && <span className="err" role="alert">{profile.formState.errors.full_name.message}</span>}
           </label>
-          <label>{t("common.email")}<input className="ltr" value={user.email} readOnly /></label>
+          <FloatField label={t("common.email")}>
+            <input className="ltr" value={user.email} readOnly />
+          </FloatField>
           {profileErr && <span className="err" role="alert">{profileErr}</span>}
           <button type="submit" className="btn" disabled={profile.formState.isSubmitting}>{t("settings.saveProfile")}</button>
         </form>

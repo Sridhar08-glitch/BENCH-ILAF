@@ -1,6 +1,7 @@
 "use client";
 
 // Small building blocks used by the company operations screens: checkbox, dialog, action bar, result list.
+import { Dialog } from "@/components/ui/Dialog";
 import { useEffect, useRef } from "react";
 import { Icon } from "@/components/Icon";
 import { groupReasons, summarize } from "@/lib/ops/bulk";
@@ -40,30 +41,8 @@ export function Check({ checked, onChange, label, indeterminate, disabled }: { c
   );
 }
 
-/** A modal dialog. Escape and a click outside close it; the first field gets the focus. */
-export function Dialog({ title, onClose, children, footer, wide }: { title: string; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode; wide?: boolean }) {
-  const { t } = useI18n();
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", k);
-    const first = ref.current?.querySelector<HTMLElement>("input:not([type=hidden]), select, textarea, button.btn");
-    first?.focus();
-    return () => document.removeEventListener("keydown", k);
-  }, [onClose]);
-  return (
-    <div className="sheet fixed" style={{ justifyContent: "center", alignItems: "center", padding: 12 }} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={`dlg ${wide ? s.dlgWide : ""}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
-        <div className="head" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-          <h2 style={{ fontSize: 18 }}>{title}</h2>
-          <button type="button" className="x" aria-label={t("common.close")} onClick={onClose} style={{ background: "none", border: 0, cursor: "pointer" }}><Icon name="x2" size="s" /></button>
-        </div>
-        <div className={s.dlgBody}>{children}</div>
-        {footer && <div className={s.dlgFoot}>{footer}</div>}
-      </div>
-    </div>
-  );
-}
+/** The app's one popup (components/ui/Dialog): kept under this name so every screen that imports it from here gets the new look. */
+export { Dialog };
 
 /** The bar that appears over a list once something is selected. */
 export function SelectionBar({ count, children, onClear }: { count: number; children: React.ReactNode; onClear: () => void }) {

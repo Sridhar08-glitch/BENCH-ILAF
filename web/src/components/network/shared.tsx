@@ -2,6 +2,7 @@
 
 // Small pieces the Network screens share: the gate (flag off: a calm "not available" screen), the two-link sub navigation,
 // a person photo, and an accessible dialog.
+import { Dialog as UiDialog } from "@/components/ui/Dialog";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef } from "react";
@@ -100,7 +101,14 @@ export function Photo({ name, url, size }: { name: string; url: string | null; s
 const FOCUSABLE = 'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
 /** A dialog (centred) or a side sheet: Escape and the backdrop close it, Tab stays inside, focus returns where it came from. */
-export function Dialog({ title, onClose, children, sheet = false, label }: { title?: string; onClose: () => void; children: React.ReactNode; sheet?: boolean; label?: string }) {
+export function Dialog({ title, onClose, children, sheet = false, label, icon, tone, description }: { title?: string; onClose: () => void; children: React.ReactNode; sheet?: boolean; label?: string; icon?: string; tone?: "danger"; description?: string }) {
+  // The centred dialog is the app's one popup; only the side sheet (the card preview) keeps its own frame below.
+  if (!sheet) return <UiDialog title={title} label={label} icon={icon} tone={tone} description={description} onClose={onClose}>{children}</UiDialog>;
+  return <SideSheet title={title} label={label} onClose={onClose}>{children}</SideSheet>;
+}
+
+function SideSheet({ title, onClose, children, label }: { title?: string; onClose: () => void; children: React.ReactNode; label?: string }) {
+  const sheet = true;
   const ref = useRef<HTMLDivElement>(null);
   const headId = useId();
   useEffect(() => {

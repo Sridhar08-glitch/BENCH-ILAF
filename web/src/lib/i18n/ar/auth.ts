@@ -134,4 +134,11 @@ export const auth: Messages<typeof en> = {
   "auth.companyName": "اسم الشركة",
   "auth.companyNameHint": "ننشئ شركتك الآن لتبدأ منها مباشرة. يمكنك تغيير الاسم لاحقًا.",
   "auth.companyNameRequired": "أدخل اسم شركتك.",
+  "auth.stepAbout": "عنك",
+  "auth.stepCompany": "عن شركتك",
+  "auth.stepSafe": "احمِ حسابك",
+  "auth.checkLabel": "ما تحتاجه كلمة المرور الجيدة",
+  "auth.checkLength": "8 أحرف أو أكثر",
+  "auth.checkNumber": "رقم",
+  "auth.checkCase": "أحرف كبيرة وصغيرة",
 };

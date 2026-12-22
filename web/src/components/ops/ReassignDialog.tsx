@@ -1,6 +1,7 @@
 "use client";
 
 // Hand a company card to another member, or to nobody. The card keeps its link and QR code.
+import { FloatField } from "@/components/ui/FloatField";
 import { useState } from "react";
 import { ErrorBox } from "@/components/app/ui";
 import { useI18n } from "@/lib/i18n/client";
@@ -27,6 +28,7 @@ export function ReassignDialog({ member, members, pending, error, onCancel, onCo
   return (
     <Dialog
       title={t("company.reassignTitle")}
+      icon="users"
       onClose={onCancel}
       footer={
         <>
@@ -38,14 +40,13 @@ export function ReassignDialog({ member, members, pending, error, onCancel, onCo
       }
     >
       <p><WithSlot text={t("company.reassignText", { name: SLOT })}><b dir="auto">{displayName(member)}</b></WithSlot></p>
-      <label>
-        {t("company.whoGets")}
+      <FloatField label={t("company.whoGets")}>
         <select value={target} onChange={(e) => setTarget(e.target.value)}>
           <option value="">{t("company.choose")}</option>
           <option value="nobody">{t("company.nobodyShared")}</option>
           {targets.map((m) => <option key={m.id} value={m.id}>{m.status !== "active" ? t("company.memberStatus", { name: displayName(m), status: statusWord(m.status) }) : displayName(m)}</option>)}
         </select>
-      </label>
+      </FloatField>
       {problem && <div className="hint">{problem}</div>}
       {target && !toNobody && (
         <label style={{ flexDirection: "row", alignItems: "center", gap: 10, fontWeight: 600, color: "var(--ink)" }}>

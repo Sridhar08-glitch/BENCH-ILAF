@@ -16,6 +16,7 @@ export function ResendDialog({ picked, pending, error, onCancel, onRun }: { pick
   return (
     <Dialog
       title={t("team.resendDialogTitle", { n: picked.length })}
+      icon="mail"
       onClose={onCancel}
       footer={
         <>

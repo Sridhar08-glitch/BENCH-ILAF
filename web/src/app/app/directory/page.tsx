@@ -1,5 +1,6 @@
 "use client";
 
+import { FloatField } from "@/components/ui/FloatField";
 import { EnterpriseGate } from "@/components/app/EnterpriseLock";
 import Link from "next/link";
 import { useState } from "react";
@@ -100,10 +101,9 @@ function DirectorySettings({ ws, isOwner }: { ws: WorkspaceDetail; isOwner: bool
           </div>
           <Switch checked={on} onChange={setOn} label={t("company.showPublic")} disabled={!isOwner} />
         </div>
-        <label>
-          {t("company.dirAddress")}
+        <FloatField label={t("company.dirAddress")}>
           <input className="ltr" value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="your-company" disabled={!isOwner} aria-invalid={tried && !!problem} aria-describedby="dir-hint" />
-        </label>
+        </FloatField>
         <div id="dir-hint" className="hint ltr">{directoryUrl(WEB_URL, clean || "your-company")}</div>
         {tried && problem && <span className="err" role="alert">{problem}</span>}
         {serverMsg && <span className="err" role="alert">{serverMsg}</span>}

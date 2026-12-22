@@ -2,6 +2,7 @@
 
 // Settings, Sign-in methods: link or unlink Google, set a first password, and (company owners) the
 // company sign-in rules: allowed e-mail domains and "Require Google sign-in".
+import { FloatField } from "@/components/ui/FloatField";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
@@ -170,8 +171,12 @@ export function SetPasswordPanel() {
     >
       <div className="head"><h2><span className="chip"><Icon name="lock" size="s" /></span>{t("settings.setPassword")}</h2></div>
       <div className="hint">{t("settings.setPasswordHint")}</div>
-      <label>{t("settings.newPassword")}<input type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} /></label>
-      <label>{t("settings.repeatPassword")}<input type="password" autoComplete="new-password" aria-invalid={mismatch} value={again} onChange={(e) => setAgain(e.target.value)} /></label>
+      <FloatField label={t("settings.newPassword")}>
+        <input type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} />
+      </FloatField>
+      <FloatField label={t("settings.repeatPassword")}>
+        <input type="password" autoComplete="new-password" aria-invalid={mismatch} value={again} onChange={(e) => setAgain(e.target.value)} />
+      </FloatField>
       {err && <span className="err" role="alert">{err}</span>}
       <button type="submit" className="btn" disabled={busy}>{t("settings.setPasswordButton")}</button>
       {reauth.dialog}
@@ -229,10 +234,9 @@ export function CompanySecurityPanel() {
       }}
     >
       <div className="head"><h2><span className="chip"><Icon name="lock" size="s" /></span>{t("settings.secTitle")}</h2></div>
-      <label>
-        {t("settings.secDomains")}
+      <FloatField label={t("settings.secDomains")}>
         <textarea className="ltr" rows={3} value={text} placeholder={"northgate.com"} disabled={!isOwner} onChange={(e) => setDomains(e.target.value)} />
-      </label>
+      </FloatField>
       <div className="hint">{t("settings.secDomainsHint")}</div>
       <div className="toggle first">
         <div>

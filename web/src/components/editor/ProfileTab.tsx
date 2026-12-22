@@ -1,5 +1,6 @@
 "use client";
 
+import { FloatField } from "@/components/ui/FloatField";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BioField } from "./BioField";
@@ -155,10 +156,9 @@ export function ProfileTab({ ed, guided, rest }: { ed: EditorApi; guided?: Desig
             <ToggleRow title={t("editor.vcSocial")} hint={t("editor.vcSocialHint")} checked={draft.vc.social} disabled={vcLocked} onChange={(v) => setVc("social", v)} />
             <ToggleRow title={t("editor.address")} checked={draft.vc.addr} disabled={vcLocked} onChange={(v) => setVc("addr", v)} />
           </div>
-          <label>
-            {t("editor.vcNote")}
+          <FloatField label={t("editor.vcNote")}>
             <input dir="auto" value={draft.vc.note} disabled={vcLocked} maxLength={140} placeholder={t("editor.vcNotePlaceholder")} onChange={(e) => setVc("note", e.target.value)} />
-          </label>
+          </FloatField>
           <div className="sechead">{t("editor.phonePreview")}</div>
           <div className="cpvbox"><ContactBody c={previewFromCard(src)} photoUrl={card.photo_url} /></div>
           <div className="hint">{t("editor.phonePreviewHint")}</div>
@@ -226,10 +226,9 @@ function SlugField({ ed }: { ed: EditorApi }) {
 
   return (
     <div className="pane" style={{ gap: 6 }}>
-      <label>
-        {t("editor.slugLabel")}
+      <FloatField label={t("editor.slugLabel")}>
         <input className="ltr" value={text} disabled={locked} onChange={(e) => setText(e.target.value)} placeholder={card.public_code} aria-describedby="slug-hint" aria-invalid={state.kind === "taken" || state.kind === "short"} />
-      </label>
+      </FloatField>
       <div id="slug-hint" className="hint" role="status">
         <span className="ltr" style={{ display: "inline-block" }}>{addressHost(card)}/{slug || card.public_code}</span>
         {state.kind === "checking" && <> &middot; {t("editor.slugChecking")}</>}

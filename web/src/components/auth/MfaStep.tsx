@@ -1,6 +1,7 @@
 "use client";
 
 // The second step of a sign-in: the code from the authenticator app (or a recovery code) after the password or Google.
+import { FloatField } from "@/components/ui/FloatField";
 import { useState } from "react";
 import { ApiError } from "@/lib/api";
 import { twoFactorApi } from "@/lib/security-api";
@@ -45,8 +46,7 @@ export function MfaStep({ token, onDone, onBack }: { token: string; onDone: (inf
         </div>
       </div>
       {recovery ? (
-        <label>
-          {t("security.recoveryCode")}
+        <FloatField label={t("security.recoveryCode")}>
           <input
             className="ltr"
             dir="ltr"
@@ -59,7 +59,7 @@ export function MfaStep({ token, onDone, onBack }: { token: string; onDone: (inf
             onChange={(e) => setValue(e.target.value)}
             aria-invalid={!!err}
           />
-        </label>
+        </FloatField>
       ) : (
         <div className="pane" style={{ gap: 8 }}>
           <span style={{ fontWeight: 700, fontSize: 12, color: "var(--mute)" }}>{t("security.authCode")}</span>

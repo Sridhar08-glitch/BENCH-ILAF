@@ -1,5 +1,6 @@
 "use client";
 
+import { FloatField } from "@/components/ui/FloatField";
 import { EnterpriseGate } from "@/components/app/EnterpriseLock";
 import Link from "next/link";
 import { useState } from "react";
@@ -148,7 +149,9 @@ function CreateDialog({ ws, onClose, onMade }: { ws: string; onClose: () => void
         <button type="button" className="btn" disabled={make.isPending || !!problem} onClick={() => { setErr(""); make.mutate(); }}>{t("dev.create")}</button>
       </>
     }>
-      <label>{t("dev.fieldName")}<input dir="auto" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={t("dev.namePh")} /></label>
+      <FloatField label={t("dev.fieldName")}>
+        <input dir="auto" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={t("dev.namePh")} />
+      </FloatField>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         <b style={{ fontSize: 12, color: "var(--mute)" }}>{t("dev.fieldScopes")}</b>
         {Object.entries(SCOPE_TEXT).map(([sc, key]) => (
@@ -158,7 +161,9 @@ function CreateDialog({ ws, onClose, onMade }: { ws: string; onClose: () => void
           </label>
         ))}
       </div>
-      <label>{t("dev.fieldExpiry")}<input type="date" value={expiry} onChange={(e) => setExpiry(e.target.value)} /></label>
+      <FloatField label={t("dev.fieldExpiry")}>
+        <input type="date" value={expiry} onChange={(e) => setExpiry(e.target.value)} />
+      </FloatField>
       <label>{t("dev.fieldIps")}<textarea className="ltr" rows={2} value={ips} onChange={(e) => setIps(e.target.value)} placeholder="203.0.113.0/24" /><span className="hint">{t("dev.ipsHint")}</span></label>
       {err && <span className="err" role="alert">{err}</span>}
     </Dialog>

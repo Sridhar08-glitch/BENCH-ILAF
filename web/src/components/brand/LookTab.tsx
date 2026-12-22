@@ -1,5 +1,6 @@
 "use client";
 
+import { FloatField } from "@/components/ui/FloatField";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
@@ -304,7 +305,9 @@ function StepBody({ id, company, name, setName, country, setCountry, b, change, 
     return (
       <div className="pane">
         {company ? <CountrySelect value={country} onChange={setCountry} /> : null}
-        <label>{t("brand.companyNameOnCards")}<input dir="auto" value={b.company_name} onChange={(e) => change({ company_name: e.target.value })} /></label>
+        <FloatField label={t("brand.companyNameOnCards")}>
+          <input dir="auto" value={b.company_name} onChange={(e) => change({ company_name: e.target.value })} />
+        </FloatField>
         <div className={s.sub}>
           <h3>{t("brand.logoAndSymbol")}</h3>
           <LogoFilesPanel {...panels} simple={!company} />
@@ -325,8 +328,12 @@ function StepBody({ id, company, name, setName, country, setCountry, b, change, 
       <details className={s.more} open>
         <summary>{t("brand.moreCompany")}</summary>
         <div className="pane">
-          <label>{t("brand.workspaceName")}<input dir="auto" value={name} onChange={(e) => setName(e.target.value)} /></label>
-          <label>{t("brand.website")}<input className="ltr" value={b.website} placeholder="company.com" onChange={(e) => change({ website: e.target.value })} /></label>
+          <FloatField label={t("brand.workspaceName")}>
+            <input dir="auto" value={name} onChange={(e) => setName(e.target.value)} />
+          </FloatField>
+          <FloatField label={t("brand.website")}>
+            <input className="ltr" value={b.website} placeholder="company.com" onChange={(e) => change({ website: e.target.value })} />
+          </FloatField>
           {company && (
             <div className="notice" role="note">
               <Icon name="globe" />

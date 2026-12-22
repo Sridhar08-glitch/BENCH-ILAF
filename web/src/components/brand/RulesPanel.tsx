@@ -1,5 +1,6 @@
 "use client";
 
+import { FloatField } from "@/components/ui/FloatField";
 import { LockedFeature } from "@/components/app/LockedFeature";
 import Link from "next/link";
 import { useEffect, useMemo } from "react";
@@ -195,10 +196,9 @@ function RulesForm({ wsId, saved, onDraft }: { wsId: string; saved: FieldRules; 
 
         <div className="pane">
           <div className="sechead">{t("company.bannedDomains")}</div>
-          <label>
-            {t("company.bannedHelp")}
+          <FloatField label={t("company.bannedHelp")}>
             <textarea className="ltr" rows={3} value={domains} onChange={(e) => setDomains(e.target.value)} placeholder={"competitor.com\nexample-shop.net"} aria-invalid={parsed.bad.length > 0} />
-          </label>
+          </FloatField>
           {parsed.bad.length > 0 && <span className="err" role="alert">{t("company.badDomains", { list: parsed.bad.slice(0, 4).join(", ") })}</span>}
         </div>
 

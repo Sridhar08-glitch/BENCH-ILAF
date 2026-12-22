@@ -2,6 +2,7 @@
 
 // Owner settings for the "Share your details" form on the public card: on or off, which fields it asks
 // for, and the consent sentence. Saved with the rest of the card.
+import { FloatField } from "@/components/ui/FloatField";
 import { useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
@@ -78,8 +79,7 @@ export function ExchangePanel({ ed }: { ed: EditorApi }) {
             ))}
           </div>
           {needsOne && <div className="hint">{t("editor.exNeedsOne")}</div>}
-          <label>
-            {t("editor.exConsent")}
+          <FloatField label={t("editor.exConsent")}>
             <input
               dir="auto"
               value={ex.consent_text}
@@ -88,7 +88,7 @@ export function ExchangePanel({ ed }: { ed: EditorApi }) {
               placeholder={t("editor.exConsentPlaceholder", { name: ed.draft.name || t("editor.exOwner") })}
               onChange={(e) => save({ ...ex, consent_text: e.target.value })}
             />
-          </label>
+          </FloatField>
           <div className="hint">
             {t("editor.exConsentHint")}{" "}
             {isManager ? (

@@ -2,6 +2,7 @@
 
 // Company settings that build trust: the 2-step verification rule, the verified e-mail domain badge and the look of
 // the company's e-mails (reply-to address and a preview of the invite e-mail).
+import { FloatField } from "@/components/ui/FloatField";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
@@ -146,9 +147,9 @@ export function VerifiedDomainsPanel() {
                 setBusy(false);
               }
             }}>
-              <label>{t("security.domainField")}
+              <FloatField label={t("security.domainField")}>
                 <input className="ltr" dir="ltr" value={domain} placeholder="northgate.com" autoComplete="off" onChange={(e) => setDomain(e.target.value)} />
-              </label>
+              </FloatField>
               <label>{t("security.domainMailbox")}
                 <input className="ltr" dir="ltr" list="domain-mailboxes" value={mailbox} placeholder={t("security.domainMailboxPh", { domain: clean || "northgate.com" })} autoComplete="off" onChange={(e) => setMailbox(e.target.value)} />
                 <datalist id="domain-mailboxes">

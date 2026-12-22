@@ -2,6 +2,7 @@
 
 // The detail part of a product's form: the long text, up to six pictures (with a cover), option groups (colour, size, text)
 // with extra prices, stock and a linked picture, the order limits, the seller's code and a live preview of the popup.
+import { FloatField } from "@/components/ui/FloatField";
 import { useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { ProductDialog } from "@/components/commerce/ProductDialog";
@@ -167,16 +168,14 @@ export function ProductDetailsForm({ cardId, draft, disabled, edit, local }: Pro
         {groups.map((g, gi) => (
           <div key={gi} className={d.group} data-group={gi}>
             <div className={d.groupTop}>
-              <label>
-                {t("commerce.pfGroupName")}
+              <FloatField label={t("commerce.pfGroupName")}>
                 <input dir="auto" value={g.name} maxLength={40} disabled={disabled} placeholder={t("commerce.pfGroupNamePh")} onChange={(e) => setGroup(gi, { name: e.target.value })} />
-              </label>
-              <label>
-                {t("commerce.pfGroupType")}
+              </FloatField>
+              <FloatField label={t("commerce.pfGroupType")}>
                 <select value={g.type} disabled={disabled} onChange={(e) => setGroups(groups.map((x, i) => (i === gi ? retypeGroup(x, e.target.value as OptionType) : x)))}>
                   {OPTION_TYPES.map((o) => <option key={o} value={o}>{t(TYPE_NAME[o])}</option>)}
                 </select>
-              </label>
+              </FloatField>
               <button type="button" className="btn ghost sm" disabled={disabled} onClick={() => setGroups(groups.filter((_, i) => i !== gi))} aria-label={t("commerce.pfRemoveGroup", { name: g.name || t("commerce.pfGroupName") })}>
                 <Icon name="trash" size="s" />
               </button>
@@ -244,22 +243,20 @@ export function ProductDetailsForm({ cardId, draft, disabled, edit, local }: Pro
 
       {/* ---- order limits and code */}
       <div className="two">
-        <label>
-          {t("commerce.pfMin")}
+        <FloatField label={t("commerce.pfMin")}>
           <input className="ltr" inputMode="numeric" value={minText} disabled={disabled} aria-invalid={minParsed === undefined || rangeBad} onChange={(e) => {
             setMinText(e.target.value);
             const v = cleanQtyField(e.target.value);
             if (v !== undefined && !qtyRangeBad(v, maxParsed ?? null)) edit({ min_qty: v });
           }} />
-        </label>
-        <label>
-          {t("commerce.pfMax")}
+        </FloatField>
+        <FloatField label={t("commerce.pfMax")}>
           <input className="ltr" inputMode="numeric" value={maxText} disabled={disabled} aria-invalid={maxParsed === undefined || rangeBad} onChange={(e) => {
             setMaxText(e.target.value);
             const v = cleanQtyField(e.target.value);
             if (v !== undefined && !qtyRangeBad(minParsed ?? null, v)) edit({ max_qty: v });
           }} />
-        </label>
+        </FloatField>
       </div>
       <span className="hint">{t("commerce.pfQtyHint")}</span>
       {(minParsed === undefined || maxParsed === undefined) && <span className="hint" role="alert">{t("commerce.pfQtyBad")}</span>}

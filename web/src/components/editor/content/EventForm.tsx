@@ -1,5 +1,6 @@
 "use client";
 
+import { FloatField } from "@/components/ui/FloatField";
 import { useI18n } from "@/lib/i18n/client";
 import { CountedField, SectionTitle } from "./SectionTitle";
 import type { SectionFormProps } from "./types";
@@ -30,14 +31,12 @@ export function EventForm({ section, onChange, disabled }: SectionFormProps<"eve
       <SectionTitle value={d.title} disabled={disabled} onChange={(title) => set({ title })} placeholder={t("content.defEvent")} />
       <CountedField label={t("content.eventName")} value={d.event_name} max={120} disabled={disabled} onChange={(event_name) => set({ event_name })} />
       <div className="two">
-        <label>
-          {t("content.startsAt")}
+        <FloatField label={t("content.startsAt")}>
           <input type="datetime-local" className="ltr" value={toLocalInput(d.starts_at)} disabled={disabled} onChange={(e) => set({ starts_at: fromLocalInput(e.target.value) })} />
-        </label>
-        <label>
-          {t("content.endsAt")}
+        </FloatField>
+        <FloatField label={t("content.endsAt")}>
           <input type="datetime-local" className="ltr" value={toLocalInput(d.ends_at)} disabled={disabled} onChange={(e) => set({ ends_at: fromLocalInput(e.target.value) || null })} />
-        </label>
+        </FloatField>
       </div>
       <CountedField label={t("content.venue")} value={d.venue} max={120} disabled={disabled} onChange={(venue) => set({ venue })} />
       <div className="two">

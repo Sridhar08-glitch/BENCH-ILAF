@@ -1,6 +1,8 @@
 "use client";
 
 // The sign-in family of forms: login, register, forgot password, reset password and accept invite.
+import { Icon } from "@/components/Icon";
+import { FloatField } from "@/components/ui/FloatField";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -24,7 +26,7 @@ import { loadCarry } from "@/lib/demo/demo";
 import { GoogleButton } from "./GoogleButton";
 import { MfaStep } from "./MfaStep";
 import { SsoLogin } from "./SsoLogin";
-import { PasswordInput, PasswordMeter } from "./PasswordInput";
+import { PasswordChecks, PasswordInput, PasswordMeter } from "./PasswordInput";
 
 /** Send API field errors to the matching form fields; everything else becomes one message. */
 function showApiError<T extends FieldValues>(e: unknown, setError: UseFormSetError<T>, setGeneral: (m: string) => void, t: TFunction) {
@@ -40,14 +42,8 @@ function showApiError<T extends FieldValues>(e: unknown, setError: UseFormSetErr
   }
 }
 
-function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
-  return (
-    <label>
-      {label}
-      {children}
-      {error && <span className="err" role="alert">{error}</span>}
-    </label>
-  );
+function Field({ label, error, hint, children }: { label: string; error?: string; hint?: string; children: React.ReactNode }) {
+  return <FloatField label={label} error={error} hint={hint}>{children}</FloatField>;
 }
 
 /** While the API asks to slow down the submit button stays off and this line says for how long. */
@@ -254,10 +250,11 @@ export function RegisterForm() {
       })}
     >
       <fieldset className="typePick">
-        <legend>{t("common.acctTypeLabel")}</legend>
+        <legend><span className="stepNo" aria-hidden="true">1</span>{t("common.acctTypeLabel")}</legend>
         {ACCOUNT_CHOICES.map((c) => (
           <label key={c.id} className={accountType === c.id ? "on" : ""}>
             <input type="radio" name="account_type" value={c.id} checked={accountType === c.id} onChange={() => setAccountType(c.id)} />
+            <span className="tpIc" aria-hidden="true"><Icon name={c.icon} size="s" /></span>
             <b>{t(c.label)}</b>
             <small>{t(c.text)}</small>
           </label>
@@ -265,15 +262,16 @@ export function RegisterForm() {
         <p className="hint" data-testid="trial-line" style={{ margin: 0, gridColumn: "1 / -1" }}><b>{t("auth.trialLine")}</b></p>
         <p className="hint" data-testid="usual-plan" style={{ margin: 0, gridColumn: "1 / -1" }}>{t(ACCOUNT_CHOICES.find((c) => c.id === accountType)?.plan ?? "auth.usualIndividual")}</p>
       </fieldset>
+      <div className="stepHead"><span className="stepNo" aria-hidden="true">2</span>{t(askCompany ? "auth.stepCompany" : "auth.stepAbout")}</div>
       {askCompany && (
-        <Field label={t("auth.companyName")} error={companyError}>
+        <Field label={t("auth.companyName")} error={companyError} hint={t("auth.companyNameHint")}>
           <input autoComplete="organization" dir="auto" maxLength={120} value={companyName} aria-invalid={!!companyError} data-testid="company-name" onChange={(e) => { setCompanyName(e.target.value); setCompanyError(""); }} />
-          <span className="hint">{t("auth.companyNameHint")}</span>
         </Field>
       )}
       <Field label={t("auth.fullName")} error={errors.full_name?.message}>
         <input autoComplete="name" dir="auto" aria-invalid={!!errors.full_name} {...register("full_name", { onChange: (e) => setDraftName(e.target.value) })} />
       </Field>
+      <div className="stepHead"><span className="stepNo" aria-hidden="true">3</span>{t("auth.stepSafe")}</div>
       <Field label={t("common.email")} error={errors.email?.message}>
         <input type="email" autoComplete="email" aria-invalid={!!errors.email} {...register("email")} />
       </Field>
@@ -281,6 +279,7 @@ export function RegisterForm() {
         <PasswordInput autoComplete="new-password" aria-invalid={!!errors.password} {...register("password")} />
       </Field>
       <PasswordMeter value={typedPassword} />
+      <PasswordChecks value={typedPassword} />
       {general && <div className="notice bad" role="alert">{general}</div>}
       <WaitNote wait={wait} />
       <button className="btn" type="submit" disabled={isSubmitting || wait > 0}>{isSubmitting ? t("auth.creating") : t("auth.createAccount")}</button>

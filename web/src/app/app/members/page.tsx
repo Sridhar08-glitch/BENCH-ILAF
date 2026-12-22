@@ -3,6 +3,7 @@
 // Members: the people who bought a membership of a card, and the members-only posts only they can read. The owner writes plain-text
 // posts (links in them become links; nothing else is ever markup), attaches one private file to a post, and can revoke, extend or
 // re-send the access of a member. Everything is per card; a personal account has one card, a company picks one of its own.
+import { FloatField } from "@/components/ui/FloatField";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -96,10 +97,9 @@ function Posts({ cardId }: { cardId: string }) {
       <p className="hint">{t("commerce.mbPostsHint")}</p>
       {adding && (
         <form className={s.rowCard} style={{ display: "grid", gap: 10 }} onSubmit={(e) => { e.preventDefault(); if (title.trim()) create.mutate(); }}>
-          <label>
-            {t("commerce.mbPostTitle")}
+          <FloatField label={t("commerce.mbPostTitle")}>
             <input dir="auto" value={title} maxLength={MAX_TITLE} onChange={(e) => setTitle(e.target.value)} required />
-          </label>
+          </FloatField>
           <label>
             {t("commerce.mbPostBody")}
             <textarea dir="auto" rows={5} value={body} maxLength={MAX_BODY} onChange={(e) => setBody(e.target.value)} />
@@ -169,14 +169,12 @@ function PostRow({ cardId, post, onChanged }: { cardId: string; post: MemberPost
       </div>
       {open && (
         <div style={{ display: "grid", gap: 10 }}>
-          <label>
-            {t("commerce.mbPostTitle")}
+          <FloatField label={t("commerce.mbPostTitle")}>
             <input dir="auto" value={title} maxLength={MAX_TITLE} onChange={(e) => setTitle(e.target.value)} />
-          </label>
-          <label>
-            {t("commerce.mbPostBody")}
+          </FloatField>
+          <FloatField label={t("commerce.mbPostBody")}>
             <textarea dir="auto" rows={5} value={body} maxLength={MAX_BODY} onChange={(e) => setBody(e.target.value)} />
-          </label>
+          </FloatField>
           <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
             <button type="button" className="btn sm" disabled={busy || !title.trim()} onClick={() => void run(() => commerceApi.updateMemberPost(cardId, post.id, { title: title.trim(), body: body.trim() }))}>{t("common.save")}</button>
             <input ref={fileRef} type="file" accept={FILE_ACCEPT} hidden onChange={(e) => void upload(e.target.files?.[0])} />

@@ -1,5 +1,6 @@
 "use client";
 
+import { FloatField } from "@/components/ui/FloatField";
 import { Suspense, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { ToolCardPage, companyLogo, toolColours } from "@/components/app/ToolCard";
@@ -162,10 +163,9 @@ function SignatureMaker({ card, ws }: { card: Card; ws: WorkspaceDetail | undefi
           )}
           <Row label={t("tools.sigShowDisclaimer")} checked={showNote} hint={t("tools.sigShowDisclaimerHint")} onChange={(on) => { setShowNote(on); if (on && !note.trim()) setNote(t("tools.sigDisclaimerDefault")); }} />
           {showNote && (
-            <label>
-              {t("tools.sigDisclaimerLabel")}
+            <FloatField label={t("tools.sigDisclaimerLabel")}>
               <textarea rows={3} maxLength={DISCLAIMER_MAX} value={note} dir="auto" onChange={(e) => setNote(e.target.value)} />
-            </label>
+            </FloatField>
           )}
           <label style={{ maxWidth: 320 }}>
             {t("tools.sigColours")}

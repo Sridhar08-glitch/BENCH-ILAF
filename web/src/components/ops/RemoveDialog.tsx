@@ -69,6 +69,8 @@ export function RemoveDialog({ member, members, pending, error, onCancel, onConf
   return (
     <Dialog
       title={t("company.removeTitle", { name })}
+      icon="alert"
+      tone="danger"
       onClose={onCancel}
       footer={
         <>

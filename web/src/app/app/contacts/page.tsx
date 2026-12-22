@@ -16,6 +16,8 @@ import { PlacesView } from "@/components/leads/PlacesView";
 import ls from "@/components/leads/leads.module.css";
 import s from "@/components/crm/crm.module.css";
 import { Check, Dialog } from "@/components/ops/shared";
+import { ChipPick, FloatField } from "@/components/ui/FloatField";
+import { quickDate, quickKeyOf } from "@/lib/crm/quickDates";
 import { isolate } from "@/lib/crm/bidi";
 import { crm } from "@/lib/crm/api";
 import { FOLLOW_UPS, NO_FILTERS, SOURCES, STATUSES, bulkSummary, filterCount, followUpState, leadQuery, rangeProblem, statusName, whatsappUrl, type LeadFilters, type Tab } from "@/lib/crm/leads";
@@ -332,7 +334,7 @@ export default function ContactsPage() {
       )}
 
       {exporting && (
-        <Dialog title={t("contacts.exportTitle")} onClose={() => setExporting(false)} footer={
+        <Dialog title={t("contacts.exportTitle")} icon="download" onClose={() => setExporting(false)} footer={
           <>
             <button type="button" className="btn ghost" onClick={() => setExporting(false)}>{t("common.close")}</button>
             <button type="button" className="btn" disabled={downloading} onClick={() => void downloadCsv()}>{downloading ? t("contacts.working") : t("common.download")}</button>
@@ -440,9 +442,13 @@ function SaveProfileDialog({ ws, onClose, onSaved }: { ws: string; onClose: () =
     },
     onError: (e) => setError(apiFieldText(e, "card", t) ?? apiFieldText(e, "follow_up_at", t) ?? apiErrorText(e, t, "contacts.saveFailed")),
   });
+  const cats = [t("contacts.catPotential"), t("contacts.catPartner"), t("contacts.catSupplier"), t("contacts.catFriend")];
+  const quick = quickKeyOf(followUp);
   return (
     <Dialog
       title={t("contacts.saveProfileTitle")}
+      description={t("contacts.saveProfileHelp")}
+      icon="qr"
       onClose={onClose}
       footer={
         <>
@@ -451,17 +457,16 @@ function SaveProfileDialog({ ws, onClose, onSaved }: { ws: string; onClose: () =
         </>
       }
     >
-      <p>{t("contacts.saveProfileText")}</p>
-      <label>{t("contacts.saveProfileField")}
-        <input value={card} onChange={(e) => setCard(e.target.value)} placeholder={t("contacts.saveProfilePlaceholder")} className="ltr" dir="ltr" autoComplete="off" autoFocus />
-      </label>
-      <label>{t("contacts.category")}
-        <input value={category} onChange={(e) => setCategory(e.target.value)} maxLength={40} placeholder={t("contacts.categoryPlaceholder")} dir="auto" />
-      </label>
-      <label>{t("contacts.followUp")}
-        <input type="date" value={followUp} onChange={(e) => setFollowUp(e.target.value)} />
-      </label>
-      {error && <span className="err" role="alert">{error}</span>}
+      <FloatField label={t("contacts.saveProfileField")} error={error}>
+        <input value={card} onChange={(e) => setCard(e.target.value)} placeholder={t("contacts.saveProfilePlaceholder")} className="ltr" dir="ltr" autoComplete="off" data-autofocus />
+      </FloatField>
+      <ChipPick label={t("contacts.category")} value={category} options={cats.map((x) => ({ key: x, label: x }))} onPick={setCategory} />
+      <ChipPick
+        label={t("contacts.followUp")}
+        value={quick}
+        options={[{ key: "tomorrow" as const, label: t("contacts.whenTomorrow") }, { key: "week" as const, label: t("contacts.whenWeek") }, { key: "two_weeks" as const, label: t("contacts.whenTwoWeeks") }]}
+        onPick={(k) => setFollowUp(k ? quickDate(k) : "")}
+      />
     </Dialog>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 // Door kiosk for a tablet: a big code box that checks the person in and says "Welcome" for 4 seconds, and a form to register on the spot.
+import { FloatField } from "@/components/ui/FloatField";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -175,10 +176,18 @@ export function Kiosk({ id }: { id: string }) {
           ) : (
             <form className={s.kioskForm} onSubmit={(e) => void submitRegister(e)} noValidate>
               <div className={s.kioskFields}>
-                <label>{t("card.formName")}<input dir="auto" value={form.name} onChange={set("name")} autoComplete="off" /></label>
-                <label>{t("card.formEmail")}<input className="ltr" type="email" value={form.email} onChange={set("email")} autoComplete="off" /></label>
-                <label>{t("card.formPhone")}<input className="ltr" type="tel" inputMode="tel" value={form.phone} onChange={set("phone")} autoComplete="off" /></label>
-                <label>{t("card.formCompany")}<input dir="auto" value={form.company} onChange={set("company")} autoComplete="off" /></label>
+                <FloatField label={t("card.formName")}>
+                  <input dir="auto" value={form.name} onChange={set("name")} autoComplete="off" />
+                </FloatField>
+                <FloatField label={t("card.formEmail")}>
+                  <input className="ltr" type="email" value={form.email} onChange={set("email")} autoComplete="off" />
+                </FloatField>
+                <FloatField label={t("card.formPhone")}>
+                  <input className="ltr" type="tel" inputMode="tel" value={form.phone} onChange={set("phone")} autoComplete="off" />
+                </FloatField>
+                <FloatField label={t("card.formCompany")}>
+                  <input dir="auto" value={form.company} onChange={set("company")} autoComplete="off" />
+                </FloatField>
                 <ConsentLine id="kiosk-consent" text={t("network.evpConsent", { name: current.name })} checked={consent} onChange={setConsent} />
               </div>
               <button type="submit" className={s.big} disabled={busy}>{t("network.evkSubmit")}</button>

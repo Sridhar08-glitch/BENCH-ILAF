@@ -1,5 +1,6 @@
 "use client";
 
+import { FloatField } from "@/components/ui/FloatField";
 import { useMemo } from "react";
 import { WEEK, dayName, dayOf } from "@/components/card/sections/helpers";
 import { useI18n } from "@/lib/i18n/client";
@@ -38,12 +39,11 @@ export function HoursForm({ section, onChange, disabled }: SectionFormProps<"hou
   return (
     <>
       <SectionTitle value={d.title} disabled={disabled} onChange={(title) => set({ title })} placeholder={t("content.defHours")} />
-      <label>
-        {t("content.timezone")}
+      <FloatField label={t("content.timezone")}>
         <select className="ltr" value={d.timezone} disabled={disabled} onChange={(e) => set({ timezone: e.target.value })}>
           {zones.map((z) => <option key={z} value={z}>{z}</option>)}
         </select>
-      </label>
+      </FloatField>
       <div>
         <div className="sechead">{t("content.hoursDays")}</div>
         {WEEK.map((n) => {

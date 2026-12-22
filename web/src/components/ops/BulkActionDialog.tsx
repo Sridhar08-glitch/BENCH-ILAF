@@ -1,6 +1,7 @@
 "use client";
 
 // Confirm one bulk action with the counts, and collect what the action needs (a role, a department, what to do with cards).
+import { FloatField } from "@/components/ui/FloatField";
 import { useState } from "react";
 import { ErrorBox } from "@/components/app/ui";
 import { useI18n } from "@/lib/i18n/client";
@@ -73,23 +74,21 @@ export function BulkActionDialog({ kind, action, actionLabel, count, members = [
       <p>{confirmText(kind, action, count, { role, department: deptName }, t)}</p>
 
       {action === "role" && (
-        <label>
-          {t("company.newRole")}
+        <FloatField label={t("company.newRole")}>
           <select value={role} onChange={(e) => setRole(e.target.value as "admin" | "employee")}>
             <option value="employee">{t("company.roleEmployeeOpt")}</option>
             <option value="admin">{t("company.roleAdminOpt")}</option>
           </select>
-        </label>
+        </FloatField>
       )}
 
       {action === "department" && (
-        <label>
-          {t("company.department")}
+        <FloatField label={t("company.department")}>
           <select value={dept} onChange={(e) => setDept(e.target.value)}>
             <option value="">{t("company.noDepartment")}</option>
             {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </select>
-        </label>
+        </FloatField>
       )}
 
       {action === "remove" && withCards > 0 && (

@@ -101,7 +101,7 @@ export const card: Messages<typeof en> = {
   "card.shareIntro": "سيصلهم اسمك ووسائل التواصل معك.",
   "card.alsoSave": "احفظ أيضًا جهة اتصال {name} على هاتفي",
   "card.sending": "جارٍ الإرسال...",
-  "card.send": "إرسال",
+  "card.send": "أرسل بياناتي",
   "card.requestSent": "تم إرسال الطلب",
   "card.requestSentText": "سيتواصل معك {name} لتأكيد الموعد.",
   "card.meetTitle": "طلب موعد مع {name}",

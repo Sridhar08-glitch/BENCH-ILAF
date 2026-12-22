@@ -18,7 +18,7 @@ function Confirm({ title, text, confirm, danger, onClose, onConfirm }: { title: 
   const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   return (
-    <Dialog title={title} onClose={onClose}>
+    <Dialog title={title} icon={danger ? "alert" : "check"} tone={danger ? "danger" : undefined} onClose={onClose}>
       <p>{text}</p>
       <div className={s.actions}>
         <button type="button" className={`${s.btn} ${s.ghost}`} data-autofocus onClick={onClose}>{t("common.cancel")}</button>

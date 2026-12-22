@@ -132,4 +132,11 @@ export const auth = {
   "auth.companyName": "Company name",
   "auth.companyNameHint": "We create your company now, so you land in it. You can change the name later.",
   "auth.companyNameRequired": "Enter your company name.",
+  "auth.stepAbout": "About you",
+  "auth.stepCompany": "About your company",
+  "auth.stepSafe": "Keep it safe",
+  "auth.checkLabel": "What a good password has",
+  "auth.checkLength": "8 or more characters",
+  "auth.checkNumber": "a number",
+  "auth.checkCase": "upper and lower case",
 } satisfies Record<string, string>;

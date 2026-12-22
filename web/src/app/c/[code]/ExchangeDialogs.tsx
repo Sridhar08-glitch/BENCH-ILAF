@@ -3,6 +3,7 @@
 // The two forms a visitor can fill in on a card page: "Share your details" (exchange contact) and
 // "Request a meeting" (the built-in booking request). Both send a hidden honeypot field, the time the form
 // was opened, and the visitor's consent; the API refuses forms sent too fast and caps messages per address.
+import { FloatField } from "@/components/ui/FloatField";
 import { APP_NAME } from "@/lib/config";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import styles from "./PublicCard.module.css";
@@ -299,10 +300,9 @@ export function MeetingDialog({ code, source, name, features, onClose }: Meeting
           </div>
         ))}
       </fieldset>
-      <label>
-        {t("card.formMessage")}
+      <FloatField label={t("card.formMessage")}>
         <textarea value={form.message} onChange={set("message")} maxLength={500} />
-      </label>
+      </FloatField>
       <Honeypot value={form.website_url} onChange={(v) => setForm((f) => ({ ...f, website_url: v }))} />
       <Consent id="meet-consent" text={features.consent_text} privacyUrl={features.privacy_url} checked={consent} onChange={setConsent} />
       <PrivacyNote privacyUrl={features.privacy_url} />

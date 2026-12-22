@@ -59,3 +59,20 @@ export function PasswordMeter({ value }: { value: string }) {
     </div>
   );
 }
+
+/** What a good password has, ticked off as it is typed: the help comes while typing, not after the button. */
+export function PasswordChecks({ value }: { value: string }) {
+  const { t } = useI18n();
+  const rules = [
+    { ok: value.length >= 8, text: t("auth.checkLength") },
+    { ok: /\d/.test(value), text: t("auth.checkNumber") },
+    { ok: /[a-z]/.test(value) && /[A-Z]/.test(value), text: t("auth.checkCase") },
+  ];
+  return (
+    <ul className="pwChecks" aria-label={t("auth.checkLabel")}>
+      {rules.map((r) => (
+        <li key={r.text} data-ok={r.ok ? "1" : undefined}><span aria-hidden="true">{r.ok ? "\u2713" : "\u25CB"}</span> {r.text}</li>
+      ))}
+    </ul>
+  );
+}

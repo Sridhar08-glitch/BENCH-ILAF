@@ -3,6 +3,7 @@
 // The "what do you sell" part of a product's form: the kind (physical, digital file, free download, membership) and what each one
 // needs: a private file for the two download kinds, a number of days for a membership. The file is checked here for type and size
 // before it is sent; the server checks its content again and keeps it private.
+import { FloatField } from "@/components/ui/FloatField";
 import { useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { useToast } from "@/components/app/ui";
@@ -66,12 +67,11 @@ export function ProductKindFields({ cardId, draft, disabled, onKind, edit, local
 
   return (
     <div data-kind-fields>
-      <label>
-        {t("commerce.dgKind")}
+      <FloatField label={t("commerce.dgKind")}>
         <select value={kind} disabled={disabled} onChange={(e) => onKind(e.target.value as ProductKind)}>
           {PRODUCT_KINDS.map((k) => <option key={k} value={k}>{t(KIND_NAME[k])}</option>)}
         </select>
-      </label>
+      </FloatField>
       {isFileKind(kind) && (
         <div data-file-field>
           <span style={{ fontWeight: 700, fontSize: 12, color: "var(--mute)" }}>{t("commerce.dgFile")}</span>
@@ -92,14 +92,13 @@ export function ProductKindFields({ cardId, draft, disabled, onKind, edit, local
       )}
       {kind === "membership" && (
         <div data-duration-field>
-          <label>
-            {t("commerce.dgDuration")}
+          <FloatField label={t("commerce.dgDuration")}>
             <input className="ltr" inputMode="numeric" value={days} disabled={disabled} aria-invalid={daysBad} onChange={(e) => {
               setDays(e.target.value);
               const n = cleanDuration(e.target.value);
               if (n !== null) edit({ duration_days: n });
             }} />
-          </label>
+          </FloatField>
           <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
             {DURATION_PRESETS.map((n) => (
               <button key={n} type="button" className="btn ghost sm" disabled={disabled} aria-pressed={cleanDuration(days) === n} onClick={() => { setDays(String(n)); edit({ duration_days: n }); }}>

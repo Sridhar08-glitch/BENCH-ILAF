@@ -3,6 +3,7 @@
 // The invite drawer of the People page: invite by email (a list, with role, department and language) or import a CSV file.
 // The form, the seat checks and the results are the ones of the old Team page; it now lives in a side panel that opens
 // from the Invite button or from `?invite=1`. It has focus management, closes with Escape or a click outside and gives the focus back.
+import { FloatField } from "@/components/ui/FloatField";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
@@ -125,33 +126,29 @@ export function InviteDrawer({ onClose }: { onClose: () => void }) {
 
         <form className={s.drawerBlock} onSubmit={send}>
           <h3><Icon name="mail" size="s" />{t("team.byEmail")}</h3>
-          <label>
-            {t("team.emailAddresses")}
+          <FloatField label={t("team.emailAddresses")}>
             <textarea ref={textRef} value={text} onChange={(e) => { setText(e.target.value); setMsg(""); }} placeholder={t("team.emailsPlaceholder")} rows={4} dir="auto" />
-          </label>
+          </FloatField>
           <div className="two">
-            <label>
-              {t("team.role")}
+            <FloatField label={t("team.role")}>
               <select value={isOwner ? role : "employee"} onChange={(e) => setRole(e.target.value as Role)} disabled={!isOwner}>
                 <option value="employee">{t("team.roleEmployeeOwn")}</option>
                 {isOwner && <option value="admin">{t("team.roleAdminAll")}</option>}
               </select>
-            </label>
-            <label>
-              {t("team.department")}
+            </FloatField>
+            <FloatField label={t("team.department")}>
               <select value={dept} onChange={(e) => setDept(e.target.value)} aria-label={t("team.deptForInvited")}>
                 <option value="">{t("team.noDepartment")}</option>
                 {deptList.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </select>
-            </label>
+            </FloatField>
           </div>
-          <label>
-            {t("common.inviteLanguage")}
+          <FloatField label={t("common.inviteLanguage")}>
             <select value={lang} onChange={(e) => setLang(e.target.value as "en" | "ar" | "")}>
               <option value="">{t("common.langAuto")}</option>
               {LOCALES.map((code) => <option key={code} value={code}>{LOCALE_NAMES[code]}</option>)}
             </select>
-          </label>
+          </FloatField>
           {msg && <span className="err" role="alert">{msg}</span>}
           <button type="submit" className="btn" disabled={invite.isPending}>{invite.isPending ? t("team.sending") : t("team.send")}</button>
         </form>

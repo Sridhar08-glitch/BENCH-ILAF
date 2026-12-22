@@ -2,6 +2,7 @@
 
 // The company's own web address (Enterprise): add a domain, see the DNS records to publish with copy buttons, check them now, remove.
 // It saves by itself (it is not part of the brand's Save button) and shows the claim exactly as the API holds it.
+import { FloatField } from "@/components/ui/FloatField";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
@@ -90,13 +91,12 @@ export function DomainPanel({ wsId, allowed, initial }: { wsId: string; allowed:
 
       {allowed && !info && (
         <form onSubmit={submit} noValidate className={s.form}>
-          <label>
-            {t("brand.domLabel")}
+          <FloatField label={t("brand.domLabel")}>
             <input
               className="ltr" dir="ltr" value={text} placeholder="cards.company.com" autoComplete="off" autoCapitalize="none" spellCheck={false}
               onChange={(e) => setText(e.target.value)} aria-invalid={!!fieldError} aria-describedby="dom-hint" disabled={busy}
             />
-          </label>
+          </FloatField>
           <div id="dom-hint" className={fieldError ? "err" : "hint"} role={fieldError ? "alert" : undefined}>{fieldError ?? t("brand.domTypeHelp")}</div>
           {errorText && !fieldError && <div className="notice bad" role="alert">{errorText}</div>}
           <div><button className="btn" type="submit" disabled={busy}>{add.isPending ? t("brand.domAdding") : t("brand.domAdd")}</button></div>

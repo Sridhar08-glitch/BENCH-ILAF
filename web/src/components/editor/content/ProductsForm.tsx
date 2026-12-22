@@ -1,5 +1,6 @@
 "use client";
 
+import { FloatField } from "@/components/ui/FloatField";
 import { productCategory } from "@/lib/commerce/catalog";
 import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -81,12 +82,11 @@ export function ProductsForm({ ed, section, onChange, disabled, onError }: Secti
   return (
     <>
       <SectionTitle value={section.data.title} disabled={disabled} onChange={(title) => onChange({ ...section.data, title })} placeholder={t("content.defProducts")} />
-      <label>
-        {t("commerce.layout")}
+      <FloatField label={t("commerce.layout")}>
         <select value={layout} disabled={disabled} onChange={(e) => onChange({ ...section.data, layout: e.target.value as ProductsLayout })}>
           {PRODUCTS_LAYOUTS.map((l) => <option key={l} value={l}>{t(LAYOUT_NAME[l])}</option>)}
         </select>
-      </label>
+      </FloatField>
       {q.isLoading && <div className="skeleton" style={{ height: 80 }} />}
       {!q.isLoading && mine.length === 0 && <p className="hint">{t("commerce.productsEmpty")}</p>}
       <div className={c.rows}>
@@ -253,24 +253,23 @@ export function ProductRow({ cardId, product, layout, open, disabled, onToggle, 
               }} />
               {priceBad && <span className="hint" role="alert">{t("commerce.priceBad")}</span>}
             </label>
-            <label>
-              {t("commerce.currency")}
+            <FloatField label={t("commerce.currency")}>
               <input className="ltr" maxLength={3} value={draft.currency} disabled={disabled} onChange={(e) => {
                 const v = e.target.value.toUpperCase().replace(/[^A-Z]/g, "");
                 if (v.length === 3) edit({ currency: v });
                 else setDraft({ ...draft, currency: v });
               }} />
-            </label>
+            </FloatField>
           </div>
           <div className="two">
-            {!digital && <label>
-              {t("commerce.stock")}
-              <input className="ltr" inputMode="numeric" value={stock} placeholder={t("commerce.stockUnlimited")} disabled={disabled} aria-invalid={stockBad} onChange={(e) => {
+            {!digital && <FloatField label={t("commerce.stock")}>
+              
+                <input className="ltr" inputMode="numeric" value={stock} placeholder={t("commerce.stockUnlimited")} disabled={disabled} aria-invalid={stockBad} onChange={(e) => {
                 setStock(e.target.value);
                 const v = cleanStock(e.target.value);
                 if (v !== undefined) edit({ stock: v });
               }} />
-            </label>}
+            </FloatField>}
             <CountedField label={t("commerce.badge")} value={draft.badge} max={20} disabled={disabled} placeholder={t("commerce.badgeHint")} onChange={(badge) => edit({ badge })} />
           </div>
           <CountedField label={t("commerce.category")} value={productCategory(draft)} max={40} disabled={disabled} hint={t("commerce.categoryHint")} onChange={(v) => {

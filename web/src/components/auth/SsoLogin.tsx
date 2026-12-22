@@ -2,6 +2,7 @@
 
 // "Sign in with SSO": a small link under the Google button. It opens an e-mail step, asks the API where the company's
 // identity provider is, and sends the browser there. The provider sends the person back to /auth/sso/callback.
+import { FloatField } from "@/components/ui/FloatField";
 import { useState } from "react";
 import { ApiError } from "@/lib/api";
 import { ssoApi } from "@/lib/account-api";
@@ -46,8 +47,7 @@ export function SsoLogin({ onError }: { onError: (message: string) => void }) {
   }
   return (
     <div className="pane" role="group" aria-label={t("auth.ssoLink")}>
-      <label>
-        {t("auth.ssoEmailLabel")}
+      <FloatField label={t("auth.ssoEmailLabel")}>
         <input
           type="email"
           autoComplete="email"
@@ -62,7 +62,7 @@ export function SsoLogin({ onError }: { onError: (message: string) => void }) {
             }
           }}
         />
-      </label>
+      </FloatField>
       {note && <div className="hint" role="status">{note}</div>}
       <div style={{ display: "flex", gap: 8 }}>
         <button type="button" className="btn" disabled={busy} onClick={() => void go()}>{t("auth.ssoContinue")}</button>

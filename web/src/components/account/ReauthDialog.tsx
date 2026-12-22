@@ -3,6 +3,7 @@
 // A sensitive change (link or unlink Google, set a password, ask for a data export or its download link) asks for the
 // password again when the sign-in is older than a few minutes: the API answers 403 "reauth_required". This dialog asks
 // for the password (or a fresh Google sign-in for an account that has none) and the request is repeated with it.
+import { FloatField } from "@/components/ui/FloatField";
 import { useCallback, useState, type ReactNode } from "react";
 import { Icon } from "@/components/Icon";
 import { GoogleButton } from "@/components/auth/GoogleButton";
@@ -21,10 +22,9 @@ export function useConfirmation() {
   const [credential, setCredential] = useState("");
   const usePassword = user.has_password !== false;
   const field = usePassword ? (
-    <label>
-      {t("settings.yourPassword")}
+    <FloatField label={t("settings.yourPassword")}>
       <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-    </label>
+    </FloatField>
   ) : (
     <div className="pane" style={{ gap: 8 }}>
       <span className="sechead">{t("settings.confirmGoogle")}</span>

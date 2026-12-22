@@ -1,6 +1,7 @@
 "use client";
 
 // Settings > Security (2-step verification) and Settings > Devices (signed-in devices and remembered browsers).
+import { FloatField } from "@/components/ui/FloatField";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
@@ -60,10 +61,9 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
 
 function CodeField({ value, onChange, label, autoFocus }: { value: string; onChange: (v: string) => void; label: string; autoFocus?: boolean }) {
   return (
-    <label>
-      {label}
+    <FloatField label={label}>
       <input className="ltr" dir="ltr" autoFocus={autoFocus} autoComplete="one-time-code" inputMode="numeric" maxLength={9} value={value} placeholder="123 456" onChange={(e) => onChange(e.target.value)} />
-    </label>
+    </FloatField>
   );
 }
 
@@ -183,10 +183,9 @@ function DisableFlow({ onClose }: { onClose: () => void }) {
     >
       <div className="notice warn" role="note"><Icon name="alert" /><div className="grow">{t("security.disableText")}</div></div>
       {confirmation.field}
-      <label>
-        {recovery ? t("security.recoveryCode") : t("security.authCode")}
+      <FloatField label={recovery ? t("security.recoveryCode") : t("security.authCode")}>
         <input className="ltr" dir="ltr" autoComplete="one-time-code" inputMode={recovery ? "text" : "numeric"} value={code} onChange={(e) => setCode(e.target.value)} />
-      </label>
+      </FloatField>
       <button type="button" className="linkbtn" style={{ alignSelf: "flex-start" }} onClick={() => { setRecovery(!recovery); setCode(""); }}>
         {recovery ? t("security.useAuthApp") : t("security.useRecovery")}
       </button>

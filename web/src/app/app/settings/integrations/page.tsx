@@ -1,5 +1,6 @@
 "use client";
 
+import { FloatField } from "@/components/ui/FloatField";
 import { EnterpriseGate } from "@/components/app/EnterpriseLock";
 import Link from "next/link";
 import { useState } from "react";
@@ -294,7 +295,9 @@ function WebhookDialog({ ws, webhook, onClose, onSaved }: { ws: string; webhook:
         <input className="ltr" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://hooks.zapier.com/hooks/catch/123/abc" autoComplete="off" inputMode="url" aria-invalid={!!err || (!!url && !!problem)} />
         {url && problem && <span className="err">{problem}</span>}
       </label>
-      <label>{t("settings.webhookName")}<input dir="auto" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={t("settings.webhookNamePh")} /></label>
+      <FloatField label={t("settings.webhookName")}>
+        <input dir="auto" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={t("settings.webhookNamePh")} />
+      </FloatField>
       <div className="evChecks" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         <b style={{ fontSize: 12, color: "var(--mute)" }}>{t("settings.sendMe")}</b>
         {EVENTS.map((e) => (

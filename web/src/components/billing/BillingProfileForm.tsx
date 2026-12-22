@@ -1,5 +1,6 @@
 "use client";
 
+import { FloatField } from "@/components/ui/FloatField";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
@@ -36,9 +37,15 @@ export function BillingProfileForm({ wsId, readOnly = false }: { wsId: string; r
       {profile.isLoading ? <SkeletonBlocks rows={2} /> : profile.error ? <ErrorBox error={profile.error} onRetry={() => void profile.refetch()} /> : (
         <>
           <div className="hint">{t("billing.profileText")}</div>
-          <label>{t("billing.profileName")}<input dir="auto" maxLength={200} value={form.legal_name} readOnly={readOnly} onChange={set("legal_name")} /></label>
-          <label>{t("billing.profileAddress")}<input dir="auto" maxLength={500} value={form.address} readOnly={readOnly} onChange={set("address")} /></label>
-          <label>{t("billing.profileTaxId")}<input className="ltr" maxLength={60} value={form.tax_id} readOnly={readOnly} onChange={set("tax_id")} /></label>
+          <FloatField label={t("billing.profileName")}>
+            <input dir="auto" maxLength={200} value={form.legal_name} readOnly={readOnly} onChange={set("legal_name")} />
+          </FloatField>
+          <FloatField label={t("billing.profileAddress")}>
+            <input dir="auto" maxLength={500} value={form.address} readOnly={readOnly} onChange={set("address")} />
+          </FloatField>
+          <FloatField label={t("billing.profileTaxId")}>
+            <input className="ltr" maxLength={60} value={form.tax_id} readOnly={readOnly} onChange={set("tax_id")} />
+          </FloatField>
           {problem && <span className="err" role="alert">{problem}</span>}
           {!readOnly && <button type="submit" className="btn" disabled={save.isPending}>{t("billing.profileSave")}</button>}
         </>

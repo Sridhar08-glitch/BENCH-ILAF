@@ -1,6 +1,7 @@
 "use client";
 
 // The "I met someone" form: saves a note on the phone at once and lets the notes queue send it.
+import { FloatField } from "@/components/ui/FloatField";
 import { useState } from "react";
 import { useToast } from "@/components/app/ui";
 import { useI18n } from "@/lib/i18n/client";
@@ -73,13 +74,23 @@ export function QuickNote({ cardId, add, eventName, setEventName, onSaved, showE
     <form onSubmit={submit} style={{ display: "grid", gap: 12 }} noValidate>
       <ScanCapture onParsed={fromScan} />
       {scanned && <span className="hint" role="status">{t("tools.scanFilled")}</span>}
-      <label>{t("growth.eventName")}<input value={f.name} onChange={set("name")} dir="auto" autoComplete="off" /></label>
-      <label>{t("growth.eventCompany")}<input value={f.company} onChange={set("company")} dir="auto" autoComplete="off" /></label>
+      <FloatField label={t("growth.eventName")}>
+        <input value={f.name} onChange={set("name")} dir="auto" autoComplete="off" />
+      </FloatField>
+      <FloatField label={t("growth.eventCompany")}>
+        <input value={f.company} onChange={set("company")} dir="auto" autoComplete="off" />
+      </FloatField>
       <div className="two">
-        <label>{t("growth.eventEmail")}<input type="email" inputMode="email" value={f.email} onChange={set("email")} dir="ltr" autoComplete="off" /></label>
-        <label>{t("growth.eventPhone")}<input type="tel" inputMode="tel" value={f.phone} onChange={set("phone")} dir="ltr" autoComplete="off" /></label>
+        <FloatField label={t("growth.eventEmail")}>
+          <input type="email" inputMode="email" value={f.email} onChange={set("email")} dir="ltr" autoComplete="off" />
+        </FloatField>
+        <FloatField label={t("growth.eventPhone")}>
+          <input type="tel" inputMode="tel" value={f.phone} onChange={set("phone")} dir="ltr" autoComplete="off" />
+        </FloatField>
       </div>
-      <label>{t("growth.eventNote")}<textarea rows={3} value={f.note} onChange={set("note")} dir="auto" /></label>
+      <FloatField label={t("growth.eventNote")}>
+        <textarea rows={3} value={f.note} onChange={set("note")} dir="auto" />
+      </FloatField>
       <div>
         <div className="hint" style={{ fontWeight: 700, marginBlockEnd: 6 }}>{t("growth.eventTag")}</div>
         <div className={styles.tags} role="group" aria-label={t("growth.eventTag")}>

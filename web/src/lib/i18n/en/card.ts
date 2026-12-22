@@ -100,7 +100,7 @@ export const card = {
   "card.shareIntro": "They will get your name and the ways to reach you.",
   "card.alsoSave": "Also save {name}'s contact to my phone",
   "card.sending": "Sending...",
-  "card.send": "Send",
+  "card.send": "Send my details",
   "card.requestSent": "Request sent",
   "card.requestSentText": "{name} will get back to you to confirm a time.",
   "card.meetTitle": "Request a meeting with {name}",
