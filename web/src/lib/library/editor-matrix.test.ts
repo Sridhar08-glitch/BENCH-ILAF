@@ -118,7 +118,8 @@ function rowOf(top: number, face: number): Row {
   set("cover", !f.cover ? "n/a" : h0.html.includes("COVERMARK") && !noCover.html.includes("COVERMARK") ? "ok" : "no-effect", "cover picture does not follow the card");
   const footOn = draw(designOf(top, face, { foot: true }));
   const footOff = draw(designOf(top, face, { foot: false }));
-  const footText = (h: string) => /class="foot">[^<s][^<]*</.test(h);
+  // the footer is plain text, or the Powered-by link whose text sits in a span
+  const footText = (h: string) => /class="foot"[^>]*>(?:<a [^>]*>)?(?:<span>)?[^<s][^<]*</.test(h);
   set("foot", footText(footOn.html) && !footText(footOff.html) ? "ok" : "no-effect", "foot switch changes nothing");
   set("brand-colours", draw(designOf(top, face, { brand_colors: true })).html !== draw(designOf(top, face, { brand_colors: false })).html ? "ok" : "no-effect", "brand colours change nothing");
 

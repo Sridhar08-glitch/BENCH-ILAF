@@ -164,8 +164,9 @@ describe("engine", () => {
     expect(r.html).toContain('class="card');
     expect(r.html).toContain('aria-label="QR code"');
     expect(r.html).toContain("data-save");
-    expect(r.html).toContain("Powered by BENCH");
-    expect(r.html).toContain("by iLAF Tech");
+    expect(r.html).toContain("Powered by");
+    expect(r.html).toContain('alt="iLAF Technologies" width="110" height="30"');
+    expect(r.html).toContain('href="https://ilaf.qa/tech/"');
     expect(r.html).toContain(`class="cohead"`);
     expect(r.pageVars["--pgbg"]).toMatch(HEX);
   });

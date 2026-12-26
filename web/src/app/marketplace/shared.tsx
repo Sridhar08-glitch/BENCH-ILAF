@@ -1,3 +1,4 @@
+import { SiteHeader } from "@/components/landing/SiteHeader";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -124,6 +125,7 @@ export async function MarketView({ loaded, categorySlug, citySlug }: { loaded: L
 
   return (
     <div className={styles.page}>
+      <SiteHeader />
       <main className={styles.wrap}>
         <nav className={styles.crumbs} aria-label={t("network.market.title")}>
           <Link href="/">{APP_NAME}</Link>

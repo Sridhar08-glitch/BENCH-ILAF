@@ -1,8 +1,6 @@
+import { SiteHeader } from "@/components/landing/SiteHeader";
 import type { Metadata } from "next";
-import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
 import { PublicFooter } from "@/components/brand/PublicFooter";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { APP_NAME } from "@/lib/config";
 import {
   ENDPOINTS, ERROR_EXAMPLE, ETAG_EXAMPLE, HOOK_EXAMPLE, IDEM_EXAMPLE, LIMIT_HEADERS, PAGE_EXAMPLE, PUBLIC_API_URL, QUICK_CURL,
 } from "@/lib/dev/examples";
@@ -29,10 +27,7 @@ export default async function DevelopersPage() {
   ];
   return (
     <>
-    <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, minHeight: 76, padding: "10px 24px", borderBottom: "1px solid #F1F1F3", background: "#fff" }}>
-      <AnimatedLogo label={t("common.homeOf", { app: APP_NAME })} />
-      <LanguageSwitcher />
-    </header>
+    <SiteHeader />
     <main style={box}>
       <h1>{t("dev.g.title")}</h1>
       <p>{t("dev.g.lead")}</p>

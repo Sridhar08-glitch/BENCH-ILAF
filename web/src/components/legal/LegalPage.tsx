@@ -1,12 +1,10 @@
+import { SiteHeader } from "@/components/landing/SiteHeader";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import styles from "./legal.module.css";
 import { ReadingProgress, Toc, type TocItem } from "./LegalNav";
 import { BrandDots } from "@/components/app/BrandDots";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
 import { PublicFooter } from "@/components/brand/PublicFooter";
-import { APP_NAME } from "@/lib/config";
 import { dirOf } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 import type { Block, Inline } from "@/lib/legal/markdown";
@@ -70,10 +68,7 @@ export async function LegalPage({ doc }: { doc: LegalDoc }) {
   const toc = tocOf(content);
   return (
     <div className={styles.page} lang={locale} dir={dirOf(locale)}>
-      <header className={styles.top}>
-        <AnimatedLogo label={t("common.homeOf", { app: APP_NAME })} />
-        <LanguageSwitcher />
-      </header>
+      <SiteHeader />
       <ReadingProgress label={t("legal.progress")} />
       <div className={styles.layout}>
         {toc.length > 1 && (

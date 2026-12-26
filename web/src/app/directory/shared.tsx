@@ -1,3 +1,4 @@
+import { SiteHeader } from "@/components/landing/SiteHeader";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -88,6 +89,7 @@ export async function DirectoryView({ loaded, industrySlug, citySlug }: { loaded
 
   return (
     <div className={styles.page}>
+      <SiteHeader />
       <main className={styles.wrap}>
         <nav className={styles.crumbs} aria-label={t("network.dir.title")}>
           <Link href="/">{APP_NAME}</Link>

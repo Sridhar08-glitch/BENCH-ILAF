@@ -4,7 +4,7 @@
 import dynamic from "next/dynamic";
 import { useMemo, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n/client";
-import { DESIGNS, DESIGN_GROUPS, IMG_MD, designImage, type DesignGroup, type LandingDesign } from "@/lib/landing/designs";
+import { DESIGNS, DESIGN_GROUPS, designFull, type DesignGroup, type LandingDesign } from "@/lib/landing/designs";
 import s from "./landing.module.css";
 
 const DesignPreview = dynamic(() => import("./DesignPreview"), { ssr: false });
@@ -63,7 +63,7 @@ export function DesignGallery() {
           {list.map((d, i) => (
             <a key={d.top} href="/register" className={s.gc} aria-label={t("home.gal.open", { name: d.name, style: d.style })} aria-haspopup="dialog" onClick={(e) => { e.preventDefault(); setOpen(d); }}>
               <span className={s.gcPic}>
-                <img src={designImage(d.top)} alt="" width={IMG_MD.width} height={IMG_MD.height} loading={i < 8 ? "eager" : "lazy"} decoding="async" />
+                <img src={designFull(d.top)} alt="" width={d.fw} height={d.fh} loading={i < 8 ? "eager" : "lazy"} decoding="async" style={{ animationDelay: `${-(i % 7) * 4.6}s` }} />
               </span>
               <span className={s.gcCap}>
                 <b dir="auto">{d.name}</b>

@@ -5,7 +5,6 @@ import { card as enCard } from "@/lib/i18n/en/card";
 import { card as arCard } from "@/lib/i18n/ar/card";
 import { createI18n, type I18n } from "@/lib/i18n";
 import type { Digits, Locale } from "@/lib/i18n/config";
-import { APP_NAME, COMPANY_SHORT_NAME } from "@/lib/config";
 import { localiseWords } from "./chrome-words";
 
 const CARD_TEXTS: Record<Locale, Record<string, string>> = { en: enCard, ar: arCard };
@@ -31,7 +30,7 @@ export function cardLabels(i18n: I18n): CardLabels {
     back: i18n.t("card.backCaption"),
     flip: i18n.t("card.flipAria"),
     qr: i18n.t("card.qrAria"),
-    footer: i18n.t("card.footer", { app: APP_NAME, company: COMPANY_SHORT_NAME }),
+    footer: i18n.t("card.footer"),
   };
 }
 

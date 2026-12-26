@@ -1,8 +1,8 @@
+import { SiteHeader } from "@/components/landing/SiteHeader";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
 import { PublicFooter } from "@/components/brand/PublicFooter";
-import { API_SERVER_URL, APP_NAME } from "@/lib/config";
+import { API_SERVER_URL } from "@/lib/config";
 import { getI18n } from "@/lib/i18n/server";
 import { planFeatures, planName } from "@/lib/billing/plans";
 import { bestPlanSaving, extraCardPriceFor, extrasMode, intervalFor, planSaving, priceFor, seatRange, type Interval } from "@/lib/billing/offer";
@@ -60,11 +60,8 @@ export default async function PricingPage() {
 
   return (
     <div className={s.shell}>
+    <SiteHeader />
     <main className={s.page}>
-      <header className={s.top}>
-        <AnimatedLogo label={t("common.homeOf", { app: APP_NAME })} />
-        <span style={{ display: "flex", gap: 8 }}><Link className="btn ghost sm" href="/login">{t("auth.signIn")}</Link><Link className="btn sm" href="/register">{t("landing.startFree")}</Link></span>
-      </header>
       <div className={s.head}>
         <h1>{t("billing.pricingTitle")}</h1>
         <p>{t("billing.pricingLead")}</p>

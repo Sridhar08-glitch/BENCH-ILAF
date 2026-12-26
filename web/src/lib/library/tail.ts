@@ -1,6 +1,6 @@
 // The end of a card page (the QR code of a page style and the "Powered by" line) can be drawn after the extras
 // under the card instead of before them. This cuts it off the page markup so it can be drawn later.
-const TAIL = /<div class="pg-qr"|<div class="foot">/;
+const TAIL = /<div class="pg-qr"|<div class="foot"[ >]/;
 
 export function splitTail(html: string): { main: string; tail: string } {
   const at = html.search(TAIL);

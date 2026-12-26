@@ -9,7 +9,6 @@ import { scrimFor, templateInfo, minAlpha, sampleBgSvg, templateSvg } from "./ar
 import { pageBackground } from "../page";
 import { COMPANY_COLOUR, defaultDesign, effectiveColour, normalizeDesign, resolveColours } from "../index";
 import { buildInput, drawPage, renderCardPage, withoutScriptTabs } from "../render";
-import { APP_NAME } from "@/lib/config";
 import type { CardPageData, CompanyBrand } from "../types";
 import type { BrandArtwork } from "@/lib/types";
 
@@ -327,7 +326,7 @@ describe("company card markup", () => {
     // the markup must be fully visible without scripts: no animation switch on the server
     expect(r.html).not.toMatch(/class="[^"]*\bgo\b/);
     expect(r.html).toContain("Powered by");
-    expect(r.html).toContain(APP_NAME);
+    expect(r.html).toContain('alt="iLAF Technologies"');
   });
 
   it("shows the mark above the card for 'above' and 'both', and keeps it hidden for 'card'", () => {

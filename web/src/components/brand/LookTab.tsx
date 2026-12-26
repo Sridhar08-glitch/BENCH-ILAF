@@ -12,6 +12,7 @@ import { ToggleRow } from "@/components/app/Switch";
 import { CountrySelect } from "@/components/app/CountrySelect";
 import { PreviewDock } from "@/components/app/PreviewDock";
 import { TourButton } from "@/components/guide/TourButton";
+import { useUnsavedGuard } from "@/components/app/UnsavedGuard";
 import { announce } from "@/lib/guide/api";
 import { ErrorBox, SkeletonBlocks, useToast } from "@/components/app/ui";
 import { ColoursPanel, LogoFilesPanel, LogoLookPanel, LookPanel, type Update } from "@/components/brand/BrandPanels";
@@ -77,29 +78,8 @@ export function LookTab({ ws, embedded = false, guard }: { ws: WorkspaceDetail; 
   });
   const saving = save.isPending;
 
-  // Closing the tab, or following any link inside the app, with changes that were not saved asks first.
-  useEffect(() => {
-    const warn = (e: BeforeUnloadEvent) => {
-      if (shouldWarnOnLeave(dirty, saving)) e.preventDefault();
-    };
-    const guard = (e: MouseEvent) => {
-      if (!shouldWarnOnLeave(dirty, saving) || e.defaultPrevented) return;
-      const a = (e.target as HTMLElement | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
-      if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
-      const url = new URL(a.href, window.location.href);
-      if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return;
-      if (!window.confirm(t("brand.leaveConfirm"))) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    };
-    window.addEventListener("beforeunload", warn);
-    document.addEventListener("click", guard, true);
-    return () => {
-      window.removeEventListener("beforeunload", warn);
-      document.removeEventListener("click", guard, true);
-    };
-  }, [dirty, saving, t]);
+  // Closing the tab, or following any link inside the app, with changes that were not saved asks first (the app's own dialog).
+  const unsavedDialog = useUnsavedGuard(shouldWarnOnLeave(dirty, saving));
 
   useEffect(() => () => clearDraft("brand"), []);
 
@@ -184,6 +164,7 @@ export function LookTab({ ws, embedded = false, guard }: { ws: WorkspaceDetail; 
 
   return (
     <div className="split">
+      {unsavedDialog}
       <div className="formcol" ref={top} style={{ scrollMarginBlockStart: "calc(var(--topbar-h) + 14px)" }}>
         <div className="top">
           {!embedded && (

@@ -18,6 +18,7 @@ import { cardI18n, cardLabels, localiseChrome } from "@/lib/card/labels";
 import { wrapArabicRuns } from "@/lib/card/bidi";
 import { joinArabicTiles } from "./arabic-tiles";
 import { withoutRepeatedButtons } from "./dedupe";
+import { withPoweredBy } from "./powered";
 import type { TFunction } from "@/lib/i18n";
 
 /** Text shown under a button's label: addresses without the scheme and the trailing slash. */
@@ -125,9 +126,12 @@ export function drawPage(input: EngineInput, data: Pick<CardPageData, "brand">, 
   // The design words and the fixed engine words follow the card's language; Arabic text of any card gets its own font and direction.
   const out = { ...raw, html: wrapArabicRuns(input.labels ? localiseChrome(raw.html, input.locale ?? "en", input.labels) : raw.html) };
   const styled = (html: string) => (front ? front.style + html : html);
-  if (!data.brand) return { ...out, html: styled(out.html), wrapClass: text };
+  // The engine writes the footer as plain text; the page shows "Powered by" with the company logo instead (light logo on a dark page).
+  // (Thumbnails keep the engine's plain text: nothing in a thumbnail may be tappable.)
+  const foot = (html: string, vars: Record<string, string>) => (input.footer && mode !== "thumb" ? withPoweredBy(html, input.footerText, vars["--pgbg"]) : html);
+  if (!data.brand) return { ...out, html: styled(foot(out.html, out.pageVars)), wrapClass: text };
   const c = composeCompany(out, input, data.brand, mode === "thumb", { customLogo: !!front?.ownLogo });
-  return { ...out, html: styled(c.html), pageVars: c.pageVars, wrapClass: [c.wrapClass, text].filter(Boolean).join(" ") };
+  return { ...out, html: styled(foot(c.html, c.pageVars)), pageVars: c.pageVars, wrapClass: [c.wrapClass, text].filter(Boolean).join(" ") };
 }
 
 /** The card page markup for one card, ready to go inside a `.cfl` wrapper. */
@@ -148,7 +152,8 @@ export function withoutScriptTabs(input: EngineInput, html: string): string {
   const layout = /class="dv (dv\d+) /.exec(html)?.[1] ?? "";
   const blocks = groups.slice(1).map((rows) => `<div class="dv ${layout} k0${harm}"><div class="tabc" style="margin-top:8px">${rows}</div></div>`).join("");
   const extra = `<noscript><style>.cfl .tabs3{display:none!important}</style>${blocks}</noscript>`;
-  return html.includes('<div class="foot">') ? html.replace('<div class="foot">', `${extra}<div class="foot">`) : html + extra;
+  const foot = /<div class="foot"[ >]/.exec(html);
+  return foot ? html.slice(0, foot.index) + extra + html.slice(foot.index) : html + extra;
 }
 
 /** The buttons of one tab group, with the same Arabic handling as the page. */

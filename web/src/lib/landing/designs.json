@@ -14,7 +14,7 @@
   "slug": "moza.almansoori",
   "ar": true,
   "fw": 540,
-  "fh": 1803
+  "fh": 1801
  },
  {
   "top": 38,
@@ -31,7 +31,7 @@
   "slug": "marco.reyes",
   "ar": false,
   "fw": 540,
-  "fh": 1735
+  "fh": 1754
  },
  {
   "top": 48,
@@ -48,7 +48,7 @@
   "slug": "zayed.alkuwari",
   "ar": false,
   "fw": 540,
-  "fh": 1803
+  "fh": 1850
  },
  {
   "top": 58,
@@ -65,7 +65,7 @@
   "slug": "walid.alansari",
   "ar": false,
   "fw": 540,
-  "fh": 1829
+  "fh": 1879
  },
  {
   "top": 68,
@@ -82,7 +82,7 @@
   "slug": "mateo.mori",
   "ar": false,
   "fw": 540,
-  "fh": 1623
+  "fh": 1642
  },
  {
   "top": 78,
@@ -99,7 +99,7 @@
   "slug": "faisal.alobaidli",
   "ar": false,
   "fw": 540,
-  "fh": 2026
+  "fh": 2077
  },
  {
   "top": 98,
@@ -116,7 +116,7 @@
   "slug": "shaikha.alansari",
   "ar": true,
   "fw": 540,
-  "fh": 2017
+  "fh": 2074
  },
  {
   "top": 118,
@@ -133,7 +133,7 @@
   "slug": "ivan.adeyemi",
   "ar": false,
   "fw": 540,
-  "fh": 2015
+  "fh": 2064
  },
  {
   "top": 128,
@@ -150,7 +150,7 @@
   "slug": "leo.brooks",
   "ar": false,
   "fw": 540,
-  "fh": 2149
+  "fh": 2202
  },
  {
   "top": 29,
@@ -167,7 +167,7 @@
   "slug": "ananya.sharma",
   "ar": false,
   "fw": 540,
-  "fh": 1644
+  "fh": 1731
  },
  {
   "top": 39,
@@ -184,7 +184,7 @@
   "slug": "jawaher.alhajri",
   "ar": false,
   "fw": 540,
-  "fh": 2157
+  "fh": 2204
  },
  {
   "top": 49,
@@ -201,7 +201,7 @@
   "slug": "grace.nair",
   "ar": false,
   "fw": 540,
-  "fh": 1819
+  "fh": 1839
  },
  {
   "top": 59,
@@ -218,7 +218,7 @@
   "slug": "fatima.alghanim",
   "ar": true,
   "fw": 540,
-  "fh": 2058
+  "fh": 2106
  },
  {
   "top": 69,
@@ -235,7 +235,7 @@
   "slug": "shaikha.althani",
   "ar": false,
   "fw": 540,
-  "fh": 1649
+  "fh": 1698
  },
  {
   "top": 79,
@@ -252,7 +252,7 @@
   "slug": "ingrid.fenwick",
   "ar": false,
   "fw": 540,
-  "fh": 1919
+  "fh": 1938
  },
  {
   "top": 99,
@@ -269,7 +269,7 @@
   "slug": "aisha.mahmoud",
   "ar": false,
   "fw": 540,
-  "fh": 2182
+  "fh": 2192
  },
  {
   "top": 119,
@@ -286,7 +286,7 @@
   "slug": "emma.chen",
   "ar": false,
   "fw": 540,
-  "fh": 1955
+  "fh": 2004
  },
  {
   "top": 129,
@@ -303,7 +303,7 @@
   "slug": "reem.almansoori",
   "ar": false,
   "fw": 540,
-  "fh": 2103
+  "fh": 2156
  },
  {
   "top": 30,
@@ -320,7 +320,7 @@
   "slug": "hind.alkuwari",
   "ar": true,
   "fw": 540,
-  "fh": 1703
+  "fh": 1740
  },
  {
   "top": 40,
@@ -337,7 +337,7 @@
   "slug": "kenji.mehta",
   "ar": false,
   "fw": 540,
-  "fh": 1833
+  "fh": 1854
  },
  {
   "top": 50,
@@ -354,7 +354,7 @@
   "slug": "tom.hughes",
   "ar": false,
   "fw": 540,
-  "fh": 1781
+  "fh": 1853
  },
  {
   "top": 60,
@@ -371,7 +371,7 @@
   "slug": "ahmed.aldosari",
   "ar": false,
   "fw": 540,
-  "fh": 1815
+  "fh": 1872
  },
  {
   "top": 70,
@@ -388,7 +388,7 @@
   "slug": "ethan.santos",
   "ar": false,
   "fw": 540,
-  "fh": 1634
+  "fh": 1653
  },
  {
   "top": 80,
@@ -405,7 +405,7 @@
   "slug": "ravi.verano",
   "ar": false,
   "fw": 540,
-  "fh": 2053
+  "fh": 2143
  },
  {
   "top": 100,
@@ -422,7 +422,7 @@
   "slug": "aisha.alkhulaifi",
   "ar": true,
   "fw": 540,
-  "fh": 1932
+  "fh": 1947
  },
  {
   "top": 120,
@@ -439,7 +439,7 @@
   "slug": "nasser.mahmoud",
   "ar": false,
   "fw": 540,
-  "fh": 1962
+  "fh": 2037
  },
  {
   "top": 130,
@@ -456,7 +456,7 @@
   "slug": "oliver.mehta",
   "ar": false,
   "fw": 540,
-  "fh": 1986
+  "fh": 2005
  },
  {
   "top": 31,
@@ -473,7 +473,7 @@
   "slug": "leila.torres",
   "ar": false,
   "fw": 540,
-  "fh": 1536
+  "fh": 1580
  },
  {
   "top": 41,
@@ -490,7 +490,7 @@
   "slug": "nadia.kim",
   "ar": false,
   "fw": 540,
-  "fh": 1790
+  "fh": 1837
  },
  {
   "top": 51,
@@ -507,7 +507,7 @@
   "slug": "mona.almohannadi",
   "ar": false,
   "fw": 540,
-  "fh": 1468
+  "fh": 1523
  },
  {
   "top": 61,
@@ -524,7 +524,7 @@
   "slug": "maryam.almannai",
   "ar": true,
   "fw": 540,
-  "fh": 1811
+  "fh": 1667
  },
  {
   "top": 71,
@@ -541,7 +541,7 @@
   "slug": "mia.lindqvist",
   "ar": false,
   "fw": 540,
-  "fh": 1930
+  "fh": 1977
  },
  {
   "top": 81,
@@ -558,7 +558,7 @@
   "slug": "lulwa.khalil",
   "ar": false,
   "fw": 540,
-  "fh": 1810
+  "fh": 1835
  },
  {
   "top": 101,
@@ -575,7 +575,7 @@
   "slug": "hana.petrova",
   "ar": false,
   "fw": 540,
-  "fh": 2085
+  "fh": 2088
  },
  {
   "top": 121,
@@ -592,7 +592,7 @@
   "slug": "hana.rossi",
   "ar": false,
   "fw": 540,
-  "fh": 2178
+  "fh": 2244
  },
  {
   "top": 131,
@@ -609,7 +609,7 @@
   "slug": "priya.novak",
   "ar": false,
   "fw": 540,
-  "fh": 2048
+  "fh": 2067
  },
  {
   "top": 32,
@@ -626,7 +626,7 @@
   "slug": "reem.alkaabi",
   "ar": true,
   "fw": 540,
-  "fh": 1677
+  "fh": 1747
  },
  {
   "top": 42,
@@ -643,7 +643,7 @@
   "slug": "majid.alsulaiti",
   "ar": false,
   "fw": 540,
-  "fh": 1662
+  "fh": 1649
  },
  {
   "top": 52,
@@ -660,7 +660,7 @@
   "slug": "samuel.orlov",
   "ar": false,
   "fw": 540,
-  "fh": 1950
+  "fh": 1998
  },
  {
   "top": 62,
@@ -677,7 +677,7 @@
   "slug": "salem.almarri",
   "ar": false,
   "fw": 540,
-  "fh": 1422
+  "fh": 1454
  },
  {
   "top": 72,
@@ -694,7 +694,7 @@
   "slug": "abdullah.haddad",
   "ar": false,
   "fw": 540,
-  "fh": 1725
+  "fh": 1735
  },
  {
   "top": 82,
@@ -711,7 +711,7 @@
   "slug": "oliver.becker",
   "ar": false,
   "fw": 540,
-  "fh": 1817
+  "fh": 1853
  },
  {
   "top": 102,
@@ -728,7 +728,7 @@
   "slug": "jassim.alattiyah",
   "ar": false,
   "fw": 540,
-  "fh": 1995
+  "fh": 2044
  },
  {
   "top": 122,
@@ -745,7 +745,7 @@
   "slug": "jonas.kapoor",
   "ar": false,
   "fw": 540,
-  "fh": 2242
+  "fh": 2233
  },
  {
   "top": 132,
@@ -762,7 +762,7 @@
   "slug": "walid.alkhulaifi",
   "ar": false,
   "fw": 540,
-  "fh": 2120
+  "fh": 2172
  },
  {
   "top": 33,
@@ -779,7 +779,7 @@
   "slug": "latifa.alkuwari",
   "ar": false,
   "fw": 540,
-  "fh": 1854
+  "fh": 1905
  },
  {
   "top": 43,
@@ -796,7 +796,7 @@
   "slug": "emma.okafor",
   "ar": false,
   "fw": 540,
-  "fh": 1875
+  "fh": 1896
  },
  {
   "top": 53,
@@ -813,7 +813,7 @@
   "slug": "camila.iyer",
   "ar": false,
   "fw": 540,
-  "fh": 1743
+  "fh": 1797
  },
  {
   "top": 63,
@@ -830,7 +830,7 @@
   "slug": "amal.fadel",
   "ar": false,
   "fw": 540,
-  "fh": 1590
+  "fh": 1649
  },
  {
   "top": 73,
@@ -847,6 +847,6 @@
   "slug": "clara.laurent",
   "ar": false,
   "fw": 540,
-  "fh": 1735
+  "fh": 1783
  }
 ]

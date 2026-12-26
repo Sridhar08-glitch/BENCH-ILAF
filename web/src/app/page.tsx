@@ -47,7 +47,7 @@ export default async function Home() {
   return (
     <I18nBoundary areas={AREAS}>
       <div className={s.page} id="top">
-        <SiteHeader />
+        <SiteHeader onHome />
         <main>
           <Hero />
           <Marquee />

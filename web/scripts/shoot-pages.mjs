@@ -64,6 +64,8 @@ for (let top = a; top <= b; top++) {
   for (const cs of cases) {
     const data = { ...base, ...CASES[cs], design: { face: 1, colour, top, below: 400 + top, intro: 0, font: "face", size: 100, photo: true, brand_colors: false, foot: true } };
     const r = renderCardPage(data, "live");
+    // the footer logo is an absolute /brand/ path: point it at the public folder for file:// pages
+    r.html = r.html.split('src="/brand/').join(`src="${pathToFileURL(path.join(WEB, "public/brand")).href}/`);
     const html = `<!doctype html><html lang="${data.locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${css}">${pagesCssHref ? `<link rel="stylesheet" href="${pagesCssHref}">` : ""}<link rel="stylesheet" href="${fonts}"><style>body{margin:0;background:${r.pageVars["--pgbg"] || "#222"};color:${r.pageVars["--pgfg"] || "#fff"};font-family:system-ui}.cfl{padding:12px 12px 24px}.sv{display:block;margin:10px auto;padding:12px 20px;border-radius:10px;border:0;background:${r.pageVars["--pacc"] || "#444"};color:${r.pageVars["--pon"] || "#fff"};font-weight:700;width:100%}</style></head><body><div dir="ltr" class="cfl ${r.wrapClass}" style="${Object.entries(r.pageVars).map(([k, v]) => k + ":" + v).join(";")}">${r.html}</div></body></html>`;
     const file = path.join(out, `t${top}-${cs}.html`);
     fs.writeFileSync(file, html);

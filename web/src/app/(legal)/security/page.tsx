@@ -1,8 +1,7 @@
+import { SiteHeader } from "@/components/landing/SiteHeader";
 import type { Metadata } from "next";
 import Link from "next/link";
 import styles from "@/components/legal/legal.module.css";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
 import { PublicFooter } from "@/components/brand/PublicFooter";
 import { APP_NAME, SECURITY_EMAIL, WEB_URL } from "@/lib/config";
 import { dirOf } from "@/lib/i18n/config";
@@ -43,10 +42,7 @@ export default async function SecurityPage() {
   const contact = t("legal.secContact", { email: "\u0000" }).split("\u0000");
   return (
     <div className={styles.page} lang={locale} dir={dirOf(locale)}>
-      <header className={styles.top}>
-        <AnimatedLogo label={t("common.homeOf", { app: APP_NAME })} />
-        <LanguageSwitcher />
-      </header>
+      <SiteHeader />
       <div className={styles.layout} style={{ gridTemplateColumns: "minmax(0, 1fr)" }}>
         <main className={styles.main}>
           <h1>{t("legal.secTitle")}</h1>
