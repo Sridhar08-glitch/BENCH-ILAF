@@ -1,0 +1,9 @@
+.by { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--mute, #52525B); text-decoration: none; }
+.by:hover { color: var(--ink, #0A0A0A); }
+.by:focus-visible { outline: 2px solid #3B82F6; outline-offset: 3px; border-radius: 6px; }
+.white { color: #A1A1AA; }
+.white:hover { color: #fff; }
+.by img { display: block; }
+.dark { display: none !important; }
+:global(html[data-bd="dark"]) .light { display: none !important; }
+:global(html[data-bd="dark"]) .dark { display: block !important; }

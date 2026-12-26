@@ -61,6 +61,18 @@
 .lbl { display: none; }
 :global(html:not(:lang(ar))) .lbl[data-l="en"], :global(html:lang(ar)) .lbl[data-l="ar"] { display: inline; }
 
+
+/* the animated logo: the same drawing as the home page top bar. The dots rise one after the other; the word follows the screen colour. */
+.alogo { display: block; inline-size: auto; overflow: visible; direction: ltr; }
+.alogo text { fill: var(--bs-ink); }
+.ald { animation: bsWave 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.ald2 { animation-delay: .2s; }
+.ald3 { animation-delay: .4s; }
+@keyframes bsWave { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-7px); } }
+
+/* the word "Loading" is not drawn: it stays for screen readers only */
+.sr { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
 /* public card placeholder: a card-shaped sheet with the logo and the dots */
 .sheet {
   position: relative; inline-size: min(360px, calc(100vw - 32px)); aspect-ratio: 9 / 14; max-block-size: calc(100dvh - 48px); border-radius: 28px; background: #fff; border: 1px solid #E8E9ED;
@@ -102,7 +114,7 @@
 @keyframes bsRollRtl { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-7px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .hop i, .glow, .rolled { animation: none; }
+  .hop i, .glow, .rolled, .ald { animation: none; }
   .late { animation-duration: .01s; }
 }
 @media (max-width: 520px) {

@@ -146,6 +146,16 @@ export function FilePicker({ files, onChange, onError, label, hint }: { files: F
 export function ContextBox({ ctx, on, onToggle }: { ctx: SupportContext; on: boolean; /** Without it the box only shows what was sent. */ onToggle?: (v: boolean) => void }) {
   const { t } = useI18n();
   const lines = contextLines(ctx);
+  const list = (
+    <dl className={s.ctx}>
+      {lines.map((l) => (
+        <div key={l.key} className={s.ctxrow}>
+          <dt>{t(CTX_KEYS[l.key])}</dt>
+          <dd dir="ltr">{l.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
   return (
     <section className="fg" aria-label={t("support.ctxTitle")}>
       <b>{t("support.ctxTitle")}</b>
@@ -157,14 +167,7 @@ export function ContextBox({ ctx, on, onToggle }: { ctx: SupportContext; on: boo
       )}
       {on ? (
         <>
-          <dl className={s.ctx}>
-            {lines.map((l) => (
-              <div key={l.key} className={s.ctxrow}>
-                <dt>{t(CTX_KEYS[l.key])}</dt>
-                <dd dir="ltr">{l.value}</dd>
-              </div>
-            ))}
-          </dl>
+          {onToggle ? <details className={s.ctxDetails}><summary>{t("support.ctxShow")}</summary>{list}</details> : list}
           {onToggle && <span className="hint">{t("support.ctxServer")}</span>}
         </>
       ) : (

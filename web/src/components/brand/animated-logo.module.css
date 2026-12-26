@@ -1,0 +1,9 @@
+/* The animated "bench." logo of the home page top bar: three brand dots rising one after the other over the word. */
+.link { display: inline-flex; align-items: center; border-radius: 8px; text-decoration: none; }
+.link:focus-visible { outline: 3px solid #3B82F6; outline-offset: 3px; }
+.logo { display: block; inline-size: auto; direction: ltr; }
+.d { animation: wave 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.d2 { animation-delay: .2s; }
+.d3 { animation-delay: .4s; }
+@keyframes wave { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .d { animation: none; } }

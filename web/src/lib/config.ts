@@ -18,8 +18,12 @@ export const COMPANY_NAME = "iLAF Technologies";
 /** Short form of the company name, for tight places such as the quiet suffix on a public card. */
 export const COMPANY_SHORT_NAME = "iLAF Tech";
 export const COMPANY_SITE = "https://ilaf.qa";
+/** The company's own page about its technology products (where "A product of iLAF Technologies" leads). */
+export const COMPANY_TECH_URL = `${COMPANY_SITE}/tech/`;
 /** The company logo (dark lettering on a transparent background) and its size, used in the "by" lockup. */
 export const COMPANY_LOGO = { src: "/brand/ilaf-logo.png", width: 551, height: 148 } as const;
+/** The same logo with light lettering, for dark backgrounds (built by scripts/build-landing-assets.mjs). */
+export const COMPANY_LOGO_WHITE = { src: "/brand/ilaf-logo-white.png", width: 551, height: 148 } as const;
 
 /**
  * Short host shown in card addresses. "ilaf.one" is only a placeholder default:

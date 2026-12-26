@@ -29,6 +29,7 @@ export const common = {
   "common.country": "Country",
   "common.countrySearch": "Type to search countries",
   "common.countryNone": "Not set",
+  "common.countryNoMatch": "No country matches what you typed",
   "common.countryMatches": "{n, plural, one {# country matches} other {# countries match}}",
   "common.open": "Open",
   "common.download": "Download",
@@ -61,4 +62,5 @@ export const common = {
   "common.acctTypeCompanyText": "Employee cards, leads and contacts (Team plan)",
   "common.acctTypeEnterprise": "Enterprise",
   "common.acctTypeEnterpriseText": "Many employees, events, integrations",
+  "common.poweredBy": "Powered by",
 } satisfies Record<string, string>;

@@ -1,4 +1,4 @@
-// The Bench loading screens: the logo, the three brand dots hopping one after the other, a faint dot pattern and a soft glow.
+// The Bench loading screens: the animated logo (three brand dots rising over the word "bench."), a faint dot pattern and a soft glow.
 // Plain markup with no hooks, so server pages (loading.tsx) and client frames can both draw it. The words come in every language and
 // CSS shows the one that matches <html lang>, so the screen is right on the very first paint, before any script runs.
 import { APP_NAME, BRAND_WORDMARK } from "@/lib/config";
@@ -24,6 +24,25 @@ export function BenchDots({ hop = true }: { hop?: boolean }) {
       <i />
       <i />
     </span>
+  );
+}
+
+/**
+ * The animated logo of the home page top bar: the word "bench." with the three brand dots on top, rising one after the other.
+ * Drawn as one SVG so the dots sit exactly over the letters; the word takes its colour from the loading screen (light or dark).
+ * Another product name keeps a plain text wordmark.
+ */
+export function BenchLogoAnimated({ height = 64 }: { height?: number }) {
+  if (APP_NAME.trim().toLowerCase() !== "bench") return <span className={s.wordmark}>{APP_NAME}</span>;
+  return (
+    <svg className={s.alogo} style={{ blockSize: height }} viewBox="0 0 215 62" fill="none" aria-hidden="true" focusable="false">
+      <circle className={s.ald} cx="62" cy="10" r="5.5" fill="#FF6B35" />
+      <circle className={`${s.ald} ${s.ald2}`} cx="77" cy="10" r="5.5" fill="#3B82F6" />
+      <circle className={`${s.ald} ${s.ald3}`} cx="92" cy="10" r="5.5" fill="#10B981" />
+      <text x="0" y="52" fontWeight="800" fontSize="48" letterSpacing="-1.5" style={{ fontFamily: "var(--font-poppins), Poppins, sans-serif" }}>
+        bench.
+      </text>
+    </svg>
   );
 }
 
@@ -70,15 +89,13 @@ export function BenchLoading({ variant = "screen", label, instant = false, tone 
           <span className={s.avatar} aria-hidden="true" />
           <span className={s.bar} aria-hidden="true" />
           <span className={`${s.bar} ${s.short}`} aria-hidden="true" />
-          <BenchLogoImages height={34} />
-          <BenchDots />
-          <p className={s.label}><Words label={label} /></p>
+          <BenchLogoAnimated height={46} />
+          <p className={s.sr}><Words label={label} /></p>
         </div>
       ) : (
         <div className={`${s.center} ${late}`}>
-          {variant !== "panel" && <span aria-hidden="true"><BenchLogoImages /></span>}
-          <BenchDots />
-          <p className={s.label}><Words label={label} /></p>
+          <BenchLogoAnimated height={variant === "panel" ? 48 : 64} />
+          <p className={s.sr}><Words label={label} /></p>
         </div>
       )}
     </div>

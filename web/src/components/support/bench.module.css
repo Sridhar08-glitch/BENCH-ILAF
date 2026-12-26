@@ -1,0 +1,13 @@
+/* The Bench character: three waving dots, a gentle bob, a blink, and one face for each mood (data-expr on the svg). */
+.dotO, .dotB, .dotG { transform-box: fill-box; transform-origin: center; animation: wave 1.5s cubic-bezier(.45, .05, .55, .95) infinite; }
+.dotB { animation-delay: .2s; }
+.dotG { animation-delay: .4s; }
+@keyframes wave { 0%, 100% { transform: translateY(0) scale(1); } 25% { transform: translateY(-8px) scale(1.22); } 50% { transform: translateY(1px) scale(.95); } 75% { transform: none; } }
+.bob { animation: bob 3.2s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-3px); } }
+.blink { transform-origin: 60px 58px; animation: blink 4.2s infinite; }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.12); } }
+.face { display: none; }
+.svg[data-expr="idle"] .idle, .svg[data-expr="thinking"] .thinking, .svg[data-expr="happy"] .happy, .svg[data-expr="focused"] .focused, .svg[data-expr="welcome"] .welcome { display: inline; }
+.svg[data-expr="thinking"] :is(.dotO, .dotB, .dotG) { animation-duration: .75s; }
+@media (prefers-reduced-motion: reduce) { .dotO, .dotB, .dotG, .bob, .blink { animation: none; } }

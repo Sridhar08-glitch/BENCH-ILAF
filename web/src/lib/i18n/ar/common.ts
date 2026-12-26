@@ -31,6 +31,7 @@ export const common: Messages<typeof en> = {
   "common.country": "الدولة",
   "common.countrySearch": "اكتب للبحث عن دولة",
   "common.countryNone": "غير محددة",
+  "common.countryNoMatch": "لا توجد دولة تطابق ما كتبته",
   "common.countryMatches": "{n, plural, zero {لا توجد دول مطابقة} one {دولة واحدة مطابقة} two {دولتان مطابقتان} few {# دول مطابقة} many {# دولة مطابقة} other {# دولة مطابقة}}",
   "common.open": "فتح",
   "common.download": "تنزيل",
@@ -63,4 +64,5 @@ export const common: Messages<typeof en> = {
   "common.acctTypeCompanyText": "بطاقات الموظفين والعملاء المحتملون وجهات الاتصال (خطة الفريق)",
   "common.acctTypeEnterprise": "مؤسسة كبيرة",
   "common.acctTypeEnterpriseText": "موظفون كثر وفعاليات وتكاملات",
+  "common.poweredBy": "بدعم من",
 };

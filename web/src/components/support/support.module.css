@@ -21,13 +21,22 @@
 .trap { position: absolute; inset-inline-start: -9999px; inline-size: 1px; block-size: 1px; overflow: hidden; }
 
 /* chat widget */
-.launcher { position: fixed; inset-block-end: 16px; inset-inline-end: 16px; z-index: 60; display: inline-flex; gap: 8px; align-items: center; padding: 12px 18px; border-radius: 999px; border: 0; background: var(--accent); color: #101114; font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 6px 24px rgba(16, 17, 20, .22); }
+.launchWrap { position: fixed; inset-block-end: 16px; inset-inline-end: 16px; z-index: 60; display: flex; align-items: flex-end; }
+.launcher { background: transparent; border: 0; padding: 0; cursor: pointer; line-height: 0; filter: drop-shadow(0 10px 18px rgba(16, 17, 20, .25)); transition: transform .25s cubic-bezier(.22, 1, .36, 1); border-radius: 24px; }
+.launcher:hover { transform: translateY(-5px) scale(1.05); }
 /* Where the phone bar sits at the bottom (900px and under) the launcher rides above it so the last bar button stays tappable; the open More panel hides it. */
 @media (max-width: 900px) {
-  body:has(:global(.bar)) .launcher { inset-block-end: calc(88px + env(safe-area-inset-bottom, 0px)); inset-inline-end: calc(12px + env(safe-area-inset-right, 0px)); }
-  body:has(:global(.morepanel)) .launcher { display: none; }
+  body:has(:global(.bar)) .launchWrap { inset-block-end: calc(88px + env(safe-area-inset-bottom, 0px)); inset-inline-end: calc(12px + env(safe-area-inset-right, 0px)); }
+  body:has(:global(.morepanel)) .launchWrap { display: none; }
 }
 .launcher:focus-visible, .panelbtn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.hello { position: absolute; inset-inline-end: calc(100% - 8px); inset-block-end: 56px; inline-size: 220px; background: #fff; color: #0A0A0A; border: 2px solid #0A0A0A; border-radius: 16px 16px 4px 16px; padding: 10px 14px; font-size: 12.5px; font-weight: 600; line-height: 1.45; box-shadow: 4px 4px 0 #0A0A0A; animation: helloPop .5s .8s both; pointer-events: none; }
+:global(html[dir="rtl"]) .hello { border-radius: 16px 16px 16px 4px; box-shadow: -4px 4px 0 #0A0A0A; }
+.helloX { pointer-events: auto; position: absolute; inset-block-start: -10px; inset-inline-end: -10px; inline-size: 24px; block-size: 24px; border-radius: 50%; border: 2px solid #0A0A0A; background: #fff; color: #0A0A0A; font-size: 13px; line-height: 1; padding: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.helloX:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+@keyframes helloPop { from { opacity: 0; transform: translateY(8px) scale(.95); } to { opacity: 1; transform: none; } }
+@media (max-width: 720px) { .hello { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hello { animation: none; } .launcher { transition: none; } .launcher:hover { transform: none; } }
 .chat { position: fixed; inset-block-end: 16px; inset-inline-end: 16px; z-index: 61; inline-size: min(380px, calc(100vw - 32px)); max-block-size: min(620px, calc(100vh - 32px)); display: grid; grid-template-rows: auto 1fr auto; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 12px 40px rgba(16, 17, 20, .28); overflow: hidden; }
 .chat[hidden] { display: none; }
 .chathead { display: flex; gap: 10px; align-items: center; padding: 12px 14px; background: var(--ink); color: var(--on-ink); }
@@ -50,3 +59,5 @@
 .backbtn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .chat .panelbtn { min-inline-size: 44px; min-block-size: 44px; }
 @media (prefers-reduced-motion: no-preference) { .chat { animation: rise .18s ease-out; } @keyframes rise { from { transform: translateY(12px); opacity: 0; } } }
+.ctxDetails summary { cursor: pointer; font-weight: 600; font-size: 13px; padding-block: 4px; }
+.ctxDetails[open] summary { margin-block-end: 8px; }

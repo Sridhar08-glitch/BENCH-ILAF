@@ -29,18 +29,23 @@ describe("texts", () => {
 
 describe("BenchLoading", () => {
   for (const v of VARIANTS) {
-    it(`${v}: a polite status with both languages' words and three dots`, () => {
+    it(`${v}: a polite status with both languages' words and the animated logo`, () => {
       const out = html(createElement(BenchLoading, { variant: v }));
       expect(out).toContain('role="status"');
       expect(out).toContain('aria-live="polite"');
       expect(out).toContain(BENCH_TEXTS.en.loading);
       expect(out).toContain(BENCH_TEXTS.ar.loading);
-      expect(out.match(/<i><\/i>/g)).toHaveLength(3);
+      // the animated logo: three brand dots drawn over the word "bench."
+      expect(out.match(/<circle /g)).toHaveLength(3);
+      expect(out).toContain("bench.");
     });
   }
-  it("the panel keeps the logo out, the screen has it", () => {
-    expect(html(createElement(BenchLoading, { variant: "panel" }))).not.toContain("bench-wordmark");
-    expect(html(createElement(BenchLoading, { variant: "screen" }))).toContain("bench-wordmark");
+  it("every loading screen shows the animated logo, with the dots above the word", () => {
+    for (const v of VARIANTS) {
+      const out = html(createElement(BenchLoading, { variant: v }));
+      expect(out).toContain("viewBox=\"0 0 215 62\"");
+      expect(out.indexOf("<circle")).toBeLessThan(out.indexOf("<text"));
+    }
   });
   it("a given label replaces the default words", () => {
     const out = html(createElement(BenchLoading, { variant: "staff", label: "Loading your workspace...", instant: true }));
