@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import styles from "@/components/legal/legal.module.css";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { Logo, Lockup } from "@/components/Logo";
-import { APP_NAME, COMPANY_NAME, SECURITY_EMAIL, WEB_URL } from "@/lib/config";
+import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
+import { PublicFooter } from "@/components/brand/PublicFooter";
+import { APP_NAME, SECURITY_EMAIL, WEB_URL } from "@/lib/config";
 import { dirOf } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 
@@ -43,7 +44,7 @@ export default async function SecurityPage() {
   return (
     <div className={styles.page} lang={locale} dir={dirOf(locale)}>
       <header className={styles.top}>
-        <Logo />
+        <AnimatedLogo label={t("common.homeOf", { app: APP_NAME })} />
         <LanguageSwitcher />
       </header>
       <div className={styles.layout} style={{ gridTemplateColumns: "minmax(0, 1fr)" }}>
@@ -68,15 +69,7 @@ export default async function SecurityPage() {
           </div>
         </main>
       </div>
-      <footer className={styles.foot}>
-        <nav aria-label={t("legal.navLabel")} className={styles.links}>
-          <Link href="/privacy">{t("legal.privacyTitle")}</Link>
-          <Link href="/terms">{t("legal.termsTitle")}</Link>
-          <Link href="/">{t("legal.backHome", { app: APP_NAME })}</Link>
-        </nav>
-        <Lockup />
-        <span>&copy; {COMPANY_NAME}</span>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }

@@ -1,5 +1,7 @@
+.shell { min-block-size: 100dvh; display: flex; flex-direction: column; }
+.shell > .page { flex: 1; inline-size: 100%; }
 .page { max-inline-size: 1100px; margin-inline: auto; padding-block: 24px 64px; padding-inline: 16px; display: flex; flex-direction: column; gap: 32px; }
-.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.top { min-block-size: 56px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 .head { display: flex; flex-direction: column; gap: 8px; max-inline-size: 60ch; }
 .head p { color: var(--mute); margin: 0; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px; }
@@ -14,8 +16,8 @@
 .dark .note { color: var(--inv-mute); }
 
 /* Monthly | Yearly switch without script: two radios, the labels are the buttons, :has() shows the chosen price block (Yearly first). */
-.wrap { display: flex; flex-direction: column; gap: 24px; }
-.radio { position: absolute; opacity: 0; pointer-events: none; }
+.wrap { position: relative; display: flex; flex-direction: column; gap: 24px; }
+.radio { position: absolute; opacity: 0; pointer-events: none; inline-size: 1px; block-size: 1px; }
 .switch { display: inline-flex; align-self: flex-start; gap: 4px; padding: 4px; border-radius: var(--pill); background: var(--surface-2); border: 1px solid var(--line); }
 .switch label { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: var(--pill); cursor: pointer; font-weight: 600; font-size: 14px; }
 .wrap:has(#iv-year:checked) label[for="iv-year"], .wrap:has(#iv-month:checked) label[for="iv-month"] { background: var(--ink); color: var(--on-ink); }
@@ -26,3 +28,11 @@
 .priceBox { display: flex; flex-direction: column; gap: 6px; }
 .small { color: var(--mute); font-size: 13px; margin: 0; }
 .strong { font-weight: 600; font-size: 14px; margin: 0; }
+
+/* the custom / corporate card: a full-width band under the plans, not a lonely cell */
+.band { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 24px; row-gap: 4px; }
+.band > h2, .band > p { grid-column: 1; }
+.band > :last-child { grid-column: 2; grid-row: 1 / span 3; align-self: center; margin: 0; }
+@media (max-width: 640px) { .band { grid-template-columns: 1fr; } .band > :last-child { grid-column: 1; grid-row: auto; margin-block-start: 8px; } }
+.dark :global(.btn) { background: #fff; border-color: #fff; color: #0A0A0A; }
+.dark :global(.btn:hover) { background: #FF6B35; border-color: #FF6B35; }

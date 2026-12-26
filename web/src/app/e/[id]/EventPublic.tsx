@@ -6,11 +6,10 @@ import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import s from "./event.module.css";
 import { ConsentLine, Honeypot, emailOk } from "../../c/[code]/CommerceShell";
-import { BrandDots } from "@/components/app/BrandDots";
 import { QrPreview } from "@/components/app/ui";
 import { Icon } from "@/components/Icon";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { Logo } from "@/components/Logo";
+import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
 import { countryName } from "@/lib/countries";
 import { calendarUrl, isFullError, registerForEvent } from "@/lib/events/api";
 import { dayDate, groupByDay } from "@/lib/events/agenda";
@@ -71,14 +70,14 @@ export function EventPublic({ event, sessions, card }: { event: PublicEvent; ses
   return (
     <div className={s.page}>
       <header className={s.top}>
-        <Logo />
+        <AnimatedLogo />
         <LanguageSwitcher />
       </header>
       <main className={s.main}>
         <article className={s.card}>
           <div className={s.head}>
             <p className={s.host}>{t("network.evpHost", { name: host })}</p>
-            <h1 dir="auto"><BrandDots size="m" />{event.title}</h1>
+            <h1 dir="auto">{event.title}</h1>
           </div>
           <ul className={s.facts}>
             <li><Icon name="clock" size="s" /><span><b>{t("network.evpWhen")}</b>{date(event.starts_at, eventDateOptions(event.timezone))}{event.ends_at ? ` – ${date(event.ends_at, eventDateOptions(event.timezone))}` : ""}</span></li>

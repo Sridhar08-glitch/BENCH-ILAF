@@ -3,7 +3,9 @@ import Link from "next/link";
 import { DemoStudio } from "@/components/demo/DemoStudio";
 import s from "@/components/demo/Demo.module.css";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { Logo } from "@/components/Logo";
+import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
+import { PublicFooter } from "@/components/brand/PublicFooter";
+import { APP_NAME } from "@/lib/config";
 import { dirOf } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 
@@ -19,7 +21,7 @@ export default async function DemoPage() {
   return (
     <div className={s.root} lang={locale} dir={dirOf(locale)}>
       <header className={s.top}>
-        <Logo />
+        <AnimatedLogo label={t("common.homeOf", { app: APP_NAME })} />
         <div className={s.topLinks}>
           <Link href="/login">{t("auth.signIn")}</Link>
           <LanguageSwitcher />
@@ -28,6 +30,7 @@ export default async function DemoPage() {
       <main>
         <DemoStudio />
       </main>
+      <PublicFooter />
     </div>
   );
 }

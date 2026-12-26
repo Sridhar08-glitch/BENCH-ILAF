@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ContactPage() {
   const { t } = await getI18n();
   return (
-    <AuthShell title={t("support.contactTitle")} lead={t("support.contactLead")} footer={<Link href="/login?next=/app/support">{t("support.contactSignIn")}</Link>}>
+    <AuthShell title={t("support.contactTitle")} panel={{ line1: t("support.panelLine1"), line2: t("support.panelLine2"), text: t("support.contactLead") }} footer={<Link href="/login?next=/app/support">{t("support.contactSignIn")}</Link>}>
       <ContactClient />
     </AuthShell>
   );

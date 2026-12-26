@@ -4,8 +4,9 @@ import styles from "./legal.module.css";
 import { ReadingProgress, Toc, type TocItem } from "./LegalNav";
 import { BrandDots } from "@/components/app/BrandDots";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { Logo, Lockup } from "@/components/Logo";
-import { APP_NAME, COMPANY_NAME } from "@/lib/config";
+import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
+import { PublicFooter } from "@/components/brand/PublicFooter";
+import { APP_NAME } from "@/lib/config";
 import { dirOf } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 import type { Block, Inline } from "@/lib/legal/markdown";
@@ -70,7 +71,7 @@ export async function LegalPage({ doc }: { doc: LegalDoc }) {
   return (
     <div className={styles.page} lang={locale} dir={dirOf(locale)}>
       <header className={styles.top}>
-        <Logo />
+        <AnimatedLogo label={t("common.homeOf", { app: APP_NAME })} />
         <LanguageSwitcher />
       </header>
       <ReadingProgress label={t("legal.progress")} />
@@ -98,15 +99,7 @@ export async function LegalPage({ doc }: { doc: LegalDoc }) {
           <div className={styles.body}>{blocks(content)}</div>
         </main>
       </div>
-      <footer className={styles.foot}>
-        <nav aria-label={t("legal.navLabel")} className={styles.links}>
-          <Link href="/privacy" aria-current={doc === "privacy" ? "page" : undefined}>{t("legal.privacyTitle")}</Link>
-          <Link href="/terms" aria-current={doc === "terms" ? "page" : undefined}>{t("legal.termsTitle")}</Link>
-          <Link href="/">{t("legal.backHome", { app: APP_NAME })}</Link>
-        </nav>
-        <Lockup />
-        <span>&copy; {COMPANY_NAME}</span>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Lockup } from "@/components/Logo";
-import { API_SERVER_URL } from "@/lib/config";
+import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
+import { PublicFooter } from "@/components/brand/PublicFooter";
+import { API_SERVER_URL, APP_NAME } from "@/lib/config";
 import { getI18n } from "@/lib/i18n/server";
 import { planFeatures, planName } from "@/lib/billing/plans";
 import { bestPlanSaving, extraCardPriceFor, extrasMode, intervalFor, planSaving, priceFor, seatRange, type Interval } from "@/lib/billing/offer";
@@ -58,9 +59,10 @@ export default async function PricingPage() {
   }
 
   return (
+    <div className={s.shell}>
     <main className={s.page}>
       <header className={s.top}>
-        <Link href="/" aria-label="BENCH"><Lockup /></Link>
+        <AnimatedLogo label={t("common.homeOf", { app: APP_NAME })} />
         <span style={{ display: "flex", gap: 8 }}><Link className="btn ghost sm" href="/login">{t("auth.signIn")}</Link><Link className="btn sm" href="/register">{t("landing.startFree")}</Link></span>
       </header>
       <div className={s.head}>
@@ -114,7 +116,7 @@ export default async function PricingPage() {
             </section>
           ))}
           {quote.length === 0 && (
-            <section className={`${s.plan} ${s.dark}`}>
+            <section className={`${s.plan} ${s.dark} ${s.band}`}>
               <h2>{t("billing.pricingCorpTitle")}</h2>
               <p className={s.price}>{t("billing.pricingCustom")}</p>
               <p className={s.note}>{t("billing.pricingCorpText")}</p>
@@ -124,5 +126,7 @@ export default async function PricingPage() {
         </div>
       </div>
     </main>
+    <PublicFooter />
+    </div>
   );
 }

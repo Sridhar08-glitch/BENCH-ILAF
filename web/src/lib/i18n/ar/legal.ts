@@ -6,7 +6,6 @@ export const legal: Messages<typeof en> = {
   "legal.draftText": "هذه الصفحة مسودة عمل. لم يعتمدها محامٍ ولا يجوز الاعتماد عليها بوصفها نصًا قانونيًا نهائيًا.",
   "legal.privacyTitle": "سياسة الخصوصية",
   "legal.termsTitle": "شروط الخدمة",
-  "legal.backHome": "العودة إلى {app}",
   "legal.navLabel": "الصفحات القانونية",
   "legal.supportMissing": "[عنوان البريد الإلكتروني للدعم يُحدَّد لاحقًا]",
   "legal.onThisPage": "في هذه الصفحة",

@@ -7,9 +7,8 @@ import { phoneOk } from "../../c/[code]/CommerceShell";
 import { Receipt } from "@/components/commerce/Receipt";
 import receiptStyle from "@/components/commerce/receipt.module.css";
 import { fromStatus } from "@/lib/commerce/receipt";
-import { BrandDots } from "@/components/app/BrandDots";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { Logo } from "@/components/Logo";
+import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
 import { orderDownloadUrl, publicCommerce, type OrderStatus, type OrderStatusView } from "@/lib/api-commerce";
 import { GRANT_STATE_NAME, fileSize } from "@/lib/commerce/digital";
 import { ApiError } from "@/lib/api";
@@ -104,13 +103,13 @@ export function OrderLookup({ number, initialPhone }: { number: string; initialP
   return (
     <div className={s.page}>
       <header className={s.top}>
-        <Logo />
+        <AnimatedLogo />
         <LanguageSwitcher />
       </header>
       <main className={s.main}>
         <div className={s.card}>
           <div className={s.head}>
-            <h1><BrandDots size="m" />{t("commerce.orderNumber", { number })}</h1>
+            <h1>{t("commerce.orderNumber", { number })}</h1>
             {order && <p className={s.sub}>{t("commerce.statusFrom", { name: order.card_name, date: date(order.created_at) })}</p>}
           </div>
           {!order && (

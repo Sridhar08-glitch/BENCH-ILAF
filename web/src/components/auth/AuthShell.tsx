@@ -1,10 +1,9 @@
-import Link from "next/link";
 import styles from "./AuthShell.module.css";
-import { AuthHero } from "./AuthHero";
-import { BrandDots } from "@/components/app/BrandDots";
+import { AuthWall } from "./AuthWall";
+import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
+import { PublicFooter } from "@/components/brand/PublicFooter";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { Logo, Lockup } from "@/components/Logo";
-import { APP_NAME, COMPANY_NAME } from "@/lib/config";
+import { APP_NAME } from "@/lib/config";
 import { dirOf, type Locale } from "@/lib/i18n/config";
 import { getI18n } from "@/lib/i18n/server";
 
@@ -23,22 +22,14 @@ interface Props {
   variant?: "split" | "wizard";
   /** The live preview shown next to the form in the wizard variant. */
   aside?: React.ReactNode;
+  /** Another headline and text for the left panel (the contact page has its own); the sign-in words are used when it is left out. */
+  panel?: { line1: string; line2: string; text: string };
 }
 
 /** The screen used by every sign-in page: an animated brand panel and the form (or, for sign-up, the form and a live card). */
-export async function AuthShell({ title, lead, children, footer, locale, variant = "split", aside }: Props) {
+export async function AuthShell({ title, lead, children, footer, locale, variant = "split", aside, panel }: Props) {
   const { t, locale: use } = await getI18n(locale);
-  const foot = (
-    <div className={styles.foot}>
-      <Lockup />
-      <span>
-        &copy; {COMPANY_NAME} &middot; <Link href="/">{APP_NAME}</Link>
-      </span>
-      <span>
-        <Link href="/privacy">{t("common.privacy")}</Link> &middot; <Link href="/terms">{t("common.terms")}</Link> &middot; <Link href="/demo">{t("demo.footLink")}</Link>
-      </span>
-    </div>
-  );
+  const homeLabel = t("common.homeOf", { app: APP_NAME });
   const heading = (
     <div className={styles.heading}>
       <h1>{title}</h1>
@@ -51,7 +42,7 @@ export async function AuthShell({ title, lead, children, footer, locale, variant
     return (
       <div className={styles.wizard} lang={use} dir={dirOf(use)}>
         <header className={styles.wizTop}>
-          <Logo />
+          <AnimatedLogo label={homeLabel} />
           <LanguageSwitcher />
         </header>
         <div className={styles.wizBody}>
@@ -68,11 +59,11 @@ export async function AuthShell({ title, lead, children, footer, locale, variant
               {heading}
               {children}
               {footer && <div className="hint">{footer}</div>}
-              {foot}
             </div>
           </main>
           <aside className={styles.wizSide}>{aside}</aside>
         </div>
+        <PublicFooter />
       </div>
     );
   }
@@ -80,26 +71,29 @@ export async function AuthShell({ title, lead, children, footer, locale, variant
   return (
     <div className={styles.shell} lang={use} dir={dirOf(use)}>
       <aside className={styles.panel}>
-        <AuthHero steps={[t("auth.stepCreate"), t("auth.stepShare"), t("auth.stepConnect")]} />
         <div className={styles.panelTop}>
-          <Logo />
+          <AnimatedLogo label={homeLabel} />
         </div>
         <div className={styles.panelText}>
-          <BrandDots size="m" hop />
           <h2>
-            {t("auth.panelLine1")}<br /><b>{t("auth.panelLine2")}</b>
+            {panel?.line1 ?? t("auth.panelLine1")}<br /><b>{panel?.line2 ?? t("auth.panelLine2")}</b>
           </h2>
-          <p>{t("auth.panelText", { app: APP_NAME })}</p>
+          <p>{panel?.text ?? t("auth.panelText", { app: APP_NAME })}</p>
         </div>
+        <AuthWall />
       </aside>
       <main className={styles.form}>
         <div className={styles.lang}><LanguageSwitcher /></div>
-        <div className={styles.box}>
-          <div className={styles.mobileLogo}><Logo /></div>
-          {heading}
-          {children}
-          {footer && <div className="hint">{footer}</div>}
-          {foot}
+        <div className={`${styles.box} ${styles.dark}`}>
+          <span className={styles.glow1} aria-hidden="true" />
+          <span className={styles.glow2} aria-hidden="true" />
+          <div className={styles.boxIn}>
+            <div className={styles.mobileLogo}><AnimatedLogo tone="white" label={homeLabel} /></div>
+            {heading}
+            {children}
+            {footer && <div className="hint">{footer}</div>}
+            <div className={styles.foot}><PublicFooter tone="white" few /></div>
+          </div>
         </div>
       </main>
     </div>

@@ -1,6 +1,6 @@
 /* The public legal pages: a contents list that follows the reading, a progress bar made of the three BENCH dots, numbered sections. */
 .page { min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); }
-.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 24px; border-block-end: 1px solid var(--line); background: var(--surface); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 76px; padding: 10px 24px; border-block-end: 1px solid #F1F1F3; background: #fff; }
 
 .progress { position: sticky; inset-block-start: 0; z-index: 10; display: flex; align-items: center; gap: 14px; padding: 9px 24px; background: color-mix(in srgb, var(--surface-2) 92%, transparent); backdrop-filter: blur(8px); border-block-end: 1px solid var(--line); font-size: 12px; color: var(--mute); }
 .dotsRow { display: flex; gap: 6px; flex: 1; min-width: 0; overflow: hidden; }

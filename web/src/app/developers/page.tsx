@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
+import { PublicFooter } from "@/components/brand/PublicFooter";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { APP_NAME } from "@/lib/config";
 import {
   ENDPOINTS, ERROR_EXAMPLE, ETAG_EXAMPLE, HOOK_EXAMPLE, IDEM_EXAMPLE, LIMIT_HEADERS, PAGE_EXAMPLE, PUBLIC_API_URL, QUICK_CURL,
@@ -25,8 +28,12 @@ export default async function DevelopersPage() {
     ["endpoints", t("dev.g.navEndpoints")], ["changelog", t("dev.g.navChange")],
   ];
   return (
+    <>
+    <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, minHeight: 76, padding: "10px 24px", borderBottom: "1px solid #F1F1F3", background: "#fff" }}>
+      <AnimatedLogo label={t("common.homeOf", { app: APP_NAME })} />
+      <LanguageSwitcher />
+    </header>
     <main style={box}>
-      <p style={{ fontWeight: 700, color: "#FF6B35" }}>{APP_NAME}</p>
       <h1>{t("dev.g.title")}</h1>
       <p>{t("dev.g.lead")}</p>
       <p><a href={`${PUBLIC_API_URL}/openapi.json`}>{t("dev.g.openapi")}</a></p>
@@ -80,5 +87,7 @@ export default async function DevelopersPage() {
 
       <section id="changelog"><h2>{t("dev.g.changeTitle")}</h2><ul><li>{t("dev.g.change2")}</li><li>{t("dev.g.change1")}</li></ul></section>
     </main>
+    <PublicFooter />
+    </>
   );
 }
