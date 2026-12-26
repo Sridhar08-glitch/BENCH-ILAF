@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // The signed-in app ships every area except the sign-in pages' own texts.
-const APP_AREAS = AREAS.filter((a) => a !== "auth");
+const APP_AREAS = AREAS.filter((a) => a !== "auth" && a !== "home");
 
 // Before the first paint: tell the page whether the dark colours apply (the saved choice, else the device setting), so a dark
 // theme never flashes white. globals.css reads html[data-bd="dark"] inside .app only. The Shell keeps it up to date afterwards.
