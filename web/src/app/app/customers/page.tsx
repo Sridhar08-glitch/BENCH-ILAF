@@ -2,12 +2,14 @@
 
 // Customers of a shop, built from its orders: who orders again, how much they spent, and a quick way to message them on WhatsApp
 // or send them one of the shop's discount codes.
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
 import s from "@/components/leads/leads.module.css";
 import { ErrorBox, PageHead, SkeletonBlocks, useToast } from "@/components/app/ui";
 import { useWs } from "@/components/app/WorkspaceContext";
+import { StoreTabs } from "@/components/commerce/StoreTabs";
 import { EmptyState } from "@/components/guide/EmptyState";
 import { Dialog } from "@/components/ops/shared";
 import { EraseCustomerBlock, LabelsEditor, LoyaltyBlock, MessageDialog } from "@/components/commerce/CustomerExtras";
@@ -59,6 +61,7 @@ export default function CustomersPage() {
         <button type="button" className="btn ghost" onClick={() => setMessaging(true)} data-message-customers>{t("commerce.msgOpen")}</button>
         <button type="button" className="btn ghost" disabled={exporting} onClick={() => void exportCsv()}><Icon name="download" size="s" />{t("commerce.custExport")}</button>
       </PageHead>
+      <StoreTabs />
 
       <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
         <input type="search" className="grow" style={{ minWidth: 200 }} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder={t("commerce.custSearch")} aria-label={t("commerce.custSearch")} />
@@ -92,7 +95,7 @@ export default function CustomersPage() {
         ) : list.error ? (
           <ErrorBox error={list.error} onRetry={() => void list.refetch()} />
         ) : rows.length === 0 ? (
-          <EmptyState title={dq ? t("commerce.custNoMatch") : t("commerce.custEmpty")}>{dq ? t("commerce.custNoMatchText") : t("commerce.custEmptyText")}</EmptyState>
+          <EmptyState title={dq ? t("commerce.custNoMatch") : t("commerce.custEmpty")} helpSlug={dq ? undefined : "customers"} action={dq ? undefined : <Link className="btn sm" href="/app/share"><Icon name="share" size="s" />{t("commerce.custEmptyAction")}</Link>}>{dq ? t("commerce.custNoMatchText") : t("commerce.custEmptyText")}</EmptyState>
         ) : (
           rows.map((c, idx) => (
             <div key={c.phone_key} className={s.rowCard} style={{ ["--cols" as string]: COLS, animationDelay: `${Math.min(idx, 8) * 0.04}s` }}>

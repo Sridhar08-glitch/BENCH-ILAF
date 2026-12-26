@@ -231,7 +231,7 @@ function ShellInner({ children, theme: savedTheme }: { children: React.ReactNode
                       <Link key={n.href} href={n.href} data-guide={navGuide(n.href)} aria-current={isNavActive(pathname, n) ? "page" : undefined}>
                         <Icon name={n.icon} />
                         {t(n.label)}
-                        {locked(n) && <span className="count" title={t("billing.entLockedNav")} aria-label={t("billing.entLockedNav")}><Icon name="lock" size="s" /></span>}
+                        {locked(n) && <span className="count" title={t("billing.entLockedNav")} aria-label={t("billing.entLockedNav")}><Icon name="lock" size="s" />{t("dash.lockEyebrow")}</span>}
                         {badgeOf(n) > 0 && <span className="count" title={n.badge === "network" ? badgeText(n) : brandBadgeTitle} aria-label={badgeText(n)}>{badgeOf(n)}</span>}
                       </Link>
                     ))}
@@ -340,7 +340,7 @@ function ShellInner({ children, theme: savedTheme }: { children: React.ReactNode
       {more && (
         <div className="morepanel" ref={moreRef}>
           {moreItems.map((n) => (
-            <Link key={n.href} href={n.href} data-guide={navGuide(n.href)}><Icon name={n.icon} />{t(n.label)}{locked(n) && <Icon name="lock" size="s" />}{badgeOf(n) > 0 && <span className="count" aria-label={badgeText(n)}>{badgeOf(n)}</span>}</Link>
+            <Link key={n.href} href={n.href} data-guide={navGuide(n.href)}><Icon name={n.icon} />{t(n.label)}{locked(n) && <span className="count" title={t("billing.entLockedNav")} aria-label={t("billing.entLockedNav")}><Icon name="lock" size="s" />{t("dash.lockEyebrow")}</span>}{badgeOf(n) > 0 && <span className="count" aria-label={badgeText(n)}>{badgeOf(n)}</span>}</Link>
           ))}
           {staff && <Link href={staff.href} data-testid="staff-link-more"><Icon name="shield" />{t("shell.staffLink")} · {t(staff.roleKey)}</Link>}
           <button type="button" onClick={signOut}><Icon name="logout" className="flip-rtl" />{t("shell.signOut")}</button>

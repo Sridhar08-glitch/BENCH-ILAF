@@ -50,7 +50,8 @@ const KEEP = new Set([
 // Files that legitimately hold English: the catalogues, the brand module, sample data, tests, generated code.
 const SCAN_SKIP = [
   /^lib\/i18n\/(en|ar)\//, /^lib\/brand\/(sample|info)/, /^lib\/library\//, /^lib\/guide\/(tours|content)/, /^app\/api\//, /^lib\/og\//, /^lib\/server\//,
-  /^components\/staff-admin\//, /^lib\/staff-admin\//, /^app\/staff\/(?!support|requests|faces|companies|audit|security)/,
+  // staff screens not yet translated (Overview, Flags, System, Companies, People, PeopleList, CardsList and SupportView are done)
+  /^components\/staff-admin\/(Billing|CompanyDetail|Announcements|Network|Analytics|Catalogue|Abuse|StaffTeam|Marketplace|Applications|CompanyPacks|AuditLog|DataRequests|MoneyPanels|EnterpriseRequests|DemoRequests|charts|pickers|ui|StaffCardThumb)\.tsx$/, /^lib\/staff-admin\//, /^app\/staff\/(?!support|requests|faces|companies|audit|security)/,
   /^components\/lucide-set/, /^lib\/card\/(labels|arabic-personas)/, /^lib\/dev\/examples/, /^components\/designs\/shared/, /^app\/(robots|sitemap|manifest)/, /^app\/(opengraph|icon|apple-icon)/,
 ];
 const PROPS = ["placeholder", "aria-label", "title", "alt", "label", "aria-description", "aria-placeholder"];

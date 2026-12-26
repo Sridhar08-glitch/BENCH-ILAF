@@ -155,3 +155,35 @@ describe("palette with the plan's features", () => {
     expect(list).not.toContain("brand");
   });
 });
+
+describe("palette: settings by name", () => {
+  it("lists the settings people look for, each at its own tab or heading", () => {
+    const by = Object.fromEntries(destinations(base).map((d) => [d.id, d.href]));
+    expect(by.logo).toBe("/app/brand?tab=look");
+    expect(by.colours).toBe("/app/brand?tab=look");
+    expect(by.cardstyle).toBe("/app/brand?tab=look");
+    expect(by.twofactor).toBe("/app/settings/security#2fa-h");
+    expect(by.devices).toBe("/app/settings/devices");
+    expect(by.language).toBe("/app/settings#lang-h");
+    expect(by.notifications).toBe("/app/settings/notifications");
+    expect(by.integrations).toBe("/app/settings/integrations");
+    expect(by.apikeys).toBe("/app/settings/developers");
+    expect(by.export).toBe("/app/settings/privacy#exp-me");
+    expect(by.delete).toBe("/app/settings/privacy#del-me");
+  });
+  it("sends a personal account's card style to Cards and keeps the brand items for companies", () => {
+    const personal = Object.fromEntries(destinations({ ...base, isCompany: false }).map((d) => [d.id, d.href]));
+    expect(personal.cardstyle).toBe("/app/cards");
+    expect(personal.logo).toBeUndefined();
+    expect(personal.twofactor).toBe("/app/settings/security#2fa-h");
+  });
+  it("finds them by plain words", () => {
+    expect(find("2fa")).toContain("twofactor");
+    expect(find("authenticator")).toContain("twofactor");
+    expect(find("api key")).toContain("apikeys");
+    expect(find("delete account")[0]).toBe("delete");
+    expect(find("export")).toContain("export");
+    expect(find("logo")).toContain("logo");
+    expect(find("language")).toContain("language");
+  });
+});

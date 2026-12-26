@@ -20,7 +20,7 @@ import { ChipPick, FloatField } from "@/components/ui/FloatField";
 import { quickDate, quickKeyOf } from "@/lib/crm/quickDates";
 import { isolate } from "@/lib/crm/bidi";
 import { crm } from "@/lib/crm/api";
-import { FOLLOW_UPS, NO_FILTERS, SOURCES, STATUSES, bulkSummary, filterCount, followUpState, leadQuery, rangeProblem, statusName, whatsappUrl, type LeadFilters, type Tab } from "@/lib/crm/leads";
+import { FOLLOW_UPS, NO_FILTERS, SOURCES, STATUSES, bulkSummary, filterCount, followUpState, leadQuery, nextAction, rangeProblem, statusName, whatsappUrl, type LeadFilters, type Tab } from "@/lib/crm/leads";
 import type { Person } from "@/lib/crm/types";
 import { useDebounced } from "@/lib/icons-client";
 import { useCards } from "@/lib/hooks";
@@ -34,7 +34,7 @@ import { MAX_BULK, allSelected, pruneSelection, selectAll, toggleId } from "@/li
 import type { Lead, LeadStatus } from "@/lib/types";
 
 const PAGE = 50;
-const COLS = "26px minmax(0,1.6fr) minmax(0,.9fr) minmax(0,1fr) 140px";
+const COLS = "26px minmax(0,1.6fr) minmax(0,.9fr) minmax(0,1fr) 200px";
 
 type Pending = { kind: "assign"; to: Person | null } | { kind: "status"; status: LeadStatus };
 
@@ -277,7 +277,7 @@ export default function ContactsPage() {
       <div className="panel card" data-guide="contacts-list" hidden={mapOn || (boardOn && total <= PAGE)}>
         <div className="trow h" style={{ ["--cols" as string]: COLS }} hidden={boardOn}>
           <Check checked={allSelected(picked, ids)} indeterminate={picked.length > 0 && !allSelected(picked, ids)} onChange={(on) => setPicked(selectAll(ids, on))} label={t("contacts.selectAllPage")} />
-          <span>{t("contacts.colContact")}</span><span className="hide-sm">{t("contacts.colReachedBy")}</span><span className="hide-sm">{t("contacts.assignedTo")}</span><span>{t("contacts.status")}</span>
+          <span>{t("contacts.colContact")}</span><span className="hide-sm">{t("contacts.colReachedBy")}</span><span className="hide-sm">{t("contacts.assignedTo")}</span><span>{t("contacts.colNext")}</span>
         </div>
         {leads.isLoading ? (
           <SkeletonBlocks rows={4} />
@@ -401,9 +401,37 @@ function LeadRow({ lead: l, checked, onCheck, onOpen, onStatus }: { lead: Lead; 
           <span className={s.assignee}><span className="ini">{initials(l.assignee.name)}</span><span dir="auto">{l.assignee.name}</span></span>
         ) : <span className="hint">{t("contacts.nobody")}</span>}
       </span>
-      <select value={l.status} onChange={(e) => onStatus(e.target.value as LeadStatus)} aria-label={t("contacts.statusFor", { name: l.name })}>
-        {STATUSES.map((st) => <option key={st.k} value={st.k}>{t(st.t)}</option>)}
-      </select>
+      <RowAction lead={l} onOpen={onOpen} onStatus={onStatus} />
+    </div>
+  );
+}
+
+/** The one next step of a contact as its button, with the status select and the rest behind "More". */
+function RowAction({ lead: l, onOpen, onStatus }: { lead: Lead; onOpen: () => void; onStatus: (s: LeadStatus) => void }) {
+  const { t } = useI18n();
+  const next = nextAction(l);
+  const primary = next.href ? (
+    <a className="btn sm" href={next.href} target="_blank" rel="noopener noreferrer" data-next={next.kind}><Icon name="chat" size="s" />{t(next.label)}</a>
+  ) : (
+    <button type="button" className="btn sm" data-next={next.kind} onClick={() => (next.kind === "markWon" ? onStatus("won") : onOpen())}>
+      <Icon name={next.kind === "markWon" ? "check" : next.kind === "setFollowUp" ? "clock" : "arrow"} size="s" />{t(next.label)}
+    </button>
+  );
+  return (
+    <div className={s.rowAct}>
+      {primary}
+      <details className="addmenu" style={{ position: "relative" }}>
+        <summary className="btn ghost sm" style={{ listStyle: "none", cursor: "pointer" }} aria-label={t("contacts.moreFor", { name: l.name })}>{t("contacts.more")}</summary>
+        <div className="panel card" style={{ position: "absolute", insetInlineEnd: 0, zIndex: 20, minWidth: 220, marginBlockStart: 6, padding: 8, display: "grid", gap: 8 }}>
+          <button type="button" className="btn ghost block" style={{ justifyContent: "flex-start" }} onClick={onOpen}><Icon name="user" size="s" />{t("contacts.nextOpen")}</button>
+          <label className="hint" style={{ display: "grid", gap: 4 }}>
+            {t("contacts.status")}
+            <select value={l.status} onChange={(e) => onStatus(e.target.value as LeadStatus)} aria-label={t("contacts.statusFor", { name: l.name })}>
+              {STATUSES.map((st) => <option key={st.k} value={st.k}>{t(st.t)}</option>)}
+            </select>
+          </label>
+        </div>
+      </details>
     </div>
   );
 }

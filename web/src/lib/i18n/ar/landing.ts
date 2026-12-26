@@ -6,7 +6,6 @@ export const landing: Messages<typeof en> = {
   "landing.metaTitle": "BENCH: حساب واحد لهويتك التجارية",
   "landing.metaDescription": "BENCH منصة هوية تجارية رقمية، وليست شركة بطاقات NFC. حساب واحد ومنظومة واحدة وتطبيقات أعمال متعددة.",
   "landing.pricing": "الأسعار",
-  "landing.startFree": "ابدأ تجربة مجانية",
   "landing.seePricing": "شاهد الأسعار",
   "landing.backHome": "العودة إلى الصفحة الرئيسية",
   "landing.eyebrow": "هوية تجارية رقمية",

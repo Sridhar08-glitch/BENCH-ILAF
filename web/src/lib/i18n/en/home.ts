@@ -527,7 +527,7 @@ export const home = {
   "home.f.teams.2.d": "Organise people into teams.",
   "home.f.teams.3.t": "Locked brand design",
   "home.f.teams.3.d": "One design for everyone. Nobody can break it.",
-  "home.f.teams.4.t": "Field rules",
+  "home.f.teams.4.t": "What employees can edit",
   "home.f.teams.4.d": "Choose which fields each person may edit.",
   "home.f.teams.5.t": "Approvals",
   "home.f.teams.5.d": "Employees ask for a change. You say yes or no.",

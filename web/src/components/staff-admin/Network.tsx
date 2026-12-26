@@ -19,11 +19,11 @@ function Stats() {
   const d = q.data;
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12 }}>
-      <Kpi label="Listed cards" n={d?.listed ?? 0} hint={d ? `${d.trending_eligible} can trend` : undefined} color="var(--dot-orange)" />
-      <Kpi label="Connections" n={d?.connections ?? 0} color="var(--dot-blue)" />
-      <Kpi label="Messages, 7 days" n={d?.messages_7d ?? 0} color="var(--dot-green)" />
+      <Kpi label="Listed cards" n={d?.listings.listed ?? 0} hint={d ? `${d.listings.hidden} hidden by staff` : undefined} color="var(--dot-orange)" />
+      <Kpi label="Connections" n={d?.connections.accepted ?? 0} hint={d ? `${d.connections.pending} waiting · ${d.connections.new_week} new this week` : undefined} color="var(--dot-blue)" />
+      <Kpi label="Messages, 7 days" n={d?.messages_week ?? 0} color="var(--dot-green)" />
       <Kpi label="Open reports" n={d?.open_reports ?? 0} tone={d && d.open_reports > 0 ? "bad" : undefined} color="var(--dot-orange)" />
-      <Kpi label="Banned people" n={d?.banned ?? 0} color="var(--dot-blue)" />
+      <Kpi label="Banned people" n={d?.banned_users ?? 0} hint={d ? `${d.blocks} personal blocks` : undefined} color="var(--dot-blue)" />
     </div>
   );
 }
@@ -38,6 +38,11 @@ function ReportCard({ r }: { r: StaffReport }) {
     await qc.invalidateQueries({ queryKey: ["staff-network-stats"] });
   };
   const open = r.status === "open";
+  const who = (p: { name: string; email?: string } | null | undefined) => (p ? p.name || p.email || "" : "");
+  const reporter = who(r.reporter) || "Unknown";
+  const target = who(r.target) || "Deleted account";
+  const reported = r.messages.find((m) => m.reported) ?? null;
+  const context = r.messages.filter((m) => !m.reported);
   return (
     <section className="panel" style={{ padding: 14, display: "grid", gap: 10 }} aria-label={`Report ${r.id}`}>
       <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
@@ -45,22 +50,26 @@ function ReportCard({ r }: { r: StaffReport }) {
         <span className="hint">{fmtWhen(r.created_at)}</span>
       </div>
       <div className="row" style={{ gap: 24, flexWrap: "wrap" }}>
-        <span><span className="hint">Reported by</span><br /><b>{r.reporter.name}</b>{r.reporter.email && <span className="hint"> {r.reporter.email}</span>}</span>
-        <span><span className="hint">About</span><br /><b>{r.reported.name}</b>{r.reported.email && <span className="hint"> {r.reported.email}</span>}{r.reported.banned && <> <Pill tone="bad">Banned</Pill></>}</span>
+        <span><span className="hint">Reported by</span><br /><b>{reporter}</b>{r.reporter?.email && <span className="hint"> {r.reporter.email}</span>}</span>
+        <span><span className="hint">About</span><br /><b>{target}</b>{r.target?.email && <span className="hint"> {r.target.email}</span>}{r.target_banned && <> <Pill tone="bad">Banned</Pill></>}</span>
+        {r.card && <span><span className="hint">Card</span><br /><b>{r.card.name}</b> <span className="hint ltr">{r.card.slug}</span></span>}
       </div>
       {r.note && <p><span className="hint">Note: </span>{r.note}</p>}
-      {(r.message || r.context.length > 0) && (
+      {r.messages.length > 0 && (
         <div className="panel" style={{ padding: 10, display: "grid", gap: 6, background: "var(--surface-2)" }} aria-label="Messages">
-          {r.context.map((m) => (
-            <div key={String(m.id)} className="hint"><b>{m.from_reported ? r.reported.name : r.reporter.name}</b> <span>{fmtWhen(m.created_at)}</span><div style={{ color: "var(--ink)", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{m.body}</div></div>
+          {context.map((m) => (
+            <div key={String(m.id)} className="hint"><b>{m.sender_name}</b> <span>{fmtWhen(m.created_at)}</span><div style={{ color: "var(--ink)", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{m.deleted ? "(deleted)" : m.body}</div></div>
           ))}
-          {r.message && (
+          {reported && (
             <div style={{ borderInlineStart: "3px solid var(--danger)", paddingInlineStart: 8 }}>
-              <b>Reported message</b> <span className="hint">{fmtWhen(r.message.created_at)}</span>
-              <div style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{r.message.body}</div>
+              <b>Reported message</b> <span className="hint">{reported.sender_name} · {fmtWhen(reported.created_at)}</span>
+              <div style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{reported.deleted ? "(deleted)" : reported.body}</div>
             </div>
           )}
         </div>
+      )}
+      {!open && (r.handled_by || r.handled_at) && (
+        <p className="hint">{r.handled_action === "dismiss" ? "Dismissed" : r.handled_action === "hide_listing" ? "Listing hidden" : r.handled_action === "ban_user" ? "User banned" : "Handled"}{r.handled_by ? ` by ${who(r.handled_by)}` : ""}{r.handled_at ? ` · ${fmtWhen(r.handled_at)}` : ""}{r.handled_note ? ` · ${r.handled_note}` : ""}</p>
       )}
       {open && (
         <div className="row" style={{ flexWrap: "wrap" }}>
@@ -69,9 +78,9 @@ function ReportCard({ r }: { r: StaffReport }) {
           <RoleButton perm="network" className="btn danger sm" onClick={() => setDlg("ban_user")}>Ban user</RoleButton>
         </div>
       )}
-      {dlg === "dismiss" && <ReasonDialog title="Dismiss this report" text="Nothing happens to the person. The reporter is not told." confirm="Dismiss" minLength={0} onClose={() => setDlg(null)} onConfirm={async (note) => { await networkStaff.dismiss(r.id, note); await done("Report dismissed"); }} />}
-      {dlg === "hide_listing" && <ReasonDialog title={`Hide the listing of ${r.reported.name}`} text="The card stops showing in Discover. The person can still use their card." confirm="Hide listing" onClose={() => setDlg(null)} onConfirm={async (note) => { await networkStaff.action(r.id, "hide_listing", note); await done("Listing hidden"); }} />}
-      {dlg === "ban_user" && <ReasonDialog title={`Ban ${r.reported.name} from Network`} text="They disappear from Discover and can no longer send requests or messages. The reason is kept in the audit log." confirm="Ban user" danger onClose={() => setDlg(null)} onConfirm={async (note) => { await networkStaff.action(r.id, "ban_user", note); await done("User banned"); }} />}
+      {dlg === "dismiss" && <ReasonDialog title="Dismiss this report" text="Nothing happens to the person. The reporter is not told." confirm="Dismiss" minLength={0} onClose={() => setDlg(null)} onConfirm={async (note) => { await networkStaff.dismiss(String(r.id), note); await done("Report dismissed"); }} />}
+      {dlg === "hide_listing" && <ReasonDialog title={`Hide the listing of ${target}`} text="The card stops showing in Discover. The person can still use their card." confirm="Hide listing" onClose={() => setDlg(null)} onConfirm={async (note) => { await networkStaff.action(String(r.id), "hide_listing", note); await done("Listing hidden"); }} />}
+      {dlg === "ban_user" && <ReasonDialog title={`Ban ${target} from Network`} text="They disappear from Discover and can no longer send requests or messages. The reason is kept in the audit log." confirm="Ban user" danger onClose={() => setDlg(null)} onConfirm={async (note) => { await networkStaff.action(String(r.id), "ban_user", note); await done("User banned"); }} />}
     </section>
   );
 }
@@ -91,10 +100,10 @@ function ListingRow({ l, onToggle }: { l: StaffListing; onToggle: () => void }) 
   return (
     <tr>
       <td style={td}><b>{l.name}</b><br /><span className="hint">{[l.title, l.company].filter(Boolean).join(" · ")}</span></td>
-      <td style={td}>{l.owner_email}</td>
-      <td style={td}>{[l.industry, l.city, l.country].filter(Boolean).join(", ")}</td>
-      <td style={td}>{fmtWhen(l.listed_at)}</td>
-      <td style={td}><Pill tone={l.state === "ok" ? "ok" : "bad"}>{l.state === "ok" ? "Showing" : "Hidden"}</Pill></td>
+      <td style={td}>{l.owner ? <>{l.owner.name}{l.owner.email && l.owner.email !== l.owner.name && <><br /><span className="hint">{l.owner.email}</span></>}{l.owner_banned && <> <Pill tone="bad">Banned</Pill></>}</> : <span className="hint">Deleted account</span>}</td>
+      <td style={td}>{[l.industry ? l.industry.charAt(0).toUpperCase() + l.industry.slice(1).replace(/-/g, " ") : "", l.city, l.country].filter(Boolean).join(", ")}</td>
+      <td style={{ ...td, whiteSpace: "nowrap" }}>{l.listed_at ? fmtWhen(l.listed_at) : <span className="hint">Not yet</span>}</td>
+      <td style={td}><Pill tone={l.state === "ok" ? "ok" : "bad"}>{l.state === "ok" ? "Showing" : "Hidden"}</Pill>{!l.listed && <> <Pill>Switched off</Pill></>}{l.hidden_note && <div className="hint">{l.hidden_note}</div>}</td>
       <td style={td}><RoleButton perm="network" className="btn ghost sm" onClick={onToggle}>{l.state === "ok" ? "Hide" : "Unhide"}</RoleButton></td>
     </tr>
   );

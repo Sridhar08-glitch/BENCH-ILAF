@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Empty, ErrorBox, PageHead, SkeletonBlocks, useToast } from "@/components/app/ui";
 import { NetworkGate, Photo } from "@/components/network/shared";
+import { NetworkTabs } from "@/components/network/NetworkTabs";
 import n from "@/components/network/network.module.css";
 import { Icon } from "@/components/Icon";
 import { apiErrorText } from "@/lib/i18n/api-error";
@@ -36,6 +37,7 @@ function Screen() {
       <PageHead title={t("network.ptTitle")} sub={t("network.ptSub")}>
         <button type="button" className="btn" onClick={() => setProposing(true)}><Icon name="plus" size="s" />{t("network.ptPropose")}</button>
       </PageHead>
+      <NetworkTabs />
       <div className="seg" role="group" aria-label={t("network.ptTitle")} style={{ alignSelf: "flex-start" }}>
         <button type="button" aria-pressed={box === "received"} onClick={() => setBox("received")}>{t("network.ptReceived")}</button>
         <button type="button" aria-pressed={box === "sent"} onClick={() => setBox("sent")}>{t("network.ptSent")}</button>

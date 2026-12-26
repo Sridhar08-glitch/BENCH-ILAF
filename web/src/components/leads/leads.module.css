@@ -138,3 +138,7 @@ button.md:hover { transform: translateY(-2px); border-color: var(--line); }
 .placeHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .placeHead h3 { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
 .placeContacts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+
+/* the next-step button and the More menu at the end of a contact row */
+.rowAct { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+.rowAct :global(.addmenu summary) { min-block-size: 32px; }

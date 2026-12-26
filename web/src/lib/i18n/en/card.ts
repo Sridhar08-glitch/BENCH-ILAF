@@ -6,7 +6,7 @@ export const card = {
   "card.backCaption": "Scan to save my contact",
   "card.flipAria": "Flip card",
   "card.qrAria": "QR code",
-  "card.footer": "Powered by {app} · by {company}",
+  "card.footer": "Powered by",
   "card.share": "Share",
   "card.shareDetails": "Share your details",
   "card.linkCopied": "Link copied",

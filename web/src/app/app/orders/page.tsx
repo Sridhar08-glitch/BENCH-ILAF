@@ -1,6 +1,7 @@
 "use client";
 
 import { CommerceGate } from "@/components/commerce/CommerceGate";
+import { StoreTabs } from "@/components/commerce/StoreTabs";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -99,6 +100,7 @@ function OrdersPageContent() {
         {isManager && <button type="button" className="btn ghost" onClick={() => setReplies(true)} data-quick-replies>{t("commerce.qrOpen")}</button>}
         {isManager && <button type="button" className="btn ghost" disabled={exporting} onClick={() => void exportCsv()}><Icon name="download" size="s" />{t("commerce.exportCsv")}</button>}
       </PageHead>
+      <StoreTabs />
       {cut && <div className="notice warn" role="status"><Icon name="alert" /><div className="grow">{t("commerce.exportCut")}</div></div>}
 
       {isManager && <SalesSection wsId={current.id} />}
@@ -131,7 +133,7 @@ function OrdersPageContent() {
         ) : orders.error ? (
           <ErrorBox error={orders.error} onRetry={() => void orders.refetch()} />
         ) : rows.length === 0 ? (
-          <EmptyState title={filtered ? t("commerce.ordersNoMatch") : t("commerce.ordersEmpty")}>{filtered ? t("commerce.ordersNoMatchText") : t("commerce.ordersEmptyText")}</EmptyState>
+          <EmptyState title={filtered ? t("commerce.ordersNoMatch") : t("commerce.ordersEmpty")} helpSlug={filtered ? undefined : "orders-and-status"} action={filtered ? undefined : <Link className="btn sm" href="/app/products"><Icon name="plus" size="s" />{t("commerce.ordersEmptyAction")}</Link>}>{filtered ? t("commerce.ordersNoMatchText") : t("commerce.ordersEmptyText")}</EmptyState>
         ) : (
           rows.map((o, idx) => {
             const next = nextOrderStatuses(o.status);

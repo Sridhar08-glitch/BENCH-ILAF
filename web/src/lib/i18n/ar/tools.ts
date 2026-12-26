@@ -88,6 +88,7 @@ export const tools: Messages<typeof en> = {
 
 
   "tools.qrTitle": "QR والمشاركة",
+  "tools.qrSubIntro": "رمز QR ورابطك وطرق مشاركة بطاقتك.",
   "tools.qrSub": "يفتح مسح هذا الرمز بطاقة «{name}».",
   "tools.qrNoCard": "لا توجد بطاقة بعد",
   "tools.qrCreate": "إنشاء بطاقة",

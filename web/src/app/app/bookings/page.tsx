@@ -1,6 +1,8 @@
 "use client";
 
 import { CommerceGate } from "@/components/commerce/CommerceGate";
+import { StoreTabs } from "@/components/commerce/StoreTabs";
+import { Icon } from "@/components/Icon";
 import { useMemo, useState } from "react";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ErrorBox, PageHead, SkeletonBlocks, useToast } from "@/components/app/ui";
@@ -84,6 +86,7 @@ function BookingsPageContent() {
   return (
     <div className="view">
       <PageHead title={t("commerce.bookingsTitle")} sub={isManager && isCompany ? t("commerce.bookingsSubCompany") : t("commerce.bookingsSub")} />
+      <StoreTabs />
 
       {view !== "hours" && <StatStrip
         label={t("commerce.statsAria")}
@@ -131,7 +134,7 @@ function BookingsPageContent() {
         ) : bookings.error ? (
           <ErrorBox error={bookings.error} onRetry={() => void bookings.refetch()} />
         ) : shown.length === 0 ? (
-          <EmptyState title={filtered || needle ? t("commerce.bookingsNoMatch") : t("commerce.bookingsEmpty")}>{filtered || needle ? t("commerce.bookingsNoMatchText") : t("commerce.bookingsEmptyText")}</EmptyState>
+          <EmptyState title={filtered || needle ? t("commerce.bookingsNoMatch") : t("commerce.bookingsEmpty")} helpSlug={filtered || needle ? undefined : "book-a-meeting"} action={filtered || needle ? undefined : <button type="button" className="btn sm" onClick={() => setView("hours")}><Icon name="clock" size="s" />{t("commerce.bookingsEmptyAction")}</button>}>{filtered || needle ? t("commerce.bookingsNoMatchText") : t("commerce.bookingsEmptyText")}</EmptyState>
         ) : view === "list" ? (
           shown.map((b) => <BookingLine key={b.id} b={b} busy={update.isPending} onStatus={(status) => update.mutate({ id: b.id, status })} />)
         ) : (

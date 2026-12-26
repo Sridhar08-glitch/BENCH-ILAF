@@ -1,6 +1,7 @@
 // The sidebar and bottom-bar items of the signed-in app, as plain data, so the rules (who sees what) can be tested without a screen.
 // Shell.tsx draws what this file returns; palette.ts lists the same screens (and some settings inside them) for the Ctrl+K search.
 import { tk, type MessageKey } from "@/lib/i18n";
+import { networkEntryHref, networkTabs } from "@/lib/partnerships/hub";
 import { hrefVisible } from "@/lib/planFeatures";
 import type { AccessFlag, EnterpriseFeature } from "@/lib/types";
 
@@ -17,8 +18,8 @@ export interface NavItem {
   group: NavGroupId | null;
   /** An Enterprise feature: the item stays in the menu with a lock when the plan lacks it, and its page explains. */
   lock?: EnterpriseFeature;
-  /** Switched off by the product team (a flag) or shown only once the person sells or takes bookings. */
-  hiddenBy?: "directory" | "orders" | "bookings" | "network" | "marketplace";
+  /** Switched off by the product team (a flag) or shown only once the person sells or takes bookings; "network-any" marks the Network entry, which decides for itself. */
+  hiddenBy?: "directory" | "orders" | "bookings" | "network-any";
   /** The Brand center badge counts approvals and custom-design requests that wait for the owner. */
   badge?: "brand" | "network";
   /** Other paths that belong to this item: it stays highlighted there (old routes and detail pages). */
@@ -71,18 +72,15 @@ export function navItems(input: NavInput): NavItem[] {
         { href: "/app/cards", label: tk("shell.navCards"), bar: tk("shell.barCards"), icon: "card", group: "work" },
         ...(isCompany ? [{ href: "/app/people", label: tk("shell.navPeople"), bar: tk("shell.barPeople"), icon: "users", group: "work" as const, alsoActive: ["/app/team", "/app/departments"] }] : []),
         { href: "/app/share", label: tk("shell.navShare"), bar: tk("shell.barShare"), icon: "share", group: "work" },
-        { href: "/app/ecosystem", label: tk("shell.navHub"), bar: tk("shell.barHub"), icon: "globe", group: "work", alsoActive: ["/app/events", "/app/partnerships"] },
-        { href: "/app/network", label: tk("shell.navNetwork"), bar: tk("shell.barNetwork"), icon: "users", group: "work", hiddenBy: "network", badge: "network", alsoActive: ["/app/discover"] },
-        { href: "/app/marketplace", label: tk("shell.navMarketplace"), bar: tk("shell.barMarketplace"), icon: "globe", group: "work", hiddenBy: "marketplace" },
+        ...networkEntry(input, "work"),
         { href: "/app/contacts", label: tk("shell.navContacts"), bar: tk("shell.barContacts"), icon: "adduser", group: "sales" },
-        { href: "/app/orders", label: tk("commerce.navOrders"), bar: tk("commerce.barOrders"), icon: "gem", group: "sales", hiddenBy: "orders" },
-        { href: "/app/bookings", label: tk("commerce.navBookings"), bar: tk("commerce.barBookings"), icon: "clock", group: "sales", hiddenBy: "bookings" },
+        // Store: Orders, Bookings, Customers, Reviews, Members and the Kitchen board as tabs inside (storeTabs below).
+        ...storeEntry(input),
       ]
     : [
         { href: "/app/cards", label: tk("shell.navMyCard"), bar: tk("shell.barCard"), icon: "card", group: null },
         { href: "/app/share", label: tk("shell.navShare"), bar: tk("shell.barShare"), icon: "share", group: null },
-        { href: "/app/network", label: tk("shell.navNetwork"), bar: tk("shell.barNetwork"), icon: "users", group: null, hiddenBy: "network", badge: "network", alsoActive: ["/app/discover"] },
-        { href: "/app/marketplace", label: tk("shell.navMarketplace"), bar: tk("shell.barMarketplace"), icon: "globe", group: null, hiddenBy: "marketplace" },
+        ...networkEntry(input, null),
         { href: "/app/contacts", label: tk("shell.navMyContacts"), bar: tk("shell.barContacts"), icon: "adduser", group: null },
         { href: "/app/orders", label: tk("commerce.navOrders"), bar: tk("commerce.barOrders"), icon: "gem", group: null, hiddenBy: "orders" },
         { href: "/app/bookings", label: tk("commerce.navBookings"), bar: tk("commerce.barBookings"), icon: "clock", group: null, hiddenBy: "bookings" },
@@ -90,17 +88,6 @@ export function navItems(input: NavInput): NavItem[] {
   if (isManager && input.homeBusiness) {
     const at = items.findIndex((n) => n.href === "/app/orders");
     items.splice(at < 0 ? items.length : at, 0, { href: "/app/products", label: tk("shell.navProducts"), bar: tk("shell.barProducts"), icon: "gem", group: "sales" });
-  }
-  if (isManager && (input.homeBusiness || input.customers)) {
-    const at = items.findIndex((n) => n.href === "/app/orders");
-    items.splice(at < 0 ? items.length : at + 1, 0, { href: "/app/customers", label: tk("commerce.navCustomers"), bar: tk("commerce.barCustomers"), icon: "users", group: "sales" });
-    const after = items.findIndex((n) => n.href === "/app/customers");
-    items.splice(after + 1, 0, { href: "/app/reviews", label: tk("commerce.rvNav"), bar: tk("commerce.rvBar"), icon: "star", group: "sales" });
-    items.splice(after + 2, 0, { href: "/app/members", label: tk("commerce.mbNav"), bar: tk("commerce.mbBar"), icon: "crown", group: "sales" });
-  }
-  if (isManager && input.restaurant) {
-    const at = items.findIndex((n) => n.href === "/app/orders");
-    items.splice(at < 0 ? items.length : at + 1, 0, { href: "/app/kitchen", label: tk("commerce.ktNav"), bar: tk("commerce.ktBar"), icon: "utensils", group: "sales" });
   }
   if (isManager && isCompany) {
     items.push(
@@ -120,7 +107,56 @@ export function navItems(input: NavInput): NavItem[] {
   if (isManager) items.push({ href: "/app/billing", label: tk("shell.navBilling"), bar: tk("shell.barPlan"), icon: "crown", group: "account" });
   items.push({ href: "/app/settings", label: tk("shell.navSettings"), bar: tk("shell.barSettings"), icon: "settings", group: "account" });
   items.push({ href: "/app/referrals", label: tk("referral.nav"), bar: tk("referral.bar"), icon: "star", group: "account" });
-  return items.filter((n) => hrefVisible(n.href, input.features)).filter((n) => (n.hiddenBy === "directory" ? input.directory : n.hiddenBy === "orders" ? input.orders !== false : n.hiddenBy === "bookings" ? input.bookings !== false : n.hiddenBy === "network" ? input.network === true : n.hiddenBy === "marketplace" ? input.marketplace === true : true));
+  // The Network entry has already chosen a place the plan and the switches allow, so the feature check skips it.
+  return items.filter((n) => n.hiddenBy === "network-any" || hrefVisible(n.href, input.features)).filter((n) => (n.hiddenBy === "directory" ? input.directory : n.hiddenBy === "orders" ? input.orders !== false : n.hiddenBy === "bookings" ? input.bookings !== false : true));
+}
+
+/** The paths of the Store section: the Store entry stays highlighted on all of them. */
+export const STORE_PATHS = ["/app/orders", "/app/bookings", "/app/kitchen", "/app/customers", "/app/reviews", "/app/members"] as const;
+
+/**
+ * The one "Store" entry of a manager: Orders when the person has a shop, else Bookings when they take bookings (the tabs inside hold the
+ * rest). Until the app knows, the entry shows; once it knows there is neither, there is no entry.
+ */
+function storeEntry(input: NavInput): NavItem[] {
+  if (input.orders === false && input.bookings === false) return [];
+  const href = input.orders !== false ? "/app/orders" : "/app/bookings";
+  return [{ href, label: tk("shell.navStore"), bar: tk("shell.barStore"), icon: "gem", group: "sales", alsoActive: STORE_PATHS.filter((p) => p !== href) }];
+}
+
+/**
+ * The one "Network" entry (the hub, Discover, My network, Events, Partnerships and the Marketplace as tabs inside). It leads to the
+ * first place this person may open and stays highlighted on all of them; with nothing open there is no entry.
+ */
+function networkEntry(input: NavInput, group: NavGroupId | null): NavItem[] {
+  const tabs = { isManager: input.isManager, network: input.network, marketplace: input.marketplace, features: input.features };
+  const href = networkEntryHref(tabs);
+  if (!href) return [];
+  const covers = networkTabs(tabs).map((t) => t.href).filter((p) => p !== href);
+  return [{ href, label: tk("shell.navNetwork"), bar: tk("shell.barNetwork"), icon: "globe", group, hiddenBy: "network-any", badge: "network", alsoActive: covers }];
+}
+
+export interface StoreTab {
+  href: string;
+  label: MessageKey;
+}
+
+/**
+ * The tabs of the Store section for a manager: Orders (with a shop), the Kitchen board for a restaurant card, Bookings (with a booking
+ * page), then Customers, Reviews and Members once the person sells (or runs a home business). An employee has no tabs; a plan without
+ * the store has none; one tab alone is not drawn.
+ */
+export function storeTabs(input: Pick<NavInput, "isManager" | "homeBusiness" | "customers" | "restaurant" | "features" | "orders" | "bookings">): StoreTab[] {
+  if (!input.isManager) return [];
+  const tabs: StoreTab[] = [];
+  if (input.orders !== false) tabs.push({ href: "/app/orders", label: tk("commerce.navOrders") });
+  if (input.restaurant) tabs.push({ href: "/app/kitchen", label: tk("commerce.ktNav") });
+  if (input.bookings !== false) tabs.push({ href: "/app/bookings", label: tk("commerce.navBookings") });
+  if (input.homeBusiness || input.customers) {
+    tabs.push({ href: "/app/customers", label: tk("commerce.navCustomers") }, { href: "/app/reviews", label: tk("commerce.rvNav") }, { href: "/app/members", label: tk("commerce.mbNav") });
+  }
+  const shown = tabs.filter((tab) => hrefVisible(tab.href, input.features));
+  return shown.length > 1 ? shown : [];
 }
 
 export interface NavSection {

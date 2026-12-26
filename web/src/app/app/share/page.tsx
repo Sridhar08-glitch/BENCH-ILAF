@@ -45,7 +45,7 @@ function QrInner() {
   if (!card) {
     return (
       <div className="view">
-        <PageHead title={t("tools.qrTitle")} />
+        <PageHead title={t("tools.qrTitle")} sub={t("tools.qrSubIntro")} />
         <div className="panel"><Empty title={t("tools.qrNoCard")} action={<Link className="btn sm" href="/app/cards">{t("tools.qrCreate")}</Link>}>{t("tools.qrNoCardText")}</Empty></div>
       </div>
     );

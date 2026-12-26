@@ -69,7 +69,7 @@ export function ToolCardPage({ title, sub, children }: Props) {
   if (!card) {
     return (
       <div className="view">
-        <PageHead title={title} />
+        <PageHead title={title} sub={sub} />
         <div className="panel"><Empty title={t("dash.toolNoCard")} action={<Link className="btn sm" href="/app/cards">{t("dash.toolCreate")}</Link>}>{t("dash.toolNoCardText")}</Empty></div>
       </div>
     );

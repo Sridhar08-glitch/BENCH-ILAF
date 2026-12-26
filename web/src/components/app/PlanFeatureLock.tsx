@@ -14,12 +14,12 @@ export function PlanFeatureLock({ feature }: { feature: PlanFeatureKey }) {
   const name = t(PLAN_FEATURE_LABEL[feature]);
   return (
     <div className="view" data-testid="plan-feature-lock">
-      <PageHead title={name} />
+      <PageHead title={name} sub={t("billing.featLockText")} />
       <div className="notice warn" role="status">
         <Icon name="lock" />
         <div className="grow">
-          <b>{t("billing.featLockTitle", { feature: name })}</b>
-          {t("billing.featLockText")}
+          <b>{feature === "store" ? t("billing.featLockStore") : t("billing.featLockIncluded")}</b>
+          {t("billing.featLockTitle", { feature: name })}. {t("billing.featLockText")}
           <div style={{ marginBlockStart: 8 }}><Link className="btn sm" href="/app/billing">{t("billing.featLockCta")}</Link></div>
         </div>
       </div>

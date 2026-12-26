@@ -10,6 +10,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
 import { ErrorBox, PageHead, SkeletonBlocks, useToast } from "@/components/app/ui";
 import { useWs } from "@/components/app/WorkspaceContext";
+import { StoreTabs } from "@/components/commerce/StoreTabs";
 import { Switch } from "@/components/app/Switch";
 import { EmptyState } from "@/components/guide/EmptyState";
 import s from "@/components/leads/leads.module.css";
@@ -33,6 +34,7 @@ export default function MembersPage() {
   return (
     <div className="view">
       <PageHead title={t("commerce.mbTitle")} sub={t("commerce.mbSub")} />
+      <StoreTabs />
       {cards.isLoading ? (
         <SkeletonBlocks rows={3} />
       ) : cards.error ? (

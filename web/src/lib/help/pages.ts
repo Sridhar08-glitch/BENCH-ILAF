@@ -33,7 +33,7 @@ export const PAGE_NAMES: Record<string, MessageKey> = {
   "/app/events": tk("network.evTitle"),
   "/app/partnerships": tk("network.ptTitle"),
   "/app/network": tk("shell.navNetwork"),
-  "/app/ecosystem": tk("shell.navHub"),
+  "/app/ecosystem": tk("network.hubTitle"),
   "/app/discover": tk("network.palDiscover"),
   "/app/referrals": tk("referral.nav"),
   "/app/support": tk("support.title"),

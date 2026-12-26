@@ -87,6 +87,7 @@ export const tools = {
 
 
   "tools.qrTitle": "QR and share",
+  "tools.qrSubIntro": "Your QR code, your link and the ways to share your card.",
   "tools.qrSub": "Scanning this code opens the “{name}” card.",
   "tools.qrNoCard": "No card yet",
   "tools.qrCreate": "Create a card",

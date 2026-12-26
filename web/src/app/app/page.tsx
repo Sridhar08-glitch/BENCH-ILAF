@@ -12,11 +12,13 @@ import { RoleTourCard } from "@/components/guide/RoleTour";
 import { Icon } from "@/components/Icon";
 import { ActivityStrip } from "@/components/home/ActivityStrip";
 import { EmployeeHome } from "@/components/home/EmployeeHome";
+import { FirstCard } from "@/components/home/FirstCard";
 import { CompanySetup, EnterpriseTeaser, HomeStore, PersonalUpsell, PlanChecklist, TrialUpgrade } from "@/components/home/PlanCards";
 import { KpiCard } from "@/components/home/KpiCard";
 import { SuggestedConnections } from "@/components/network/SuggestedConnections";
 import { NeedsYou } from "@/components/home/NeedsYou";
 import { SetupCard } from "@/components/home/SetupCard";
+import { TrendingNow } from "@/components/home/TrendingNow";
 import { Welcome } from "@/components/home/Welcome";
 import { waitingTotal } from "@/components/home/inbox";
 import { contactChips, initialsOf } from "@/components/home/kpi";
@@ -84,6 +86,17 @@ function ManagerHome({ kind }: { kind: Exclude<PlanKind, "employee"> }) {
   const cardsTotal = plan ? (plan.per_seat ? sub.seats_total : plan.max_cards) : 0;
   const heroSub = a ? t("dash.heroViews", { views: a.totals.views, period: t("analytics.rangeDays", { days }) }) : t("dash.heroDefault");
 
+  // No published card yet: one guided block takes the place of the stats and panels (the company set-up and the tour stay below it).
+  if (cards.data && !cards.data.some((c) => c.status === "published")) {
+    return (
+      <div className={`view ${s.page}`}>
+        <FirstCard cards={cards.data} />
+        {manager && <RoleTourCard />}
+        {manager && <div className={s.hero}><SetupCard /></div>}
+      </div>
+    );
+  }
+
   return (
     <div className={`view ${s.page}`}>
       <Welcome firstName={first} fullName={user.full_name} sub={heroSub} waiting={waiting} cards={cards.data ?? []} isCompany={manager} team={can("team")} brand={can("brand")} />
@@ -98,6 +111,7 @@ function ManagerHome({ kind }: { kind: Exclude<PlanKind, "employee"> }) {
       </div>
 
       {suggestions && <SuggestedConnections />}
+      <TrendingNow />
 
       <CreateCompanyCard />
       {trial && <TrialUpgrade accountType={user.account_type} />}

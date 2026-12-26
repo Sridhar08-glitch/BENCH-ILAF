@@ -149,6 +149,8 @@ export const billing = {
   "billing.featIncludes": "Includes",
   "billing.featAll": "Every feature",
   "billing.featLockTitle": "Your plan does not include {feature}",
+  "billing.featLockStore": "Included in Starter and above.",
+  "billing.featLockIncluded": "Included in a higher plan.",
   "billing.featLockText": "This part of BENCH is not part of your current plan. See the plans to add it.",
   "billing.featLockCta": "See plans",
   "billing.pricingFreePrice": "Free for 7 days",

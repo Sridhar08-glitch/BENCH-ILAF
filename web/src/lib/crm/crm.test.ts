@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createI18n } from "../i18n";
 import { CATALOGUES } from "../i18n/messages";
 import { bucketLabel, changePct, changeText, conversion, csvCell, customProblem, dayCount, defaultGroup, niceMax, sortRows, toCsv } from "./analytics";
-import { NO_FILTERS, bulkSummary, describeActivity, filterCount, leadQuery, rangeProblem, statusName } from "./leads";
+import { NO_FILTERS, bulkSummary, describeActivity, filterCount, leadQuery, nextAction, rangeProblem, statusName } from "./leads";
 import type { LeadActivity, Metrics } from "./types";
 import { deliveryText, urlProblem } from "./webhooks";
 
@@ -127,5 +127,33 @@ describe("webhooks", () => {
     expect(deliveryText({ ...base, status: "success" })).toBe("Delivered (200)");
     expect(deliveryText({ ...base, status: "pending", error: "boom" })).toBe("Will retry: boom");
     expect(deliveryText({ ...base, status: "failed", response_status: null, error: "" })).toBe("Failed (no answer)");
+  });
+});
+
+describe("the next step of a contact", () => {
+  const now = new Date("2026-12-26T12:00:00Z");
+  const kind = (lead: Parameters<typeof nextAction>[0]) => nextAction(lead, now).kind;
+  it("asks for a WhatsApp reply to a new contact with a phone number", () => {
+    expect(nextAction({ status: "new", phone: "+974 5555 0123" }, now)).toMatchObject({ kind: "whatsapp", href: "https://wa.me/97455550123" });
+    expect(kind({ status: "new", phone: "" })).toBe("setFollowUp");
+    expect(kind({ status: "new", phone: "12" })).toBe("setFollowUp");
+  });
+  it("asks for a follow-up date when there is none, then to follow up when it is due", () => {
+    expect(kind({ status: "contacted", phone: "+974 5555 0123" })).toBe("setFollowUp");
+    expect(kind({ status: "contacted", follow_up_at: "2026-12-26T09:00:00Z" })).toBe("followToday");
+    expect(kind({ status: "contacted", follow_up_at: "2026-12-01T09:00:00Z" })).toBe("followToday");
+    expect(nextAction({ status: "contacted", phone: "+974 5555 0123", follow_up_at: "2026-12-26T09:00:00Z" }, now).href).toBe("https://wa.me/97455550123");
+    expect(kind({ status: "contacted", follow_up_at: "2027-01-10T09:00:00Z" })).toBe("open");
+  });
+  it("offers to mark a qualified contact as won once its follow-up is in the future, and only opens won or lost ones", () => {
+    expect(kind({ status: "qualified", follow_up_at: "2027-01-10T09:00:00Z" })).toBe("markWon");
+    expect(kind({ status: "qualified" })).toBe("setFollowUp");
+    expect(kind({ status: "won", phone: "+974 5555 0123" })).toBe("open");
+    expect(kind({ status: "lost" })).toBe("open");
+  });
+  it("names every step through a message key that exists", () => {
+    for (const lead of [{ status: "new" as const, phone: "+974 5555 0123" }, { status: "new" as const }, { status: "contacted" as const, follow_up_at: "2026-12-26" }, { status: "qualified" as const, follow_up_at: "2027-01-10" }, { status: "won" as const }]) {
+      expect(t(nextAction(lead, now).label)).not.toMatch(/^contacts\./);
+    }
   });
 });

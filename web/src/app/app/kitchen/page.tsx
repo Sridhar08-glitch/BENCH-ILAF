@@ -9,6 +9,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/Icon";
 import { ErrorBox, PageHead, SkeletonBlocks, useToast } from "@/components/app/ui";
 import { useWs } from "@/components/app/WorkspaceContext";
+import { StoreTabs } from "@/components/commerce/StoreTabs";
 import { EmptyState } from "@/components/guide/EmptyState";
 import { api } from "@/lib/api";
 import { commerceApi, commerceKeys, type KitchenData, type Order, type OrderStatus, type TableRequestRow } from "@/lib/api-commerce";
@@ -35,6 +36,7 @@ export default function KitchenPage() {
   return (
     <div className="view">
       <PageHead title={t("commerce.ktTitle")} sub={t("commerce.ktSub")} />
+      <StoreTabs />
       {access.isLoading ? (
         <SkeletonBlocks rows={3} />
       ) : access.error ? (

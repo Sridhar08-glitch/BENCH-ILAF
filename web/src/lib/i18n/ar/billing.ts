@@ -151,6 +151,8 @@ export const billing: Messages<typeof en> = {
   "billing.featIncludes": "تشمل",
   "billing.featAll": "كل الميزات",
   "billing.featLockTitle": "خطتك لا تشمل {feature}",
+  "billing.featLockStore": "متاح في خطة البداية وما فوق.",
+  "billing.featLockIncluded": "متاح في خطة أعلى.",
   "billing.featLockText": "هذا الجزء من BENCH ليس ضمن خطتك الحالية. اطلع على الخطط لإضافته.",
   "billing.featLockCta": "عرض الخطط",
   "billing.pricingFreePrice": "مجاني لمدة 7 أيام",

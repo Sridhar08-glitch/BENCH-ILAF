@@ -7,7 +7,7 @@ export const card: Messages<typeof en> = {
   "card.backCaption": "امسح الرمز لحفظ بياناتي",
   "card.flipAria": "قلب البطاقة",
   "card.qrAria": "رمز QR",
-  "card.footer": "بدعم من {app} · من {company}",
+  "card.footer": "بدعم من",
   "card.share": "مشاركة",
   "card.shareDetails": "شارك بياناتك",
   "card.linkCopied": "تم نسخ الرابط",

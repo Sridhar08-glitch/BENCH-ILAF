@@ -3,7 +3,8 @@
 // The contacts as a kanban board: one column per status, cards that can be dragged to another column (or moved with the
 // select on the card, which is also the keyboard and touch way). Same data and same status change as the table.
 import { useState } from "react";
-import { STATUSES } from "@/lib/crm/leads";
+import { Icon } from "@/components/Icon";
+import { STATUSES, nextAction } from "@/lib/crm/leads";
 import { useI18n } from "@/lib/i18n/client";
 import { groupByKeys, initialsOf } from "@/lib/leads/view";
 import type { Lead, LeadStatus } from "@/lib/types";
@@ -12,6 +13,14 @@ import s from "./leads.module.css";
 
 /** The tone of each lead status (also used by the table rows). */
 export const LEAD_TONE: Record<LeadStatus, Tone> = { new: "orange", contacted: "blue", qualified: "green", won: "green", lost: "red" };
+
+/** The one next step of a contact (lib/crm/leads nextAction) as a small button on its card. */
+function NextStep({ lead, onOpen, onWon }: { lead: Lead; onOpen: () => void; onWon: () => void }) {
+  const { t } = useI18n();
+  const next = nextAction(lead);
+  if (next.href) return <a className="btn sm" href={next.href} target="_blank" rel="noopener noreferrer" data-next={next.kind}><Icon name="chat" size="s" />{t(next.label)}</a>;
+  return <button type="button" className="btn sm" data-next={next.kind} onClick={next.kind === "markWon" ? onWon : onOpen}>{t(next.label)}</button>;
+}
 
 export function LeadBoard({ rows, onStatus, onOpen }: { rows: Lead[]; onStatus: (id: string, status: LeadStatus) => void; onOpen: (id: string) => void }) {
   const { t, date } = useI18n();
@@ -61,6 +70,7 @@ export function LeadBoard({ rows, onStatus, onOpen }: { rows: Lead[]; onStatus: 
                   </div>
                   <div className={s.kMeta}><bdi>{l.card_name}</bdi> &middot; {date(l.created_at, { day: "numeric", month: "short" })}{l.assignee ? <> &middot; <bdi>{l.assignee.name}</bdi></> : null}</div>
                   <div className={s.kFoot}>
+                    <NextStep lead={l} onOpen={() => onOpen(l.id)} onWon={() => onStatus(l.id, "won")} />
                     <select value={l.status} onChange={(e) => onStatus(l.id, e.target.value as LeadStatus)} aria-label={t("contacts.statusFor", { name: l.name })}>
                       {STATUSES.map((x) => <option key={x.k} value={x.k}>{t(x.t)}</option>)}
                     </select>

@@ -46,7 +46,7 @@ export function LockedFeature({ feature, variant = "panel" }: { feature?: Enterp
   return (
     <section className={`${s.box} ${variant === "screen" ? s.screen : ""}`} data-testid="enterprise-lock" aria-labelledby="locked-title">
       <div className={s.copy}>
-        <span className={s.eyebrow}><Icon name="lock" size="s" />{t("dash.lockEyebrow")}</span>
+        <span className={s.eyebrow}><Icon name="lock" size="s" />{t("dash.lockOpening")}</span>
         <h2 id="locked-title" className={s.title}>{info ? t(info.name) : t("billing.entLockTitle")}</h2>
         <p className={s.text}>{info ? t(info.text) : t("billing.entLockText")}</p>
         {info && <p className={s.ask}>{t("billing.entLockTitle")}</p>}

@@ -1,8 +1,10 @@
 // Pure helpers of the people list in the staff area: query text, the "1-25 of 312" range and the words in the cells.
+import { tk, type MessageKey } from "../i18n";
 import type { AccountType, PersonRow } from "./api";
 
 export const ACCOUNT_TYPE_WORDS: Record<AccountType, string> = { individual: "Individual", home_business: "Home business", company: "Company", enterprise: "Enterprise" };
 export const ACCOUNT_TYPES: AccountType[] = ["individual", "home_business", "company", "enterprise"];
+export const ACCOUNT_TYPE_KEYS: Record<AccountType, MessageKey> = { individual: tk("staff.type.individual"), home_business: tk("staff.type.home_business"), company: tk("staff.type.company"), enterprise: tk("staff.type.enterprise") };
 
 export const PEOPLE_PAGE_SIZE = 25;
 

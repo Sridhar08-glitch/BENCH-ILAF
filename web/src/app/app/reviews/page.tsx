@@ -2,10 +2,12 @@
 
 // Reviews of delivered orders: the average with a bar for each star, a list the owner can filter, answer and hide. A hidden review
 // leaves the public page and the averages; the buyer is never told.
+import Link from "next/link";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ErrorBox, PageHead, SkeletonBlocks, useToast } from "@/components/app/ui";
 import { useWs } from "@/components/app/WorkspaceContext";
+import { StoreTabs } from "@/components/commerce/StoreTabs";
 import { Stars } from "@/components/commerce/Stars";
 import { EmptyState } from "@/components/guide/EmptyState";
 import s from "@/components/leads/leads.module.css";
@@ -35,6 +37,7 @@ export default function ReviewsPage() {
   return (
     <div className="view">
       <PageHead title={t("commerce.rvTitle")} sub={t("commerce.rvSub")} />
+      <StoreTabs />
 
       {sum && (
         <div className={s.rowCard} style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", alignItems: "center" }} data-review-summary>
@@ -77,7 +80,7 @@ export default function ReviewsPage() {
         ) : list.error ? (
           <ErrorBox error={list.error} onRetry={() => void list.refetch()} />
         ) : rows.length === 0 ? (
-          <EmptyState title={filter === "all" ? t("commerce.rvEmpty") : t("commerce.rvNoMatch")}>{filter === "all" ? t("commerce.rvEmptyText") : t("commerce.rvNoMatchText")}</EmptyState>
+          <EmptyState title={filter === "all" ? t("commerce.rvEmpty") : t("commerce.rvNoMatch")} helpSlug={filter === "all" ? "order-receipts" : undefined} action={filter === "all" ? <Link className="btn sm" href="/app/orders">{t("commerce.rvEmptyAction")}</Link> : undefined}>{filter === "all" ? t("commerce.rvEmptyText") : t("commerce.rvNoMatchText")}</EmptyState>
         ) : (
           rows.map((r) => <ReviewRow key={r.id} wsId={current.id} review={r} />)
         )}

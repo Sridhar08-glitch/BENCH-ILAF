@@ -122,3 +122,28 @@ export function bulkSummary(r: { ok: number; failed: number }, t: TFunction): st
   if (r.failed === 0) return t("contacts.bulkAllOk", { n: r.ok });
   return t("contacts.bulkSome", { ok: r.ok, failed: r.failed });
 }
+
+export type NextActionKind = "whatsapp" | "setFollowUp" | "followToday" | "markWon" | "open";
+
+export interface NextAction {
+  kind: NextActionKind;
+  label: MessageKey;
+  /** The WhatsApp chat to open, when the step is a message. */
+  href?: string;
+}
+
+/**
+ * The one thing to do next with a contact, for the button on its row: reply on WhatsApp to a new contact with a phone number; set a
+ * follow-up date when there is none; follow up when the date is today or has passed; mark a qualified contact as won. A won or lost
+ * contact, or one with nothing due, just opens.
+ */
+export function nextAction(lead: { status: LeadStatus; phone?: string | null; follow_up_at?: string | null }, now: Date = new Date()): NextAction {
+  if (lead.status === "won" || lead.status === "lost") return { kind: "open", label: tk("contacts.nextOpen") };
+  const wa = lead.phone ? whatsappUrl(lead.phone) : null;
+  if (lead.status === "new" && wa) return { kind: "whatsapp", label: tk("contacts.nextWhatsapp"), href: wa };
+  if (!lead.follow_up_at) return { kind: "setFollowUp", label: tk("contacts.nextSetFollowUp") };
+  const state = followUpState(lead.follow_up_at, now);
+  if (state === "today" || state === "overdue") return { kind: "followToday", label: tk("contacts.nextFollowToday"), href: wa ?? undefined };
+  if (lead.status === "qualified") return { kind: "markWon", label: tk("contacts.nextMarkWon") };
+  return { kind: "open", label: tk("contacts.nextOpen") };
+}

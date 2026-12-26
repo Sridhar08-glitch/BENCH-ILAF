@@ -7,10 +7,10 @@ export function changeText(change: number, period: string): string {
 }
 
 /** Compare this period with the one before: "+6.2% vs last week", "no change", or a plain note when the earlier period was empty. */
-export function versusText(now: number, before: number, period: string): string {
-  if (before === 0) return now === 0 ? `no change vs ${period}` : `${now.toLocaleString("en-US")} vs none ${period}`;
+export function versusText(now: number, before: number, period: string, words: { noChange: string; none: string } = { noChange: "no change vs", none: "vs none" }): string {
+  if (before === 0) return now === 0 ? `${words.noChange} ${period}` : `${now.toLocaleString("en-US")} ${words.none} ${period}`;
   const pct = Math.round(((now - before) / before) * 1000) / 10;
-  if (pct === 0) return `no change vs ${period}`;
+  if (pct === 0) return `${words.noChange} ${period}`;
   return `${pct > 0 ? "+" : "-"}${Math.abs(pct)}% vs ${period}`;
 }
 

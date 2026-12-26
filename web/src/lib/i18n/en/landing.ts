@@ -4,7 +4,6 @@ export const landing = {
   "landing.metaTitle": "BENCH: one account for your business identity",
   "landing.metaDescription": "BENCH is a digital business identity platform, not an NFC card business. One account, one ecosystem, multiple business applications.",
   "landing.pricing": "Pricing",
-  "landing.startFree": "Start free trial",
   "landing.seePricing": "See pricing",
   "landing.backHome": "Back to home",
   "landing.eyebrow": "Digital business identity",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MANAGER_ONLY, barSplit, isManagerOnlyBlocked, isNavActive, lockedItems, navItems, navSections, type NavInput } from "./nav";
+import { MANAGER_ONLY, barSplit, isManagerOnlyBlocked, isNavActive, lockedItems, navItems, navSections, storeTabs, type NavInput } from "./nav";
 
 const base: NavInput = { isManager: true, isCompany: true, directory: true };
 const hrefs = (input: Partial<NavInput> = {}) => navItems({ ...base, ...input }).map((n) => n.href);
@@ -7,7 +7,7 @@ const hrefs = (input: Partial<NavInput> = {}) => navItems({ ...base, ...input })
 describe("navigation items", () => {
   it("shows Products, before Orders, for home business accounts only", () => {
     const personal = { isCompany: false };
-    expect(hrefs({ ...personal, homeBusiness: true })).toEqual(["/app", "/app/cards", "/app/share", "/app/ecosystem", "/app/contacts", "/app/products", "/app/orders", "/app/customers", "/app/reviews", "/app/members", "/app/bookings", "/app/analytics", "/app/billing", "/app/settings", "/app/referrals"]);
+    expect(hrefs({ ...personal, homeBusiness: true })).toEqual(["/app", "/app/cards", "/app/share", "/app/ecosystem", "/app/contacts", "/app/products", "/app/orders", "/app/analytics", "/app/billing", "/app/settings", "/app/referrals"]);
     expect(hrefs(personal)).not.toContain("/app/products");
     expect(hrefs({ ...personal, homeBusiness: false })).not.toContain("/app/products");
     expect(hrefs({ isManager: false, isCompany: false, homeBusiness: true })).not.toContain("/app/products");
@@ -17,14 +17,14 @@ describe("navigation items", () => {
     const sections = navSections(navItems(base));
     expect(sections.map((s) => s.id)).toEqual(["work", "sales", "brand", "insights", "account"]);
     expect(hrefs()).toEqual([
-      "/app", "/app/cards", "/app/people", "/app/share", "/app/ecosystem", "/app/contacts", "/app/orders", "/app/bookings",
+      "/app", "/app/cards", "/app/people", "/app/share", "/app/ecosystem", "/app/contacts", "/app/orders",
       "/app/brand", "/app/directory", "/app/analytics", "/app/activity", "/app/billing", "/app/settings", "/app/referrals",
     ]);
   });
 
   it("leaves out the company screens for a personal workspace", () => {
     const list = hrefs({ isCompany: false });
-    expect(list).toEqual(["/app", "/app/cards", "/app/share", "/app/ecosystem", "/app/contacts", "/app/orders", "/app/bookings", "/app/analytics", "/app/billing", "/app/settings", "/app/referrals"]);
+    expect(list).toEqual(["/app", "/app/cards", "/app/share", "/app/ecosystem", "/app/contacts", "/app/orders", "/app/analytics", "/app/billing", "/app/settings", "/app/referrals"]);
     for (const gone of ["/app/people", "/app/brand", "/app/directory", "/app/activity"]) expect(list).not.toContain(gone);
   });
 
@@ -60,14 +60,21 @@ describe("navigation items", () => {
     expect(isManagerOnlyBlocked("/app/cards")).toBe(false);
   });
 
-  it("hides Orders and Bookings only once the app knows there is no shop or booking page", () => {
-    expect(hrefs({ orders: undefined, bookings: undefined })).toEqual(expect.arrayContaining(["/app/orders", "/app/bookings"]));
+  it("shows one Store entry: Orders with a shop, Bookings when there is only a booking page, nothing once the app knows there is neither", () => {
+    expect(hrefs({ orders: undefined, bookings: undefined })).toContain("/app/orders");
     expect(hrefs({ orders: false })).not.toContain("/app/orders");
     expect(hrefs({ orders: false })).toContain("/app/bookings");
-    expect(hrefs({ bookings: false })).not.toContain("/app/bookings");
+    expect(hrefs({ bookings: false })).toEqual(expect.not.arrayContaining(["/app/bookings"]));
+    expect(hrefs({ bookings: false })).toContain("/app/orders");
+    for (const gone of ["/app/orders", "/app/bookings"]) expect(hrefs({ orders: false, bookings: false })).not.toContain(gone);
+    const store = navItems({ ...base, bookings: true }).find((n) => n.href === "/app/orders")!;
+    expect(isNavActive("/app/bookings", store)).toBe(true);
+    // an employee keeps the two plain entries
+    const emp = navItems({ isManager: false, isCompany: true, directory: true });
+    expect(emp.map((n) => n.href)).toEqual(expect.arrayContaining(["/app/orders", "/app/bookings"]));
   });
 
-  it("puts the Network hub after Share for managers, with or without the network switch, and never for an employee", () => {
+  it("puts the one Network entry after Share for managers, with or without the network switch, and never the hub for an employee", () => {
     for (const network of [undefined, true]) {
       const list = hrefs({ network });
       expect(list[list.indexOf("/app/share") + 1]).toBe("/app/ecosystem");
@@ -76,14 +83,34 @@ describe("navigation items", () => {
     expect(navItems({ isManager: false, isCompany: true, directory: true, network: true }).map((n) => n.href)).not.toContain("/app/ecosystem");
     const hub = navItems(base).find((n) => n.href === "/app/ecosystem");
     expect(hub?.group).toBe("work");
-    expect(hub?.hiddenBy).toBeUndefined();
+    expect(hub?.label).toBe("shell.navNetwork");
+    expect(hub?.hiddenBy).toBe("network-any");
+  });
+
+  it("merges Network, Discover and the Marketplace into that entry: no separate entries, highlighted on all of them", () => {
+    const list = hrefs({ network: true, marketplace: true });
+    for (const gone of ["/app/network", "/app/marketplace", "/app/discover"]) expect(list).not.toContain(gone);
+    expect(list.filter((h) => h === "/app/ecosystem")).toHaveLength(1);
+    const one = navItems({ ...base, network: true, marketplace: true }).find((n) => n.href === "/app/ecosystem")!;
+    for (const p of ["/app/network", "/app/discover", "/app/marketplace", "/app/events", "/app/partnerships"]) expect(isNavActive(p, one), p).toBe(true);
+    expect(one.badge).toBe("network");
+    // an employee gets the same entry, leading to My network (or the Marketplace when only that is on)
+    const emp = { isManager: false, isCompany: true, directory: true };
+    expect(navItems({ ...emp, network: true, marketplace: true }).map((n) => n.href)).toContain("/app/network");
+    expect(navItems({ ...emp, network: true, marketplace: true }).map((n) => n.href)).not.toContain("/app/marketplace");
+    expect(navItems({ ...emp, marketplace: true }).map((n) => n.href)).toContain("/app/marketplace");
+    expect(navItems(emp).map((n) => n.href)).not.toContain("/app/network");
   });
 
   it("keeps the hub highlighted on the Events and Partnerships pages and puts it under More on the phone", () => {
-    const hub = navItems(base).find((n) => n.href === "/app/ecosystem")!;
+    const hub = navItems({ ...base, network: true }).find((n) => n.href === "/app/ecosystem")!;
     expect(isNavActive("/app/events", hub)).toBe(true);
     expect(isNavActive("/app/partnerships", hub)).toBe(true);
-    expect(isNavActive("/app/network", hub)).toBe(false);
+    expect(isNavActive("/app/network", hub)).toBe(true);
+    // with the network switch off, its pages are not part of the entry
+    const plain = navItems(base).find((n) => n.href === "/app/ecosystem")!;
+    expect(isNavActive("/app/events", plain)).toBe(true);
+    expect(isNavActive("/app/network", plain)).toBe(false);
     const { bar, more } = barSplit(navItems(base), base);
     expect(bar.map((n) => n.href)).not.toContain("/app/ecosystem");
     expect(more.map((n) => n.href)).toContain("/app/ecosystem");
@@ -99,8 +126,8 @@ describe("navigation items", () => {
     expect(lock).toEqual({ "/app/directory": "directory", "/app/activity": "activity_log" });
   });
 
-  it("badges Brand center, which now holds the approvals and design requests", () => {
-    expect(navItems(base).filter((n) => n.badge).map((n) => n.href)).toEqual(["/app/brand"]);
+  it("badges the Network entry and Brand center, which holds the approvals and design requests", () => {
+    expect(navItems(base).filter((n) => n.badge).map((n) => n.href)).toEqual(["/app/ecosystem", "/app/brand"]);
   });
 
   it("every item names its heading and phone-bar text", () => {
@@ -198,12 +225,26 @@ describe("the menu of each plan", () => {
   });
 });
 
-describe("the kitchen board", () => {
-  it("shows right after Orders for a manager with a restaurant card, and nowhere else", () => {
-    const list = hrefs({ isCompany: false, restaurant: true });
-    expect(list[list.indexOf("/app/orders") + 1]).toBe("/app/kitchen");
-    expect(hrefs({ isCompany: false })).not.toContain("/app/kitchen");
-    expect(hrefs({ isManager: false, isCompany: false, restaurant: true })).not.toContain("/app/kitchen");
+describe("the Store entry and its tabs", () => {
+  it("keeps Customers, Reviews, Members and the Kitchen board out of the menu: they are tabs of the Store", () => {
+    const list = hrefs({ isCompany: false, restaurant: true, customers: true });
+    for (const gone of ["/app/kitchen", "/app/customers", "/app/reviews", "/app/members"]) expect(list).not.toContain(gone);
+    const store = navItems({ ...base, isCompany: false, restaurant: true }).find((n) => n.href === "/app/orders")!;
+    expect(store.label).toBe("shell.navStore");
+    for (const p of ["/app/kitchen", "/app/customers", "/app/reviews", "/app/members", "/app/orders/x"]) expect(isNavActive(p, store), p).toBe(true);
+    expect(isNavActive("/app/products", store)).toBe(false);
+  });
+  it("shows the Kitchen tab for a manager with a restaurant card, the customer tabs once they sell, and nothing for an employee", () => {
+    const tabs = (input: Parameters<typeof storeTabs>[0]) => storeTabs(input).map((x) => x.href);
+    expect(tabs({ isManager: true, restaurant: true, bookings: false })).toEqual(["/app/orders", "/app/kitchen"]);
+    expect(tabs({ isManager: true, customers: true, bookings: false })).toEqual(["/app/orders", "/app/customers", "/app/reviews", "/app/members"]);
+    expect(tabs({ isManager: true, homeBusiness: true, restaurant: true, bookings: true })).toEqual(["/app/orders", "/app/kitchen", "/app/bookings", "/app/customers", "/app/reviews", "/app/members"]);
+    expect(tabs({ isManager: true, orders: false, bookings: true })).toEqual([]);
+    expect(tabs({ isManager: true, bookings: true })).toEqual(["/app/orders", "/app/bookings"]);
+    expect(tabs({ isManager: true, bookings: false })).toEqual([]);
+    expect(tabs({ isManager: false, restaurant: true, customers: true })).toEqual([]);
+    expect(tabs({ isManager: true, customers: true, features: [] })).toEqual([]);
+    expect(storeTabs({ isManager: true, customers: true, bookings: true }).every((x) => /^[a-z]+\.[A-Za-z]+$/.test(x.label))).toBe(true);
   });
 });
 

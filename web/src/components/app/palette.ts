@@ -55,12 +55,12 @@ export function destinations(input: PaletteInput): Destination[] {
   }
   out.push(d("share", "/app/share", tk("shell.navShare"), null, tk("shell.kwShare"), "share"));
   if (isManager) {
-    out.push(d("hub", "/app/ecosystem", tk("shell.navHub"), null, tk("shell.kwHub"), "globe"));
-    out.push(d("events", "/app/events", tk("network.evTitle"), tk("shell.navHub"), tk("network.kwEvents"), "clock"));
+    out.push(d("hub", "/app/ecosystem", tk("network.hubTitle"), null, tk("shell.kwHub"), "globe"));
+    out.push(d("events", "/app/events", tk("network.evTitle"), tk("shell.navNetwork"), tk("network.kwEvents"), "clock"));
   }
-  if (input.marketplace === true) out.push(d("marketplace", "/app/marketplace", tk("shell.navMarketplace"), null, tk("shell.kwMarketplace"), "globe"));
+  if (input.marketplace === true) out.push(d("marketplace", "/app/marketplace", tk("shell.navMarketplace"), tk("shell.navNetwork"), tk("shell.kwMarketplace"), "globe"));
   if (input.network === true) {
-    out.push(d("network", "/app/network", tk("shell.navNetwork"), null, tk("shell.kwNetwork"), "users"));
+    out.push(d("network", "/app/network", tk("network.mineTitle"), tk("shell.navNetwork"), tk("shell.kwNetwork"), "users"));
     out.push(d("discover", "/app/discover", tk("network.palDiscover"), tk("shell.navNetwork"), tk("network.kwDiscover"), "search"));
     out.push(d("messages", "/app/network?tab=messages", tk("network.palMessages"), tk("shell.navNetwork"), tk("network.kwMessages"), "chat"));
     out.push(d("partnerships", "/app/partnerships", tk("network.ptTitle"), tk("shell.navNetwork"), tk("network.kwPartnerships"), "users"));
@@ -69,17 +69,31 @@ export function destinations(input: PaletteInput): Destination[] {
   out.push(d("contacts", "/app/contacts", isManager ? tk("shell.navContacts") : tk("shell.navMyContacts"), null, tk("shell.kwContacts"), "adduser"));
   out.push(d("scan", "/app/contacts/scan", tk("shell.navScan"), tk("shell.navContacts"), tk("shell.kwScan"), "scan"));
   if (isManager && input.homeBusiness) out.push(d("products", "/app/products", tk("shell.navProducts"), null, tk("shell.kwProducts"), "gem"));
-  if (input.orders !== false) out.push(d("orders", "/app/orders", tk("commerce.navOrders"), null, tk("shell.kwOrders"), "gem"));
-  if (isManager && input.restaurant) out.push(d("kitchen", "/app/kitchen", tk("commerce.ktNav"), null, tk("commerce.ktKw"), "utensils"));
+  if (input.orders !== false) out.push(d("orders", "/app/orders", tk("commerce.navOrders"), tk("shell.navStore"), tk("shell.kwOrders"), "gem"));
+  if (isManager && input.restaurant) out.push(d("kitchen", "/app/kitchen", tk("commerce.ktNav"), tk("shell.navStore"), tk("commerce.ktKw"), "utensils"));
   if (isManager && input.restaurant) out.push(d("tables", "/app/products/tables", tk("commerce.tbNav"), tk("shell.navProducts"), tk("commerce.tbKw"), "qr"));
-  if (isManager && (input.homeBusiness || input.customers)) out.push(d("customers", "/app/customers", tk("commerce.navCustomers"), null, tk("commerce.kwCustomers"), "users"));
-  if (isManager && (input.homeBusiness || input.customers)) out.push(d("reviews", "/app/reviews", tk("commerce.rvNav"), null, tk("commerce.rvKw"), "star"));
-  if (isManager && (input.homeBusiness || input.customers)) out.push(d("members", "/app/members", tk("commerce.mbNav"), null, tk("commerce.mbKw"), "crown"));
+  if (isManager && (input.homeBusiness || input.customers)) out.push(d("customers", "/app/customers", tk("commerce.navCustomers"), tk("shell.navStore"), tk("commerce.kwCustomers"), "users"));
+  if (isManager && (input.homeBusiness || input.customers)) out.push(d("reviews", "/app/reviews", tk("commerce.rvNav"), tk("shell.navStore"), tk("commerce.rvKw"), "star"));
+  if (isManager && (input.homeBusiness || input.customers)) out.push(d("members", "/app/members", tk("commerce.mbNav"), tk("shell.navStore"), tk("commerce.mbKw"), "crown"));
   if (input.bookings !== false) out.push(d("bookings", "/app/bookings", tk("commerce.navBookings"), null, tk("shell.kwBookings"), "clock"));
   if (isManager) out.push(d("analytics", "/app/analytics", tk("shell.navAnalytics"), null, tk("shell.kwAnalytics"), "chart"));
   if (isManager && isCompany) out.push(d("activity", "/app/activity", tk("shell.navActivity"), null, tk("shell.kwActivity"), "clock", "activity_log"));
   if (isManager) out.push(d("billing", "/app/billing", tk("shell.navBilling"), null, tk("shell.kwBilling"), "crown"));
   out.push(d("settings", "/app/settings", tk("shell.navSettings"), null, tk("shell.kwSettings"), "settings"));
+  // the settings people look for by name, each at its own tab or heading
+  if (isManager && isCompany) {
+    out.push(d("logo", "/app/brand?tab=look", tk("shell.palLogo"), tk("shell.navBrandCenter"), tk("shell.kwLogo"), "brand"));
+    out.push(d("colours", "/app/brand?tab=look", tk("shell.palColours"), tk("shell.navBrandCenter"), tk("shell.kwColours"), "palette"));
+  }
+  out.push(d("cardstyle", isManager && isCompany ? "/app/brand?tab=look" : "/app/cards", tk("shell.palCardStyle"), isManager && isCompany ? tk("shell.navBrandCenter") : tk("shell.navCards"), tk("shell.kwCardStyle"), "card"));
+  out.push(d("twofactor", "/app/settings/security#2fa-h", tk("shell.palTwoFactor"), tk("shell.navSettings"), tk("shell.kwTwoFactor"), "shield"));
+  out.push(d("devices", "/app/settings/devices", tk("shell.palDevices"), tk("shell.navSettings"), tk("shell.kwDevices"), "phone"));
+  out.push(d("language", "/app/settings#lang-h", tk("shell.palLanguage"), tk("shell.navSettings"), tk("shell.kwLanguage"), "globe"));
+  out.push(d("notifications", "/app/settings/notifications", tk("shell.palNotifications"), tk("shell.navSettings"), tk("shell.kwNotifications"), "bell"));
+  out.push(d("integrations", "/app/settings/integrations", tk("shell.palIntegrations"), tk("shell.navSettings"), tk("shell.kwIntegrations"), "link"));
+  out.push(d("apikeys", "/app/settings/developers", tk("shell.palApiKeys"), tk("shell.navSettings"), tk("shell.kwApiKeys"), "lock"));
+  out.push(d("export", "/app/settings/privacy#exp-me", tk("shell.palExport"), tk("shell.navSettings"), tk("shell.kwExport"), "download"));
+  out.push(d("delete", "/app/settings/privacy#del-me", tk("shell.palDelete"), tk("shell.navSettings"), tk("shell.kwDelete"), "trash"));
   out.push(d("signin", "/app/settings/sign-in", tk("settings.signInMethods"), tk("shell.navSettings"), tk("shell.kwSignIn"), "lock"));
   out.push(d("referrals", "/app/referrals", tk("referral.nav"), tk("shell.navSettings"), tk("referral.keywords"), "gem"));
   out.push(d("privacy", "/app/settings/privacy", tk("settings.privacyData"), tk("shell.navSettings"), tk("shell.kwPrivacy"), "shield"));
