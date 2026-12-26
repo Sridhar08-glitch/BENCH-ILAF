@@ -11,7 +11,8 @@ import { Icon } from "@/components/Icon";
 import { Providers } from "@/components/app/Providers";
 import { QrPreview, ToastProvider } from "@/components/app/ui";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { BrandMark, Logo } from "@/components/Logo";
+import { PoweredByIlaf } from "@/components/brand/PoweredByIlaf";
+import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
 import { ThemeToggle } from "@/components/app/ThemeToggle";
 import { BrandDots } from "@/components/app/BrandDots";
 import { normalizeTheme, readStoredTheme, saveTheme, type ThemePref } from "@/lib/theme";
@@ -79,7 +80,7 @@ function Frame({ children, theme: savedTheme }: { children: React.ReactNode; the
   const counts = useStaffCounts(!!me.data?.verified);
   const support = (href: string) => (href === "/staff/support" ? alerts?.total : undefined);
   const open = (href: string) => countFor(href, counts);
-  if (me.isLoading) return <BenchLoading variant="staff" label={t("staff.loading")} instant />;
+  if (me.isLoading) return <BenchLoading variant="screen" label={t("staff.loading")} instant />;
   // not signed in is handled by the middleware; any other refusal means "this is not for you"
   if (me.error || !me.data) {
     const notStaff = me.error instanceof ApiError && me.error.status === 404;
@@ -110,7 +111,7 @@ function Frame({ children, theme: savedTheme }: { children: React.ReactNode; the
   return (
     <div className="app staffapp" data-theme={theme}>
       <aside className="side" aria-label={t("staff.sidebar")}>
-        <Link href="/staff" className="logo" aria-label={t("staff.area")}><BrandMark tone="dark" height={30} /></Link>
+        <AnimatedLogo href="/staff" tone="adaptive" height={40} className="logo" label={t("staff.area")} />
         <nav className="nav" aria-label={t("staff.backToApp")}>
           <Link href="/app" data-testid="back-to-app">
             <Icon name="home" />
@@ -146,12 +147,12 @@ function Frame({ children, theme: savedTheme }: { children: React.ReactNode; the
         </div>
         <ThemeToggle theme={theme} onChange={changeTheme} variant="segmented" />
         <LanguageSwitcher className="langpick side-lang" />
-        <div className="sidefoot"><BrandMark tone="dark" height={22} /></div>
+        <div className="sidefoot"><PoweredByIlaf text={t("common.poweredBy")} adaptive /></div>
       </aside>
 
       <main className="main staffpages">
         <header className="topbar">
-          <Logo href="/staff" compact />
+          <AnimatedLogo href="/staff" tone="adaptive" height={28} className="logo compact" label={t("staff.area")} />
           <div className="pick">
             <span className="pill dark" title={t("staff.strip")}>{t("staff.area")}</span>
             {staff.verified && <StaffSearch />}

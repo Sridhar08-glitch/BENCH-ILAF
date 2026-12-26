@@ -150,7 +150,7 @@ export default function InboxPage() {
                 <tr key={r.id} style={{ borderTop: "1px solid var(--line)" }}>
                   {canWrite && <td style={{ padding: 10 }}><input type="checkbox" aria-label={r.label} checked={picked.includes(r.id)} onChange={(e) => setPicked((l) => (e.target.checked ? [...l, r.id] : l.filter((x) => x !== r.id)))} /></td>}
                   <td style={{ padding: 10, whiteSpace: "nowrap" }}><Link href={`/staff/support/${r.id}`}>{r.label}</Link></td>
-                  <td style={{ padding: 10, maxWidth: 360 }}>
+                  <td style={{ padding: 10, minWidth: 260, maxWidth: 420 }}>
                     <div className="sc-co">
                       <span className="sc-tilebadge" style={{ ["--c" as string]: tileColour(r.requester_name || r.requester_email || "?") }} aria-hidden="true">{initials(r.requester_name || r.requester_email || "?")}</span>
                       <span style={{ minWidth: 0 }}>

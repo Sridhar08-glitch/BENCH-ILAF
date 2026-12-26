@@ -7,7 +7,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { designsApi } from "@/lib/designs/api";
 import { Icon } from "@/components/Icon";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { Logo, Lockup } from "@/components/Logo";
+import { PoweredByIlaf } from "@/components/brand/PoweredByIlaf";
+import { AnimatedLogo } from "@/components/brand/AnimatedLogo";
 import { Avatar, ToastProvider, useToast } from "./ui";
 import { ClosedBanner, ClosedPage, SuspendedPage } from "./ClosedCompany";
 import { Announcements } from "./Announcements";
@@ -175,10 +176,14 @@ function ShellInner({ children, theme: savedTheme }: { children: React.ReactNode
 
   // Someone with no shop has no Orders menu entry; typing its address shows a page that says why (CommerceGate), not a silent redirect.
 
-  // The account's language wins over this device's cookie: when it was changed elsewhere, follow it.
+  // The account's language wins over this device's cookie when it was changed elsewhere (another device, or Settings on this one).
+  // It is only followed when the account's language itself changed, so a cookie this device just set is never undone by a stale account.
+  const lastSavedLang = useRef<string | null | undefined>(undefined);
   useEffect(() => {
     const saved = user.language;
-    if (saved && saved !== locale) {
+    const changed = lastSavedLang.current !== saved;
+    lastSavedLang.current = saved;
+    if (changed && saved && saved !== locale) {
       document.cookie = `bench_lang=${saved}; path=/; max-age=31536000; samesite=lax`;
       router.refresh();
     }
@@ -206,7 +211,7 @@ function ShellInner({ children, theme: savedTheme }: { children: React.ReactNode
   return (
     <div className="app" data-theme={theme}>
       <aside className="side" aria-label={t("shell.sidebar")}>
-        <Logo href="/app" adaptive />
+        <AnimatedLogo href="/app" tone="adaptive" height={40} className="logo" label={t("common.homeOf", { app: APP_NAME })} />
         <div>
           <div className="grp">{current.kind === "company" ? current.name : t("shell.workspace")}</div>
           <nav className="nav" aria-label={t("shell.mainNav")}>
@@ -263,12 +268,12 @@ function ShellInner({ children, theme: savedTheme }: { children: React.ReactNode
         </div>
         <LanguageSwitcher signedIn className="langpick side-lang" />
         <ThemeToggle theme={theme} onChange={changeTheme} variant="segmented" />
-        <div className="sidefoot"><Lockup adaptive /></div>
+        <div className="sidefoot"><PoweredByIlaf text={t("common.poweredBy")} adaptive /></div>
       </aside>
 
       <main className="main">
         <header className="topbar">
-          <Logo href="/app" compact adaptive />
+          <AnimatedLogo href="/app" tone="adaptive" height={28} className="logo compact" label={t("common.homeOf", { app: APP_NAME })} />
           <div className="pick">
             <Icon name="card" />
             <select

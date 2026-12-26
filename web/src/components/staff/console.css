@@ -1,52 +1,11 @@
-/* The staff console's look (operator area): a dark sidebar in both themes, roomy cards, the three BENCH dots as the marker.
-   Everything is scoped under .staffapp so the customer app and the card pages are untouched. Tokens come from globals.css,
-   so the light and dark themes (html[data-bd]) apply to the content; the sidebar sets its own dark tokens. */
-
-.staffapp { background: var(--surface-2); }
-
-/* ---- sidebar: always dark ---- */
-.staffapp .side {
-  --surface: #0F1115; --surface-2: #1A1D24; --ink: #F1F2F5; --mute: #A9AEB8; --faint: #7F8591; --line: #252932; --accent-bg: rgba(255,107,53,.16);
-  background: #0F1115; color: #F1F2F5; border-inline-end-color: #23262D;
-}
-.staffapp .side .nav a { color: #A9AEB8; border-radius: 12px; transition: background .2s, color .2s, transform .2s; }
-.staffapp .side .nav a:hover { background: #1B1E25; color: #fff; transform: translateX(2px); }
-.staffapp .side .nav a[aria-current="page"] { background: var(--orange); color: #fff; }
-.staffapp .side .nav a[aria-current="page"]::before { display: none; }
-.staffapp .side .grp { color: #7F8591; display: flex; align-items: center; gap: 7px; }
-.staffapp .side .grp::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--dot-orange); }
-.staffapp .side .who b { color: #F1F2F5; }
-.staffapp .side .sidefoot img, .staffapp .side .logo img { filter: none; }
-.staffapp .side .themeseg { background: #1A1D24; flex: none; }
-/* The sidebar is dark in both themes, so its language box must be dark too (the app-wide one is white with the sidebar's light text: invisible in the light theme). */
-.staffapp .side .langpick, .staffapp .side .side-lang, .staffapp .side .who, .staffapp .side .sidefoot { flex: none; }
-.staffapp .side .langpick select, .staffapp .side .side-lang select { background-color: #1A1D24; color: #F1F2F5; border-color: #2A2E37; }
-.staffapp .side .langpick select option, .staffapp .side .side-lang select option { background: #1A1D24; color: #F1F2F5; }
-.staffapp .side .themeseg button { color: #A9AEB8; }
-.staffapp .side .themeseg button[aria-pressed="true"] { background: #2A2E37; color: #fff; }
-
-/* ---- top bar and page ---- */
-.staffapp .topbar { backdrop-filter: blur(12px); background: color-mix(in oklab, var(--surface) 88%, transparent); }
-.staffapp .view { gap: 20px; animation: sc-in .45s cubic-bezier(.2, .8, .2, 1); }
-@keyframes sc-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+/* The staff pages: widgets of the operator screens (overview tiles, feeds, meters, tabs). The frame itself (sidebar, top bar, cards,
+   tables, buttons) is the same as the customer app and comes from globals.css; everything here uses its tokens so both themes apply. */
 
 .sc-head { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
 .sc-head h1 { display: flex; align-items: center; gap: 12px; }
 .sc-head .sc-titles { min-width: 0; flex: 1 1 260px; }
 .sc-head .sc-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-/* ---- cards, pills, tables ---- */
-.staffapp .panel { border-radius: 20px; transition: box-shadow .25s, transform .25s; }
-.staffapp .pill { display: inline-flex; align-items: center; gap: 6px; }
-.staffapp .pill.ok::before, .staffapp .pill.warn::before, .staffapp .pill.bad::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.staffapp table { border-collapse: separate; border-spacing: 0; }
-.staffapp tbody tr { transition: background .2s; }
-.staffapp tbody tr:hover { background: var(--surface-2); }
-.staffapp tbody td { border-block-end: 1px solid var(--line-soft); }
-.staffapp tbody tr:last-child td { border-block-end: 0; }
-.staffapp input:not([type=checkbox], [type=radio], [type=range]), .staffapp select { border-radius: 999px; }
-.staffapp .btn { transition: background .2s, border-color .2s, transform .2s, box-shadow .2s; }
-.staffapp .btn:hover { transform: translateY(-1px); }
 
 /* ---- tabs and chips ---- */
 .sc-tabs { display: flex; gap: 6px; flex-wrap: wrap; overflow-x: auto; padding-block: 2px; }
@@ -251,3 +210,16 @@
   .sc-meter .fl { animation: none; }
   .sc-timeline li, .sc-card, .sc-thread [role="log"] > *, .sc-browser .notice, .sc-ring .fl { animation: none; }
 }
+
+/* Stat tiles line up in fixed columns on wide screens, so a row of three sits under a row of four without drifting. */
+@media (min-width: 1100px) { .main.staffpages .kpis, .main.staffpages .sc-health { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 700px) and (max-width: 1099px) { .main.staffpages .kpis, .main.staffpages .sc-health { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Numbers with a unit read left to right even on an Arabic screen; long tile labels wrap inside their tile instead of running out of it. */
+.sc-kpi .n, .sc-tile .val, .sc-tile > b, .sc-rollout output { unicode-bidi: plaintext; }
+.sc-tile > *, .sc-kpi > * { min-inline-size: 0; }
+.sc-tile .hint, .sc-tile .lab, .sc-kpi small { overflow-wrap: anywhere; }
+.sc-kpi .d, .sc-meter > :not(.tr), .sc-tile .d { unicode-bidi: plaintext; }
+/* A scrolling card keeps its hidden helper texts (sr-only) inside itself, so a wide table never stretches the whole page sideways. */
+.main.staffpages .panel { position: relative; }
+.main.staffpages .pill, .sc-feed .when { unicode-bidi: plaintext; }
