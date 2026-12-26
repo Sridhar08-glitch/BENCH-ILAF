@@ -11,6 +11,7 @@ import type { MessageKey } from "@/lib/i18n";
 import { tk } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/client";
 import { hubTiles, type HubTileId } from "@/lib/partnerships/hub";
+import { NetworkTabs } from "./NetworkTabs";
 import s from "@/components/events/events.module.css";
 
 const TEXT: Record<HubTileId, { name: MessageKey; text: MessageKey; icon: string }> = {
@@ -28,6 +29,7 @@ export function HubView() {
   return (
     <div className={`view ${s.page}`}>
       <PageHead title={t("network.hubTitle")} sub={t("network.hubSub")} />
+      <NetworkTabs />
       <div className={s.hub}>
         {tiles.map((tile) => {
           const info = TEXT[tile.id];

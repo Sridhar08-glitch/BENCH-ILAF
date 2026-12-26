@@ -14,10 +14,12 @@ import { clearDraft } from "@/lib/preview-bridge";
 import { Empty, ErrorBox, SkeletonBlocks, UpgradeNotice, useToast } from "@/components/app/ui";
 import { CardSwitcher } from "./CardSwitcher";
 import { GuidedFlow } from "./GuidedFlow";
+import { DiscoverPrompt } from "./DiscoverPrompt";
+import { PublishedDialog } from "./PublishedDialog";
+import { useUnsavedGuard } from "@/components/app/UnsavedGuard";
 import { ExtrasPreview } from "./ExtrasPreview";
 import { resolveColours } from "@/lib/library";
 import { EditorHeader } from "@/components/cards/EditorHeader";
-import { announce } from "@/lib/guide/api";
 import type { Draft, EditorApi } from "./types";
 import { ApiError, api } from "@/lib/api";
 import { shortAddress } from "@/lib/card-address";
@@ -79,6 +81,12 @@ function Loaded({ card }: { card: Card }) {
   const [busy, setBusy] = useState(false);
   const [cardStatus, setCardStatus] = useState(card.status);
   const [publishError, setPublishError] = useState<unknown>(null);
+  // The offer to list the card in Discover: right after a publish (unless declined before), or from the Discover button.
+  const [discover, setDiscover] = useState<null | "publish" | "button">(null);
+  // The "your card is live" screen, right after a publish.
+  const [justLive, setJustLive] = useState(false);
+  // Changes still on their way to the server (or that failed to save) ask before the page is left.
+  const unsavedDialog = useUnsavedGuard(status !== "saved");
   const [held, setHeld] = useState(false);
   const [issue, setIssue] = useState<string | null>(null);
   const access = card.field_access ?? FREE_ACCESS;
@@ -295,8 +303,10 @@ function Loaded({ card }: { card: Card }) {
       const c = cardStatus === "published" ? await api.unpublishCard(card.id) : await api.publishCard(card.id);
       qc.setQueryData(keys.card(card.id), c);
       setCardStatus(c.status);
-      toast(c.status === "published" ? t("editor.cardLive") : t("editor.cardUnpublished"));
-      if (c.status === "published") announce("card_published");
+      if (c.status === "published") {
+        // One success screen takes the place of the toast, the guide's "share your QR" nudge and the separate Discover popup.
+        setJustLive(true);
+      } else toast(t("editor.cardUnpublished"));
     } catch (e) {
       setPublishError(e);
     } finally {
@@ -309,7 +319,7 @@ function Loaded({ card }: { card: Card }) {
   return (
     <div className="split">
       <div className="formcol">
-        <EditorHeader card={card} name={draft.name} cardStatus={cardStatus} save={status} live={live} busy={busy} onPublish={() => void togglePublish()} />
+        <EditorHeader card={card} name={draft.name} cardStatus={cardStatus} save={status} live={live} busy={busy} onPublish={() => void togglePublish()} onDiscover={flags.network ? () => setDiscover("button") : undefined} />
 
         {ws.data?.kind === "personal" && <CardSwitcher card={card} onLabel={(label) => schedule({ label })} />}
 
@@ -347,6 +357,10 @@ function Loaded({ card }: { card: Card }) {
           <GuidedFlow ed={ed} extras={contentOn} live={live} busy={busy} onPublish={() => void togglePublish()} />
         </div>
       </div>
+
+      {discover && <DiscoverPrompt card={{ ...card, status: cardStatus }} reason={discover} onClose={() => setDiscover(null)} />}
+      {unsavedDialog}
+      {justLive && <PublishedDialog card={{ ...card, status: cardStatus }} networkOn={flags.network === true} onClose={() => setJustLive(false)} />}
 
       <PreviewDock
         data={view}

@@ -8,6 +8,7 @@ urlpatterns = [
     path("cards/<uuid:card_id>/listing", v.CardListingView.as_view()),
     path("public/directory", pub.PublicDirectoryView.as_view()),
     path("discover", v.DiscoverView.as_view()),
+    path("network/trending-home", v.TrendingHomeView.as_view()),
     path("network/suggestions", v.SuggestionsView.as_view()),
     path("network/ask", v.AskView.as_view()),
     path("network/intro-draft", v.IntroDraftView.as_view()),

@@ -3,7 +3,7 @@ import { errorFromResponse } from "@/lib/api";
 import { call } from "@/lib/designs/api";
 import { discoverParams } from "./filters";
 import type {
-  AskAnswer, BlockedPerson, Connection, ConnectionStatus, Conversation, DiscoverPage, DiscoverQuery, EventsAnswer, Listing, Message, MessagePage, NetworkSettings, ReportBody,
+  AskAnswer, BlockedPerson, TrendingHomeItem, Connection, ConnectionStatus, Conversation, DiscoverPage, DiscoverQuery, EventsAnswer, Listing, Message, MessagePage, NetworkSettings, ReportBody,
 } from "./types";
 
 export const PAGE_SIZE = 24;
@@ -21,6 +21,8 @@ async function pollEvents(cursor: number, wait: number, signal?: AbortSignal): P
 }
 
 export const netApi = {
+  /** The few best trending cards for the dashboard home (every signed-in person, no plan feature needed). */
+  trendingHome: () => call<{ results: TrendingHomeItem[]; period: string }>("network/trending-home"),
   discover: (q: DiscoverQuery, page: number) => call<DiscoverPage>("discover", { query: discoverParams(q, page, PAGE_SIZE) }),
   listing: (cardId: string) => call<Listing>(`cards/${cardId}/listing`),
   saveListing: (cardId: string, b: Listing) => call<Listing>(`cards/${cardId}/listing`, { method: "PUT", body: b }),

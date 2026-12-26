@@ -10,7 +10,7 @@ import type { Card } from "@/lib/types";
 import s from "./cards.module.css";
 
 /** The top of the card editor: the name, where it lives, its status, the save state and the main actions. */
-export function EditorHeader({ card, name, cardStatus, save, live, busy, onPublish }: {
+export function EditorHeader({ card, name, cardStatus, save, live, busy, onPublish, onDiscover }: {
   card: Card;
   name: string;
   cardStatus: Card["status"];
@@ -18,6 +18,8 @@ export function EditorHeader({ card, name, cardStatus, save, live, busy, onPubli
   live: boolean;
   busy: boolean;
   onPublish: () => void;
+  /** Opens the Discover offer (only passed when the Network feature is on). */
+  onDiscover?: () => void;
 }) {
   const { t } = useI18n();
   return (
@@ -38,6 +40,7 @@ export function EditorHeader({ card, name, cardStatus, save, live, busy, onPubli
         <TourButton />
         <Link className="btn ghost" href={`/app/share?card=${card.id}`} data-guide="editor-qr"><Icon name="qr" size="s" />{t("editor.qrShare")}</Link>
         <WalletButton cardId={card.id} published={live} />
+        {live && onDiscover && <button type="button" className="btn ghost" data-guide="editor-discover" onClick={onDiscover}><Icon name="users" size="s" />{t("network.discoverTitle")}</button>}
         <button type="button" className={live ? "btn ghost" : "btn"} data-guide="editor-publish" disabled={busy || cardStatus === "suspended"} onClick={onPublish}>
           <Icon name="check" size="s" />{live ? t("editor.unpublish") : t("editor.publish")}
         </button>

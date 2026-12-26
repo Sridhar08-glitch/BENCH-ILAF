@@ -34,7 +34,7 @@ export function EventReportView({ id }: { id: string }) {
 
   return (
     <div className={`view ${s.page}`}>
-      <PageHead title={t("network.evrTitle", { title: r.event.title })}>
+      <PageHead title={t("network.evrTitle", { title: r.event.title })} sub={t("network.evrSub")}>
         <Link className="btn ghost" href="/app/events">{t("network.evrBack")}</Link>
         <button type="button" className="btn" disabled={busy} onClick={() => void download()}><Icon name="download" size="s" />{t("network.evrDownload")}</button>
       </PageHead>

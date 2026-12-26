@@ -7,6 +7,8 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CountrySelect } from "@/components/app/CountrySelect";
 import { Empty, ErrorBox, PageHead, SkeletonBlocks, useToast } from "@/components/app/ui";
+import { EmptyState } from "@/components/guide/EmptyState";
+import { NetworkTabs } from "@/components/network/NetworkTabs";
 import { useWs } from "@/components/app/WorkspaceContext";
 import { AgendaDialog } from "./AgendaDialog";
 import { Dialog } from "@/components/network/shared";
@@ -57,6 +59,7 @@ export function EventsView() {
       <PageHead title={t("network.evTitle")} sub={t("network.evSub")}>
         <button type="button" className="btn" onClick={() => setEditing("new")}><Icon name="plus" size="s" />{t("network.evNew")}</button>
       </PageHead>
+      <NetworkTabs />
 
       {limit !== null && (
         <div className={s.note} data-tone={atLimit ? "warn" : undefined} role="status">
@@ -70,7 +73,7 @@ export function EventsView() {
       </div>
 
       {q.isLoading ? <SkeletonBlocks rows={3} /> : q.error ? <ErrorBox error={q.error} onRetry={() => void q.refetch()} /> : shown.length === 0 ? (
-        <Empty title={t("network.evEmptyTitle")} action={<button type="button" className="btn sm" onClick={() => setEditing("new")}>{t("network.evNew")}</button>}>{t("network.evEmptyText")}</Empty>
+        <EmptyState title={t("network.evEmptyTitle")} helpSlug="events-create" action={<button type="button" className="btn sm" onClick={() => setEditing("new")}><Icon name="plus" size="s" />{t("network.evEmptyAction")}</button>}>{t("network.evEmptyText")}</EmptyState>
       ) : (
         <ul className={s.list}>
           {shown.map((e) => <EventItem key={e.id} e={e} onEdit={() => setEditing(e)} onDelete={() => setDeleting(e)} onSignups={() => setSignups(e)} onThanks={() => setThanks(e)} onAgenda={() => setAgenda(e)} />)}

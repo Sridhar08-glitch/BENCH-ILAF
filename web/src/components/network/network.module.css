@@ -6,11 +6,7 @@
 .head h1 { display: inline-flex; align-items: center; gap: 10px; }
 .head p { color: var(--mute); max-inline-size: 56ch; }
 
-.subnav { display: flex; justify-content: center; }
-.subnav :global(.seg) { max-inline-size: 100%; }
-.subnav a { display: inline-flex; align-items: center; justify-content: center; min-block-size: 44px; padding: 6px 18px; border-radius: var(--pill); font-weight: 700; color: var(--mute); text-decoration: none; white-space: nowrap; }
-.subnav a[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
-.subnav a:focus-visible, .btn:focus-visible, .chipb:focus-visible, .iconbtn:focus-visible, .row:focus-visible, .pcard:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.btn:focus-visible, .chipb:focus-visible, .iconbtn:focus-visible, .row:focus-visible, .pcard:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
 /* ---- discover: tabs, filters */
 .bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }

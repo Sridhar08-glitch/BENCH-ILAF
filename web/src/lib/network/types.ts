@@ -57,6 +57,21 @@ export interface Listing {
   tags: string[];
 }
 
+/** One card of the "Trending now" row on the dashboard home. */
+export interface TrendingHomeItem {
+  rank: number;
+  card_id: string;
+  slug: string;
+  public_url: string;
+  name: string;
+  title: string;
+  company: string;
+  photo_url: string | null;
+  city: string;
+  industry: string;
+  verified: boolean;
+}
+
 export type LockReason = "not_published" | "suspended" | "company_disabled" | "banned";
 
 export interface Person {
@@ -142,32 +157,55 @@ export interface ReportBody {
 export interface BlockedPerson { user_id: string; name: string; photo_url: string | null; blocked_at?: string }
 
 // ---------------------------------------------------------------- staff
-export interface StaffReportMessage { id: number | string; body: string; from_reported?: boolean; sender?: string; created_at: string }
+/** One message of a report, as the server kept it at the time of the report. */
+export interface StaffReportMessage { id: number | string; sender_id: string; sender_name: string; body: string; deleted: boolean; created_at: string; reported?: boolean }
+export interface StaffPerson { id: string; name: string; email?: string }
 export interface StaffReport {
-  id: string;
+  id: number | string;
   kind: "message" | "profile";
   reason: ReportReason;
   note: string;
   status: "open" | "dismissed" | "actioned";
   created_at: string;
-  reporter: { id: string; name: string; email?: string };
-  reported: { id: string; name: string; email?: string; banned?: boolean };
-  message: StaffReportMessage | null;
-  context: StaffReportMessage[];
+  reporter: StaffPerson | null;
+  target: StaffPerson | null;
+  target_banned: boolean;
+  card: { id: string; name: string; slug: string } | null;
+  messages: StaffReportMessage[];
+  handled_by: StaffPerson | null;
+  handled_at: string | null;
+  handled_action: string | null;
+  handled_note: string | null;
 }
 export interface StaffListing {
   card_id: string;
+  slug: string;
   name: string;
   title: string;
   company: string;
-  owner_email: string;
+  owner: StaffPerson | null;
+  owner_banned: boolean;
+  listed: boolean;
   state: "ok" | "hidden";
   industry: string;
   city: string;
   country: string;
-  listed_at: string;
+  headline: string;
+  tags: string[];
+  listed_at: string | null;
+  hidden_note: string | null;
+  hidden_at: string | null;
 }
-export interface StaffStats { listed: number; trending_eligible: number; connections: number; messages_7d: number; open_reports: number; banned: number }
+/** The numbers of the staff Network page, as the server sends them (grouped counts, not flat numbers). */
+export interface StaffStats {
+  listings: { listed: number; hidden: number };
+  connections: { accepted: number; pending: number; new_week: number };
+  messages_week: number;
+  open_reports: number;
+  banned_users: number;
+  blocks: number;
+  events_kept: number;
+}
 
 /** The answer to "ask in your own words": what was understood, and the people who fit with the reasons (industry, city, country, keyword). */
 export interface AskAnswer {

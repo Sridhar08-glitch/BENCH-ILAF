@@ -1,10 +1,9 @@
 "use client";
 
-// Small pieces the Network screens share: the gate (flag off: a calm "not available" screen), the two-link sub navigation,
+// Small pieces the Network screens share: the gate (flag off: a calm "not available" screen),
 // a person photo, and an accessible dialog.
 import { Dialog as UiDialog } from "@/components/ui/Dialog";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef } from "react";
 import { BrandDots } from "@/components/app/BrandDots";
 import { Loading } from "@/components/app/ui";
@@ -12,7 +11,6 @@ import { useWs } from "@/components/app/WorkspaceContext";
 import { useFlagsState } from "@/lib/flags";
 import { tk, type MessageKey } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/client";
-import { useCounters } from "@/lib/network/hooks";
 import type { Industry, ReportReason } from "@/lib/network/types";
 import s from "./network.module.css";
 
@@ -74,24 +72,6 @@ export function NetworkGate({ children }: { children: React.ReactNode }) {
 }
 
 /** Discover | My network, shown at the top of both screens. */
-export function SubNav() {
-  const { t } = useI18n();
-  const path = usePathname();
-  const counters = useCounters();
-  const waiting = counters.unread_total + counters.pending_requests;
-  return (
-    <nav className={s.subnav} aria-label={t("network.navAria")}>
-      <div className="seg">
-        <Link href="/app/discover" aria-current={path.startsWith("/app/discover") ? "page" : undefined}>{t("network.tabDiscover")}</Link>
-        <Link href="/app/network" aria-current={path.startsWith("/app/network") ? "page" : undefined}>
-          {t("network.tabMine")}
-          {waiting > 0 && <span className={s.pip} aria-hidden="true">{waiting > 99 ? "99+" : waiting}</span>}
-        </Link>
-      </div>
-    </nav>
-  );
-}
-
 export function Photo({ name, url, size }: { name: string; url: string | null; size?: number }) {
   const ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => [...w][0]).join("").toUpperCase() || "?";
   const style = size ? { inlineSize: size, blockSize: size, fontSize: Math.round(size / 3) } : undefined;

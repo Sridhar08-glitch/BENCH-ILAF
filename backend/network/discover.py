@@ -113,6 +113,9 @@ def refresh(now=None):
                 TrendingEntry(card_id=card_id, period=period, score=score, rank=rank) for rank, (card_id, score) in enumerate(rows, start=1)
             ])
         written[period] = len(rows)
+    from .trending_home import clear_cache
+
+    clear_cache()  # the home row reads a short-lived copy of this table
     return written
 
 

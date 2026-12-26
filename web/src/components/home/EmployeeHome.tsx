@@ -9,6 +9,7 @@ import { Empty, ErrorBox, QrPreview } from "@/components/app/ui";
 import { useWs } from "@/components/app/WorkspaceContext";
 import { Icon } from "@/components/Icon";
 import { RoleTourCard } from "@/components/guide/RoleTour";
+import { TrendingNow } from "@/components/home/TrendingNow";
 import { useAlive } from "@/lib/alive";
 import { useCountUp } from "@/lib/useCountUp";
 import { useCards } from "@/lib/hooks";
@@ -61,6 +62,7 @@ export function EmployeeHome() {
       </section>
 
       <RoleTourCard />
+      <TrendingNow />
 
       {cards.isLoading ? (
         <DotsLoader label={t("dash.homeLoading")} />

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ErrorBox, PageHead, SkeletonBlocks } from "@/components/app/ui";
+import { NetworkTabs } from "./NetworkTabs";
 import { useWs } from "@/components/app/WorkspaceContext";
 import { Icon } from "@/components/Icon";
 import styles from "@/app/marketplace/Market.module.css";
@@ -130,6 +131,7 @@ export function MarketplaceBrowse() {
   return (
     <div className="view">
       <PageHead title={t("network.market.title")} sub={t("network.market.sub", { app: "BENCH" })} />
+      <NetworkTabs />
       <MyShop />
       {off ? (
         <div className="notice" role="status"><Icon name="lock" /><div className="grow">{t("network.market.mine.off")}</div></div>

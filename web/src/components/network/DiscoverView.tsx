@@ -22,7 +22,8 @@ import { DEFAULT_QUERY, NOTE_MAX, charCount, connectAction, queryToSearch, searc
 import { useDiscover } from "@/lib/network/hooks";
 import { findConnection, flattenPages, networkHref, patchConnected, stateAfterConnect } from "@/lib/network/people";
 import { INDUSTRIES, type ConnectedState, type DiscoverPage, type DiscoverPeriod, type DiscoverPerson, type DiscoverQuery, type DiscoverTab } from "@/lib/network/types";
-import { Dialog, INDUSTRY_KEYS, NetworkGate, Photo, SubNav } from "./shared";
+import { Dialog, INDUSTRY_KEYS, NetworkGate, Photo } from "./shared";
+import { NetworkTabs } from "./NetworkTabs";
 import s from "./network.module.css";
 
 const TABS: { id: DiscoverTab; key: "network.tabTrending" | "network.tabNew" | "network.tabAll" }[] = [
@@ -281,7 +282,7 @@ function Screen() {
         <p>{t("network.youHint")}</p>
         <p><Link href="/directory" target="_blank" rel="noopener">{t("network.dir.discoverLink")}</Link></p>
       </div>
-      <SubNav />
+      <NetworkTabs />
 
       <AskPanel a={a} onOpen={setOpen} onAsk={setAsking} />
 

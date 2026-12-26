@@ -18,7 +18,8 @@ import type { Connection, Conversation, Counters } from "@/lib/network/types";
 import { ChatPane } from "./ChatPane";
 import { RemoveDialog } from "./dialogs";
 import { ProposeDialog } from "@/components/partnerships/ProposeDialog";
-import { NetworkGate, Photo, SubNav } from "./shared";
+import { NetworkGate, Photo } from "./shared";
+import { NetworkTabs } from "./NetworkTabs";
 import s from "./network.module.css";
 
 type Tab = "messages" | "requests" | "connections";
@@ -222,7 +223,7 @@ function Screen() {
         <h1><BrandDots size="s" />{t("network.mineTitle")}</h1>
         <p>{t("network.mineSub")}</p>
       </div>
-      <SubNav />
+      <NetworkTabs />
       <div className={s.tabs}>
         <div className="seg" role="group" aria-label={t("network.sectionsAria")}>
           {TABS.map((x) => (

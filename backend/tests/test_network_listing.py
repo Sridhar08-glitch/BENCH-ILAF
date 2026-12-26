@@ -84,13 +84,17 @@ class ListingTests(NetworkCase):
         self.assertEqual(b.client.get(f"{API}cards/{a.card}/listing").status_code, 404)
         self.assertEqual(b.client.put(f"{API}cards/{a.card}/listing", LISTING, format="json").status_code, 404)
 
-    def test_an_unpublished_card_cannot_be_listed(self):
-        a = self.person("a@x.test")
+    def test_an_unpublished_card_can_be_listed_but_shows_in_discover_only_once_published(self):
+        a, b = self.person("a@x.test"), self.person("b@x.test")
         a.client.post(f"{API}cards/{a.card}/unpublish")
         res = a.client.put(f"{API}cards/{a.card}/listing", LISTING, format="json")
-        self.assertEqual(res.status_code, 403)
-        self.assertEqual(res.data["error"]["code"], "network_not_allowed")
-        self.assertEqual(res.data["error"]["data"]["reason"], "not_published")
+        self.assertEqual(res.status_code, 200)
+        self.assertTrue(res.data["listed"])
+        self.assertEqual(res.data["reason"], "not_published")
+        found = lambda: any(r["card_id"] == a.card for r in b.client.get(API + "discover").data["results"])  # noqa: E731
+        self.assertFalse(found())
+        self.assertEqual(a.client.post(f"{API}cards/{a.card}/publish").status_code, 200)
+        self.assertTrue(found())
 
     def test_a_suspended_card_cannot_be_listed(self):
         a = self.person("a@x.test")

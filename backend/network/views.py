@@ -81,6 +81,19 @@ class DiscoverView(NetworkView):
         return Response(discover.discover(request.user, request, request.query_params))
 
 
+class TrendingHomeView(NetworkView):
+    """GET network/trending-home: the few best trending cards for the dashboard home. Every signed-in person gets it (no plan
+    feature needed); the staff switch and all Discover rules still apply."""
+
+    def get(self, request):
+        from . import trending_home
+
+        period = request.query_params.get("period") or "week"
+        if period not in discover.PERIODS:
+            period = "week"
+        return Response(trending_home.trending_home(request.user, request, period))
+
+
 class SuggestionsView(NetworkView):
     """GET network/suggestions: up to 10 cards the person could connect with, each with a score and `reasons`."""
 

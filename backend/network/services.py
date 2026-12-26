@@ -260,8 +260,10 @@ def save_listing(card, data):
     if wants:
         if listing.state == "hidden":
             raise not_allowed("hidden_by_staff")
+        # A draft card may be listed ahead of time: Discover only shows published cards (see discover.visible), so the listing
+        # simply appears once the card is published. Every other problem still refuses.
         problem = listing_problem(card)
-        if problem:
+        if problem and problem != "not_published":
             raise not_allowed(problem)
         if not values["industry"]:
             raise validation_error({"industry": ["Choose an industry from the list."]})

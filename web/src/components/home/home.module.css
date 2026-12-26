@@ -257,3 +257,34 @@
 .todoOpen { background: var(--surface-2); color: transparent; border: 1px solid var(--line); }
 .todoBar { display: block; inline-size: 100%; max-inline-size: 320px; block-size: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .todoBar i { display: block; block-size: 100%; background: var(--blue); }
+
+/* Trending now: a row of card tiles that scrolls sideways on narrow screens */
+.trend { display: grid; gap: 12px; }
+.trendRow { list-style: none; margin: 0; padding: 4px 2px 8px; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.trendTile { position: relative; flex: 0 0 168px; scroll-snap-align: start; display: grid; justify-items: center; gap: 6px; padding: 16px 12px 12px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface-2); text-align: center; min-inline-size: 0; }
+.trendTile b, .trendTile small { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trendTile b { font-size: 14px; }
+.trendTile small { color: var(--mute); font-size: 12px; }
+.trendTile .btn { margin-block-start: 4px; }
+.trendRank { position: absolute; inset-block-start: 8px; inset-inline-start: 8px; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font-variant-numeric: tabular-nums; }
+.trendPhoto { inline-size: 56px; block-size: 56px; border-radius: 50%; background: var(--surface) center / cover no-repeat; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); display: grid; place-items: center; font-weight: 800; font-size: 16px; color: var(--ink); }
+.trendFoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+/* First visit: one guided block with three steps instead of the stats */
+.first { display: grid; gap: 20px; padding: 28px; }
+.firstHead { display: grid; gap: 8px; justify-items: start; }
+.firstHead h1 { margin: 4px 0 0; font-size: clamp(22px, 3vw, 30px); }
+.firstHead p { margin: 0; color: var(--mute); }
+.firstSteps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.firstStep { display: flex; gap: 14px; padding: 18px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface-2); }
+.firstStep[data-state="later"] { opacity: .72; }
+.firstStep[data-state="next"] { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.firstNum { flex: 0 0 auto; inline-size: 32px; block-size: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--ink); color: var(--on-ink); }
+.firstStep[data-state="later"] .firstNum { background: var(--surface); color: var(--mute); box-shadow: 0 0 0 1px var(--line); }
+.firstBody { display: grid; gap: 6px; justify-items: start; min-inline-size: 0; }
+.firstBody h2 { margin: 0; font-size: 17px; }
+.firstBody p { margin: 0; color: var(--mute); font-size: 14px; }
+.firstTag { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--accent-ink, var(--ink)); }
+.firstBits { list-style: none; margin: 4px 0 6px; padding: 0; display: grid; gap: 4px; font-size: 13px; color: var(--mute); }
+.firstBits li { display: flex; align-items: center; gap: 8px; }
+.firstBits li[data-done="true"] { color: var(--ink); text-decoration: line-through; }

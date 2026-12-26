@@ -53,6 +53,10 @@ export const useThread = (id: string | null) =>
     staleTime: 15_000,
   });
 
+/** The trending row of the home page. Off (and silent) while the switch is off: a 404 is simply an empty row. */
+export const useTrendingHome = (enabled = true) =>
+  useQuery({ queryKey: ["network", "trending-home"], queryFn: () => netApi.trendingHome(), enabled, staleTime: 120_000, retry: false, refetchOnWindowFocus: false });
+
 export const useBlocks = () => useQuery({ queryKey: ["network", "blocks"], queryFn: () => netApi.blocks() });
 export const useNetworkSettings = () => useQuery({ queryKey: ["network", "settings"], queryFn: () => netApi.settings() });
 export const useListing = (cardId: string, enabled = true) =>
